@@ -12,7 +12,7 @@ const { version: sourceVersion } = JSON.parse(readFileSync(join(root, 'package.j
 const version = process.env.DSH_NEXT_BUILD_VERSION ?? sourceVersion
 const verifyMode = process.env.DSH_PACKAGE_VERIFY_MODE ?? 'win'
 if (verifyMode === 'win-portable') {
-  const archivePath = join(root, 'dist', `DSH-NEXT-${version}-x64-Portable.zip`)
+  const archivePath = join(root, 'dist', `OpenMemfit-Next-${version}-x64-Portable.zip`)
   const fd = openSync(archivePath, 'r')
   const header = Buffer.alloc(4)
   try {
@@ -21,15 +21,15 @@ if (verifyMode === 'win-portable') {
     closeSync(fd)
   }
   if (!header.equals(Buffer.from([0x50, 0x4b, 0x03, 0x04]))) throw new Error(`Next portable archive is not a ZIP archive: ${archivePath}`)
-  assertPortableExecutable(join(root, 'dist', 'win-unpacked', 'DSH NEXT.exe'), 'Next application')
+  assertPortableExecutable(join(root, 'dist', 'win-unpacked', 'OpenMemfit Next.exe'), 'Next application')
 } else if (verifyMode === 'linux') {
   // Linux packages the host CPU; electron-builder spells x64 as x86_64 and amd64 and keeps arm64 as is.
   const arm64 = process.arch === 'arm64'
   const targets = linuxPackageTargets(process.env)
-  if (targets.includes('AppImage')) assertAppImage(join(root, 'dist', `DSH-NEXT-${version}-${arm64 ? 'arm64' : 'x86_64'}.AppImage`), 'Next AppImage')
-  if (targets.includes('deb')) assertDebArchive(join(root, 'dist', `DSH-NEXT-${version}-${arm64 ? 'arm64' : 'amd64'}.deb`), 'Next Debian package')
+  if (targets.includes('AppImage')) assertAppImage(join(root, 'dist', `OpenMemfit-Next-${version}-${arm64 ? 'arm64' : 'x86_64'}.AppImage`), 'Next AppImage')
+  if (targets.includes('deb')) assertDebArchive(join(root, 'dist', `OpenMemfit-Next-${version}-${arm64 ? 'arm64' : 'amd64'}.deb`), 'Next Debian package')
   assertElfExecutable(join(root, 'dist', arm64 ? 'linux-arm64-unpacked' : 'linux-unpacked', 'dsh-desktop-next'), 'Next Linux application')
 } else {
-  assertPortableExecutable(join(root, 'dist', `DSH-NEXT-${version}-x64-Setup.exe`), 'Next NSIS installer')
-  assertPortableExecutable(join(root, 'dist', 'win-unpacked', 'DSH NEXT.exe'), 'Next application')
+  assertPortableExecutable(join(root, 'dist', `OpenMemfit-Next-${version}-x64-Setup.exe`), 'Next NSIS installer')
+  assertPortableExecutable(join(root, 'dist', 'win-unpacked', 'OpenMemfit Next.exe'), 'Next application')
 }

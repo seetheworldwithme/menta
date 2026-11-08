@@ -16,7 +16,7 @@ it('keeps the original tray tool order, direct recovery actions and Profile crea
   const show = vi.fn()
   const menu = desktopMenu(state, 'zh-CN', show, run)
   expect(menu.filter(item => item.type !== 'separator').map(item => item.label)).toEqual([
-    '打开 DSH Desktop Beta', '重新加载界面', '退出并重启', '打开 DSH 终端', '导出诊断信息…', '进入安全模式…',
+    '打开 OpenMemfit Beta', '重新加载界面', '退出并重启', '打开 DSH 终端', '导出诊断信息…', '进入安全模式…',
     'Profile：desktop', '设置…', '恢复助手…', '退出',
   ])
   const profiles = menu.find(item => item.label === 'Profile：desktop')!.submenu
@@ -108,15 +108,15 @@ it('leaves search paths alone outside an AppImage mount', () => {
 })
 
 it('restarts a macOS app that LaunchServices started through LaunchServices once this process exits (#1515)', () => {
-  const executable = '/Applications/DSH Desktop Beta.app/Contents/MacOS/DSH Desktop Beta'
+  const executable = '/Applications/OpenMemfit Beta.app/Contents/MacOS/OpenMemfit Beta'
   const relaunches: Array<{ args: string[] }> = []
   const spawns: unknown[][] = []
   const child = { on: vi.fn(), unref: vi.fn() }
   const spawn = ((...call: unknown[]) => { spawns.push(call); return child }) as unknown as RelaunchSpawn
   const app = { relaunch: (options: { args: string[] }) => { relaunches.push(options) } }
-  const env = { __CFBundleIdentifier: 'ai.deepseek.dsh.desktop.beta', PATH: '/usr/bin:/bin' }
+  const env = { __CFBundleIdentifier: 'com.megavector.openmemfit.desktop.beta', PATH: '/usr/bin:/bin' }
   relaunchApp(app, ['--example=value'], { env, platform: 'darwin', pid: 42, executable, spawn })
-  expect(spawns).toEqual([['/bin/sh', ['-c', MAC_RELAUNCH_SCRIPT, '42', '/Applications/DSH Desktop Beta.app', executable, '--example=value'],
+  expect(spawns).toEqual([['/bin/sh', ['-c', MAC_RELAUNCH_SCRIPT, '42', '/Applications/OpenMemfit Beta.app', executable, '--example=value'],
     { detached: true, stdio: 'ignore', env }]])
   expect(child.on).toHaveBeenCalledWith('error', expect.any(Function))
   expect(child.unref).toHaveBeenCalledOnce()

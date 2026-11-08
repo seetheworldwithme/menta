@@ -4,7 +4,20 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { checkIconResources, iconSourceDigest, LINUX_ICON_SIZES } from './export-app-icons.mjs'
+import { checkIconResources, exportIconImage, iconSourceDigest, LINUX_ICON_SIZES } from './export-app-icons.mjs'
+
+test('only retries legacy Composer when the generation argument is unsupported', () => {
+  const calls = []
+  assert.equal(exportIconImage('ictool', 'source', 'output', (_file, args) => {
+    calls.push(args)
+    if (calls.length === 1) throw Object.assign(new Error('unsupported'), { stderr: 'Unknown argument “--design-generation”' })
+  }), 'tool-default')
+  assert.equal(calls.length, 2)
+  assert.ok(calls[0].includes('--design-generation'))
+  assert.ok(!calls[1].includes('--design-generation'))
+  const failure = new Error('invalid artwork')
+  assert.throws(() => exportIconImage('ictool', 'source', 'output', () => { throw failure }), error => error === failure)
+})
 
 test('resource checks reject edited vector layers, edited exports and missing exports without Xcode', () => {
   const directory = mkdtempSync(join(tmpdir(), 'dsh-icons-'))

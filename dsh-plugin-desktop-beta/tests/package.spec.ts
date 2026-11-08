@@ -22,7 +22,7 @@ it('archives the application like upstream Desktop while keeping fuses and nativ
   expect(next.version).toBe('2.0.22-beta.1')
   expect(next.desktopName).toBe(`${next.build.linux.executableName}.desktop`)
   expect(next.repository).toEqual({ type: 'git', url: stable.repository.url, directory: 'dsh-plugin-desktop-beta' })
-  expect(next.build.appId).toBe('ai.deepseek.dsh.desktop.beta')
+  expect(next.build.appId).toBe('com.megavector.openmemfit.desktop.beta')
   expect(next.build.asar).toBe(true)
   for (const platform of ['mac', 'win', 'linux']) expect(next.build[platform].asar, platform).toBeUndefined()
   // Both CPU builds archive identical bytes, so the universal build keeps one archive. Merging would

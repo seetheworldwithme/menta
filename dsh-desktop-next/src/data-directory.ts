@@ -23,10 +23,10 @@ export interface DataDirectoryLocation {
   error?: string
 }
 
-export function defaultDataDirectory(userHome = homedir()): string { return join(userHome, '.dsh') }
+export function defaultDataDirectory(userHome = homedir()): string { return join(userHome, '.openmemfit-desktop-next') }
 
 export function dataDirectoryLocationRoot(packaged: boolean, appData: () => string, packageRoot: string): string {
-  return packaged ? join(appData(), 'DSH NEXT', 'home') : join(packageRoot, '.desktop-next', 'home')
+  return packaged ? join(appData(), 'OpenMemfit Next', 'home') : join(packageRoot, '.desktop-next', 'home')
 }
 
 export function dataDirectoryLocationFile(locationRoot: string): string { return join(locationRoot, LOCATION_FILE) }

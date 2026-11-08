@@ -9,6 +9,8 @@ import { withUpdateArch, type UpdateArch } from './update-arch.ts'
 import type { NextUpdateState } from './update-state.ts'
 
 export interface NextUpdateOptions {
+  /** Product previews never query or install another vendor's release. */
+  enabled?: boolean
   version: string
   platform: string
   packaged: boolean
@@ -37,7 +39,7 @@ export class NextUpdates {
   private cacheReady?: Promise<void>
   private disposed = false
   constructor(private readonly options: NextUpdateOptions) {
-    this.state = { phase: 'idle', installable: options.packaged && ['darwin', 'win32'].includes(options.platform) }
+    this.state = { phase: 'idle', installable: options.enabled !== false && options.packaged && ['darwin', 'win32'].includes(options.platform), ...(options.enabled === false ? { configured: false } : {}) }
   }
   snapshot(): NextUpdateState { return { ...this.state } }
   private initializeCache(): Promise<void> {
@@ -70,7 +72,7 @@ export class NextUpdates {
   }
   start(): void {
     // Linux checks too, although its packages are downloaded from the release page rather than installed here.
-    if (!this.options.packaged || !['darwin', 'win32', 'linux'].includes(this.options.platform) || this.timer || this.disposed) return
+    if (this.options.enabled === false || !this.options.packaged || !['darwin', 'win32', 'linux'].includes(this.options.platform) || this.timer || this.disposed) return
     void this.initializeCache().catch(this.options.log)
     const poll = (): void => {
       if (this.disposed) return
@@ -104,6 +106,7 @@ export class NextUpdates {
       request: (url, init) => this.options.request(url, this.withArch(init)), signal: AbortSignal.any([signal, AbortSignal.timeout(20_000)]) })
   }
   check(background = false): Promise<void> {
+    if (this.options.enabled === false) return Promise.resolve()
     if (this.state.phase === 'ready' || this.state.phase === 'installing') return Promise.resolve()
     return this.run(async signal => {
       this.set({ phase: 'checking' })
@@ -123,6 +126,7 @@ export class NextUpdates {
     })
   }
   download(): Promise<void> {
+    if (this.options.enabled === false) return Promise.resolve()
     if (!this.state.installable) {
       this.set({ phase: 'error', error: this.options.packaged ? 'unsupported' : 'development' }); return Promise.resolve()
     }

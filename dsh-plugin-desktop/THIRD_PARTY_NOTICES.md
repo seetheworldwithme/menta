@@ -5,7 +5,7 @@ the package names, versions, and licenses for transparency.
 | Package | Version | License |
 | --- | --- | --- |
 | @agentclientprotocol/sdk | 1.4.0 | Apache-2.0 |
-| @agents-anywhere/dsh-bridge-next | 2.1.0-desktop.cb9f491df9a97.r7504932a | MIT |
+| @agents-anywhere/dsh-bridge-next | 2.2.0-desktop.c8fef5e3b967d.r5dbd817f | MIT |
 | @anthropic-ai/sdk | 0.129.0 | MIT |
 | @aws-sdk/client-bedrock-runtime | 3.1127.0 | Apache-2.0 |
 | @aws-sdk/core | 3.978.1 | Apache-2.0 |
@@ -360,6 +360,9 @@ the package names, versions, and licenses for transparency.
 | @keyv/serialize | 1.1.1 | MIT |
 | @koromix/koffi-darwin-arm64 | 3.1.1 | MIT |
 | @koromix/koffi-darwin-x64 | 3.1.1 | MIT |
+| @michengai/dsh-archive-manager | 1.2.8 | Apache-2.0 |
+| @michengai/dsh-codex-ui | 2.0.19-openmemfit.54c9b676a457.1 | Apache-2.0 |
+| @michengai/dsh-skills-manager | 1.2.35 | Apache-2.0 |
 | @mixmark-io/domino | 2.2.0 | BSD-2-Clause |
 | @modelcontextprotocol/client | 2.2.0 | MIT |
 | @modelcontextprotocol/core | 2.2.0 | MIT |
@@ -459,7 +462,7 @@ the package names, versions, and licenses for transparency.
 | diff | 9.0.0 | BSD-3-Clause |
 | dijkstrajs | 1.0.3 | MIT |
 | dsh-community-market | 0.1.0-dev.0 | MIT |
-| dshmarket | 1.69.0 | MIT |
+| dshmarket | 1.73.15 | MIT |
 | ecdsa-sig-formatter | 1.0.11 | Apache-2.0 |
 | ee-first | 1.1.1 | MIT |
 | emoji-regex | 8.0.0 | MIT |
@@ -474,7 +477,7 @@ the package names, versions, and licenses for transparency.
 | fast-sha256 | 1.3.0 | Unlicense |
 | fast-uri | 3.1.5 | BSD-3-Clause |
 | fetch-blob | 3.2.0 | MIT |
-| fflate | 0.8.2 | MIT |
+| fflate | 0.8.3 | MIT |
 | figures | 6.1.0 | MIT |
 | find-up | 4.1.0 | MIT |
 | fontkit | 2.0.4 | MIT |

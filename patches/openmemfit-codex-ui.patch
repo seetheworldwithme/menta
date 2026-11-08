@@ -1,0 +1,111 @@
+--- a/src/client/settings-skin/model.ts
++++ b/src/client/settings-skin/model.ts
+@@ -9,9 +9,9 @@
+ }
+ 
+ export const SETTINGS_NAV_GROUPS: readonly SettingsNavGroupSpec[] = [
+-  { id: 'personal', order: 100, labelKey: 'settings.personal', defaultZh: '个人', defaultEn: 'Personal' },
+-  { id: 'integrations', order: 200, labelKey: 'settings.integrations', defaultZh: '集成', defaultEn: 'Integrations' },
+-  { id: 'records', order: 300, labelKey: 'settings.records', defaultZh: '记录与应用', defaultEn: 'Records and app' },
++  { id: 'personal', order: 100, labelKey: 'settings.personal', defaultZh: '基础设置', defaultEn: 'Basic settings' },
++  { id: 'integrations', order: 200, labelKey: 'settings.integrations', defaultZh: 'Agent 能力', defaultEn: 'Agent capabilities' },
++  { id: 'records', order: 300, labelKey: 'settings.records', defaultZh: '数据与统计', defaultEn: 'Data and statistics' },
+ ]
+ 
+ /**
+@@ -26,12 +26,12 @@
+   if (/^(账号|账户|余额|account|balance)/i.test(normalized)) {
+     return 'personal'
+   }
+-  if (/^(通用|常规|偏好|general|preferences)/i.test(normalized)) {
++  if (/^(通用|常规|偏好|外观|模型|桌面|浏览器|电脑|远程|键盘|general|preferences|appearance|models?|desktop|browser|computer|remote|keyboard)/i.test(normalized)) {
+     return 'personal'
+   }
+ 
+   // 2. 记录与应用组（置底固定记录与关于）
+-  if (/^(归档|已归档|历史|archive|archived)/i.test(normalized)) {
++  if (/^(归档|已归档|历史|项目|统计|使用统计|数据同步|archive|archived|projects?|usage|statistics|data sync)/i.test(normalized)) {
+     return 'records'
+   }
+   if (/^(关于|codex ui|about)/i.test(normalized)) {
+--- a/src/client/locales.ts
++++ b/src/client/locales.ts
+@@ -26,9 +26,9 @@
+   'settings.title': '设置',
+   'settings.back': '返回应用',
+   'settings.search': '搜索设置…',
+-  'settings.personal': '个人',
+-  'settings.integrations': '集成',
+-  'settings.records': '记录与应用',
++  'settings.personal': '基础设置',
++  'settings.integrations': 'Agent 能力',
++  'settings.records': '数据与统计',
+   'settings.noResults': '没有匹配的设置分类',
+   'input.historyHint': '↑↓ 翻历史',
+   'input.prediction.tab': 'Tab 采纳',
+@@ -150,7 +150,9 @@
+   'sessionTitle.type.docs': '文档',
+   'sessionTitle.type.research': '研究',
+   'sidebar.more': '更多',
+-  'sidebar.newSession': '新会话',
++  'sidebar.newSession': '新建任务',
++  'sidebar.automation': '自动化',
++  'sidebar.market': '插件市场',
+   'sidebar.dragToMore': '拖至此处收入更多',
+   'sidebar.fixed': '始终常驻',
+   'sidebar.browsePlugins': '浏览更多插件',
+@@ -204,9 +206,9 @@
+   'settings.title': 'Settings',
+   'settings.back': 'Back to app',
+   'settings.search': 'Search settings…',
+-  'settings.personal': 'Personal',
+-  'settings.integrations': 'Integrations',
+-  'settings.records': 'Records and app',
++  'settings.personal': 'Basic settings',
++  'settings.integrations': 'Agent capabilities',
++  'settings.records': 'Data and statistics',
+   'settings.noResults': 'No matching settings categories',
+   'input.historyHint': '↑↓ History',
+   'input.prediction.tab': 'Tab accept',
+@@ -328,7 +330,9 @@
+   'sessionTitle.type.docs': 'Docs',
+   'sessionTitle.type.research': 'Research',
+   'sidebar.more': 'More',
+-  'sidebar.newSession': 'New chat',
++  'sidebar.newSession': 'New task',
++  'sidebar.automation': 'Automations',
++  'sidebar.market': 'Plugin marketplace',
+   'sidebar.dragToMore': 'Drag here to collapse',
+   'sidebar.fixed': 'Always pinned',
+   'sidebar.browsePlugins': 'Browse other plugins',
+--- a/src/client/sidebar/layout.ts
++++ b/src/client/sidebar/layout.ts
+@@ -5,7 +5,7 @@
+  */
+ 
+ /** 宿主固定的入口：始终常驻，不参与收纳与拖动。 */
+-export const FIXED_PANEL_IDS = ['plugins'] as const
++export const FIXED_PANEL_IDS = ['schedules', 'plugins'] as const
+ 
+ /** 首次使用时默认常驻的入口（除固定入口外全部收入更多）。 */
+ export const DEFAULT_PINNED: readonly string[] = []
+--- a/src/client/sidebar/SidebarNav.tsx
++++ b/src/client/sidebar/SidebarNav.tsx
+@@ -174,7 +174,7 @@
+         .map(entry => ({
+           id: entry.options.id!,
+           order: entry.options.order ?? 0,
+-          label: resolveSlotLabel(entry.options.label) ?? entry.options.id!,
++          label: entry.options.id === 'schedules' ? t('sidebar.automation', '自动化') : entry.options.id === 'plugins' ? t('sidebar.market', '插件市场') : resolveSlotLabel(entry.options.label) ?? entry.options.id!,
+           component: entry.component as PanelItem['component'],
+         }))
+     } catch {
+@@ -190,7 +190,7 @@
+         .map(entry => ({
+           id: entry.options.id!,
+           order: entry.options.order ?? 0,
+-          label: resolveSlotLabel(entry.options.label) ?? entry.options.id!,
++          label: entry.options.id === 'schedules' ? t('sidebar.automation', '自动化') : entry.options.id === 'plugins' ? t('sidebar.market', '插件市场') : resolveSlotLabel(entry.options.label) ?? entry.options.id!,
+           component: entry.component as PanelItem['component'],
+         }))
+       setPanels(next)
