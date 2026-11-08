@@ -1,7 +1,12 @@
 diff --git a/lib/client.js b/lib/client.js
 --- a/lib/client.js
 +++ b/lib/client.js
-@@ -749,7 +749,7 @@
+@@ -746,10 +746,12 @@
+         }
+ 
+         function apply(ctx) {
++            // Desktop owns the native backend's settings; the standalone Playwright card is inapplicable.
++            if (window.desktopNext?.browserData) return;
              ctx.effect(() =>
                  ctx.slots.inject('settings.section', () =>
                      ctx.slots.register(

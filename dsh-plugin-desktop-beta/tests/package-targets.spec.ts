@@ -9,7 +9,7 @@ import { linuxPackageTargets, macApplicationDirectory, macSmokeTarget, macSmokeO
 import { nextMacVerification } from '../scripts/verify-mac-release.ts'
 
 // A one-file inventory stands in for the application's native files.
-vi.mock('../scripts/mac-runtime.ts', () => ({ NEXT_MAC_NATIVE_ENTRIES: [{ arch: 'arm64', path: 'node_modules/fixture-native/bin/uv' }] }))
+vi.mock('../scripts/mac-runtime.ts', () => ({ NEXT_MAC_NATIVE_ENTRIES: [{ arch: 'arm64', path: 'node_modules/fixture-native/bin/uv' }, { arch: 'x86_64', path: 'node_modules/fixture-intel/bin/uv' }] }))
 
 type Command = readonly string[]
 
@@ -109,4 +109,13 @@ describe('macOS smoke verification', () => {
       rmSync(dist, { recursive: true, force: true })
     }
   })
+})
+
+
+it('checks only target native entries for a single-CPU smoke and both for releases',()=>{
+ const arm=nextMacVerification(false,'/dist',{DSH_MAC_SMOKE_ARCH:'arm64'})
+ expect(arm.nativeEntries!.every(entry=>entry.arch==='arm64')).toBe(true)
+ expect(arm.nativeEntries!.length).toBeGreaterThan(0)
+ const universal=nextMacVerification(true,'/dist',{})
+ expect(new Set(universal.nativeEntries!.map(entry=>entry.arch))).toEqual(new Set(['arm64','x86_64']))
 })
