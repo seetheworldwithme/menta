@@ -12,7 +12,8 @@ import { packageMacSmoke } from '../../dsh-plugin-desktop/scripts/package-mac.ts
 import { createWindowsPackageOptions, packageWindowsArtifact, packageWindowsInstaller } from '../../dsh-plugin-desktop/scripts/package-win.ts'
 import { DESKTOP_RUNTIME_FILE } from '../src/runtime-tree.ts'
 import { prepareNextMacRuntime } from './mac-runtime.ts'
-import { linuxPackageTargets, macSmokeTarget } from './package-targets.ts'
+import { linuxPackageTargets, macSmokeTarget, macSmokeOutput } from './package-targets.ts'
+import { prepareBrowserRuntime } from '../../dsh-plugin-desktop/scripts/prepare-browser-runtime.mjs'
 import { runNextPackagingCommand } from './packaging-command.ts'
 import { expectedNextVersion, nextRuntimeBuildPaths, nextRuntimeTargets, prepareNextRuntime, primaryRuntimeDirectory, reusableNextRuntimeTree, smokeNextRuntime, verifyNextRuntimeTree } from './prepare-runtime.ts'
 import { signMacRuntime, withMacSigningIdentity } from './sign-runtime.ts'
@@ -72,6 +73,7 @@ let interpretersVerified = false
  * then check and execute the final bytes. electron-builder copies the tree as extra resources.
  */
 async function prepareInterpreters(sign?: (runtimeRoot: string) => Promise<void>): Promise<void> {
+  prepareBrowserRuntime(desktopRoot)
   const paths = nextRuntimeBuildPaths(desktopRoot)
   const reusable = packagingStepSync('runtime:check-reuse', () => reusableNextRuntimeTree(paths.runtime, process.platform, buildVersion))
   if (reusable.length > 0 && sign === undefined) {
@@ -115,7 +117,7 @@ const prepareRuntime = (platform: NodeJS.Platform = process.platform): void => {
   preparePayload(platform)
 }
 const mode = process.argv[2]
-const outputDir = join(desktopRoot, 'dist', mode === 'mac' ? 'mac-release' : 'mac-smoke')
+const outputDir = join(desktopRoot, 'dist', mode === 'mac' ? 'mac-release' : macSmokeOutput(process.env))
 const shared = { env: process.env, platform: process.platform, desktopRoot, outputDir,
   resetOutput: () => rmSync(outputDir, { force: true, recursive: true }), run, log: console.log, prepareRuntime }
 if (mode === 'dir') {

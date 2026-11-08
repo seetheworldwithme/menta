@@ -13,6 +13,7 @@ const LISTED_BUNDLES = [
   '@deepseek-ai/dsh-experimental-liveshare',
   '@deepseek-ai/dsh-experimental-ralph-bundle',
   '@deepseek-ai/dsh-experimental-session-search',
+  '@deepseek-ai/dsh-cua-bundle',
 ]
 const LIVESHARE = '@deepseek-ai/dsh-experimental-liveshare'
 // 0.2.2-alpha.3 installs Computer Use on demand from its official catalog, whose entry hides it as well. Desktop lists
@@ -87,13 +88,15 @@ for (const workspace of ['dsh-plugin-desktop-beta', 'dsh-desktop-next']) {
   const require = createRequire(resolve(workspace, 'package.json'))
   const catalog = installed(require, '@deepseek-ai/dsh-official-bundles')
   // A release without the official on-demand catalog (0.2.1) offers nothing on demand.
-  if (Object.hasOwn(manifest.dependencies, '@deepseek-ai/dsh-official-bundles')) test(`${workspace}: the plugin manager offers the on-demand bundles it would hide`, { skip: catalog === undefined && notInstalled }, async () => {
+  if (Object.hasOwn(manifest.dependencies, '@deepseek-ai/dsh-official-bundles')) test(`${workspace}: the plugin manager lists the bundled Computer Use from its official catalog`, { skip: catalog === undefined && notInstalled }, async () => {
     const { OFFICIAL_ON_DEMAND_CATALOG: entries } = await import(pathToFileURL(catalog).href)
     for (const name of ON_DEMAND_LISTED) {
       // A catalog that does not offer the bundle has nothing to list.
       const entry = entries.find(item => item.packageName === name)
       if (entry === undefined) continue
-      assert.equal(Object.hasOwn(manifest.dependencies, name), false, `${name} installs on demand; ${workspace} must not ship it`)
+      // OpenMemfit ships Computer Use, including its native helper, to make enablement work offline.
+      assert.equal(Object.hasOwn(manifest.dependencies, name), true, `${name} must ship in ${workspace}`)
+      assert.ok(manifest.dsh.optionalBundles.includes(name), `${name} must remain independently switchable`)
       assert.notEqual(entry.listedByDefault, false, name)
       assert.deepEqual(entry.platforms, ['darwin'])
     }

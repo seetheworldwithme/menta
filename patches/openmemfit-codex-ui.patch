@@ -1,3 +1,22 @@
+--- a/src/client/index.ts
++++ b/src/client/index.ts
+@@ -12,7 +12,6 @@
+ import { CodexUiNavIcon, observeSettingsNavIcon } from './settings-nav-icon.ts'
+ import { observeComposerEnhancements } from './composer/index.tsx'
+ import { observeSidebarNav, checkSidebarEnabled } from './sidebar/index.ts'
+-import { observeSidebarFooter } from './sidebar/footer.ts'
+ import { observeWorkspaceSections } from './sidebar/sections/index.ts'
+ import { observeSessionUnread } from './sidebar/session-unread/index.tsx'
+ import { observeTheme } from './theme/index.ts'
+@@ -30,7 +29,7 @@
+ 
+   ctx.effect(() => observeTheme(ctx), 'michengai-codex-ui: theme & appearance')
+   ctx.effect(installConversationHeaderStyles, 'michengai-codex-ui: conversation header presentation')
+-  ctx.effect(() => observeSidebarFooter(t), 'michengai-codex-ui: sidebar footer actions')
++  // OpenMemfit owns the account/settings launcher through the public settings.launcher slot.
+   ctx.effect(() => observeSidebarNav(ctx), 'michengai-codex-ui: sidebar navigation')
+   ctx.effect(() => {
+     let stop: (() => void) | undefined
 --- a/src/client/settings-skin/model.ts
 +++ b/src/client/settings-skin/model.ts
 @@ -9,9 +9,9 @@

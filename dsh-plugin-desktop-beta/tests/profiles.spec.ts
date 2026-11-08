@@ -396,7 +396,7 @@ it('shares AA defaults across Profiles and replaces legacy generated state overr
     const aa = rows.find(row => row.id === 'agents-anywhere-bridge-next')
     expect(aa?.disabled).not.toBe(true)
     expect(aa?.config).toEqual({ dshHome: manager.home })
-    expect(JSON.parse(readFileSync(overlayPath, 'utf8'))[0].config).toEqual({ dshHome: manager.home })
+    expect(JSON.parse(readFileSync(overlayPath, 'utf8')).find((row: { id: string }) => row.id === 'agents-anywhere-bridge-next').config).toEqual({ dshHome: manager.home })
     expect(readFileSync(legacyState, 'utf8')).toBe('{"fixture":"preserve"}')
   }
 })
@@ -719,7 +719,7 @@ it('leaves no Profile link into an archived installation and points the AA bridg
   for (const path of [bridge, uv]) mkdirSync(path, { recursive: true })
   writeFileSync(join(archive, 'package.json'), readFileSync(NEXT_PACKAGE))
   const installation = createRequire(NEXT_PACKAGE)
-  for (const name of ['@michengai/dsh-codex-ui', '@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager']) {
+  for (const name of ['@michengai/dsh-codex-ui', '@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager', 'dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard']) {
     const target = join(archive, 'node_modules', name)
     mkdirSync(dirname(target), { recursive: true })
     symlinkSync(dirname(installation.resolve(`${name}/package.json`)), target, 'junction')
@@ -732,12 +732,16 @@ it('leaves no Profile link into an archived installation and points the AA bridg
   mkdirSync(modules, { recursive: true })
   const link = join(modules, 'dsh-plugin-desktop-beta')
   symlinkSync(dirname(NEXT_PACKAGE), link, 'junction')
+  const browserDir = join(resources, 'browser', `${process.platform}-${process.arch}`)
+  mkdirSync(browserDir, { recursive: true })
+  writeFileSync(join(browserDir, 'browser'), '')
+  writeFileSync(join(browserDir, 'openmemfit-browser.json'), JSON.stringify({ version: 1, platform: process.platform, arch: process.arch, executable: 'browser' }))
   const profile = loadNextProfile(dir, manager.home, join(archive, 'package.json'))
   expect(lstatSync(link, { throwIfNoEntry: false })).toBeUndefined()
   expect(profile.layers.map(layer => layer.packageName)).toContain('dsh-plugin-desktop-beta')
   const overlay = JSON.parse(readFileSync(join(dir, 'desktop-next.cordis.patch.json'), 'utf8')) as { id: string; config: Record<string, string> }[]
   const unpacked = join(resources, 'app.asar.unpacked', 'node_modules')
-  expect(overlay).toEqual([{ id: 'agents-anywhere-bridge-next', config: {
+  expect(overlay.filter(row => row.id === 'agents-anywhere-bridge-next')).toEqual([{ id: 'agents-anywhere-bridge-next', config: {
     dshHome: manager.home,
     connectorSourceDir: join(unpacked, '@agents-anywhere', 'dsh-bridge-next', 'lib', 'bundled-connector'),
     uvPath: join(unpacked, '@dataiku', `uv-${process.platform}-${process.arch}`, 'bin', process.platform === 'win32' ? 'uv.exe' : 'uv'),
@@ -745,5 +749,5 @@ it('leaves no Profile link into an archived installation and points the AA bridg
   // A physical installation keeps the managed link and the bridge's own defaults.
   loadNextProfile(dir, manager.home)
   expect(lstatSync(link).isSymbolicLink()).toBe(true)
-  expect(JSON.parse(readFileSync(join(dir, 'desktop-next.cordis.patch.json'), 'utf8'))).toEqual([{ id: 'agents-anywhere-bridge-next', config: { dshHome: manager.home } }])
+  expect(JSON.parse(readFileSync(join(dir, 'desktop-next.cordis.patch.json'), 'utf8')).filter((row: { id: string }) => row.id === 'agents-anywhere-bridge-next')).toEqual([{ id: 'agents-anywhere-bridge-next', config: { dshHome: manager.home } }])
 })

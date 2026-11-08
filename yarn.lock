@@ -4343,6 +4343,38 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@deepseek-ai/dsh-cua-bundle@file:vendor/dsh-runtime/0.2.2-rc.1/deepseek-ai-dsh-cua-bundle-0.2.2-rc.1.tgz::locator=deepseek-harness-desktop%40workspace%3A.":
+  version: 0.2.2-rc.1
+  resolution: "@deepseek-ai/dsh-cua-bundle@file:vendor/dsh-runtime/0.2.2-rc.1/deepseek-ai-dsh-cua-bundle-0.2.2-rc.1.tgz#vendor/dsh-runtime/0.2.2-rc.1/deepseek-ai-dsh-cua-bundle-0.2.2-rc.1.tgz::hash=6d31ae&locator=deepseek-harness-desktop%40workspace%3A."
+  dependencies:
+    "@deepseek-ai/dsh-computer-use": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-cua": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-experimental-cua-macos": "npm:0.2.2-rc.1"
+  peerDependencies:
+    "@deepseek-ai/cordis": ~4.1.0
+  dependenciesMeta:
+    "@deepseek-ai/dsh-experimental-cua-macos":
+      optional: true
+  checksum: 10c0/e60ccfd36d3184065f02090ffac3f2711e4904ac5d50cba63660a4cbfba574658121f85c494c01446342b8b45027866ec29678de37604cd8a052db77d6876d98
+  languageName: node
+  linkType: hard
+
+"@deepseek-ai/dsh-cua-bundle@patch:@deepseek-ai/dsh-cua-bundle@file%3Avendor/dsh-runtime/0.2.2-rc.1/deepseek-ai-dsh-cua-bundle-0.2.2-rc.1.tgz#./patches/dsh-cua-bundle@0.2.2-rc.1.patch::locator=deepseek-harness-desktop%40workspace%3A.":
+  version: 0.2.2-rc.1
+  resolution: "@deepseek-ai/dsh-cua-bundle@patch:@deepseek-ai/dsh-cua-bundle@file%3Avendor/dsh-runtime/0.2.2-rc.1/deepseek-ai-dsh-cua-bundle-0.2.2-rc.1.tgz%23vendor/dsh-runtime/0.2.2-rc.1/deepseek-ai-dsh-cua-bundle-0.2.2-rc.1.tgz%3A%3Ahash=6d31ae&locator=deepseek-harness-desktop%2540workspace%253A.#./patches/dsh-cua-bundle@0.2.2-rc.1.patch::version=0.2.2-rc.1&hash=1884c3&locator=deepseek-harness-desktop%40workspace%3A."
+  dependencies:
+    "@deepseek-ai/dsh-computer-use": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-cua": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-experimental-cua-macos": "npm:0.2.2-rc.1"
+  peerDependencies:
+    "@deepseek-ai/cordis": ~4.1.0
+  dependenciesMeta:
+    "@deepseek-ai/dsh-experimental-cua-macos":
+      optional: true
+  checksum: 10c0/a828154fe7a98e797560d58c086baabbc81a955d8835c40ba98187b9028c7be5b7dd9b5ec168a17887574b320b50fe24ddbef5f8e57b4197dc792eed3c8ee499
+  languageName: node
+  linkType: hard
+
 "@deepseek-ai/dsh-cua@file:vendor/dsh-runtime/0.2.2-rc.1/deepseek-ai-dsh-cua-0.2.2-rc.1.tgz::locator=deepseek-harness-desktop%40workspace%3A.":
   version: 0.2.2-rc.1
   resolution: "@deepseek-ai/dsh-cua@file:vendor/dsh-runtime/0.2.2-rc.1/deepseek-ai-dsh-cua-0.2.2-rc.1.tgz#vendor/dsh-runtime/0.2.2-rc.1/deepseek-ai-dsh-cua-0.2.2-rc.1.tgz::hash=5899f5&locator=deepseek-harness-desktop%40workspace%3A."
@@ -4786,6 +4818,26 @@ __metadata:
   peerDependencies:
     "@deepseek-ai/cordis": ~4.1.0
   checksum: 10c0/23810e3fad5ea441ff34ba6d7129f09a05fb089ed214609c5329f0128c3145f698127b610d3eb66e5136b7f66a54b3e11139b52edcdc2378b5eabdfbc7fafb23
+  languageName: node
+  linkType: hard
+
+"@deepseek-ai/dsh-experimental-cua-macos@file:vendor/openmemfit/deepseek-dsh-cua-macos-0.2.2-rc.1-openmemfit.1.tgz::locator=deepseek-harness-desktop%40workspace%3A.":
+  version: 0.2.2-rc.1
+  resolution: "@deepseek-ai/dsh-experimental-cua-macos@file:vendor/openmemfit/deepseek-dsh-cua-macos-0.2.2-rc.1-openmemfit.1.tgz#vendor/openmemfit/deepseek-dsh-cua-macos-0.2.2-rc.1-openmemfit.1.tgz::hash=00b348&locator=deepseek-harness-desktop%40workspace%3A."
+  dependencies:
+    "@deepseek-ai/dsh-atomic-write": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-cua": "npm:0.2.2-rc.1"
+    "@deepseek-ai/schemastery": "npm:~3.19.0"
+    zod: "npm:^4.4.3"
+  peerDependencies:
+    "@deepseek-ai/cordis": ~4.1.0
+    "@deepseek-ai/dsh-agent": 0.2.2-rc.1
+    "@deepseek-ai/dsh-computer-use": 0.2.2-rc.1
+    "@deepseek-ai/dsh-subprocess": 0.2.2-rc.1
+    "@deepseek-ai/dsh-system-prompt": 0.2.2-rc.1
+    "@deepseek-ai/dsh-tools": 0.2.2-rc.1
+    "@deepseek-ai/dsh-user-questions": 0.2.2-rc.1
+  conditions: os=darwin
   languageName: node
   linkType: hard
 
@@ -12342,6 +12394,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@deepseek-ai/schemastery@npm:^3.18.4, @deepseek-ai/schemastery@npm:^3.19.0, @deepseek-ai/schemastery@npm:~3.19.0":
+  version: 3.19.0
+  resolution: "@deepseek-ai/schemastery@npm:3.19.0"
+  dependencies:
+    "@deepseek-ai/cosmokit": "npm:~1.9.0"
+    "@standard-schema/spec": "npm:^1.1.0"
+  checksum: 10c0/4ffd09f4183753dfa9f1b25047adfc8bb58c08257f8cf12ffa74d602aef43db008836c40a58475c42486379d9d2bdf69a45e63b83979ac5c65f3b6f3c3cd27ae
+  languageName: node
+  linkType: hard
+
 "@deepseek-ai/schemastery@npm:^3.18.5, @deepseek-ai/schemastery@npm:~3.18.5":
   version: 3.18.5
   resolution: "@deepseek-ai/schemastery@npm:3.18.5"
@@ -12349,16 +12411,6 @@ __metadata:
     "@deepseek-ai/cosmokit": "npm:~1.8.6"
     "@standard-schema/spec": "npm:^1.1.0"
   checksum: 10c0/19a5195e2fd1f32e8841915e4097a89b8c17baa8c5cb1dee26e8d817b0e7ecbbe0d5b8d8b489a9a71072ac398ad3831269a141bd8aab277f47a78ec21aec320d
-  languageName: node
-  linkType: hard
-
-"@deepseek-ai/schemastery@npm:^3.19.0, @deepseek-ai/schemastery@npm:~3.19.0":
-  version: 3.19.0
-  resolution: "@deepseek-ai/schemastery@npm:3.19.0"
-  dependencies:
-    "@deepseek-ai/cosmokit": "npm:~1.9.0"
-    "@standard-schema/spec": "npm:^1.1.0"
-  checksum: 10c0/4ffd09f4183753dfa9f1b25047adfc8bb58c08257f8cf12ffa74d602aef43db008836c40a58475c42486379d9d2bdf69a45e63b83979ac5c65f3b6f3c3cd27ae
   languageName: node
   linkType: hard
 
@@ -12809,6 +12861,36 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@fooxe/dsh-memory@npm:0.13.10":
+  version: 0.13.10
+  resolution: "@fooxe/dsh-memory@npm:0.13.10"
+  peerDependencies:
+    "@deepseek-ai/cordis": ">=4.0.0"
+    "@deepseek-ai/dsh-tools": ">=0.0.1-rc.1"
+  peerDependenciesMeta:
+    "@deepseek-ai/cordis":
+      optional: true
+    "@deepseek-ai/dsh-tools":
+      optional: true
+  checksum: 10c0/a9b9c232efa164cf7f9894b62d5dd5fa7b9ed4db7b96ab2e335fdba9ddfc3658388507ae7c1a95368bc89d8dd807e4b98edbfb887ce9847fa884b4cde523ce17
+  languageName: node
+  linkType: hard
+
+"@fooxe/dsh-memory@patch:@fooxe/dsh-memory@npm%3A0.13.10#.yarn/patches/openmemfit-memory.patch::locator=deepseek-harness-desktop%40workspace%3A.":
+  version: 0.13.10
+  resolution: "@fooxe/dsh-memory@patch:@fooxe/dsh-memory@npm%3A0.13.10#.yarn/patches/openmemfit-memory.patch::version=0.13.10&hash=13e149&locator=deepseek-harness-desktop%40workspace%3A."
+  peerDependencies:
+    "@deepseek-ai/cordis": ">=4.0.0"
+    "@deepseek-ai/dsh-tools": ">=0.0.1-rc.1"
+  peerDependenciesMeta:
+    "@deepseek-ai/cordis":
+      optional: true
+    "@deepseek-ai/dsh-tools":
+      optional: true
+  checksum: 10c0/a4c0d8dd3cc24d0b6f0c11e08efb73fe27a91db829e85aecfdb5eef8ec5efddee8840ebb76e558c80aab95023c8dcb13fb758acf049daf897fc8c1369f03a049
+  languageName: node
+  linkType: hard
+
 "@google/genai@npm:2.21.0":
   version: 2.21.0
   resolution: "@google/genai@npm:2.21.0"
@@ -12823,6 +12905,82 @@ __metadata:
     "@modelcontextprotocol/sdk":
       optional: true
   checksum: 10c0/08b1a4e8f6ff2e0865a128cb3bdfb9fabd66cfd2e99f6e7a7b827d2a7772ef1783d5856affa4007454941eb421d233bd4a5636b8f31e030feb119d636ce64ba5
+  languageName: node
+  linkType: hard
+
+"@guowenzhang/dsh-mcp-manager@npm:1.7.1":
+  version: 1.7.1
+  resolution: "@guowenzhang/dsh-mcp-manager@npm:1.7.1"
+  dependencies:
+    "@deepseek-ai/schemastery": "npm:^3.18.4"
+    "@modelcontextprotocol/sdk": "npm:^1.30.0"
+    js-yaml: "npm:^4.1.0"
+  peerDependencies:
+    "@deepseek-ai/cordis": "*"
+    "@deepseek-ai/cordis-plugin-include": "*"
+    "@deepseek-ai/cordis-plugin-loader": "*"
+    "@deepseek-ai/dsh-agent": ">=0.1.7-0"
+    "@deepseek-ai/dsh-agent-preset-registry": ">=0.1.7-0"
+    "@deepseek-ai/dsh-api-gateway": ">=0.1.7-0"
+    "@deepseek-ai/dsh-api-remotes": ">=0.1.7-0"
+    "@deepseek-ai/dsh-atomic-write": ">=0.1.7-0"
+    "@deepseek-ai/dsh-client-locale": ">=0.1.7-0"
+    "@deepseek-ai/dsh-client-store": ">=0.1.7-0"
+    "@deepseek-ai/dsh-client-ui-primitives": ">=0.1.7-0"
+    "@deepseek-ai/dsh-client-ui-renderer": ">=0.1.7-0"
+    "@deepseek-ai/dsh-client-ui-settings": ">=0.1.7-0"
+    "@deepseek-ai/dsh-client-ui-slots": ">=0.1.7-0"
+    "@deepseek-ai/dsh-host-plugin-inventory": ">=0.1.7-0"
+    "@deepseek-ai/dsh-mcp-client": ">=0.1.7-0"
+    "@deepseek-ai/dsh-scope": ">=0.1.7-0"
+    "@deepseek-ai/dsh-tools": ">=0.1.7-0"
+    "@deepseek-ai/dsh-typert-protocol": ">=0.1.7-0"
+    react: "*"
+    react-dom: "*"
+  peerDependenciesMeta:
+    "@deepseek-ai/cordis":
+      optional: true
+    "@deepseek-ai/cordis-plugin-include":
+      optional: true
+    "@deepseek-ai/cordis-plugin-loader":
+      optional: true
+    "@deepseek-ai/dsh-agent":
+      optional: true
+    "@deepseek-ai/dsh-agent-preset-registry":
+      optional: true
+    "@deepseek-ai/dsh-api-gateway":
+      optional: true
+    "@deepseek-ai/dsh-api-remotes":
+      optional: true
+    "@deepseek-ai/dsh-atomic-write":
+      optional: true
+    "@deepseek-ai/dsh-client-locale":
+      optional: true
+    "@deepseek-ai/dsh-client-store":
+      optional: true
+    "@deepseek-ai/dsh-client-ui-primitives":
+      optional: true
+    "@deepseek-ai/dsh-client-ui-renderer":
+      optional: true
+    "@deepseek-ai/dsh-client-ui-settings":
+      optional: true
+    "@deepseek-ai/dsh-client-ui-slots":
+      optional: true
+    "@deepseek-ai/dsh-host-plugin-inventory":
+      optional: true
+    "@deepseek-ai/dsh-mcp-client":
+      optional: true
+    "@deepseek-ai/dsh-scope":
+      optional: true
+    "@deepseek-ai/dsh-tools":
+      optional: true
+    "@deepseek-ai/dsh-typert-protocol":
+      optional: true
+    react:
+      optional: true
+    react-dom:
+      optional: true
+  checksum: 10c0/4b1e3f0cf4f4c9a196d8cf740dbb433588458f1436bdcf1558bf1e4c88ecf47137a7e2589b9ae668afc9b354f1efc250f514b569b316f6c1b85c027eeee56fb8
   languageName: node
   linkType: hard
 
@@ -13328,9 +13486,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz::locator=dsh-desktop-next%40workspace%3Adsh-desktop-next":
-  version: 2.0.19-openmemfit.54c9b676a457.2
-  resolution: "@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz#../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz::hash=b15e55&locator=dsh-desktop-next%40workspace%3Adsh-desktop-next"
+"@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz::locator=dsh-desktop-next%40workspace%3Adsh-desktop-next":
+  version: 2.0.19-openmemfit.54c9b676a457.3
+  resolution: "@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz#../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz::hash=627504&locator=dsh-desktop-next%40workspace%3Adsh-desktop-next"
   dependencies:
     lucide-react: "npm:^1.39.0"
   peerDependencies:
@@ -13349,13 +13507,13 @@ __metadata:
     "@deepseek-ai/dsh-client-ui-workspace": ">=0.2.0-rc.1 <0.3.0-0"
     react: ^18.2.0
     react-dom: ^18.2.0
-  checksum: 10c0/d828bb75a90b68c437e1d968d92ff3cbda63f8c90e0073ea521a003fbc4958307e7a77859c1fb9b272b86097c5d09c28306658f2c1dd86803c290e8fe0640bf0
+  checksum: 10c0/1e2e8a78e5a76754bb18e00077aab516b35f547ea273f45a12b7235393b9c2ddb1cc56f774b002e18fc70612be0dbd0fc970c221a1905dc698012766f9757e17
   languageName: node
   linkType: hard
 
-"@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz::locator=dsh-plugin-desktop%40workspace%3Adsh-plugin-desktop":
-  version: 2.0.19-openmemfit.54c9b676a457.2
-  resolution: "@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz#../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz::hash=b15e55&locator=dsh-plugin-desktop%40workspace%3Adsh-plugin-desktop"
+"@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz::locator=dsh-plugin-desktop%40workspace%3Adsh-plugin-desktop":
+  version: 2.0.19-openmemfit.54c9b676a457.3
+  resolution: "@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz#../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz::hash=627504&locator=dsh-plugin-desktop%40workspace%3Adsh-plugin-desktop"
   dependencies:
     lucide-react: "npm:^1.39.0"
   peerDependencies:
@@ -13374,13 +13532,13 @@ __metadata:
     "@deepseek-ai/dsh-client-ui-workspace": ">=0.2.0-rc.1 <0.3.0-0"
     react: ^18.2.0
     react-dom: ^18.2.0
-  checksum: 10c0/d828bb75a90b68c437e1d968d92ff3cbda63f8c90e0073ea521a003fbc4958307e7a77859c1fb9b272b86097c5d09c28306658f2c1dd86803c290e8fe0640bf0
+  checksum: 10c0/1e2e8a78e5a76754bb18e00077aab516b35f547ea273f45a12b7235393b9c2ddb1cc56f774b002e18fc70612be0dbd0fc970c221a1905dc698012766f9757e17
   languageName: node
   linkType: hard
 
-"@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz::locator=dsh-plugin-desktop-beta%40workspace%3Adsh-plugin-desktop-beta":
-  version: 2.0.19-openmemfit.54c9b676a457.2
-  resolution: "@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz#../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz::hash=b15e55&locator=dsh-plugin-desktop-beta%40workspace%3Adsh-plugin-desktop-beta"
+"@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz::locator=dsh-plugin-desktop-beta%40workspace%3Adsh-plugin-desktop-beta":
+  version: 2.0.19-openmemfit.54c9b676a457.3
+  resolution: "@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz#../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz::hash=627504&locator=dsh-plugin-desktop-beta%40workspace%3Adsh-plugin-desktop-beta"
   dependencies:
     lucide-react: "npm:^1.39.0"
   peerDependencies:
@@ -13399,7 +13557,7 @@ __metadata:
     "@deepseek-ai/dsh-client-ui-workspace": ">=0.2.0-rc.1 <0.3.0-0"
     react: ^18.2.0
     react-dom: ^18.2.0
-  checksum: 10c0/d828bb75a90b68c437e1d968d92ff3cbda63f8c90e0073ea521a003fbc4958307e7a77859c1fb9b272b86097c5d09c28306658f2c1dd86803c290e8fe0640bf0
+  checksum: 10c0/1e2e8a78e5a76754bb18e00077aab516b35f547ea273f45a12b7235393b9c2ddb1cc56f774b002e18fc70612be0dbd0fc970c221a1905dc698012766f9757e17
   languageName: node
   linkType: hard
 
@@ -13485,6 +13643,39 @@ __metadata:
     zod:
       optional: false
   checksum: 10c0/6d12d5c88048b42b0d64906222f804eecbfc0aae02fc42a200d2438f037276cc7863510a8ce649e82c96d5972f62a58bfbdedf79624b0558a607738f5e58b97e
+  languageName: node
+  linkType: hard
+
+"@modelcontextprotocol/sdk@npm:^1.30.0":
+  version: 1.32.2
+  resolution: "@modelcontextprotocol/sdk@npm:1.32.2"
+  dependencies:
+    "@hono/node-server": "npm:^1.19.9 || ^2.0.5"
+    ajv: "npm:^8.17.1"
+    ajv-formats: "npm:^3.0.1"
+    content-type: "npm:^1.0.5"
+    cors: "npm:^2.8.5"
+    cross-spawn: "npm:^7.0.5"
+    eventsource: "npm:^3.0.2"
+    eventsource-parser: "npm:^3.0.0"
+    express: "npm:^5.2.1"
+    express-rate-limit: "npm:^8.2.1"
+    hono: "npm:^4.11.4"
+    jose: "npm:^6.1.3"
+    json-schema-typed: "npm:^8.0.2"
+    pkce-challenge: "npm:^5.0.0"
+    raw-body: "npm:^3.0.0"
+    zod: "npm:^3.25 || ^4.0"
+    zod-to-json-schema: "npm:^3.25.1"
+  peerDependencies:
+    "@cfworker/json-schema": ^4.1.1
+    zod: ^3.25 || ^4.0
+  peerDependenciesMeta:
+    "@cfworker/json-schema":
+      optional: true
+    zod:
+      optional: false
+  checksum: 10c0/31d045fe1121242ee7871f5fc9d5dc1f2ad622d9a9750fab5c14d1a1da227dd7225b16df0e8f22783356981255b22f5da84d1f74985df264ad79f2f00cc6ac7b
   languageName: node
   linkType: hard
 
@@ -16756,6 +16947,34 @@ __metadata:
   languageName: node
   linkType: hard
 
+"dsh-browser-playwright-codex@npm:0.7.7":
+  version: 0.7.7
+  resolution: "dsh-browser-playwright-codex@npm:0.7.7"
+  dependencies:
+    "@deepseek-ai/schemastery": "npm:^3.18.4"
+    playwright-core: "npm:~1.62.1"
+  peerDependencies:
+    "@deepseek-ai/cordis": ">=4.0.4"
+    "@deepseek-ai/dsh-llm": ">=0.2.0-rc.1"
+    "@deepseek-ai/dsh-tools": ">=0.2.0-rc.1"
+  checksum: 10c0/b680f8b601e9b68a9899ce1485c194c0e36ccec646fefbb741dc6f44a7fc2a48702dd271c8bf1ec08a7eeb254cbb5c9d952eb3a00801a20eb30dd6d15f88c18b
+  languageName: node
+  linkType: hard
+
+"dsh-browser-playwright-codex@patch:dsh-browser-playwright-codex@npm%3A0.7.7#.yarn/patches/openmemfit-browser.patch::locator=deepseek-harness-desktop%40workspace%3A.":
+  version: 0.7.7
+  resolution: "dsh-browser-playwright-codex@patch:dsh-browser-playwright-codex@npm%3A0.7.7#.yarn/patches/openmemfit-browser.patch::version=0.7.7&hash=0b3a0c&locator=deepseek-harness-desktop%40workspace%3A."
+  dependencies:
+    "@deepseek-ai/schemastery": "npm:^3.18.4"
+    playwright-core: "npm:~1.62.1"
+  peerDependencies:
+    "@deepseek-ai/cordis": ">=4.0.4"
+    "@deepseek-ai/dsh-llm": ">=0.2.0-rc.1"
+    "@deepseek-ai/dsh-tools": ">=0.2.0-rc.1"
+  checksum: 10c0/5acd5bfeff90b6be1c06c28179b139c8c45f9319f56099ccf32b9343a85fb3518e0472cdb765ecf2732ad4e1424ac213b4cd4d8e79e594e4cfcb068d22de1ddb
+  languageName: node
+  linkType: hard
+
 "dsh-community-fabric@workspace:dsh-community-fabric":
   version: 0.0.0-use.local
   resolution: "dsh-community-fabric@workspace:dsh-community-fabric"
@@ -17027,6 +17246,7 @@ __metadata:
     "@deepseek-ai/dsh-cordis-host-runner": "npm:0.2.2-rc.1"
     "@deepseek-ai/dsh-credentials": "npm:0.2.2-rc.1"
     "@deepseek-ai/dsh-cua": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-cua-bundle": "npm:0.2.2-rc.1"
     "@deepseek-ai/dsh-deepseek-account": "npm:0.2.2-rc.1"
     "@deepseek-ai/dsh-deepseek-llm-api-extensions": "npm:0.2.2-rc.1"
     "@deepseek-ai/dsh-experimental-agent-team": "npm:0.2.2-rc.1"
@@ -17151,9 +17371,11 @@ __metadata:
     "@deepseek-ai/dsh-workspace": "npm:0.2.2-rc.1"
     "@deepseek-ai/schemastery": "npm:^3.19.0"
     "@fontsource-variable/inter": "npm:^5.3.0"
+    "@fooxe/dsh-memory": "npm:0.13.10"
+    "@guowenzhang/dsh-mcp-manager": "npm:1.7.1"
     "@img/sharp-wasm32": "npm:0.35.5"
     "@michengai/dsh-archive-manager": "npm:1.2.8"
-    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz"
+    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz"
     "@michengai/dsh-skills-manager": "npm:1.2.35"
     "@shikijs/langs": "npm:^4.3.1"
     "@tailwindcss/vite": "npm:^4"
@@ -17166,7 +17388,9 @@ __metadata:
     class-variance-authority: "npm:^0.7.1"
     clsx: "npm:^2.1.1"
     diff: "npm:^9.0.0"
+    dsh-browser-playwright-codex: "npm:0.7.7"
     dsh-community-market: "npm:0.1.0-dev.0"
+    dsh-usage-guard: "npm:0.1.1"
     dshmarket: "npm:1.73.15"
     electron: "npm:44.7.0"
     electron-builder: "npm:26.15.7"
@@ -17286,6 +17510,7 @@ __metadata:
     "@deepseek-ai/dsh-cordis-host-runner": "npm:0.2.2-rc.1"
     "@deepseek-ai/dsh-credentials": "npm:0.2.2-rc.1"
     "@deepseek-ai/dsh-cua": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-cua-bundle": "npm:0.2.2-rc.1"
     "@deepseek-ai/dsh-deepseek-account": "npm:0.2.2-rc.1"
     "@deepseek-ai/dsh-deepseek-llm-api-extensions": "npm:0.2.2-rc.1"
     "@deepseek-ai/dsh-experimental-agent-team": "npm:0.2.2-rc.1"
@@ -17410,9 +17635,11 @@ __metadata:
     "@deepseek-ai/dsh-workspace": "npm:0.2.2-rc.1"
     "@deepseek-ai/schemastery": "npm:^3.19.0"
     "@fontsource-variable/inter": "npm:^5.3.0"
+    "@fooxe/dsh-memory": "npm:0.13.10"
+    "@guowenzhang/dsh-mcp-manager": "npm:1.7.1"
     "@img/sharp-wasm32": "npm:0.35.5"
     "@michengai/dsh-archive-manager": "npm:1.2.8"
-    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz"
+    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz"
     "@michengai/dsh-skills-manager": "npm:1.2.35"
     "@shikijs/langs": "npm:^4.3.1"
     "@tailwindcss/vite": "npm:^4"
@@ -17425,7 +17652,9 @@ __metadata:
     class-variance-authority: "npm:^0.7.1"
     clsx: "npm:^2.1.1"
     diff: "npm:^9.0.0"
+    dsh-browser-playwright-codex: "npm:0.7.7"
     dsh-community-market: "npm:0.1.0-dev.0"
+    dsh-usage-guard: "npm:0.1.1"
     dshmarket: "npm:1.73.15"
     electron: "npm:44.7.0"
     electron-builder: "npm:26.15.7"
@@ -17659,8 +17888,10 @@ __metadata:
     "@electron/asar": "npm:3.4.1"
     "@electron/fuses": "npm:1.8.0"
     "@fontsource-variable/inter": "npm:^5.3.0"
+    "@fooxe/dsh-memory": "npm:0.13.10"
+    "@guowenzhang/dsh-mcp-manager": "npm:1.7.1"
     "@michengai/dsh-archive-manager": "npm:1.2.8"
-    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz"
+    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz"
     "@michengai/dsh-skills-manager": "npm:1.2.35"
     "@tailwindcss/vite": "npm:^4"
     "@types/js-yaml": "npm:^4.0.9"
@@ -17675,7 +17906,9 @@ __metadata:
     builder-util: "npm:26.15.3"
     class-variance-authority: "npm:^0.7.1"
     clsx: "npm:^2.1.1"
+    dsh-browser-playwright-codex: "npm:0.7.7"
     dsh-community-market: "npm:0.1.0-dev.0"
+    dsh-usage-guard: "npm:0.1.1"
     dshmarket: "npm:1.73.15"
     electron: "npm:44.7.0"
     electron-builder: "npm:26.15.7"
@@ -17713,6 +17946,13 @@ __metadata:
     dsh-plugin-desktop: lib/bin.js
   languageName: unknown
   linkType: soft
+
+"dsh-usage-guard@npm:0.1.1":
+  version: 0.1.1
+  resolution: "dsh-usage-guard@npm:0.1.1"
+  checksum: 10c0/b8309789dfd57d12e1c12ea5ecab75a5f09701c80783b1179bf8262f3dede4ac9910d8e0bba9405af79ea9f792b9a5e1fdc35362b46a4cc91e2bdb78b0e4219c
+  languageName: node
+  linkType: hard
 
 "dshmarket@npm:1.73.15":
   version: 1.73.15
@@ -21910,6 +22150,15 @@ __metadata:
   bin:
     playwright-core: cli.js
   checksum: 10c0/39c1ebae4029ca2e9371e00a5588d962038e24b6e0bdb7d0d27374dde04838f349b83ae0c8b3b648653d0935cba7fb9011f1201adaab9dd0db7801ad6c75e9aa
+  languageName: node
+  linkType: hard
+
+"playwright-core@npm:~1.62.1":
+  version: 1.62.1
+  resolution: "playwright-core@npm:1.62.1"
+  bin:
+    playwright-core: cli.js
+  checksum: 10c0/a37d0f03bb73364cfd0eba704c4b3359b609c4779ae2649a88d8e2b3a29c7357dfcc58bdcf0cb68ddffdef7687abf78902c8356e89f189682c7e19be38e108f0
   languageName: node
   linkType: hard
 

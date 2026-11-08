@@ -15,11 +15,11 @@ it('composes the complete shipped UI in a fresh Profile without installing or re
     const dir = manager.ensure('desktop')
     const before = readFileSync(join(dir, 'package.json'), 'utf8')
     const manifest = JSON.parse(before)
-    expect(manifest.dsh.openmemfitBundles).toBe(1)
+    expect(manifest.dsh.openmemfitBundles).toBe(2)
     const profile = loadNextProfile(dir, home)
     expect(readFileSync(join(dir, 'package.json'), 'utf8')).toBe(before)
     const require = createRequire(NEXT_PACKAGE)
-    for (const name of ['@michengai/dsh-codex-ui', '@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager']) {
+    for (const name of ['@michengai/dsh-codex-ui', '@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager', 'dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard']) {
       expect(manifest.dsh.profile.bundles).toContain(name)
       const layers = profile.layers.filter(layer => layer.packageName === name)
       expect(layers, name).toHaveLength(1)
@@ -71,5 +71,23 @@ it('an OpenMemfit preview never queries or downloads a DSH Desktop release', asy
     expect(updateAction(updates.snapshot())).toBeUndefined()
     expect(updateLabel(updates.snapshot(), 'zh')).toContain('OpenMemfit')
     updates.dispose()
+  } finally { rmSync(home, { recursive: true, force: true }) }
+})
+
+it('upgrades preview two without re-enabling an Archive bundle the user disabled', () => {
+  const home = mkdtempSync(join(tmpdir(), 'openmemfit-capability-upgrade-'))
+  try {
+    const manager = new NextProfiles(home)
+    const dir = manager.ensure('desktop')
+    const file = join(dir, 'package.json')
+    const manifest = JSON.parse(readFileSync(file, 'utf8'))
+    manifest.dsh.openmemfitBundles = 1
+    manifest.dsh.profile.bundles = manifest.dsh.profile.bundles.filter((name: string) => name !== '@michengai/dsh-archive-manager' && !['dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard'].includes(name))
+    writeFileSync(file, JSON.stringify(manifest))
+    manager.ensure('desktop')
+    const upgraded = JSON.parse(readFileSync(file, 'utf8'))
+    expect(upgraded.dsh.openmemfitBundles).toBe(2)
+    expect(upgraded.dsh.profile.bundles).not.toContain('@michengai/dsh-archive-manager')
+    for (const name of ['dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard']) expect(upgraded.dsh.profile.bundles).toContain(name)
   } finally { rmSync(home, { recursive: true, force: true }) }
 })

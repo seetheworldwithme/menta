@@ -36,6 +36,17 @@ try {
   if (state.phase !== 'ready' || failures !== 0) throw new Error(`Packaged Host did not reach ready: phase=${state.phase} failure=${state.failure}`)
   const auth = runtime.auth
   if (!auth) throw new Error('Packaged Host reported ready without native credentials')
+  const pluginResponse = await fetch(`${new URL(auth.url).origin}/api/pluginManager/listPlugins`, {
+    method: 'POST', headers: { cookie: auth.cookie, 'x-dsh-desktop-renderer': auth.token, 'content-type': 'application/json', origin: new URL(auth.url).origin },
+    body: JSON.stringify({ type: 'client-request', rpcId: crypto.randomUUID(), method: 'pluginManager/listPlugins', payload: { args: {} } }),
+  })
+  const pluginReply = await pluginResponse.json()
+  if (!pluginReply.result?.ok) throw new Error(`Packaged plugin inventory failed: ${JSON.stringify(pluginReply)}`)
+  for (const name of ['@michengai/dsh-codex-ui', '@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager',
+    'dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard',
+    ...process.platform === 'darwin' ? ['@deepseek-ai/dsh-experimental-cua-macos'] : []]) {
+    if (!pluginReply.result.value.some(row => row.moduleName === name && row.fiberPhase === 'active')) throw new Error(`Packaged capability did not activate: ${name}`)
+  }
   // Only the native capability passes the request gate; a bare loopback browser request is refused.
   const response = await fetch(new URL(auth.url).origin)
   if (response.status !== 403) throw new Error(`Packaged Host exposed the application to ordinary browsers: HTTP ${String(response.status)}`)

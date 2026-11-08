@@ -84,3 +84,49 @@ unimplemented capabilities must not receive placeholder settings that imply they
 work. The next batches should implement those workflows, add only reviewed and
 version-pinned plugins, then exercise a clean installed application before a
 signed OpenMemfit release.
+
+## Beta.3: account launcher and five capabilities
+
+The sidebar footer now says Sign in while signed out. An independent settings button uses the
+public settings callback. The official account component still owns sign-in, expiry and sign-out
+dialogs. The old UI extension's footer DOM rewrite and simulated account-menu clicks are removed.
+
+Four additional version-pinned plugins are selected by default: browser
+`dsh-browser-playwright-codex` 0.7.7, memory `@fooxe/dsh-memory` 0.13.10, MCP
+`@guowenzhang/dsh-mcp-manager` 1.7.1 and usage `dsh-usage-guard` 0.1.1. They ship with the
+previous three bundles. Migration marker 2 adds only the four new capabilities to marker-1
+Profiles, preserving previously disabled bundles. Neither plugins nor browsers download at launch.
+
+Browser settings provide enablement, visible/background operation, snapshot mode, login-state and
+cache management. Packaging prepares Chromium using the plugin's locked Playwright Core 1.62.1;
+macOS carries arm64 and x64. The generated lower-priority configuration supplies the executable
+path; user configuration retains precedence. The browser profile stays inside the application's own
+data directory. Arbitrary page JavaScript, CDP and diagnostic tools remain off by default.
+
+Computer control settings provide the native-driver switch, on-demand `/computer-use` mode and
+system permissions. The official macOS PTC component also ships, initially disabled. The original
+0.2.2-rc.1 source archive lacked native build outputs, so its unchanged Swift sources were built
+outside the repository using `xcrun python3 native/build_app.py --arch arm64` and `--arch x86_64`.
+The locally ad-hoc-signed applications are retained. The only JavaScript compatibility change
+resolves their binaries under `app.asar.unpacked`. The original upstream archive remains unchanged;
+the prepared artifact, provenance, file hashes and lockfile are committed together. Root gates
+verify both source and prepared archives. Users still grant Accessibility and Screen Recording
+through the permissions page.
+
+Memory stores personal and workspace Markdown files with search, create, edit, delete and
+workspace-scoped injection. MCP offers stdio/SSE/HTTP configuration, connection probes, tool
+inventories and enablement; users supply server definitions. Usage aggregates tokens, requests,
+active days, heatmaps, trends and model breakdowns from session logs. Cost uses configurable
+estimated prices; budget limits start disabled. Pages use actual plugin endpoints, without static
+demonstration data.
+
+`verify:openmemfit-capabilities` runs the official frontend and actual Host in an isolated temporary
+home. It covers the login dialog, direct settings launcher, five pages, memory writes/reads, a local
+MCP server's tool probe/configuration/disable, usage backfill and computer-control toggles.
+`verify:openmemfit-browser` drives the actual plugin and bundled browser through navigation,
+reference snapshots, filling and clicking; an independent local HTTP server verifies the resulting
+data. Fixtures and screenshots do not establish authenticated real-site or model end-to-end behavior.
+
+`DSH_MAC_SMOKE_OUTPUT` selects a single output directory below dist to preserve a running older
+preview and its installer. Beta.3 package/native evidence is recorded separately; the earlier
+Beta.2 native acceptance applies only to that version.

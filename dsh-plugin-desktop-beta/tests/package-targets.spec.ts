@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { packageLinuxArtifacts, type LinuxPackageOptions } from '../../dsh-plugin-desktop/scripts/package-linux.ts'
 import { packageMacSmoke, type MacSmokePackageOptions } from '../../dsh-plugin-desktop/scripts/package-mac.ts'
 import { verifyMacRelease } from '../../dsh-plugin-desktop/scripts/verify-mac-release.ts'
-import { linuxPackageTargets, macApplicationDirectory, macSmokeTarget } from '../scripts/package-targets.ts'
+import { linuxPackageTargets, macApplicationDirectory, macSmokeTarget, macSmokeOutput } from '../scripts/package-targets.ts'
 import { nextMacVerification } from '../scripts/verify-mac-release.ts'
 
 // A one-file inventory stands in for the application's native files.
@@ -14,6 +14,11 @@ vi.mock('../scripts/mac-runtime.ts', () => ({ NEXT_MAC_NATIVE_ENTRIES: [{ arch: 
 type Command = readonly string[]
 
 describe('smoke installer selection', () => {
+  it('keeps alternate preview outputs inside dist', () => {
+    expect(macSmokeOutput({})).toBe('mac-smoke')
+    expect(macSmokeOutput({ DSH_MAC_SMOKE_OUTPUT: 'openmemfit-beta3' })).toBe('openmemfit-beta3')
+    for (const value of ['..', '.', '../mac-smoke', '/tmp/output', 'a/b', 'a\\b']) expect(() => macSmokeOutput({ DSH_MAC_SMOKE_OUTPUT: value })).toThrow()
+  })
   it('builds the DMG unless the smoke asks for the application directory only', () => {
     expect(macSmokeTarget({})).toBe('dmg')
     expect(macSmokeTarget({ DSH_MAC_SMOKE_TARGET: '' })).toBe('dmg')

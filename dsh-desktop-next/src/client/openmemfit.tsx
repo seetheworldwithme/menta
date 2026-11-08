@@ -1,5 +1,7 @@
 /** OpenMemfit presentation over the official Harness services and declared slots. */
 import { useCallback, useSyncExternalStore } from 'react'
+import { OPENMEMFIT_ACCOUNT_STYLES, registerOpenmemfitAccount } from './openmemfit-account.tsx'
+import { ComputerUseSettings } from './computer-use.tsx'
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-ui-theme/client'
@@ -21,6 +23,7 @@ export function readInterfaceFontSize(storage?: Pick<Storage, 'getItem'>): numbe
 }
 
 export const OPENMEMFIT_STYLES = `
+${OPENMEMFIT_ACCOUNT_STYLES}
 html[data-openmemfit] { --openmemfit-ui-size:14px; --dcu-settings-nav-width:268px; }
 html[data-openmemfit] body { font-size:var(--openmemfit-ui-size); }
 html[data-openmemfit] [data-slot="sidebar"] { font-size:var(--openmemfit-ui-size); }
@@ -33,10 +36,13 @@ html[data-openmemfit] [data-shortcut-modal="settings"] > nav button,
 html[data-openmemfit] [data-shortcut-modal="settings"] > nav [class*="navLabel"],
 html[data-openmemfit] .dcu-settings-search-input input { font-size:var(--openmemfit-ui-size) !important; }
 html[data-openmemfit] .dcu-settings-nav-group-header { font-size:calc(var(--openmemfit-ui-size) - 2px) !important; }
+.openmemfitAppearance .dshNextComputerUse > .dshDesktopSettingsHint, .openmemfitAppearance .dshNextComponentRowMain > code { display:none; }
 .openmemfitWordmark { font-size:19px; font-weight:600; letter-spacing:-.5px; color:var(--dsw-alias-label-primary); }
 .openmemfitAppearance { max-width:880px; margin:0 auto; padding:28px 32px 48px; }
 .openmemfitAppearance h2 { margin:0 0 28px; font-size:26px; font-weight:600; }
 .openmemfitAppearance h3 { margin:28px 0 10px; font-size:14px; color:var(--dsw-alias-label-secondary); font-weight:500; }
+.openmemfitCapabilityToggle { display:flex; align-items:center; justify-content:space-between; gap:24px; border:1px solid var(--dsw-alias-border-l1); border-radius:12px; padding:18px 20px; margin:0 0 18px; }
+.openmemfitCapabilityToggle p { margin:6px 0 0; color:var(--dsw-alias-label-secondary); font-size:13px; line-height:1.6; }
 .openmemfitAppearanceGroup { border:1px solid var(--dsw-alias-border-l1); border-radius:12px; background:var(--dsw-alias-bg-base); overflow:hidden; }
 .openmemfitAppearanceRow { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:18px 20px; }
 .openmemfitAppearanceRow + .openmemfitAppearanceRow { border-top:1px solid var(--dsw-alias-border-l1); }
@@ -97,7 +103,8 @@ function Appearance({ ctx }: { ctx: Context }) {
 
 /** Called only by the product presentation, never by Stable's compatibility mode. */
 export function registerOpenmemfit(ctx: Context): void {
-  ctx.inject(['theme', 'slots', 'locale'], ctx => {
+  registerOpenmemfitAccount(ctx)
+  ctx.inject(['theme', 'slots', 'locale', 'remote', 'remote.pluginManager'], ctx => {
     ctx.effect(() => ctx.locale.register('openmemfit', { zh: { language: 'zh', appearance: '外观' }, en: { language: 'en', appearance: 'Appearance' } }), 'OpenMemfit labels')
     ctx.effect(() => {
       let original = document.title
@@ -138,7 +145,22 @@ export function registerOpenmemfit(ctx: Context): void {
     ctx.slots.inject('sidebar.brand.mark', () => ctx.slots.register({ name: 'sidebar.brand.mark' }, Mark))
     ctx.slots.inject('sidebar.brand.name', () => ctx.slots.register({ name: 'sidebar.brand.name' }, () => <span className="openmemfitWordmark">OpenMemfit</span>))
     ctx.slots.inject('conversation.hero.brand.mark', () => ctx.slots.register({ name: 'conversation.hero.brand.mark', priority: -100 }, () => <Mark size={64} />))
+    const glyphs: Record<string, string> = {
+      'browser-toggle': 'M2 5h12M5 2v3M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1',
+      'openmemfit-computer-use': 'M5 14h6M8 11v3M2 2h12v9H2z',
+      'dsh-memory': 'M4 14V2h8v12l-4-3z',
+      'mcp-manager-ui': 'M5 2v4M11 2v4M3 6h10v2a5 5 0 0 1-5 5v2M3 6h10',
+      'usage-stats': 'M3 14V9h2v5M7 14V5h2v9M11 14V2h2v12',
+    }
+    for (const [id, path] of Object.entries(glyphs)) ctx.slots.inject('settings.section.icon', () => ctx.slots.register({ name: 'settings.section.icon', id },
+      ({ size }) => <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d={path} stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"/></svg>))
     ctx.slots.inject('settings.section', () => ctx.slots.register({ name: 'settings.section', id: 'openmemfit-appearance', order: 15,
       label: () => ctx.locale.bind('openmemfit')('language') === 'zh' ? '外观' : 'Appearance', inject: () => ({ ctx }) }, Appearance))
+    ctx.slots.inject('settings.section', () => ctx.slots.register({ name: 'settings.section', id: 'openmemfit-computer-use', order: 35,
+      label: () => ctx.locale.bind('openmemfit')('language') === 'zh' ? '电脑控制' : 'Computer control', inject: () => ({ ctx }) },
+      ({ ctx }) => <section className="openmemfitAppearance"><h2>{ctx.locale.bind('openmemfit')('language') === 'zh' ? '电脑控制' : 'Computer control'}</h2>
+        <ComputerUseSettings context={ctx} zh={ctx.locale.bind('openmemfit')('language') === 'zh'} mode="actions" product/>
+        <ComputerUseSettings context={ctx} zh={ctx.locale.bind('openmemfit')('language') === 'zh'} mode="page" product/>
+      </section>))
   })
 }

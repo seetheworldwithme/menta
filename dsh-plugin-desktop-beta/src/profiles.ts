@@ -1,4 +1,5 @@
-import { composeOpenmemfitLayers, OPENMEMFIT_BUNDLES } from '../../dsh-plugin-desktop/src/openmemfit-profile.ts'
+import { composeOpenmemfitLayers, OPENMEMFIT_BUNDLES, OPENMEMFIT_CAPABILITY_BUNDLES, OPENMEMFIT_BUNDLE_VERSION } from '../../dsh-plugin-desktop/src/openmemfit-profile.ts'
+import { installedBrowserExecutable } from '../../dsh-plugin-desktop/src/browser-runtime.ts'
 /** Next-owned profile state. Recovery works without importing any user plugin. */
 import { spawnSync } from 'node:child_process'
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, symlinkSync, unlinkSync } from 'node:fs'
@@ -153,10 +154,11 @@ export class NextProfiles {
   /** Select shipped defaults once; subsequent official-manager choices survive restarts and HMR. */
   private migrateOpenmemfitBundles(name: string, backup: boolean): void {
     const manifest = this.manifest(name)
-    if (manifest.dsh.openmemfitBundles === 1) return
+    if ((manifest.dsh.openmemfitBundles ?? 0) >= OPENMEMFIT_BUNDLE_VERSION) return
     if (backup) new NextRecovery(this).backup(name, 'before-openmemfit-bundles')
-    manifest.dsh.profile.bundles = [...new Set([...manifest.dsh.profile.bundles, ...OPENMEMFIT_BUNDLES])]
-    manifest.dsh.openmemfitBundles = 1
+    const additions = manifest.dsh.openmemfitBundles === 1 ? OPENMEMFIT_CAPABILITY_BUNDLES : OPENMEMFIT_BUNDLES
+    manifest.dsh.profile.bundles = [...new Set([...manifest.dsh.profile.bundles, ...additions])]
+    manifest.dsh.openmemfitBundles = OPENMEMFIT_BUNDLE_VERSION
     atomicJson(join(this.directory(name), 'package.json'), manifest)
   }
   features(name: string): Features {
@@ -411,7 +413,15 @@ export function loadNextProfile(projectDir: string, home: string, installAnchor 
   composeOpenmemfitLayers(profile, installAnchor)
   profile.layers.push({ packageName: 'dsh-plugin-desktop-beta', packageDir: target,
     patchPaths: [NEXT_BUNDLE_PATCH], patches: loadOverlayPatches('dsh-plugin-desktop-beta', NEXT_BUNDLE_PATCH) })
+  const executablePath = installedBrowserExecutable(installAnchor)
   const overlay = [
+    ...(executablePath === undefined ? [] : [{ id: 'browser', config: {
+      service: { provider: 'playwright' },
+      playwright: { launch: { executablePath, headless: false, persistent: true,
+        profileDir: join(home, 'browser-profiles', 'playwright'), ignoreHTTPSErrors: false },
+        idleTimeoutMs: 0, maxSessions: 8, snapshot: { diff: false } },
+      tool: { allowEvaluate: false, allowCdp: false, diagnostics: false },
+    } }]),
     { id: 'agents-anywhere-bridge-next', config: {
       dshHome: home,
       ...archivedAgentsAnywhereConfig(installAnchor),

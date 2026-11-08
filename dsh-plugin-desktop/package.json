@@ -105,7 +105,11 @@
       "@agents-anywhere/dsh-bridge-next",
       "@michengai/dsh-codex-ui",
       "@michengai/dsh-skills-manager",
-      "@michengai/dsh-archive-manager"
+      "@michengai/dsh-archive-manager",
+      "dsh-browser-playwright-codex",
+      "@fooxe/dsh-memory",
+      "@guowenzhang/dsh-mcp-manager",
+      "dsh-usage-guard"
     ],
     "exclusiveBundles": [
       [
@@ -340,11 +344,15 @@
     "@deepseek-ai/dsh-working-directory": "0.2.1-rc.3",
     "@deepseek-ai/dsh-workspace": "0.2.1-rc.3",
     "@deepseek-ai/schemastery": "^3.18.5",
+    "@fooxe/dsh-memory": "0.13.10",
+    "@guowenzhang/dsh-mcp-manager": "1.7.1",
     "@michengai/dsh-archive-manager": "1.2.8",
-    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz",
+    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz",
     "@michengai/dsh-skills-manager": "1.2.35",
     "adm-zip": "^0.6.0",
+    "dsh-browser-playwright-codex": "0.7.7",
     "dsh-community-market": "0.1.0-dev.0",
+    "dsh-usage-guard": "0.1.1",
     "dshmarket": "1.73.15",
     "fs-ext": "2.1.1",
     "koffi": "3.1.1",

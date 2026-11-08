@@ -1,0 +1,166 @@
+--- a/client/client.js
++++ b/client/client.js
+@@ -5,9 +5,10 @@
+ 		var exports = module.exports;
+ 		Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
+ 		let react = require("react");
++        const tr = (zh, en) => document.documentElement.lang.startsWith("zh") ? zh : en;
+ 		//#region src/client/index.ts
+ 		/**
+-		* dsh-memory client: registers the "Memory" section inside Settings — the P2.1
++		* dsh-memory client: registers the tr("记忆", "Memory") section inside Settings — the P2.1
+ 		* panel: expandable per-workspace tree with per-scope inline add buttons,
+ 		* path (sub-folder) grouping inside each workspace, per-entry delete, and a
+ 		* scrollable list. All writes go through the same save/delete cores as the
+@@ -154,7 +155,7 @@
+ 				name: "settings.section",
+ 				id: "dsh-memory",
+ 				order: 70,
+-				label: () => "Memory",
++				label: () => tr("记忆", "Memory"),
+ 				locale: "dsh-memory"
+ 			}, () => (0, react.createElement)(MemoryPanel)));
+ 		}
+@@ -183,7 +184,7 @@
+ 				fetchList();
+ 			}, [fetchList]);
+ 			if (error !== null) return (0, react.createElement)("div", { style: S.pad }, `Failed to load memories: ${error}`);
+-			if (data === null) return (0, react.createElement)("div", { style: S.pad }, "Loading…");
++			if (data === null) return (0, react.createElement)("div", { style: S.pad }, tr("正在加载…", "Loading…"));
+ 			const workspaces = data.scopes.projects ?? [];
+ 			if (!defaultExpanded) {
+ 				setDefaultExpanded(true);
+@@ -191,9 +192,9 @@
+ 			}
+ 			const q = query.trim().toLowerCase();
+ 			const searchActive = q !== "";
+-			return (0, react.createElement)("div", { style: S.pad }, (0, react.createElement)("h2", { style: S.h2 }, "Memory"), (0, react.createElement)("div", { style: S.toolbar }, (0, react.createElement)("input", {
++			return (0, react.createElement)("div", { style: S.pad }, (0, react.createElement)("h2", { style: S.h2 }, tr("记忆", "Memory")), (0, react.createElement)("div", { style: S.toolbar }, (0, react.createElement)("input", {
+ 				style: S.search,
+-				placeholder: "Search memories…",
++				placeholder: tr("搜索记忆…", "Search memories…"),
+ 				value: query,
+ 				onChange: (e) => setQuery(e.target.value)
+ 			}), (0, react.createElement)("button", {
+@@ -204,7 +205,7 @@
+ 				info: data.scopes.user,
+ 				query: q,
+ 				onSaved: fetchList
+-			}), workspaces.length > 0 ? (0, react.createElement)("h3", { style: { margin: "8px 0 4px" } }, "Projects") : null, workspaces.map((ws) => (0, react.createElement)(WorkspaceSection, {
++			}), workspaces.length > 0 ? (0, react.createElement)("h3", { style: { margin: "8px 0 4px" } }, tr("工作区", "Projects")) : null, workspaces.map((ws) => (0, react.createElement)(WorkspaceSection, {
+ 				key: ws.root,
+ 				ws,
+ 				query: q,
+@@ -231,7 +232,7 @@
+ 				list.push(e);
+ 				groups.set(e.path, list);
+ 			}
+-			if (matched.length === 0) return (0, react.createElement)("p", { style: S.muted }, q === "" ? props.emptyText : "No memories match the search.");
++			if (matched.length === 0) return (0, react.createElement)("p", { style: S.muted }, q === "" ? props.emptyText : tr("没有匹配的记忆。", "No memories match the search."));
+ 			return (0, react.createElement)("div", null, (0, react.createElement)(EntryList, {
+ 				entries: root,
+ 				query: "",
+@@ -304,14 +305,14 @@
+ 					minWidth: "8px"
+ 				} }), e.id !== void 0 ? (0, react.createElement)("button", {
+ 					style: S.smallButton,
+-					title: "Edit this memory",
++					title: tr("编辑记忆", "Edit this memory"),
+ 					onClick: () => {
+ 						setEditing(e.id);
+ 						setRowError(null);
+ 					}
+ 				}, "✎") : null, e.id !== void 0 ? (0, react.createElement)("button", {
+ 					style: S.smallButton,
+-					title: "Delete this memory",
++					title: tr("删除记忆", "Delete this memory"),
+ 					disabled: deleting === e.id,
+ 					onClick: () => del(e)
+ 				}, deleting === e.id ? "…" : "×") : null), (0, react.createElement)("div", { style: S.muted }, e.date !== "" ? `${e.date} — ` : "", e.excerpt)));
+@@ -386,45 +387,45 @@
+ 					setSaving(false);
+ 				});
+ 			};
+-			if (loading && formError === null) return (0, react.createElement)("div", { style: S.form }, "Loading…");
++			if (loading && formError === null) return (0, react.createElement)("div", { style: S.form }, tr("正在加载…", "Loading…"));
+ 			return (0, react.createElement)("form", {
+ 				style: S.form,
+ 				onSubmit: submit
+ 			}, (0, react.createElement)("input", {
+ 				style: S.input,
+-				placeholder: "Title (max 60 chars)",
++				placeholder: tr("标题（最多60字）", "Title (max 60 chars)"),
+ 				value: title,
+ 				maxLength: 60,
+ 				autoFocus: true,
+ 				onChange: (e) => setTitle(e.target.value)
+ 			}), (0, react.createElement)("textarea", {
+ 				style: S.textarea,
+-				placeholder: "The memory itself — self-contained, will matter months later",
++				placeholder: tr("记忆内容，写下以后需要参考的信息", "The memory itself — self-contained, will matter months later"),
+ 				value: content,
+ 				rows: 4,
+ 				onChange: (e) => setContent(e.target.value)
+ 			}), (0, react.createElement)("input", {
+ 				style: S.input,
+-				placeholder: "Tags, comma-separated (optional)",
++				placeholder: tr("标签，逗号分隔（可选）", "Tags, comma-separated (optional)"),
+ 				value: tags,
+ 				onChange: (e) => setTags(e.target.value)
+ 			}), (0, react.createElement)("input", {
+ 				style: S.input,
+-				placeholder: "Sub-directory tag, e.g. frontend/src (optional)",
++				placeholder: tr("适用子目录，例如 frontend/src（可选）", "Sub-directory tag, e.g. frontend/src (optional)"),
+ 				value: memPath,
+ 				onChange: (e) => setMemPath(e.target.value)
+ 			}), formError !== null ? (0, react.createElement)("div", { style: S.error }, formError) : null, (0, react.createElement)("div", null, (0, react.createElement)("button", {
+ 				style: S.button,
+ 				type: "submit",
+ 				disabled: saving || title.trim() === "" || content.trim() === ""
+-			}, saving ? "Saving…" : editing ? "Save changes" : "Save memory"), editing ? (0, react.createElement)("button", {
++			}, saving ? tr("正在保存…", "Saving…") : editing ? tr("保存修改", "Save changes") : tr("保存记忆", "Save memory")), editing ? (0, react.createElement)("button", {
+ 				style: {
+ 					...S.button,
+ 					marginLeft: "8px"
+ 				},
+ 				type: "button",
+ 				onClick: props.onDone
+-			}, "Cancel") : null));
++			}, tr("取消", "Cancel")) : null));
+ 		}
+ 		function UserSection(props) {
+ 			const [adding, setAdding] = (0, react.useState)(false);
+@@ -439,9 +440,9 @@
+ 			}, (0, react.createElement)("span", { style: {
+ 				...S.chevron,
+ 				transform: open ? "rotate(90deg)" : "rotate(0deg)"
+-			} }, "▸"), (0, react.createElement)("strong", null, "User"), (0, react.createElement)("span", { style: S.muted }, info?.available === true ? gauge(info.stats) : "")), (0, react.createElement)("button", {
++			} }, "▸"), (0, react.createElement)("strong", null, tr("个人记忆", "User")), (0, react.createElement)("span", { style: S.muted }, info?.available === true ? gauge(info.stats) : "")), (0, react.createElement)("button", {
+ 				style: S.smallButton,
+-				title: "Add a user memory",
++				title: tr("添加个人记忆", "Add a user memory"),
+ 				onClick: () => {
+ 					setAdding(!adding);
+ 				}
+@@ -451,10 +452,10 @@
+ 					setAdding(false);
+ 					props.onSaved();
+ 				}
+-			}) : null, info?.available !== true ? (0, react.createElement)("p", { style: S.muted }, "Not available in this workspace") : (0, react.createElement)(GroupedEntries, {
++			}) : null, info?.available !== true ? (0, react.createElement)("p", { style: S.muted }, tr("此工作区不可用", "Not available in this workspace")) : (0, react.createElement)(GroupedEntries, {
+ 				entries: info.entries ?? [],
+ 				query,
+-				emptyText: "No memories yet.",
++				emptyText: tr("还没有个人记忆。", "No memories yet."),
+ 				target,
+ 				onSaved: props.onSaved
+ 			})) : null);
+@@ -485,7 +486,7 @@
+ 			}) : null, (0, react.createElement)(GroupedEntries, {
+ 				entries: ws.entries,
+ 				query: props.query,
+-				emptyText: "No memories in this workspace.",
++				emptyText: tr("此工作区还没有记忆。", "No memories in this workspace."),
+ 				target,
+ 				onSaved: props.onSaved
+ 			})) : null);

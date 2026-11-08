@@ -28,8 +28,11 @@ function getComputerUseCache(context: Context): ComputerUseCacheEntry {
   return entry
 }
 
-export function ComputerUseSettings({ context, zh, mode = 'overview' }: { context: Context; zh: boolean; mode?: 'overview' | 'actions' | 'page' }) {
-  const t = (chinese: string, english: string): string => zh ? chinese : english
+export function ComputerUseSettings({ context, zh, mode = 'overview', product = false }: { context: Context; zh: boolean; mode?: 'overview' | 'actions' | 'page'; product?: boolean }) {
+  const t = (chinese: string, english: string): string => {
+    const text = zh ? chinese : english
+    return product ? text.replaceAll('Computer Use（Next）', '电脑控制').replaceAll('Computer Use (Next)', 'computer control') : text
+  }
   const cache = getComputerUseCache(context)
   const [revision, refresh] = useState(0)
   const [row, setRow] = useState<PluginInfo | undefined>(() => cache.row)
@@ -137,10 +140,14 @@ export function ComputerUseSettings({ context, zh, mode = 'overview' }: { contex
   const commandActive = Boolean(row?.enabled && commandMode)
   return <div className="dshNextComputerUse" data-next-computer-use>
     {mode !== 'page' && <>
+      {product && <div className="openmemfitCapabilityToggle"><div><strong>{t('启用电脑控制', 'Enable computer control')}</strong><p>{t('允许 AI 操作桌面应用。启用后，在会话中输入 /computer-use 开始使用。', 'Allow the agent to operate desktop applications. After enabling, run /computer-use in a conversation.')}</p></div>
+        <Switch label={t('启用电脑控制', 'Enable computer control')} checked={row?.enabled ?? false}
+          disabled={loading || busy || !row || row.readOnlyReason !== undefined} onChange={enabled => { void change(enabled) }} />
+      </div>}
       <div className="dshNextPluginActions">
         <DesktopPermissionsButton service={window.desktopNext?.permissions} language={zh ? 'zh' : 'en'} label={t('权限设置', 'Permission settings')} />
-        <Switch label={t('启用 Computer Use（Next）', 'Enable Computer Use (Next)')} checked={row?.enabled ?? false}
-          disabled={loading || busy || !row || row.readOnlyReason !== undefined} onChange={enabled => { void change(enabled) }} />
+        {!product && <Switch label={t('启用 Computer Use（Next）', 'Enable Computer Use (Next)')} checked={row?.enabled ?? false}
+          disabled={loading || busy || !row || row.readOnlyReason !== undefined} onChange={enabled => { void change(enabled) }} />}
       </div>
     </>}
     {mode === 'page' && <>

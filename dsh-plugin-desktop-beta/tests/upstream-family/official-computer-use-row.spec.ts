@@ -111,7 +111,7 @@ it('switches the official Computer Use bundle on the Computer Use (Next) page on
   expect(view.row!.props['data-plugin-row']).toBe('official-computer-use')
   expect(view.title).toBe('macOS Computer Use')
   expect(view.row!.props['data-state']).toBe('off')
-  expect(nodes(view.row).some(node => typeof node.props.children === 'string' && node.props.children.includes('仅支持 macOS 14 及以上的 PTC 模式'))).toBe(true)
+  expect(nodes(view.row).some(node => typeof node.props.children === 'string' && node.props.children.includes('已随应用内置，开启时无需下载'))).toBe(true)
   expect(view.toggle!.props.checked).toBe(false)
   expect(view.toggle!.props.disabled).toBe(false)
   expect(view.toggle!.props.title).toBeUndefined()
