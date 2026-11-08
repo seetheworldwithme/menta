@@ -12,7 +12,8 @@
     "dsh-plugin-desktop-beta",
     "dsh-desktop-next",
     "dsh-community-fabric",
-    "dsh-community-market"
+    "dsh-community-market",
+    "dsh-plugin-artex"
   ],
   "resolutions": {
     "@agents-anywhere/dsh-bridge-next": "file:vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.1.0-desktop.cc1883dad3ff4.r5dbd817f.tgz",
@@ -1496,9 +1497,9 @@
     }
   },
   "scripts": {
-    "build": "yarn market:prepare && yarn workspace dsh-community-market build && yarn workspace dsh-plugin-desktop build && yarn workspace dsh-plugin-desktop-beta build && yarn workspace dsh-desktop-next build",
-    "typecheck": "yarn workspace dsh-plugin-desktop-beta typecheck && yarn workspace dsh-community-market typecheck && yarn workspace dsh-desktop-next typecheck",
-    "test": "yarn workspace dsh-plugin-desktop-beta test && yarn workspace dsh-community-market test && yarn workspace dsh-desktop-next test && yarn test:stable-shared",
+    "build": "yarn market:prepare && yarn workspace dsh-community-market build && yarn workspace dsh-plugin-desktop build && yarn workspace dsh-plugin-desktop-beta build && yarn workspace dsh-desktop-next build && yarn workspace dsh-plugin-artex build",
+    "typecheck": "yarn workspace dsh-plugin-desktop-beta typecheck && yarn workspace dsh-community-market typecheck && yarn workspace dsh-desktop-next typecheck && yarn workspace dsh-plugin-artex typecheck",
+    "test": "yarn workspace dsh-plugin-desktop-beta test && yarn workspace dsh-community-market test && yarn workspace dsh-desktop-next test && yarn test:stable-shared && yarn workspace dsh-plugin-artex test",
     "test:bilingual-docs": "node --test scripts/bilingual-docs.test.mjs",
     "check:bilingual-docs": "yarn test:bilingual-docs && node scripts/verify-bilingual-docs.mjs",
     "test:architecture-gates": "node --test scripts/market-dependency-direction.test.mjs",
@@ -1509,7 +1510,7 @@
     "sync:beta-to-next": "node scripts/verify-desktop-variants.mjs --from=beta",
     "sync:next-to-beta": "node scripts/verify-desktop-variants.mjs --from=next",
     "check:layout": "node scripts/run-parallel.mjs \"node --test scripts/prepare-dsh-market.test.mjs scripts/agents-anywhere-release-policy.test.mjs scripts/bilingual-docs.test.mjs scripts/market-dependency-direction.test.mjs scripts/inspector-compat.test.mjs scripts/conversation-draft-compat.test.mjs scripts/storage-json-compat.test.mjs scripts/test-beta-variant.test.mjs scripts/test-stable-shared.test.mjs scripts/classify-ci-changes.test.mjs scripts/session-reference-compat.test.mjs scripts/pwsh-encoding-compat.test.mjs scripts/windows-acl-console-compat.test.mjs scripts/windows-acl-program-directory-compat.test.mjs scripts/meshcall-call-rejection-compat.test.mjs scripts/listed-bundles-compat.test.mjs scripts/plugin-detail-compat.test.mjs scripts/schedule-window-drag-compat.test.mjs scripts/export-app-icons.test.mjs\" \"node scripts/verify-bilingual-docs.mjs\" \"node scripts/verify-market-dependency-direction.mjs\" \"node scripts/sync-vendored-runtime.mjs --check --channel stable\" \"node scripts/sync-vendored-runtime.mjs --check --channel beta\" \"node scripts/sync-vendored-runtime.mjs --check --channel next\" \"node scripts/verify-desktop-variants.mjs\" \"node scripts/export-app-icons.mjs --check\" \"node scripts/verify-layout.mjs\"",
-    "check": "yarn workspace dsh-community-market check && node scripts/run-parallel.mjs \"yarn workspace dsh-desktop-next check\" \"yarn check:beta\" \"yarn test:stable-shared\" \"yarn check:layout\" \"yarn test:aa-connector\" \"yarn workspace dsh-community-fabric check\"",
+    "check": "yarn workspace dsh-community-market check && node scripts/run-parallel.mjs \"yarn workspace dsh-desktop-next check\" \"yarn check:beta\" \"yarn test:stable-shared\" \"yarn check:layout\" \"yarn test:aa-connector\" \"yarn workspace dsh-community-fabric check\" \"yarn check:artex\"",
     "check:beta": "yarn workspace dsh-plugin-desktop-beta build && yarn workspace dsh-plugin-desktop-beta verify:frontend && yarn test:beta-variant",
     "dev": "yarn market:prepare && yarn aa:prepare-release && yarn workspace dsh-community-market build && yarn workspace dsh-plugin-desktop dev",
     "start": "yarn market:prepare && yarn workspace dsh-plugin-desktop start",
@@ -1554,6 +1555,7 @@
     "test:conversation-draft-compat": "node --test scripts/conversation-draft-compat.test.mjs",
     "test:storage-json-compat": "node --test scripts/storage-json-compat.test.mjs",
     "test:session-reference-compat": "node --test scripts/session-reference-compat.test.mjs",
-    "test:listed-bundles-compat": "node --test scripts/listed-bundles-compat.test.mjs"
+    "test:listed-bundles-compat": "node --test scripts/listed-bundles-compat.test.mjs",
+    "check:artex": "yarn workspace dsh-plugin-artex check"
   }
 }

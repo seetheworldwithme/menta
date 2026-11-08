@@ -1,0 +1,8 @@
+- insert:
+    - id: artex-exploration
+      name: dsh-plugin-artex
+      config:
+        workerConcurrency: 2
+        maxPlannerRounds: 30
+        runTimeoutMs: 300000
+        requireNetworkApproval: true
