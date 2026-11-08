@@ -3,6 +3,7 @@ import { useCallback, useSyncExternalStore } from 'react'
 import { OPENMEMFIT_ACCOUNT_STYLES, registerOpenmemfitAccount } from './openmemfit-account.tsx'
 import { ComputerUseSettings } from './computer-use.tsx'
 import { OPENMEMFIT_PROJECT_STYLES } from './project-create.tsx'
+import { OPENMEMFIT_TOOL_DETAILS_STYLES, registerToolDetailsClose } from './tool-details-close.tsx'
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-ui-theme/client'
@@ -26,6 +27,7 @@ export function readInterfaceFontSize(storage?: Pick<Storage, 'getItem'>): numbe
 export const OPENMEMFIT_STYLES = `
 ${OPENMEMFIT_ACCOUNT_STYLES}
 ${OPENMEMFIT_PROJECT_STYLES}
+${OPENMEMFIT_TOOL_DETAILS_STYLES}
 html[data-openmemfit] { --openmemfit-ui-size:14px; --dcu-settings-nav-width:268px; }
 html[data-openmemfit] body { font-size:var(--openmemfit-ui-size); }
 html[data-openmemfit] [data-slot="sidebar"] { font-size:var(--openmemfit-ui-size); }
@@ -115,6 +117,7 @@ function Appearance({ ctx }: { ctx: Context }) {
 /** Called only by the product presentation, never by Stable's compatibility mode. */
 export function registerOpenmemfit(ctx: Context): void {
   registerOpenmemfitAccount(ctx)
+  registerToolDetailsClose(ctx)
   ctx.inject(['theme', 'slots', 'locale', 'remote', 'remote.pluginManager'], ctx => {
     ctx.effect(() => ctx.locale.register('openmemfit', { zh: { language: 'zh', appearance: '外观' }, en: { language: 'en', appearance: 'Appearance' } }), 'OpenMemfit labels')
     ctx.effect(() => {

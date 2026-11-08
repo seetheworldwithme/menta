@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-desktop-beta",
-  "version": "2.0.22-beta.5",
+  "version": "2.0.22-beta.6",
   "private": true,
   "description": "Desktop Beta integration for the DeepSeek Harness",
   "desktopName": "dsh-desktop-beta.desktop",
@@ -49,7 +49,8 @@
     "prepare:browser": "node ../dsh-plugin-desktop/scripts/prepare-browser-runtime.mjs .",
     "verify:openmemfit-capabilities": "node scripts/verify-openmemfit-capabilities.mjs",
     "verify:openmemfit-browser": "node scripts/verify-openmemfit-browser.mjs",
-    "verify:openmemfit-projects": "node scripts/verify-openmemfit-projects.mjs"
+    "verify:openmemfit-projects": "node scripts/verify-openmemfit-projects.mjs",
+    "verify:openmemfit-tool-details": "node scripts/verify-openmemfit-tool-details.mjs"
   },
   "dependencies": {
     "@agents-anywhere/dsh-bridge-next": "file:../vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.c8fef5e3b967d.r5dbd817f.tgz",
