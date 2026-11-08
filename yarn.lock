@@ -13328,9 +13328,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.1.tgz::locator=dsh-desktop-next%40workspace%3Adsh-desktop-next":
-  version: 2.0.19-openmemfit.54c9b676a457.1
-  resolution: "@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.1.tgz#../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.1.tgz::hash=1f776e&locator=dsh-desktop-next%40workspace%3Adsh-desktop-next"
+"@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz::locator=dsh-desktop-next%40workspace%3Adsh-desktop-next":
+  version: 2.0.19-openmemfit.54c9b676a457.2
+  resolution: "@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz#../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz::hash=b15e55&locator=dsh-desktop-next%40workspace%3Adsh-desktop-next"
   dependencies:
     lucide-react: "npm:^1.39.0"
   peerDependencies:
@@ -13349,13 +13349,13 @@ __metadata:
     "@deepseek-ai/dsh-client-ui-workspace": ">=0.2.0-rc.1 <0.3.0-0"
     react: ^18.2.0
     react-dom: ^18.2.0
-  checksum: 10c0/6766c8d0d20d0a9c4af935a73b60464bb06053c78d429aebb031b8f970c018753555ef463b64c3ffba52c962f02689333de9d4eb23f10a6954cbdc4f95e235c5
+  checksum: 10c0/d828bb75a90b68c437e1d968d92ff3cbda63f8c90e0073ea521a003fbc4958307e7a77859c1fb9b272b86097c5d09c28306658f2c1dd86803c290e8fe0640bf0
   languageName: node
   linkType: hard
 
-"@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.1.tgz::locator=dsh-plugin-desktop%40workspace%3Adsh-plugin-desktop":
-  version: 2.0.19-openmemfit.54c9b676a457.1
-  resolution: "@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.1.tgz#../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.1.tgz::hash=1f776e&locator=dsh-plugin-desktop%40workspace%3Adsh-plugin-desktop"
+"@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz::locator=dsh-plugin-desktop%40workspace%3Adsh-plugin-desktop":
+  version: 2.0.19-openmemfit.54c9b676a457.2
+  resolution: "@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz#../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz::hash=b15e55&locator=dsh-plugin-desktop%40workspace%3Adsh-plugin-desktop"
   dependencies:
     lucide-react: "npm:^1.39.0"
   peerDependencies:
@@ -13374,13 +13374,13 @@ __metadata:
     "@deepseek-ai/dsh-client-ui-workspace": ">=0.2.0-rc.1 <0.3.0-0"
     react: ^18.2.0
     react-dom: ^18.2.0
-  checksum: 10c0/6766c8d0d20d0a9c4af935a73b60464bb06053c78d429aebb031b8f970c018753555ef463b64c3ffba52c962f02689333de9d4eb23f10a6954cbdc4f95e235c5
+  checksum: 10c0/d828bb75a90b68c437e1d968d92ff3cbda63f8c90e0073ea521a003fbc4958307e7a77859c1fb9b272b86097c5d09c28306658f2c1dd86803c290e8fe0640bf0
   languageName: node
   linkType: hard
 
-"@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.1.tgz::locator=dsh-plugin-desktop-beta%40workspace%3Adsh-plugin-desktop-beta":
-  version: 2.0.19-openmemfit.54c9b676a457.1
-  resolution: "@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.1.tgz#../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.1.tgz::hash=1f776e&locator=dsh-plugin-desktop-beta%40workspace%3Adsh-plugin-desktop-beta"
+"@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz::locator=dsh-plugin-desktop-beta%40workspace%3Adsh-plugin-desktop-beta":
+  version: 2.0.19-openmemfit.54c9b676a457.2
+  resolution: "@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz#../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz::hash=b15e55&locator=dsh-plugin-desktop-beta%40workspace%3Adsh-plugin-desktop-beta"
   dependencies:
     lucide-react: "npm:^1.39.0"
   peerDependencies:
@@ -13399,7 +13399,7 @@ __metadata:
     "@deepseek-ai/dsh-client-ui-workspace": ">=0.2.0-rc.1 <0.3.0-0"
     react: ^18.2.0
     react-dom: ^18.2.0
-  checksum: 10c0/6766c8d0d20d0a9c4af935a73b60464bb06053c78d429aebb031b8f970c018753555ef463b64c3ffba52c962f02689333de9d4eb23f10a6954cbdc4f95e235c5
+  checksum: 10c0/d828bb75a90b68c437e1d968d92ff3cbda63f8c90e0073ea521a003fbc4958307e7a77859c1fb9b272b86097c5d09c28306658f2c1dd86803c290e8fe0640bf0
   languageName: node
   linkType: hard
 
@@ -17153,7 +17153,7 @@ __metadata:
     "@fontsource-variable/inter": "npm:^5.3.0"
     "@img/sharp-wasm32": "npm:0.35.5"
     "@michengai/dsh-archive-manager": "npm:1.2.8"
-    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.1.tgz"
+    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz"
     "@michengai/dsh-skills-manager": "npm:1.2.35"
     "@shikijs/langs": "npm:^4.3.1"
     "@tailwindcss/vite": "npm:^4"
@@ -17412,7 +17412,7 @@ __metadata:
     "@fontsource-variable/inter": "npm:^5.3.0"
     "@img/sharp-wasm32": "npm:0.35.5"
     "@michengai/dsh-archive-manager": "npm:1.2.8"
-    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.1.tgz"
+    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz"
     "@michengai/dsh-skills-manager": "npm:1.2.35"
     "@shikijs/langs": "npm:^4.3.1"
     "@tailwindcss/vite": "npm:^4"
@@ -17660,7 +17660,7 @@ __metadata:
     "@electron/fuses": "npm:1.8.0"
     "@fontsource-variable/inter": "npm:^5.3.0"
     "@michengai/dsh-archive-manager": "npm:1.2.8"
-    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.1.tgz"
+    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz"
     "@michengai/dsh-skills-manager": "npm:1.2.35"
     "@tailwindcss/vite": "npm:^4"
     "@types/js-yaml": "npm:^4.0.9"

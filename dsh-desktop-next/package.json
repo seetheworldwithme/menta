@@ -232,7 +232,7 @@
     "@deepseek-ai/dsh-workspace": "0.2.2-rc.1",
     "@deepseek-ai/schemastery": "^3.19.0",
     "@michengai/dsh-archive-manager": "1.2.8",
-    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.1.tgz",
+    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.2.tgz",
     "@michengai/dsh-skills-manager": "1.2.35",
     "dsh-community-market": "0.1.0-dev.0",
     "dshmarket": "1.73.15",

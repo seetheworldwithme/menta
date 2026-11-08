@@ -361,7 +361,7 @@ the package names, versions, and licenses for transparency.
 | @koromix/koffi-darwin-arm64 | 3.1.1 | MIT |
 | @koromix/koffi-darwin-x64 | 3.1.1 | MIT |
 | @michengai/dsh-archive-manager | 1.2.8 | Apache-2.0 |
-| @michengai/dsh-codex-ui | 2.0.19-openmemfit.54c9b676a457.1 | Apache-2.0 |
+| @michengai/dsh-codex-ui | 2.0.19-openmemfit.54c9b676a457.2 | Apache-2.0 |
 | @michengai/dsh-skills-manager | 1.2.35 | Apache-2.0 |
 | @mixmark-io/domino | 2.2.0 | BSD-2-Clause |
 | @modelcontextprotocol/client | 2.2.0 | MIT |

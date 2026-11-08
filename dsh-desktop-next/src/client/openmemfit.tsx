@@ -137,6 +137,7 @@ export function registerOpenmemfit(ctx: Context): void {
     }, 'OpenMemfit interface presentation')
     ctx.slots.inject('sidebar.brand.mark', () => ctx.slots.register({ name: 'sidebar.brand.mark' }, Mark))
     ctx.slots.inject('sidebar.brand.name', () => ctx.slots.register({ name: 'sidebar.brand.name' }, () => <span className="openmemfitWordmark">OpenMemfit</span>))
+    ctx.slots.inject('conversation.hero.brand.mark', () => ctx.slots.register({ name: 'conversation.hero.brand.mark', priority: -100 }, () => <Mark size={64} />))
     ctx.slots.inject('settings.section', () => ctx.slots.register({ name: 'settings.section', id: 'openmemfit-appearance', order: 15,
       label: () => ctx.locale.bind('openmemfit')('language') === 'zh' ? '外观' : 'Appearance', inject: () => ({ ctx }) }, Appearance))
   })

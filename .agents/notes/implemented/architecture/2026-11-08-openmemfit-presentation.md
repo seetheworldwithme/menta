@@ -15,7 +15,9 @@ The pinned `deepseek-harness` submodule is unchanged.
 
 ## Shipped presentation
 
-- Neutral light/dark surfaces, OpenMemfit brand slots and native icons.
+- Neutral light/dark surfaces, OpenMemfit brand slots and native icons. The
+  homepage uses a compact OpenMemfit mark and a provider-neutral task prompt.
+  Its explicit slot priority shadows the bundled extension's own hero mark.
 - New-task navigation, pinned automation and plugin marketplace, project/chat
   navigation and footer settings from the pinned Codex UI extension.
 - Full-window settings grouped as Basic settings, Agent capabilities, and Data
@@ -55,7 +57,7 @@ automatic updates are enabled.
 
 ## Verification and remaining work
 
-The first preview passed the complete root headless gate, Beta Host/frontend
+The first preview passed the complete root headless gate, Stable/Beta typechecks, Beta Host/frontend
 smokes, both primary-runtime architecture smokes, icon-resource checks and the
 Beta/Next mirror check. Browser and packaged-application verification are separate
 from those checks; the delivery record must distinguish them.
