@@ -29,6 +29,10 @@ html[data-openmemfit] [data-dcu-panel-id="schedules"] { order:-1; }
 html[data-openmemfit] .dcu-sb-root { gap:3px; }
 html[data-openmemfit] .dcu-sb-row { min-height:36px; border-radius:8px; font-size:var(--openmemfit-ui-size); }
 html[data-openmemfit] [data-shortcut-modal="settings"] { font-size:var(--openmemfit-ui-size); }
+html[data-openmemfit] [data-shortcut-modal="settings"] > nav button,
+html[data-openmemfit] [data-shortcut-modal="settings"] > nav [class*="navLabel"],
+html[data-openmemfit] .dcu-settings-search-input input { font-size:var(--openmemfit-ui-size) !important; }
+html[data-openmemfit] .dcu-settings-nav-group-header { font-size:calc(var(--openmemfit-ui-size) - 2px) !important; }
 .openmemfitWordmark { font-size:19px; font-weight:600; letter-spacing:-.5px; color:var(--dsw-alias-label-primary); }
 .openmemfitAppearance { max-width:880px; margin:0 auto; padding:28px 32px 48px; }
 .openmemfitAppearance h2 { margin:0 0 28px; font-size:26px; font-weight:600; }
