@@ -1,4 +1,4 @@
-import { composeOpenmemfitLayers } from '../../dsh-plugin-desktop/src/openmemfit-profile.ts'
+import { composeOpenmemfitLayers, OPENMEMFIT_BUNDLES } from '../../dsh-plugin-desktop/src/openmemfit-profile.ts'
 /** Next-owned profile state. Recovery works without importing any user plugin. */
 import { spawnSync } from 'node:child_process'
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, symlinkSync, unlinkSync } from 'node:fs'
@@ -34,6 +34,7 @@ export const DEFAULT_FEATURES: Readonly<Features> = { remoteControl: false, mark
 interface ProfileManifest {
   dsh: {
     desktopNextPlugins?: number
+    openmemfitBundles?: number
     /**
      * Scheduled Tasks migration step: 1 carried 0.1.7 Web-row choices onto the
      * rc.2 optional bundle, 2 retired that bundle once upstream removed it.
@@ -136,6 +137,7 @@ export class NextProfiles {
       }
     } else this.setFeatures(name, DEFAULT_FEATURES)
     this.migrateSchedule(name)
+    this.migrateOpenmemfitBundles(name, existing)
     return dir
   }
   create(name: string): string {
@@ -145,7 +147,17 @@ export class NextProfiles {
     initProfile(dir, WEB_BUNDLES)
     this.setFeatures(name, DEFAULT_FEATURES)
     this.migrateSchedule(name)
+    this.migrateOpenmemfitBundles(name, false)
     return dir
+  }
+  /** Select shipped defaults once; subsequent official-manager choices survive restarts and HMR. */
+  private migrateOpenmemfitBundles(name: string, backup: boolean): void {
+    const manifest = this.manifest(name)
+    if (manifest.dsh.openmemfitBundles === 1) return
+    if (backup) new NextRecovery(this).backup(name, 'before-openmemfit-bundles')
+    manifest.dsh.profile.bundles = [...new Set([...manifest.dsh.profile.bundles, ...OPENMEMFIT_BUNDLES])]
+    manifest.dsh.openmemfitBundles = 1
+    atomicJson(join(this.directory(name), 'package.json'), manifest)
   }
   features(name: string): Features {
     const manifest = this.manifest(name)

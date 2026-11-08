@@ -11,6 +11,8 @@ with application ID `com.megavector.openmemfit.desktop.beta`; Next mirrors the
 shared implementation as OpenMemfit Next. Each uses an independent default
 home, leaving existing DSH Profiles and other OpenMemfit applications alone.
 Stable compatibility mode continues to use the official client unchanged.
+The native-QA fix is delivered as Beta 2.0.22-beta.2 so it is distinguishable from
+the first preview.
 The pinned `deepseek-harness` submodule is unchanged.
 
 ## Shipped presentation
@@ -24,9 +26,11 @@ The pinned `deepseek-harness` submodule is unchanged.
   and statistics. Appearance exposes theme and separate interface, conversation,
   code and terminal font sizes. Existing Harness Token information remains.
 - Installation-owned Codex UI, Skills Manager 1.2.35 and Archive Manager 1.2.8
-  layers are composed even in a fresh Profile. The package manager can discover
-  their optional bundles, but startup does not download executable plugins or
-  copy them from the developer's home.
+  bundles are selected once in a fresh Profile. A versioned migration adds those
+  selections to first-preview Profiles after a configuration backup. The official
+  manager owns subsequent enable/disable choices, including live reload and
+  restart persistence. Enabled bundles resolve from the installation; startup
+  does not download executable plugins or copy them from the developer's home.
 
 `dsh-plugin-desktop/src/openmemfit-profile.ts` owns shared Host composition.
 Each Desktop variant owns its client module so different Cordis release families

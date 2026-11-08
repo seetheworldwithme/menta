@@ -11,9 +11,9 @@ export const OPENMEMFIT_BUNDLES = [
 ] as const
 
 /** Resolve from the installation, even when a Profile contains an older copy of the same bundle. */
-export function openmemfitLayers(installAnchor: string): Profile['layers'] {
+export function openmemfitLayers(installAnchor: string, selected: readonly string[] = OPENMEMFIT_BUNDLES): Profile['layers'] {
   const require = createRequire(installAnchor)
-  return OPENMEMFIT_BUNDLES.map(packageName => {
+  return OPENMEMFIT_BUNDLES.filter(name => selected.includes(name)).map(packageName => {
     const manifestPath = require.resolve(`${packageName}/package.json`)
     const packageDir = dirname(manifestPath)
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { dsh?: { bundle?: { patch: string | string[] } } }
@@ -24,9 +24,10 @@ export function openmemfitLayers(installAnchor: string): Profile['layers'] {
   })
 }
 
-/** Preserve Profile configuration while giving shipped components one, installation-owned layer each. */
+/** Respect the manager's selection while resolving enabled product bundles from the installation. */
 export function composeOpenmemfitLayers(profile: Profile, installAnchor: string): void {
   const owned = new Set<string>(OPENMEMFIT_BUNDLES)
+  const selected = profile.layers.filter(layer => owned.has(layer.packageName)).map(layer => layer.packageName)
   profile.layers = profile.layers.filter(layer => !owned.has(layer.packageName))
-  profile.layers.push(...openmemfitLayers(installAnchor))
+  profile.layers.push(...openmemfitLayers(installAnchor, selected))
 }

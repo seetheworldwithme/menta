@@ -10,6 +10,7 @@ Beta 是第一个 OpenMemfit 预览版，显示名称为 **OpenMemfit Beta**，�
 `com.megavector.openmemfit.desktop.beta`；Next 同步共享实现，名称为 OpenMemfit Next。
 两者分别使用独立的默认数据目录，保留现有 DSH Profile 和其他 OpenMemfit 应用。
 Stable 的兼容模式继续使用未修改的官方客户端。固定的 `deepseek-harness` 子模块不变。
+原生验收发现的状态问题以 2.0.22-beta.2 交付，便于与首版预览区分。
 
 ## 已提供的界面
 
@@ -20,8 +21,9 @@ Stable 的兼容模式继续使用未修改的官方客户端。固定的 `deeps
 - 全窗口设置页，分为基础设置、Agent 能力、数据与统计。外观页提供主题，以及界面、
   正文、代码和终端的独立字号。保留现有 Harness Token 信息。
 - 安装包内置 Codex UI、Skills Manager 1.2.35、Archive Manager 1.2.8，即使全新
-  Profile 也会组合这些功能层。插件管理器可以发现它们的可选 Bundle；启动时不下载
-  可执行插件，也不从开发者主目录复制插件。
+  Profile 也会一次性选中这些 Bundle。首版预览 Profile 会先备份配置，再通过版本标记
+  补齐默认选择。后续启停由官方插件管理器负责，支持即时重载和重启后保留选择；启用的
+  插件从安装目录解析。启动时不下载可执行插件，也不从开发者主目录复制插件。
 
 共享 Host 组合由 `dsh-plugin-desktop/src/openmemfit-profile.ts` 负责。各 Desktop
 变体分别保留客户端模块，让不同 Cordis 版本使用各自的类型；Beta 和 Next 由变体
