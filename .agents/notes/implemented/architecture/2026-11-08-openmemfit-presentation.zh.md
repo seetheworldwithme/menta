@@ -1,6 +1,6 @@
 # Agent Note：OpenMemfit 界面与内置功能
 
-状态：已实现，首个预览版
+状态：已实现，Beta.3 功能预览
 
 [English](2026-11-08-openmemfit-presentation.md) | 中文
 
@@ -99,3 +99,24 @@ MCP 提供 stdio/SSE/HTTP 配置、连接测试、工具清单和启停，服务
 新包输出可通过 `DSH_MAC_SMOKE_OUTPUT` 指定 dist 下的单个目录名，保留正在运行的旧
 预览及其安装包。Beta.3 的安装包与原生验证记录另行保存；Beta.2 的原生验收仍只适用于
 该旧版本。
+
+## Beta.3 交付记录
+
+macOS arm64 预览安装包：`dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta3/OpenMemfit-Beta-2.0.22-beta.3-arm64.dmg`。
+大小 931795314 字节，SHA-256：`81222158a85626b8d63defa82345d03def5598ece1a3e9be376e7b65944f0588`。同目录保留
+`OpenMemfit-preview-verification.json`；`mac-arm64/OpenMemfit Beta.app` 可直接运行，无需
+覆盖安装。预览未签名、未公证。
+
+完整根门禁已通过。Beta 和 Next 的单测记录均为 1245 通过、9 跳过，Stable 共享测试
+676 通过、6 跳过。实际前端验证覆盖登录、设置、五项页面和临时数据目录中的操作，
+记忆及用量在新的 Host 进程中保留。浏览器高级权限重写配置后，应用通过默认配置仍
+使用安装包内的浏览器和本应用的数据目录，显式自定义路径仍有更高优先级。
+
+安装包归档与准备目录的 29643 个文件逐项一致，3238 个文件解包在归档旁；实际打包
+Host 中七个默认 Bundle 和官方 macOS CUA 提供者均激活。Python、Node、pnpm、Office
+运行时验证通过。另一次冒烟从 `app.asar` 加载浏览器插件，使用 Resources 中的 Chromium
+完成导航、快照、填写和点击，并由独立本地 HTTP 接收端确认内容。DMG 已挂载、检查并
+卸载。Beta/Next 的生产依赖分别检查 810 个包，5 个需保留额外声明，声明随包保留。
+
+以上为无界面实际前端、Host、原生组件加载和打包验证；没有执行真实模型任务，也没有
+自动更改系统权限。旧 Beta.2 的运行目录和安装包仍保留。

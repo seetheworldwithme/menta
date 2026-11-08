@@ -1,6 +1,6 @@
 # Agent Note: OpenMemfit presentation and bundled capabilities
 
-Status: implemented, first preview
+Status: implemented, Beta.3 capability preview
 
 English | [中文](2026-11-08-openmemfit-presentation.zh.md)
 
@@ -130,3 +130,28 @@ data. Fixtures and screenshots do not establish authenticated real-site or model
 `DSH_MAC_SMOKE_OUTPUT` selects a single output directory below dist to preserve a running older
 preview and its installer. Beta.3 package/native evidence is recorded separately; the earlier
 Beta.2 native acceptance applies only to that version.
+
+## Beta.3 delivery evidence
+
+macOS arm64 preview: `dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta3/OpenMemfit-Beta-2.0.22-beta.3-arm64.dmg`.
+Size: 931795314 bytes. SHA-256: `81222158a85626b8d63defa82345d03def5598ece1a3e9be376e7b65944f0588`.
+`OpenMemfit-preview-verification.json` is beside it. `mac-arm64/OpenMemfit Beta.app` runs directly
+without replacing an installed application. This preview is unsigned and unnotarized.
+
+The complete root gate passed. Beta and Next unit records each show 1245 passed and 9 skipped;
+shared Stable tests show 676 passed and 6 skipped. The actual frontend exercised login, settings,
+five pages and operations inside a temporary home. Memory and usage survived a fresh Host process.
+After browser gates rewrite the configuration, schema defaults still select the installed browser
+and this application's profile directory; explicit custom paths retain precedence.
+
+The packaged archive matches all 29643 prepared files, with 3238 unpacked beside it. The actual
+packaged Host activated the seven default bundles and official macOS CUA provider. Python, Node,
+pnpm and Office runtime checks passed. A separate smoke imported the browser plugin from
+`app.asar`, drove the Chromium under Resources through navigation, snapshot, fill and click, and
+verified the submitted data through an independent local HTTP receiver. The DMG was mounted,
+checked and detached. Beta/Next production license audits each checked 810 packages; five require
+additional notices, which remain in the application files.
+
+This evidence covers the actual headless frontend, Host, native component loading and package.
+It does not cover real model execution and changes no system permission grants. The older Beta.2
+application directory and installer remain intact.
