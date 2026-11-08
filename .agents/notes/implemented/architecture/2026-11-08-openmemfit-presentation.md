@@ -1,6 +1,6 @@
 # Agent Note: OpenMemfit presentation and bundled capabilities
 
-Status: implemented, Beta.3 capability preview
+Status: implemented, Beta.4 preview
 
 English | [中文](2026-11-08-openmemfit-presentation.zh.md)
 
@@ -155,3 +155,23 @@ additional notices, which remain in the application files.
 This evidence covers the actual headless frontend, Host, native component loading and package.
 It does not cover real model execution and changes no system permission grants. The older Beta.2
 application directory and installer remain intact.
+
+## Beta.4 settings layout fix
+
+The current settings shell places its title/search beside the navigation list. The extension applied
+macOS window-control clearance to the list, leaving the title under the native buttons and adding
+blank space below search. Product CSS now places that clearance above the title and removes the
+list's duplicate top padding. Fullscreen releases the clearance; narrow-window back navigation
+also remains below native controls. The pinned upstream and its default frontend remain unchanged.
+
+Actual-frontend geometry checks now include the macOS platform marker omitted by ordinary Web
+smokes: the title clears native controls and the search-to-first-group gap stays within 28px.
+Fullscreen and narrow windows also pass. The complete root gate, 366-file variant consistency,
+capability smoke and package verification passed. Beta.3 was then exited normally and Beta.4
+launched directly against the existing home. Both fixes were visually confirmed in the native
+dark window, retaining the account and previous conversation.
+
+Artifact: `dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta4/OpenMemfit-Beta-2.0.22-beta.4-arm64.dmg`.
+Size: 931825524 bytes; SHA-256: `2f56d8764b1c151d09959e25c31101075353cf68b3bda61aa0918954cce41805`.
+The verification receipt is beside it. Its `.app` runs without replacing an installed app.
+This preview remains unsigned and unnotarized.
