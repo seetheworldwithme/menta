@@ -20,6 +20,7 @@ import { installPluginControlsStyles } from './plugin-controls-styles.ts'
 import { registerComputerUseCommandUi } from './computer-use-command-ui.tsx'
 import { installOfficialComputerUseStyles, registerDesktopSettingsIcon } from './upstream-family.ts'
 import { desktopDirectoryPicker, registerDesktopDirectoryPicker } from './directory-picker.ts'
+import { registerProjectCreation } from './project-create.tsx'
 import { SettingsRequests } from './settings-requests.tsx'
 import type { DesktopSettingsLocaleKey } from '../../../dsh-plugin-desktop/src/client/desktop-settings-locales.ts'
 import { installRendererRecovery } from './renderer-recovery.ts'
@@ -48,7 +49,10 @@ export function apply(ctx: Context): void {
   // The Desktop window adds workspaces through the system folder dialog like upstream
   // Desktop, whatever directory flow the Host mounted; ordinary browsers have no bridge.
   const directoryPicker = desktopDirectoryPicker()
-  if (directoryPicker) registerDesktopDirectoryPicker(ctx, directoryPicker)
+  if (directoryPicker) {
+    registerDesktopDirectoryPicker(ctx, directoryPicker)
+    registerProjectCreation(ctx, directoryPicker)
+  }
   registerDesktopOnboarding(ctx, () => null)
   if (window.desktopNext?.state) {
     ctx.slots.inject('shell.overlay', () => ctx.slots.register({

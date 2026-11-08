@@ -2,6 +2,7 @@
 import { useCallback, useSyncExternalStore } from 'react'
 import { OPENMEMFIT_ACCOUNT_STYLES, registerOpenmemfitAccount } from './openmemfit-account.tsx'
 import { ComputerUseSettings } from './computer-use.tsx'
+import { OPENMEMFIT_PROJECT_STYLES } from './project-create.tsx'
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-ui-theme/client'
@@ -24,6 +25,7 @@ export function readInterfaceFontSize(storage?: Pick<Storage, 'getItem'>): numbe
 
 export const OPENMEMFIT_STYLES = `
 ${OPENMEMFIT_ACCOUNT_STYLES}
+${OPENMEMFIT_PROJECT_STYLES}
 html[data-openmemfit] { --openmemfit-ui-size:14px; --dcu-settings-nav-width:268px; }
 html[data-openmemfit] body { font-size:var(--openmemfit-ui-size); }
 html[data-openmemfit] [data-slot="sidebar"] { font-size:var(--openmemfit-ui-size); }
