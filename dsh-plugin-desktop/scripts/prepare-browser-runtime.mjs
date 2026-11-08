@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { browserRuntimeExecutable } from '../src/browser-runtime.ts'
 
 export function prepareBrowserRuntime(desktopRoot) {
@@ -38,4 +39,4 @@ export function prepareBrowserRuntime(desktopRoot) {
       executable: relative(directory, executable), sha256: createHash('sha256').update(readFileSync(executable)).digest('hex') }, null, 2) + '\n')
   }
 }
-if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) prepareBrowserRuntime(resolve(process.argv[2]))
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) prepareBrowserRuntime(resolve(process.argv[2] ?? '.'))

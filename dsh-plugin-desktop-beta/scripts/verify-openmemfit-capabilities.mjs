@@ -31,8 +31,9 @@ const events = [
 writeFileSync(join(logDirectory, 'session.v4.jsonl.zstd'), zstdCompressSync(Buffer.from(events.map(e => JSON.stringify(e)).join('\n') + '\n')))
 const mcpFixture = join(home, 'mcp-fixture.cjs')
 writeFileSync(mcpFixture, `const rl=require('node:readline').createInterface({input:process.stdin});rl.on('line',line=>{const q=JSON.parse(line);if(q.id===undefined)return;let result={};if(q.method==='initialize')result={protocolVersion:q.params.protocolVersion,capabilities:{tools:{}},serverInfo:{name:'openmemfit-fixture',version:'1.0'}};if(q.method==='tools/list')result={tools:[{name:'echo',description:'Local test echo',inputSchema:{type:'object',properties:{}}}]};process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:q.id,result})+'\\n')});`)
-const host = new DesktopHostProcess(process.execPath, root, profiles.directory('desktop'), undefined,
+const createHost = () => new DesktopHostProcess(process.execPath, root, profiles.directory('desktop'), undefined,
   { ...process.env, DSH_HOME: home, DSH_TELEMETRY_DISABLED: '1' }, undefined, undefined, undefined, join(root, 'lib/host.js'))
+let host = createHost()
 const screenshots = join(root, '.desktop-next/verification/capabilities')
 mkdirSync(screenshots, { recursive: true })
 const errors = []
@@ -117,7 +118,10 @@ try {
   await account.getByRole('button', { name: '登录', exact: true }).click()
   await page.getByRole('dialog', { name: '开始使用', exact: true }).waitFor()
   await page.screenshot({ path: join(screenshots, 'login-dialog.png') })
+  assert.deepEqual(errors, [])
+  await browser.close(); browser = undefined; page = undefined
   await host.stop(true)
+  host = createHost()
   const restarted = await host.start()
   const restartedOrigin = new URL(restarted.url).origin
   const restartedCookie = await authenticateWebHost(restarted.url)
