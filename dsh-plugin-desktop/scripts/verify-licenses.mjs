@@ -12,10 +12,12 @@
 
 import { createRequire } from 'node:module'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const packageRoot = dirname(dirname(fileURLToPath(import.meta.url)))
+const packageRootArg = process.argv.indexOf('--package-root')
+if (packageRootArg !== -1 && !process.argv[packageRootArg + 1]) throw new Error('--package-root requires a directory')
+const packageRoot = packageRootArg === -1 ? dirname(dirname(fileURLToPath(import.meta.url))) : resolve(process.argv[packageRootArg + 1])
 const rootManifest = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'))
 
 /** Licenses accepted for redistribution inside the desktop installers. */
@@ -32,6 +34,7 @@ const ALLOWED_LICENSES = new Set([
   '(MIT OR CC0-1.0)',
   'Zlib',
   'Python-2.0',
+  'BlueOak-1.0.0',
 ])
 
 /**
@@ -44,6 +47,9 @@ const ALLOWED_LICENSES = new Set([
 const NOTICE_LICENSES = new Set([
   'LGPL-3.0-or-later',
   'Apache-2.0 AND LGPL-3.0-or-later',
+  // Published SPDX combinations of the same licenses already accepted above; keep their notices.
+  'Apache-2.0 AND LGPL-3.0-or-later AND MIT',
+  'MIT AND MPL-2.0',
 ])
 
 /**
