@@ -66,6 +66,16 @@ smokes, both primary-runtime architecture smokes, icon-resource checks and the
 Beta/Next mirror check. Browser and packaged-application verification are separate
 from those checks; the delivery record must distinguish them.
 
+Native macOS QA of the packaged 2.0.22-beta.2 application passed in a temporary
+home. It opened automation, Desktop settings, Skills inventory and Archive
+Manager; verified the version and disabled vendor updater; and retained dark
+theme, 16px interface text and 13px code text through full quit/relaunch and the
+preview upgrade. The three shipped plugin switches were on. Disabling Archive
+Manager immediately removed its settings entry, remained off after relaunch,
+and enabling it restored the entry. Existing user accounts and chats were not
+modified. This checked native UI and plugin lifecycle, not authenticated model
+execution or the parity work listed below.
+
 This is not a declaration of complete ZCode feature parity. Git branch/worktree
 controls, remote SSH/WSL/Docker environments, cross-device data synchronization,
 usage dashboards and additional memory/IM integrations still require dedicated
