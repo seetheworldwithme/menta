@@ -6,7 +6,6 @@ import { expectedNextVersion, verifyNextRuntimeTree } from './prepare-runtime.ts
 import { DESKTOP_RUNTIME_FILE } from '../src/runtime-tree.ts'
 import { packagingStepSync } from './packaging-step.ts'
 import { verifyWindowsCodeUnpacked } from './windows-asar-unpack.ts'
-import { verifyBrowserRuntime } from '../../dsh-plugin-desktop/src/browser-runtime.ts'
 
 /** Resources directories already cross-checked by afterPack in the current packaging process. */
 export const verifiedPackagedResources = new Set<string>()
@@ -38,7 +37,7 @@ export default async function afterPack(context: PackContext): Promise<void> {
     return
   }
   const platform = context.electronPlatformName as NodeJS.Platform
-  packagingStepSync('browser:verify-packaged', () => verifyBrowserRuntime(join(resources, 'browser'), platform, nextPackagingTarget(platform).archs))
+  if (existsSync(join(resources, 'browser'))) throw new Error('OpenMemfit must reuse Electron instead of bundling Chromium')
   const source = packagingStepSync('archive:open', () => archivedPayload(resources))
   try {
     packagingStepSync('archive:verify-updater-shim', () => verifyUpdaterManifestShim(resources, source, platform, context.packager.appInfo.version))

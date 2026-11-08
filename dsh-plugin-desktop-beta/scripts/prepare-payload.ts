@@ -206,7 +206,7 @@ export function publishedEntries(packageDir: string): string[] {
  */
 function copyPackage(pkg: ClosurePackage, modules: string, target: NextPackagingTarget): void {
   const destination = join(modules, ...pkg.destination.split('/'))
-  const keep: Keep = (path, name) => path.split('/')[0] !== 'node_modules' && !IGNORED_NAMES.has(name)
+  const keep: Keep = (path, name) => (pkg.name !== 'pnpm' || path.split('/')[0] !== 'dist') && path.split('/')[0] !== 'node_modules' && !IGNORED_NAMES.has(name)
     && nextRuntimeFileExclusion(`${pkg.destination}/${path}`, target) === undefined
   if (!pkg.workspace) { copyTree(pkg.source, destination, keep); return }
   for (const entry of publishedEntries(pkg.source)) {
@@ -256,6 +256,12 @@ export async function preparePayload(options: PreparePayloadOptions): Promise<De
   packagingStepSync('payload:copy-dependencies', () => {
     for (const pkg of closure) copyPackage(pkg, modules, target)
   })
+  // One complete pnpm lives in Resources/runtime. The application's physical CLI entry delegates to it.
+  const pnpm = join(modules, 'pnpm')
+  if (existsSync(join(pnpm, 'package.json'))) for (const command of ['pnpm', 'pnpx']) {
+    mkdirSync(join(pnpm, 'bin'), { recursive: true })
+    writeFileSync(join(pnpm, 'bin', `${command}.mjs`), `#!/usr/bin/env node\nimport {fileURLToPath,pathToFileURL} from 'node:url';import {resolve,dirname} from 'node:path';const resources=resolve(dirname(fileURLToPath(import.meta.url)),'../../../..');await import(pathToFileURL(resolve(resources,'runtime',process.arch,'primary-runtime/dependencies/pnpm/bin/${command}.mjs')).href);\n`)
+  }
   log(`Materialized ${String(closure.length)} packages for ${target.platform} ${target.archs.join('/')}`)
   const transform = createTransformer(output, {}, undefined)
   const manifestPaths: string[] = []

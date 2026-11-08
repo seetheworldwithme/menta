@@ -45,6 +45,7 @@ import { createNativePermissions, installMediaPermissions } from './electron-per
 import { DATA_DIRECTORY_VARIABLE, dataDirectoryChange, dataDirectoryLocationFile, dataDirectoryLocationRoot, readDataDirectory, rememberDataDirectory, sameDirectory, validateDataDirectory } from './data-directory.ts'
 import { assertBackupLocation, backupDirectoryName, copyDataDirectory } from './data-backup.ts'
 import { maskSecrets } from './mask-secrets.ts'
+import { ElectronAgentBrowser } from './browser-agent.ts'
 import { DesktopBrowserGuests } from './browser-guests.ts'
 import { PlatformLoginWindow } from './platform-login-window.ts'
 import { DesktopPlatformView, platformBounds } from './platform-view.ts'
@@ -130,7 +131,7 @@ let rendererHealthy = false
 let desktopShortcuts: ReturnType<typeof installDesktopShortcuts> | undefined
 /** Removes the native file drag's temporary exports, where the followed DSH release drags files natively. */
 let disposeFileDrag: (() => Promise<void>) | undefined
-const browserGuests = new DesktopBrowserGuests(() => runtime.auth ? [new URL(runtime.auth.url).origin] : [])
+const browserGuests: DesktopBrowserGuests = new DesktopBrowserGuests(() => runtime.auth ? [new URL(runtime.auth.url).origin] : [])
 let shellWindow: BrowserWindow | undefined
 let recoveryRunner: ReturnType<typeof createPackageRunner> | undefined
 let replacingWindow = false
@@ -176,7 +177,9 @@ const platformView = new DesktopPlatformView(join(root, 'lib', 'preload-platform
   () => language() === 'zh' ? 'zh_CN' : 'en_US', process.platform === 'darwin' || process.platform === 'win32' ? process.platform : null, dshVersion)
 /** The bundled interpreter payload of this CPU: beside the archive when packaged, prepared by `prepare:runtime` in development. */
 const primaryRuntime = join(app.isPackaged ? join(process.resourcesPath, 'runtime') : join(root, '.desktop-build', 'runtime'), process.arch, 'primary-runtime')
-const runtime = new NextDesktopRuntime({
+const agentBrowser: ElectronAgentBrowser = new ElectronAgentBrowser(browserGuests, request => { mainWindow?.webContents.send(IPC.browserAgentOpen, request) })
+const runtime: NextDesktopRuntime = new NextDesktopRuntime({
+  onBrowserRequest: (request, signal) => agentBrowser.execute(request, signal),
   home, root, primaryRuntime, executable: process.execPath, addresses: () => [...desktopLanAddresses()], systemProxy: () => systemProxy,
   prepareEnvironment: () => prepareHostEnvironment(),
   memoryProbe: {
@@ -1308,6 +1311,17 @@ async function main(): Promise<void> {
     return page
   })
   ipcMain.handle(IPC.browserLinks, event => { assertDesktopSender(event); return runtime.browserLinks() })
+  ipcMain.handle(IPC.browserAgentData, async (event, action: unknown) => {
+    assertSender(event, mainWindow, APP_URL)
+    if (action !== 'state' && action !== 'clear') throw new Error('Invalid browser data action')
+    if (action === 'clear' && !await confirmed(t('清除浏览器登录和缓存？', 'Clear browser logins and cache?'), t('所有工作区的内置浏览器将退出网站登录。', 'The built-in browser will sign out of websites in all workspaces.'))) return browserGuests.browserData()
+    return browserGuests.browserData(action === 'clear')
+  })
+  ipcMain.handle(IPC.browserAgentTabs, (event, value: unknown) => {
+    assertSender(event, mainWindow, APP_URL)
+    if (!Array.isArray(value) || value.length > 128 || value.some(v => !v || typeof v !== 'object' || !['lease','owner','tabId'].every(k => typeof v[k] === 'string' && v[k].length < 4096))) throw new Error('Invalid browser tab inventory')
+    browserGuests.bindAgentTabs(event.sender, value)
+  })
   ipcMain.handle(IPC.browserAcquire, (event, workspace: unknown) => {
     assertSender(event, mainWindow, APP_URL)
     if (quitting) throw new Error('Desktop browser is unavailable')

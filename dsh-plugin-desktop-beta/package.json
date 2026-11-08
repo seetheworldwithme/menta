@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-desktop-beta",
-  "version": "2.0.22-beta.6",
+  "version": "2.0.22-beta.7",
   "private": true,
   "description": "Desktop Beta integration for the DeepSeek Harness",
   "desktopName": "dsh-desktop-beta.desktop",
@@ -50,7 +50,8 @@
     "verify:openmemfit-capabilities": "node scripts/verify-openmemfit-capabilities.mjs",
     "verify:openmemfit-browser": "node scripts/verify-openmemfit-browser.mjs",
     "verify:openmemfit-projects": "node scripts/verify-openmemfit-projects.mjs",
-    "verify:openmemfit-tool-details": "node scripts/verify-openmemfit-tool-details.mjs"
+    "verify:openmemfit-tool-details": "node scripts/verify-openmemfit-tool-details.mjs",
+    "verify:electron-browser": "electron scripts/verify-electron-agent-browser.mjs && node scripts/verify-electron-browser-persistence.mjs"
   },
   "dependencies": {
     "@agents-anywhere/dsh-bridge-next": "file:../vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.c8fef5e3b967d.r5dbd817f.tgz",
@@ -425,10 +426,6 @@
         {
           "from": ".desktop-build/payload/package.json",
           "to": "app/package.json"
-        },
-        {
-          "from": ".desktop-build/browser",
-          "to": "browser"
         }
       ],
       "mergeASARs": false,
@@ -455,10 +452,6 @@
         {
           "from": ".desktop-build/runtime",
           "to": "runtime"
-        },
-        {
-          "from": ".desktop-build/browser",
-          "to": "browser"
         }
       ]
     },
@@ -492,10 +485,6 @@
         {
           "from": ".desktop-build/runtime",
           "to": "runtime"
-        },
-        {
-          "from": ".desktop-build/browser",
-          "to": "browser"
         }
       ]
     },

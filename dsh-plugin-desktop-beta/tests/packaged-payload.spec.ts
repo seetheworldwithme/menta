@@ -269,3 +269,14 @@ it('requires the manifest copy earlier updaters read beside the archive on macOS
     expect(() => check()).toThrow(/exceeds/u)
   } finally { source.close() }
 })
+
+
+it('limits an explicit macOS smoke payload to its target CPU', () => {
+  const previous=process.env.DSH_MAC_SMOKE_ARCH
+  try {
+    process.env.DSH_MAC_SMOKE_ARCH='arm64'
+    expect(nextPackagingTarget('darwin')).toEqual({platform:'darwin',archs:['arm64']})
+    process.env.DSH_MAC_SMOKE_ARCH='x64'
+    expect(nextPackagingTarget('darwin')).toEqual({platform:'darwin',archs:['x64']})
+  } finally {if(previous===undefined)delete process.env.DSH_MAC_SMOKE_ARCH;else process.env.DSH_MAC_SMOKE_ARCH=previous}
+})

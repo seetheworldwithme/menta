@@ -34,6 +34,13 @@ if (location.protocol === 'dsh-app:' && location.hostname === 'app') {
       profile: () => profile,
       report: (status: unknown) => ipcRenderer.invoke(IPC.rendererStatus, documentId, status),
     },
+    browserData: (action: unknown) => ipcRenderer.invoke(IPC.browserAgentData, action),
+    onBrowserOpen: (listener: (request: unknown) => void) => {
+      const receive = (_event: unknown, request: unknown) => listener(request)
+      ipcRenderer.on(IPC.browserAgentOpen, receive)
+      return () => { ipcRenderer.removeListener(IPC.browserAgentOpen, receive) }
+    },
+    syncBrowserTabs: (tabs: unknown) => ipcRenderer.invoke(IPC.browserAgentTabs, tabs),
     permissions: permissionBridge(),
     onOpenSettings,
     state: () => ipcRenderer.invoke(IPC.state),

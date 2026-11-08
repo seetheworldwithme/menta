@@ -8,7 +8,7 @@ import type {} from '@deepseek-ai/dsh-client-connection'
 import type {} from '@deepseek-ai/dsh-host-webserver'
 import { hostOperationDiagnostics, installHostFileDragResources, webIndexInjections } from '../upstream-family.ts'
 import { loadNextProfile, NEXT_PACKAGE, readNextProfilePatches } from '../profiles.ts'
-import { installedBrowserExecutable } from '../../../dsh-plugin-desktop/src/browser-runtime.ts'
+import { installElectronBrowserProvider } from './browser-agent.ts'
 import { bundledPnpmInvocation } from '../bundled-pnpm.ts'
 import { configureNextBrowserAccess } from '../desktop-browser-access.ts'
 import { parsePreferences } from '../desktop-preferences.ts'
@@ -39,9 +39,6 @@ export async function main(): Promise<void> {
   if (!runtimeDir || !projectDir || !home || !process.send) throw new Error('Next Host requires runtime, profile, home and IPC')
   // Browser settings can replace the whole Loader config. Keep installation defaults in its
   // schema too, so changing a gate never sends it back to a system Chrome or another app's profile.
-  const browser = installedBrowserExecutable(join(runtimeDir, 'package.json'))
-  if (browser) process.env.OPENMEMFIT_BROWSER_EXECUTABLE = browser
-  process.env.OPENMEMFIT_BROWSER_PROFILE = join(home, 'browser-profiles', 'playwright')
   // The Office engine runs as a native child process, so an archived payload resolves it to its unpacked copy.
   installOfficeEngineResolution(runtimeDir)
   // The Creator preset reads its skills through the Host's filesystem service, which cannot stat inside the archive.
@@ -98,12 +95,14 @@ export async function main(): Promise<void> {
     catch { /* A failed reading drops only this sample. */ }
   }, MEMORY_SAMPLE_INTERVAL_MS)
   memory.unref()
+  let electronBrowser: ReturnType<typeof installElectronBrowserProvider> | undefined
   let stopping: Promise<void> | undefined
   const accountWatch = new AbortController()
   const stop = (): Promise<void> => stopping ??= (async () => {
     const end = hostOperation('host', 'shutdown')
     clearInterval(memory)
     accountWatch.abort()
+    electronBrowser?.dispose()
     await dragResources?.stop()
     const running = await application.catch(() => undefined)
     try { await running?.shutdown.shutdown(0); end() } catch (error) { end(error); throw error }
@@ -112,7 +111,7 @@ export async function main(): Promise<void> {
     process.exit(0)
   })()
   process.on('message', (value: unknown) => {
-    if (dragResources?.receive(value) === true) return
+    if (dragResources?.receive(value) === true || electronBrowser?.receive(value) === true) return
     if (typeof value === 'object' && value !== null && 'type' in value && value.type === 'logging-config') {
       const request = value as { requestId?: unknown; developerLogging?: unknown; logLevel?: unknown }
       if (!Number.isSafeInteger(request.requestId) || typeof request.developerLogging !== 'boolean' || !['debug', 'info', 'warn', 'error'].includes(String(request.logLevel))) return
@@ -146,6 +145,7 @@ export async function main(): Promise<void> {
   process.once('disconnect', () => { void stop().catch(fatal) })
   const { ctx } = await application
   operations?.observe(ctx)
+  if (process.env.OPENMEMFIT_ELECTRON_BROWSER === '1') electronBrowser = installElectronBrowserProvider(ctx, send)
   // The shell signs the official account plugin's embedded Platform pages (top-up, usage) in with this grant.
   if (!stopping) installPlatformSessionPublisher(ctx, (session) => { void send({ type: 'platform-session', session }).catch(() => {}) })
   // Office skills and the workspace dependency tool need the bundled payload; a packaged Host without it fails here.

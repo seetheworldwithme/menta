@@ -1,5 +1,7 @@
 /** Main-process ownership and fixed isolation policy for Sidebar webview guests. */
-import { randomUUID } from 'node:crypto'
+import { readdirSync, existsSync } from 'node:fs'
+import { join } from 'node:path'
+import { randomUUID, createHash } from 'node:crypto'
 import { app, session, type BrowserWindow, type Session, type WebContents } from 'electron'
 import type { DesktopBrowserLeaseId, DesktopBrowserOpenRequest, DesktopBrowserReservation } from '@deepseek-ai/dsh-client-ui-sidebar-browser/types'
 import { IPC } from './ipc.ts'
@@ -7,6 +9,9 @@ import { IPC } from './ipc.ts'
 interface GuestLease {
   readonly owner: WebContents
   readonly partition: string
+  pendingDialog?: { type: string; message: string }
+  workspace: string
+  tab?: { owner: string; tabId: string; active?: boolean }
   attached: boolean
   guest?: WebContents
   releaseInput?: () => void
@@ -18,10 +23,13 @@ export class DesktopBrowserGuests {
   private readonly leases = new Map<DesktopBrowserLeaseId, GuestLease>()
 
   /** @param hostOrigins - current authenticated DSH Host origins, which guests cannot request. */
-  constructor(private readonly hostOrigins: () => readonly string[]) {}
+  constructor(private readonly hostOrigins: () => readonly string[], private readonly developmentTools = !app.isPackaged) {}
+  private readonly networkPolicies = new Map<string, (url: URL) => boolean>()
+  restrictWorkspace(workspace: string, permitted: (url: URL) => boolean): void { this.networkPolicies.set(workspace, permitted) }
+  pendingDialog(id: string): {type:string;message:string} | undefined { return this.leases.get(id as DesktopBrowserLeaseId)?.pendingDialog }
 
   /**
-   * Reserve one guest in a workspace's process-lifetime partition.
+   * Reserve one guest in a workspace's persistent partition.
    * @param owner - authenticated primary application WebContents.
    * @param workspace - workspace identity received over IPC.
    * @returns opaque lease and the partition approved for it.
@@ -32,14 +40,49 @@ export class DesktopBrowserGuests {
     }
     let partition = this.partitions.get(workspace)
     if (partition === undefined) {
-      partition = `dsh-sidebar-browser-${randomUUID()}`
-      this.configureSession(session.fromPartition(partition))
+      partition = `persist:openmemfit-browser-${createHash('sha256').update(workspace).digest('hex').slice(0,32)}`
+      this.configureSession(session.fromPartition(partition), workspace)
       this.partitions.set(workspace, partition)
     }
     const lease = randomUUID() as DesktopBrowserLeaseId
-    this.leases.set(lease, { owner, partition, attached: false })
+    this.leases.set(lease, { owner, partition, workspace, attached: false })
     return { lease, partition }
   }
+
+  async browserData(clear = false): Promise<{ domains: string[]; cookies: number }> {
+    const names = new Set(this.partitions.values())
+    const directory = join(app.getPath('userData'), 'Partitions')
+    if (existsSync(directory)) for (const name of readdirSync(directory)) {
+      if (/^openmemfit-browser-[a-f0-9]{32}$/.test(name)) names.add(`persist:${name}`)
+    }
+    const cookies = []
+    for (const name of names) {
+      const store = session.fromPartition(name)
+      if (clear) { await store.clearStorageData(); await store.clearCache() }
+      else cookies.push(...await store.cookies.get({}))
+    }
+    return { domains: [...new Set(cookies.map(c => c.domain).filter((domain): domain is string => typeof domain === 'string'))].sort(), cookies: cookies.length }
+  }
+
+  /** Bind only issued leases from the authenticated app to its authoritative Sidebar tab roster. */
+  bindAgentTabs(owner: WebContents, tabs: readonly { lease: string; owner: string; tabId: string; active?: boolean }[]): void {
+    for (const lease of this.leases.values()) if (lease.owner === owner) delete lease.tab
+    for (const tab of tabs) {
+      const lease = this.leases.get(tab.lease as DesktopBrowserLeaseId)
+      if (lease?.owner === owner) lease.tab = { owner: tab.owner, tabId: tab.tabId, active: tab.active }
+    }
+  }
+  agentPages(owner: string, workspace: string): { guest: WebContents; lease: string; tabId: string; active?: boolean }[] {
+    return [...this.leases].flatMap(([id, lease]) => lease.tab?.owner === owner && lease.workspace === workspace && lease.guest && !lease.guest.isDestroyed()
+      ? [{ guest: lease.guest, lease: id, tabId: lease.tab.tabId, active: lease.tab.active }] : [])
+  }
+  async focusAgentPage(id: string): Promise<void> {
+    const lease = this.leases.get(id as DesktopBrowserLeaseId)
+    if (!lease?.guest || lease.owner.isDestroyed()) throw new Error('Browser tab is closed')
+    await lease.owner.executeJavaScript(`document.querySelector(${JSON.stringify(`webview[name="${id}"]`)})?.focus()`)
+    lease.guest.focus()
+  }
+  canNavigate(url: string): boolean { return this.allowedNavigation(url) }
 
   /**
    * Release only a lease issued to this application window; workspace storage survives.
@@ -86,8 +129,8 @@ export class DesktopBrowserGuests {
         partition: lease.partition,
         nodeIntegration: false, nodeIntegrationInWorker: false, nodeIntegrationInSubFrames: false,
         contextIsolation: true, sandbox: true, webSecurity: true, allowRunningInsecureContent: false,
-        webviewTag: false, plugins: false, navigateOnDragDrop: false, disableDialogs: true,
-        devTools: !app.isPackaged,
+        webviewTag: false, plugins: false, navigateOnDragDrop: false, disableDialogs: false,
+        devTools: this.developmentTools,
       })
       params.httpreferrer = ''
     })
@@ -104,6 +147,11 @@ export class DesktopBrowserGuests {
           return
         }
         lease.guest = guest
+        guest.debugger.on('message', (_event, method, params: {type?: string;message?: string}) => {
+          if (method === 'Page.javascriptDialogOpening') lease.pendingDialog = { type: String(params.type), message: String(params.message).slice(0,2000) }
+          if (method === 'Page.javascriptDialogClosed') delete lease.pendingDialog
+        })
+        try { guest.debugger.attach('1.3'); void guest.debugger.sendCommand('Page.enable').catch(() => {}) } catch { /* The action boundary reports an unavailable debugger. */ }
         attachedLease = id
         lease.releaseInput = attachInput(guest, id)
         guest.once('destroyed', () => { lease.releaseInput?.(); this.leases.delete(id) })
@@ -138,7 +186,7 @@ export class DesktopBrowserGuests {
     owner.once('destroyed', releaseAll)
   }
 
-  private configureSession(browserSession: Session): void {
+  private configureSession(browserSession: Session, workspace: string): void {
     browserSession.setPermissionRequestHandler((_contents, _permission, callback) => { callback(false) })
     browserSession.setPermissionCheckHandler(() => false)
     browserSession.setDevicePermissionHandler(() => false)
@@ -148,7 +196,7 @@ export class DesktopBrowserGuests {
       const url = new URL(details.url)
       const network = ['http:', 'https:', 'ws:', 'wss:'].includes(url.protocol)
       callback({ cancel: network
-        ? url.username !== '' || url.password !== '' || this.isApplicationHost(url)
+        ? url.username !== '' || url.password !== '' || this.isApplicationHost(url) || this.networkPolicies.get(workspace)?.(url) === false
         : !['about:', 'data:', 'blob:'].includes(url.protocol) })
     })
   }

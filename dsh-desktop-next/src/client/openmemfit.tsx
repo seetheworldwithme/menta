@@ -1,5 +1,6 @@
 /** OpenMemfit presentation over the official Harness services and declared slots. */
 import { useCallback, useSyncExternalStore } from 'react'
+import { registerBrowserSettings } from './browser-settings.tsx'
 import { OPENMEMFIT_ACCOUNT_STYLES, registerOpenmemfitAccount } from './openmemfit-account.tsx'
 import { ComputerUseSettings } from './computer-use.tsx'
 import { OPENMEMFIT_PROJECT_STYLES } from './project-create.tsx'
@@ -61,7 +62,8 @@ html[data-openmemfit] body [data-shortcut-modal="settings"]:has(> [class*="optio
 .openmemfitAppearanceRow + .openmemfitAppearanceRow { border-top:1px solid var(--dsw-alias-border-l1); }
 .openmemfitAppearanceRow label { display:block; font-weight:500; }
 .openmemfitAppearanceRow p { margin:6px 0 0; color:var(--dsw-alias-label-secondary); font-size:13px; line-height:1.6; }
-.openmemfitAppearanceRow select,.openmemfitAppearanceRow input { color:var(--dsw-alias-label-primary); background:var(--dsw-alias-bg-base); border:1px solid var(--dsw-alias-border-l2); border-radius:7px; min-height:32px; padding:5px 10px; font:inherit; }
+.openmemfitAppearanceRow select,.openmemfitAppearanceRow input,.openmemfitAppearanceRow button { color:var(--dsw-alias-label-primary); background:var(--dsw-alias-bg-base); border:1px solid var(--dsw-alias-border-l2); border-radius:7px; min-height:32px; padding:5px 10px; font:inherit; }
+.openmemfitAppearanceRow button{cursor:pointer}.openmemfitAppearanceRow button:disabled{opacity:.45;cursor:default}
 .openmemfitAppearanceRow input[type="number"] { width:76px; }
 .openmemfitAppearanceRow input[type="text"] { width:220px; }
 @media(max-width:800px){.openmemfitAppearance{padding:20px}.openmemfitAppearanceRow{flex-wrap:wrap;gap:12px}}
@@ -118,6 +120,7 @@ function Appearance({ ctx }: { ctx: Context }) {
 export function registerOpenmemfit(ctx: Context): void {
   registerOpenmemfitAccount(ctx)
   registerToolDetailsClose(ctx)
+  registerBrowserSettings(ctx)
   ctx.inject(['theme', 'slots', 'locale', 'remote', 'remote.pluginManager'], ctx => {
     ctx.effect(() => ctx.locale.register('openmemfit', { zh: { language: 'zh', appearance: '外观' }, en: { language: 'en', appearance: 'Appearance' } }), 'OpenMemfit labels')
     ctx.effect(() => {

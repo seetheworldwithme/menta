@@ -44,6 +44,7 @@ interface RuntimeOptions {
   onChange(): void
   onRestart(): void
   onTerminal(): void
+  onBrowserRequest?(request: import('./browser-agent-contract.ts').BrowserAgentRequest, signal: AbortSignal): Promise<unknown>
   onNotification(notification: DesktopNotification): void
   onPermission?(action: DesktopPermissionAction, permission: DesktopPermission): Promise<DesktopPermissionSnapshot>
   /** The current Host's account grant for the embedded Platform page, or null once it has none. */
@@ -396,14 +397,14 @@ export class NextDesktopRuntime {
     this.lan = lan
     let stopped = false
     const host = new DesktopHostProcess(options.executable, options.root, new NextProfiles(actualHome).directory(profile), undefined,
-      { ...process.env, DSH_HOME: actualHome, DSH_NEXT_NATIVE_TOKEN: token,
+      { ...process.env, DSH_HOME: actualHome, DSH_NEXT_NATIVE_TOKEN: token, OPENMEMFIT_ELECTRON_BROWSER: '1',
         DSH_NEXT_PREFERENCES: JSON.stringify(effective), DSH_NEXT_TRUSTED_HOSTS: JSON.stringify(addresses),
         [SYSTEM_PROXY_ENV]: JSON.stringify(options.systemProxy?.() ?? {}),
         ...(this.safeMode ? { DSH_TELEMETRY_DISABLED: '1' } : {}) },
       onFailure, options.primaryRuntime, undefined, join(options.root, 'lib', 'host.js'), options.onRestart, options.onNotification,
       (chunk, stream, pid) => this.diagnostics.hostChunk(chunk, stream, pid), options.onTerminal, options.onPermission, options.onPlatformSession, options.onPlatformLogin,
       input => { if (input.event === 'exit') this.diagnostics.hostClosed(input.pid); this.diagnostics.record(input) },
-      { memory: (usage, pid) => { this.memory.hostMemory(usage, pid) }, exited: (exit, pid) => { this.memory.hostExited(exit, pid) },
+      { ...(options.onBrowserRequest ? { browser: options.onBrowserRequest } : {}), memory: (usage, pid) => { this.memory.hostMemory(usage, pid) }, exited: (exit, pid) => { this.memory.hostExited(exit, pid) },
         ...(this.operationHistory === undefined ? {} : { operation: this.operationHistory.host() }) })
     this.hostProcess = host
     return {

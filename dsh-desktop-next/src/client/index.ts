@@ -1,3 +1,4 @@
+import { registerAgentBrowser } from './browser-agent.ts'
 import { registerOpenmemfit } from './openmemfit.tsx'
 /** Compose Next capabilities into the official frontend. */
 import { createElement, useEffect, useState } from 'react'
@@ -36,6 +37,7 @@ export const inject = ['slots', 'layout', 'locale']
 
 export function apply(ctx: Context): void {
   registerOpenmemfit(ctx)
+  registerAgentBrowser(ctx)
   ctx.effect(installUiDiagnostics, 'AA and Plugins client lifecycle diagnostics')
   ctx.effect(() => ctx.locale.register('desktop-next', {
     zh: { settings: '桌面设置', language: 'zh', safeMode: '安全模式', safeModeDetail: '当前使用临时环境。退出安全模式并重启后返回原 Profile，临时数据不会保留。', dismiss: '关闭提示', recovery: '打开恢复助手' },

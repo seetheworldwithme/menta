@@ -413,10 +413,11 @@ export function loadNextProfile(projectDir: string, home: string, installAnchor 
   composeOpenmemfitLayers(profile, installAnchor)
   profile.layers.push({ packageName: 'dsh-desktop-next', packageDir: target,
     patchPaths: [NEXT_BUNDLE_PATCH], patches: loadOverlayPatches('dsh-desktop-next', NEXT_BUNDLE_PATCH) })
-  const executablePath = installedBrowserExecutable(installAnchor)
+  const nativeBrowser = process.env.OPENMEMFIT_ELECTRON_BROWSER === '1'
+  const executablePath = nativeBrowser || insideArchive(installAnchor) ? undefined : installedBrowserExecutable(installAnchor)
   const overlay = [
-    ...(executablePath === undefined ? [] : [{ id: 'browser', config: {
-      service: { provider: 'playwright' },
+    ...(!nativeBrowser && executablePath === undefined ? [] : [{ id: 'browser', config: {
+      service: { provider: nativeBrowser ? 'electron' : 'playwright' },
       playwright: { launch: { executablePath, headless: false, persistent: true,
         profileDir: join(home, 'browser-profiles', 'playwright'), ignoreHTTPSErrors: false },
         idleTimeoutMs: 0, maxSessions: 8, snapshot: { diff: false } },
@@ -466,5 +467,16 @@ export function readNextProfilePatches(projectDir: string, home: string, overlay
     installAnchor: NEXT_PACKAGE, cwd: process.cwd(), home, startedBundles: profile.layers.map(layer => layer.packageName),
     overlays: overlays.flatMap(path => loadOverlayPatches('dsh-desktop-next', path)),
     telemetryDisabledEnv: process.env.DSH_TELEMETRY_DISABLED }
-  return readProfilePatches('dsh-desktop-next', context, profile)
+  const patches = readProfilePatches('dsh-desktop-next', context, profile)
+  if (process.env.OPENMEMFIT_ELECTRON_BROWSER !== '1') return patches
+  let allowedDomains: string[] = []
+  for (const patch of patches) if (patch.id === 'browser' && patch.config && typeof patch.config === 'object') {
+    const config = patch.config as {playwright?: {allowedDomains?: unknown}}
+    allowedDomains = Array.isArray(config.playwright?.allowedDomains) ? config.playwright.allowedDomains.filter((v): v is string => typeof v === 'string') : []
+  }
+  process.env.OPENMEMFIT_BROWSER_ALLOWED_DOMAINS = JSON.stringify(allowedDomains)
+  return patches.map(patch => {
+    if (patch.id !== 'browser' || !patch.config || typeof patch.config !== 'object') return patch
+    return { ...patch, config: { ...patch.config, service: { provider: 'electron' } } }
+  })
 }
