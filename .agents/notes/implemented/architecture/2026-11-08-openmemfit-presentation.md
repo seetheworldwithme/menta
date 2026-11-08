@@ -1,6 +1,6 @@
 # Agent Note: OpenMemfit presentation and bundled capabilities
 
-Status: implemented, Beta.4 preview
+Status: implemented, Beta.6 preview
 
 English | [中文](2026-11-08-openmemfit-presentation.zh.md)
 
@@ -175,3 +175,54 @@ Artifact: `dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta4/OpenMemfit-Be
 Size: 931825524 bytes; SHA-256: `2f56d8764b1c151d09959e25c31101075353cf68b3bda61aa0918954cce41805`.
 The verification receipt is beside it. Its `.app` runs without replacing an installed app.
 This preview remains unsigned and unnotarized.
+
+
+## Beta.5: named project creation
+
+Project adoption now opens the reference-style Create Project form before invoking the native
+folder chooser: project name, the supported local device, a dashed source-folder card, Cancel
+and Create Project. The product name remains OpenMemfit. A selected folder is shown and can
+be changed; its basename fills an otherwise blank name. Creation requires both fields and
+persists the name and directory through the public Workspace APIs. Remote devices and multiple
+source folders are not implemented by this form.
+
+The two public directory-flow slots share the Desktop-owned component. Ordinary browsers without
+the native bridge retain the official flows. Choosing or cancelling a folder does not register a
+project. Existing registrations keep their names; a failed rename removes only the new registration,
+never source files. A cleanup failure is reported without implying that rollback succeeded.
+
+The actual frontend/Host smoke checks cancelled and failed chooser replies, retries, named creation,
+existing-folder protection, title-conflict rollback, narrow windows, Escape and restart persistence.
+The chooser bridge is mocked in that isolated smoke. Native macOS confirmed the actual form and
+native chooser opening; native cancellation settlement was not accepted as verification evidence.
+Beta and Next each passed 1249 unit cases with 9 skipped, and the complete root gate passed.
+
+Beta.5 artifact: `dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta5/OpenMemfit-Beta-2.0.22-beta.5-arm64.dmg`.
+Size: 931884256 bytes; SHA-256: `7c6a4a908c4f62c41dcd6c9d3a36e5c0ebebd653da6867a0bc8f72889f86d10b`.
+Its verification receipt and directly runnable application remain alongside it.
+
+## Beta.6: return from tool details
+
+The compact presentation hides the official Chat/Trajectory tab row, while tool-card inspection
+still selects Trajectory. A Session-scoped Close details action now occupies the public header
+utilities slot whenever that view is selected. It uses the official header's shared store and
+navigation callback to select Chat in the same Session and clear a pending inspection request.
+It disappears in Chat and becomes an accessible icon on narrow windows. No task is restarted.
+
+`verify:openmemfit-tool-details` opens a recorded tool card through the actual official frontend
+and isolated Host, clicks Close details, checks the same task's messages and preserved draft,
+continues editing, reopens details and uses Enter to close at 560px width. No model request or
+user data is involved. The complete root gate and Beta unit suite passed; Beta and Next each
+show 1249 passed and 9 skipped, Stable 676 passed and 6 skipped. The 372-file variant check passed.
+Market preparation and official Agents Anywhere main preparation retained their verified pins.
+
+Native macOS verification launched Beta.6 directly against the existing home after a normal
+Beta.5 quit. The previously selected task restored in Trajectory with the new Close details
+button. Clicking it returned to that same task's Chat messages and resident composer; the
+Trajectory toolbar and product close action disappeared. Existing account and project rows
+remained. No user message or model request was sent. The running Beta.6 app is left in Chat.
+
+Beta.6 artifact: `dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta6/OpenMemfit-Beta-2.0.22-beta.6-arm64.dmg`.
+Size: 931853437 bytes; SHA-256: `9dd7aa63da85d20afd1460caebf5021652132af6d6ba1baf0c28fef2e089271f`.
+The archive, packaged Host, seven default bundles, native CUA driver, primary runtime and mounted
+DMG passed verification. The receipt is beside the installer. The preview is unsigned and unnotarized.
