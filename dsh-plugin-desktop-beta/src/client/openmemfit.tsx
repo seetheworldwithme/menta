@@ -36,6 +36,15 @@ html[data-openmemfit] [data-shortcut-modal="settings"] > nav button,
 html[data-openmemfit] [data-shortcut-modal="settings"] > nav [class*="navLabel"],
 html[data-openmemfit] .dcu-settings-search-input input { font-size:var(--openmemfit-ui-size) !important; }
 html[data-openmemfit] .dcu-settings-nav-group-header { font-size:calc(var(--openmemfit-ui-size) - 2px) !important; }
+/* The current settings shell places its title/search beside nav, rather than inside it.
+   Reserve native window controls above that header; nav begins directly below search. */
+html[data-openmemfit][data-platform="darwin"]:not([data-fullscreen]) [data-shortcut-modal="settings"]:has(> [class*="options"]) > [class*="navTitle"] {
+  padding-top:calc(var(--dsh-frame-top-clearance, 38px) + 8px) !important;
+  height:auto !important;
+}
+html[data-openmemfit] body [data-shortcut-modal="settings"]:has(> [class*="options"]) > nav {
+  padding-top:0 !important;
+}
 .openmemfitAppearance .dshNextComputerUse > .dshDesktopSettingsHint, .openmemfitAppearance .dshNextComponentRowMain > code { display:none; }
 .openmemfitWordmark { font-size:19px; font-weight:600; letter-spacing:-.5px; color:var(--dsw-alias-label-primary); }
 .openmemfitAppearance { max-width:880px; margin:0 auto; padding:28px 32px 48px; }

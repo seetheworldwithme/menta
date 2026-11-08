@@ -11,6 +11,7 @@ import { DesktopHostProcess } from '../lib/host-process.js'
 import { NextProfiles } from '../lib/profiles.js'
 import { authenticateWebHost, serveWebDocument } from '../lib/web-document.js'
 import { browserRuntimeExecutable } from '../../dsh-plugin-desktop/src/browser-runtime.ts'
+import { verifySettingsLayout } from './verify-openmemfit-settings-layout.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const require = createRequire(import.meta.url)
@@ -65,6 +66,7 @@ try {
   await account.getByRole('button', { name: '设置', exact: true }).click()
   const settings = page.locator('[data-shortcut-modal="settings"]')
   await settings.waitFor()
+  await verifySettingsLayout(page, screenshots)
   for (const [name, id] of [['浏览器控制', 'browser'], ['电脑控制', 'computer'], ['记忆', 'memory'], ['MCP 管理', 'mcp'], ['使用统计', 'usage']]) {
     await settings.locator('nav').getByRole('button', { name, exact: true }).click()
     await settings.getByRole('heading', { name: ({ browser: '浏览器', computer: '电脑控制', memory: '记忆', mcp: 'MCP', usage: '使用统计' })[id], exact: true }).waitFor()
