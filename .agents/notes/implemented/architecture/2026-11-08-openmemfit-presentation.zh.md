@@ -1,6 +1,6 @@
 # Agent Note：OpenMemfit 界面与内置功能
 
-状态：已实现，Beta.6 预览
+状态：已实现，Beta.7 预览
 
 [English](2026-11-08-openmemfit-presentation.md) | 中文
 
@@ -179,3 +179,43 @@ Beta.6 安装包：`dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta6/Open
 大小 931853437 字节，SHA-256：`9dd7aa63da85d20afd1460caebf5021652132af6d6ba1baf0c28fef2e089271f`。
 应用归档、打包后的 Host、七个默认插件、原生 CUA 驱动、主运行时和挂载后的 DMG 验证通过。
 验证回执位于安装包旁。此预览版未签名、未公证。
+
+
+## Beta.7：共用 Electron 浏览器与安装包瘦身
+
+Agent 现在直接操作现有右侧浏览器。桌面提供方通过已安装插件的公开 browser 服务注册，
+经 Host/Main 私有子进程管道操作任务侧栏中同一个受租约约束、启用沙箱的 webview。
+产品不开放远程调试端口。任务和工作区分别校验归属；不同任务会复用 `tab2` 这样的编号，
+因此标签绑定同时使用侧栏 Session 标记。语义/无障碍快照、引用、输入、历史、标签、截图、
+停驻弹窗和有界诊断均复用 Electron 的 Chromium。任意页面 JavaScript 和原始 CDP 仍默认关闭，
+敏感字段限制、网络规则和应用 Host 隔离继续生效。
+
+桌面设置页调用原插件的真实状态和修改接口，保留其 CSRF 请求头。已记录的浏览器兼容补丁
+仅在原生桥存在时跳过独立 Playwright 设置贡献，避免重复入口。启用开关、读取模式切换均
+验证后恢复原值；从设置打开浏览器会返回任务。网站数据按工作区哈希保存到持久分区，普通
+持久 Cookie 和 localStorage 可跨重启保留。清除数据在三个独立、临时 Electron 进程中验证。
+会话 Cookie 仍遵循网站的生命周期。旧 Playwright 网站数据保留，但不导入新分区，网站可能
+需要重新登录一次；应用账号、项目和会话继续保留。
+
+Beta/Next 不再准备或复制外置 Chromium。明确指定 arm64 的测试包仅包含匹配的原生依赖包；
+签名 macOS 发布仍默认 universal，并校验两种 CPU。根目录 pnpm 入口转用完整的主运行时副本，
+打包后物理入口可运行并报告 11.28.5。Office、Python、图像/语音和电脑控制依赖保留，Inspector
+资源也保留以支持诊断。Stable 行为不变。
+
+完整根检查、Beta 全量检查、两个变体的类型检查和 381 文件一致性检查通过；Beta 与 Next
+各 1256 项通过、9 项跳过。原生 Electron 测试覆盖引用、ARIA、可信输入及独立 POST、敏感
+字段和旧引用拒绝、停驻弹窗、历史、截图、标签、工作区数据隔离以及重启/清除行为。
+最终打包应用还通过了使用现有账号的模型任务：在本机临时表单中首次导航、填写、提交和
+截图均成功且没有重试；独立服务端收到 `message=electron-shared-verified`，右侧显示同一
+结果页面。打包后的设置页也通过了开关、模式切换和返回任务验证。这些受控用例不代表任意
+网站兼容性认证。界面验证使用现有应用目录，测试会话保留。最终测试版直接启动，无需安装。
+
+最终 arm64 安装包：
+`dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta7-verified/OpenMemfit-Beta-2.0.22-beta.7-arm64.dmg`。
+大小 434239198 字节，SHA-256：
+`14ba322854ffa3e8d3b720662cc39fb2374532e297143bf2ee312d6ba758ae96`。
+应用文件逻辑大小 1229725620 字节、分配空间 1292234752 字节；Beta.6 分别为
+2356287812 和 2487836672 字节。DMG 减少 53.4%，应用逻辑大小减少 47.8%。
+验证回执位于 DMG 旁，详细证据位于
+`dsh-plugin-desktop-beta/.desktop-next/verification/electron-browser/` 和 `package-size/`。
+测试包未签名、未公证；本轮未生成签名 universal 或 Windows 安装包。

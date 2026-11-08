@@ -1,6 +1,6 @@
 # Agent Note: OpenMemfit presentation and bundled capabilities
 
-Status: implemented, Beta.6 preview
+Status: implemented, Beta.7 preview
 
 English | [中文](2026-11-08-openmemfit-presentation.zh.md)
 
@@ -226,3 +226,52 @@ Beta.6 artifact: `dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta6/OpenMe
 Size: 931853437 bytes; SHA-256: `9dd7aa63da85d20afd1460caebf5021652132af6d6ba1baf0c28fef2e089271f`.
 The archive, packaged Host, seven default bundles, native CUA driver, primary runtime and mounted
 DMG passed verification. The receipt is beside the installer. The preview is unsigned and unnotarized.
+
+
+## Beta.7: shared Electron browser and smaller payload
+
+The existing Sidebar Browser is now the Agent's browser. A provider registered through the shipped
+plugin's public browser service delegates `browser_*` operations over the private Host/Main child
+pipe to the same leased, sandboxed webviews shown in the task's right sidebar. No remote debugging
+port is opened by the product. Task and workspace ownership are checked separately; tab IDs are
+scoped by the sidebar's Session marker because different tasks reuse IDs such as `tab2`.
+Both semantic and accessibility snapshots, references, input, history, tabs, screenshots, parked
+dialogs and bounded diagnostics use Electron's existing Chromium. Page JavaScript and raw CDP
+remain opt-in; credential-field refusal and network/Host isolation remain enforced.
+
+The Desktop settings page uses the original plugin's authenticated state and mutation endpoints,
+including its CSRF header. The recorded browser compatibility patch skips only the standalone
+Playwright settings contribution when the native bridge is present, so there is one settings entry.
+Browser enablement and reading-mode changes were exercised and restored. Opening the browser from
+settings returns to the task. Website storage uses persistent partitions hashed by workspace;
+ordinary persistent cookies and localStorage survive restart. Clearing site data was verified in
+three independent disposable Electron processes. Session cookies still follow website lifetime
+rules. Previous Playwright website storage is retained but is not imported into these partitions;
+users may need to sign in to websites once. Application accounts, projects and chats are retained.
+
+Beta/Next packaging no longer prepares or copies external Chromium. An explicit arm64 smoke
+includes only matching native dependency packages, while signed macOS releases still default to
+universal and verify both CPU families. The root pnpm entries delegate to the complete primary-runtime
+copy; the physical packaged entry reports 11.28.5. Office, Python, image/voice and computer-control
+payloads remain. Inspector resources remain to preserve diagnostics. Stable behavior is unchanged.
+
+Verification passed the complete root gate, full Beta check, both variant typechecks and the
+381-file mirror check. Beta and Next each report 1256 passed and 9 skipped. Native Electron checks
+cover references, ARIA, trusted input and independent POST, sensitive/stale-reference refusal,
+parked dialogs, history, screenshots, tabs, workspace storage and restart/clear behavior.
+The final packaged app also completed an authenticated model task on a disposable local form:
+first navigation, fill, submit and screenshot all succeeded without retry; the independent server
+received `message=electron-shared-verified`, and the same result appeared in the Sidebar Browser.
+Its settings page passed enablement, mode changes and return-to-task checks. These controlled
+fixtures do not establish arbitrary-site compatibility. UI checks use the existing application
+home; test conversations are retained. The final preview is launched directly, without installation.
+
+Final arm64 artifact:
+`dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta7-verified/OpenMemfit-Beta-2.0.22-beta.7-arm64.dmg`.
+Size: 434239198 bytes; SHA-256:
+`14ba322854ffa3e8d3b720662cc39fb2374532e297143bf2ee312d6ba758ae96`.
+The application has 1229725620 logical file bytes (1292234752 allocated), versus Beta.6's
+2356287812 (2487836672 allocated). DMG reduction is 53.4%; logical app reduction is 47.8%.
+The verification receipt is beside the DMG; detailed evidence is under
+`dsh-plugin-desktop-beta/.desktop-next/verification/electron-browser/` and `package-size/`.
+This preview is unsigned and unnotarized. No signed universal or Windows package was produced.
