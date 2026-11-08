@@ -4,7 +4,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import type {} from '../desktop-contract.ts'
 export function registerBrowserSettings(ctx: Context): void {
   if (!window.desktopNext?.browserData) return
-  ctx.slots.inject('settings.section', () =>
+  ctx.inject(['sidebarRight'], ctx => ctx.slots.inject('settings.section', () =>
     ctx.slots.register(
       {
         name: 'settings.section',
@@ -16,9 +16,9 @@ export function registerBrowserSettings(ctx: Context): void {
       },
       BrowserSettings
     )
-  )
+  ))
 }
-function BrowserSettings({ ctx }: { ctx: Context }) {
+function BrowserSettings({ ctx, close }: { ctx: Context; close: () => void }) {
   const zh = ctx.locale.bind('openmemfit')('language') === 'zh',
     t = (cn: string, en: string) => (zh ? cn : en)
   const [enabled, setEnabled] = useState<boolean>(),
@@ -28,7 +28,7 @@ function BrowserSettings({ ctx }: { ctx: Context }) {
     [engine, setEngine] = useState('legacy'),
     [gates, setGates] = useState({ allowEvaluate: false, allowCdp: false, diagnostics: false })
   const load = async () => {
-    const response = await fetch('/api/browser-playwright/state')
+    const response = await fetch('/api/browser-playwright/state', { headers: { 'x-dsh-plugin': 'browser-toggle' } })
     if (!response.ok) throw new Error('Browser settings unavailable')
     const value = (await response.json()) as {
       enabled: boolean
@@ -87,7 +87,7 @@ function BrowserSettings({ ctx }: { ctx: Context }) {
             void run(async () => {
               const response = await fetch('/api/browser-playwright/toggle', {
                 method: 'POST',
-                headers: { 'content-type': 'application/json' },
+                headers: { 'content-type': 'application/json', 'x-dsh-plugin': 'browser-toggle' },
                 body: JSON.stringify({ enabled: next })
               })
               if (!response.ok) throw new Error('Could not save browser settings')
@@ -111,7 +111,7 @@ function BrowserSettings({ ctx }: { ctx: Context }) {
               void run(async () => {
                 const response = await fetch('/api/browser-playwright/engine', {
                   method: 'POST',
-                  headers: { 'content-type': 'application/json' },
+                  headers: { 'content-type': 'application/json', 'x-dsh-plugin': 'browser-toggle' },
                   body: JSON.stringify({ engine: next })
                 })
                 if (!response.ok) throw new Error('Could not save page reader')
@@ -141,6 +141,7 @@ function BrowserSettings({ ctx }: { ctx: Context }) {
             onClick={() => {
               try {
                 ctx.sidebarRight.openTab('browser')
+                close()
               } catch (e) {
                 setError(String(e))
               }
@@ -152,7 +153,7 @@ function BrowserSettings({ ctx }: { ctx: Context }) {
         <div className="openmemfitAppearanceRow">
           <div>
             <label>{t('已保存的网站', 'Saved websites')}</label>
-            <p>{domains.length ? domains.join('、') : t('暂无网站登录记录', 'No saved website sign-ins')}</p>
+            <p>{domains.length ? domains.join('、') : t('暂无网站 Cookie 记录', 'No saved website cookies')}</p>
           </div>
           <button
             disabled={busy}
@@ -212,7 +213,7 @@ function BrowserSettings({ ctx }: { ctx: Context }) {
                   void run(async () => {
                     const response = await fetch('/api/browser-playwright/gates', {
                       method: 'POST',
-                      headers: { 'content-type': 'application/json' },
+                      headers: { 'content-type': 'application/json', 'x-dsh-plugin': 'browser-toggle' },
                       body: JSON.stringify(next)
                     })
                     if (!response.ok) throw new Error('Could not save browser capabilities')
