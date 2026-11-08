@@ -78,6 +78,11 @@ try {
     assert.equal(response.ok(), true, `${path}: ${await response.text()}`)
     return response.json()
   }
+  const browserGates = await context.request.post(origin + '/api/browser-playwright/gates', {
+    headers: { ...headers, 'x-dsh-plugin': 'browser-toggle' },
+    data: { allowEvaluate: false, allowCdp: false, diagnostics: true },
+  })
+  assert.equal(browserGates.ok(), true)
   const saved = await api('/dsh-memory/api/v1/save', 'POST', { scope: 'user', title: '测试记忆', content: 'Use the local fixture for capability verification.', tags: ['fixture'] })
   assert.equal(saved.ok, true)
   const list = await api('/dsh-memory/api/v1/list')

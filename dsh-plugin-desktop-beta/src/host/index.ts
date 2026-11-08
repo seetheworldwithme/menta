@@ -8,6 +8,7 @@ import type {} from '@deepseek-ai/dsh-client-connection'
 import type {} from '@deepseek-ai/dsh-host-webserver'
 import { hostOperationDiagnostics, installHostFileDragResources, webIndexInjections } from '../upstream-family.ts'
 import { loadNextProfile, NEXT_PACKAGE, readNextProfilePatches } from '../profiles.ts'
+import { installedBrowserExecutable } from '../../../dsh-plugin-desktop/src/browser-runtime.ts'
 import { bundledPnpmInvocation } from '../bundled-pnpm.ts'
 import { configureNextBrowserAccess } from '../desktop-browser-access.ts'
 import { parsePreferences } from '../desktop-preferences.ts'
@@ -36,6 +37,11 @@ export async function main(): Promise<void> {
   const primaryRuntime = process.argv[4]
   const home = process.env.DSH_HOME
   if (!runtimeDir || !projectDir || !home || !process.send) throw new Error('Next Host requires runtime, profile, home and IPC')
+  // Browser settings can replace the whole Loader config. Keep installation defaults in its
+  // schema too, so changing a gate never sends it back to a system Chrome or another app's profile.
+  const browser = installedBrowserExecutable(join(runtimeDir, 'package.json'))
+  if (browser) process.env.OPENMEMFIT_BROWSER_EXECUTABLE = browser
+  process.env.OPENMEMFIT_BROWSER_PROFILE = join(home, 'browser-profiles', 'playwright')
   // The Office engine runs as a native child process, so an archived payload resolves it to its unpacked copy.
   installOfficeEngineResolution(runtimeDir)
   // The Creator preset reads its skills through the Host's filesystem service, which cannot stat inside the archive.

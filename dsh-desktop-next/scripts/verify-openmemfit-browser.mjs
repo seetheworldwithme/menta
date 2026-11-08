@@ -11,9 +11,13 @@ import { browserRuntimeExecutable } from '../../dsh-plugin-desktop/src/browser-r
 const root = fileURLToPath(new URL('..', import.meta.url))
 const require = createRequire(import.meta.url)
 const plugin = dirname(require.resolve('dsh-browser-playwright-codex/package.json'))
+const home = mkdtempSync(join(tmpdir(), 'openmemfit-browser-'))
+const executablePath = browserRuntimeExecutable(join(root, '.desktop-build/browser'))
+assert.ok(executablePath)
+process.env.OPENMEMFIT_BROWSER_EXECUTABLE = executablePath
+process.env.OPENMEMFIT_BROWSER_PROFILE = home
 const { PlaywrightProvider } = await import(pathToFileURL(join(plugin, 'lib/provider.js')))
 const { Config } = await import(pathToFileURL(join(plugin, 'lib/config.js')))
-const home = mkdtempSync(join(tmpdir(), 'openmemfit-browser-'))
 let received
 const server = createServer(async (request, response) => {
   if (request.method === 'POST') {
@@ -24,9 +28,14 @@ const server = createServer(async (request, response) => {
   response.end('<title>OpenMemfit local fixture</title><label>消息<input id="message"></label><button onclick="fetch(\'/result\',{method:\'POST\',body:document.querySelector(\'input\').value})">提交</button>')
 })
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
-const executablePath = browserRuntimeExecutable(join(root, '.desktop-build/browser'))
-assert.ok(executablePath, 'Packaging must prepare the browser before the browser smoke')
-const provider = new PlaywrightProvider(Config({ launch: { executablePath, headless: true, persistent: true, profileDir: home }, idleTimeoutMs: 0 }))
+const { renderBrowserBlock } = await import(pathToFileURL(join(plugin, 'lib/gates-patch.js')))
+const generated = require('yaml').parse(renderBrowserBlock(false, false, true))[0].config.playwright
+const resolved = Config(generated)
+assert.equal(resolved.launch.executablePath, executablePath, 'Settings rewrites must retain the installed browser')
+assert.equal(resolved.launch.profileDir, home, 'Settings rewrites must retain the app-owned profile')
+assert.equal(Config({ launch: { executablePath: '/custom/browser' } }).launch.executablePath, '/custom/browser')
+resolved.launch.headless = true
+const provider = new PlaywrightProvider(resolved)
 try {
   const session = await provider.acquire('fixture')
   const snapshot = await session.navigate(`http://127.0.0.1:${server.address().port}/`, 'domcontentloaded')

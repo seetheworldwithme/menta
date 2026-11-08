@@ -16963,7 +16963,7 @@ __metadata:
 
 "dsh-browser-playwright-codex@patch:dsh-browser-playwright-codex@npm%3A0.7.7#.yarn/patches/openmemfit-browser.patch::locator=deepseek-harness-desktop%40workspace%3A.":
   version: 0.7.7
-  resolution: "dsh-browser-playwright-codex@patch:dsh-browser-playwright-codex@npm%3A0.7.7#.yarn/patches/openmemfit-browser.patch::version=0.7.7&hash=0b3a0c&locator=deepseek-harness-desktop%40workspace%3A."
+  resolution: "dsh-browser-playwright-codex@patch:dsh-browser-playwright-codex@npm%3A0.7.7#.yarn/patches/openmemfit-browser.patch::version=0.7.7&hash=1bf63f&locator=deepseek-harness-desktop%40workspace%3A."
   dependencies:
     "@deepseek-ai/schemastery": "npm:^3.18.4"
     playwright-core: "npm:~1.62.1"
@@ -16971,7 +16971,7 @@ __metadata:
     "@deepseek-ai/cordis": ">=4.0.4"
     "@deepseek-ai/dsh-llm": ">=0.2.0-rc.1"
     "@deepseek-ai/dsh-tools": ">=0.2.0-rc.1"
-  checksum: 10c0/5acd5bfeff90b6be1c06c28179b139c8c45f9319f56099ccf32b9343a85fb3518e0472cdb765ecf2732ad4e1424ac213b4cd4d8e79e594e4cfcb068d22de1ddb
+  checksum: 10c0/e3a79264ff4a30dd204a0c049aa42365f074d06b715c8a89179506eb6ec018774fa2a1892f0b9cb30a1e16a9bf20844b00effd14a2b0ac6d0158fbbd6a0c3b70
   languageName: node
   linkType: hard
 
