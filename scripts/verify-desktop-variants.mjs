@@ -140,9 +140,11 @@ const FILE_SPECIFIC_PAIRS = {
   ],
   'src/data-directory.ts': [
     ["join(userHome, '.dsh')", "join(userHome, '.dsh-beta')"],
+    ["join(userHome, '.openmemfit-desktop-next')", "join(userHome, '.openmemfit-desktop-beta')"],
   ],
   'tests/data-directory.spec.ts': [
     ["join(user, '.dsh')", "join(user, '.dsh-beta')"],
+    ["join(user, '.openmemfit-desktop-next')", "join(user, '.openmemfit-desktop-beta')"],
   ],
   'src/native-ui/onboarding.tsx': [
     ['<span>NEXT</span>', '<span>BETA</span>'],
@@ -150,6 +152,9 @@ const FILE_SPECIFIC_PAIRS = {
 }
 
 const GLOBAL_PAIRS = [
+  ['com.megavector.openmemfit.desktop.next', 'com.megavector.openmemfit.desktop.beta'],
+  ['OpenMemfit Next', 'OpenMemfit Beta'],
+  ['OpenMemfit-Next', 'OpenMemfit-Beta'],
   ['linux-unpacked/dsh-desktop-next', 'linux-unpacked/dsh-desktop-beta'],
   ['linux-arm64-unpacked/dsh-desktop-next', 'linux-arm64-unpacked/dsh-desktop-beta'],
   ["'linux-unpacked', 'dsh-desktop-next'", "'linux-unpacked', 'dsh-desktop-beta'"],

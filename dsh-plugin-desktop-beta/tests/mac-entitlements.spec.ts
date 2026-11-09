@@ -19,22 +19,22 @@ it('inherits the pinned upstream entitlement file for the main app and all Helpe
 
 it('checks both architectures in the main app and all four Helpers', () => {
   const read = vi.fn(() => granted)
-  verifyNextMacEntitlements('/mounted/DSH Desktop Beta.app', read)
+  verifyNextMacEntitlements('/mounted/OpenMemfit Beta.app', read)
   expect(read).toHaveBeenCalledTimes(10)
   for (const suffix of ['', ' (Renderer)', ' (GPU)', ' (Plugin)']) {
     for (const arch of ['arm64', 'x86_64']) {
-      expect(read).toHaveBeenCalledWith(join('/mounted/DSH Desktop Beta.app', 'Contents', 'Frameworks', `DSH Desktop Beta Helper${suffix}.app`), arch)
+      expect(read).toHaveBeenCalledWith(join('/mounted/OpenMemfit Beta.app', 'Contents', 'Frameworks', `OpenMemfit Beta Helper${suffix}.app`), arch)
     }
   }
 })
 
 it.each([undefined, false, 'true'])('rejects missing or non-boolean audio input grants: %s', value => {
-  expect(() => verifyNextMacEntitlements('/mounted/DSH Desktop Beta.app', (path, arch) =>
+  expect(() => verifyNextMacEntitlements('/mounted/OpenMemfit Beta.app', (path, arch) =>
     path.endsWith('Helper.app') && arch === 'x86_64'
       ? { ...granted, 'com.apple.security.device.audio-input': value } : granted,
   )).toThrow(/audio-input.*Helper.app.*x86_64/)
 })
 
 it('propagates a signature inspection failure instead of accepting an unchecked artifact', () => {
-  expect(() => verifyNextMacEntitlements('/mounted/DSH Desktop Beta.app', () => { throw new Error('codesign failed') })).toThrow('codesign failed')
+  expect(() => verifyNextMacEntitlements('/mounted/OpenMemfit Beta.app', () => { throw new Error('codesign failed') })).toThrow('codesign failed')
 })

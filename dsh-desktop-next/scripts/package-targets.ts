@@ -8,6 +8,13 @@ import type { MacSmokeArchitecture } from '../../dsh-plugin-desktop/scripts/mac-
 
 const LINUX_TARGETS: readonly LinuxPackageTarget[] = ['AppImage', 'deb']
 
+/** A separate output keeps a running preview and its installer intact. */
+export function macSmokeOutput(env: NodeJS.ProcessEnv): string {
+  const value = env.DSH_MAC_SMOKE_OUTPUT || 'mac-smoke'
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/u.test(value) || value === '.' || value === '..') throw new Error('DSH_MAC_SMOKE_OUTPUT must be a directory name below dist')
+  return value
+}
+
 /**
  * Read `DSH_MAC_SMOKE_TARGET`: `dmg`, the default, builds and verifies the DMG; `dir` packages the
  * application directory only, and the verifier checks that directory in place.

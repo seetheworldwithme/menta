@@ -79,6 +79,18 @@ function packageName(filename) {
 }
 
 function expectedResolution(entry) {
+  // OpenMemfit prepares the official helper's two missing native binaries without changing
+  // the pinned upstream checkout or its original tarball. Bind the replacement to that
+  // exact source archive as well as the prepared artifact's digest.
+  const nativeReceiptPath = join(root, 'vendor/openmemfit/cua-native.provenance.json')
+  if (entry.name === '@deepseek-ai/dsh-experimental-cua-macos' && existsSync(nativeReceiptPath)) {
+    const native = readJson(nativeReceiptPath)
+    if (native.version === entry.version) {
+      if (native.sourceSha256 !== entry.sha256 || basename(native.artifact) !== native.artifact
+        || sha256(join(root, 'vendor/openmemfit', native.artifact)) !== native.sha256) fail('OpenMemfit native helper provenance differs')
+      return `file:vendor/openmemfit/${native.artifact}`
+    }
+  }
   const source = `file:${vendorRelative}/${entry.filename}`
   const unscoped = entry.name.slice('@deepseek-ai/'.length)
   const patchRelative = `patches/${unscoped}@${version}.patch`

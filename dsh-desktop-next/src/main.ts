@@ -45,6 +45,7 @@ import { createNativePermissions, installMediaPermissions } from './electron-per
 import { DATA_DIRECTORY_VARIABLE, dataDirectoryChange, dataDirectoryLocationFile, dataDirectoryLocationRoot, readDataDirectory, rememberDataDirectory, sameDirectory, validateDataDirectory } from './data-directory.ts'
 import { assertBackupLocation, backupDirectoryName, copyDataDirectory } from './data-backup.ts'
 import { maskSecrets } from './mask-secrets.ts'
+import { ElectronAgentBrowser } from './browser-agent.ts'
 import { DesktopBrowserGuests } from './browser-guests.ts'
 import { PlatformLoginWindow } from './platform-login-window.ts'
 import { DesktopPlatformView, platformBounds } from './platform-view.ts'
@@ -92,7 +93,7 @@ const dshArguments = dshCommandArguments(process.argv, process.platform, process
 if (dshArguments !== undefined) execDshCommand(dshArguments)
 const normalElectronData = join(home, 'electron-user-data')
 privateDirectory(normalElectronData)
-app.setName('DSH NEXT')
+app.setName('OpenMemfit Next')
 // Keep one application owner across normal and safe launches, before switching
 // Chromium storage to the disposable environment.
 app.setPath('userData', normalElectronData)
@@ -130,7 +131,7 @@ let rendererHealthy = false
 let desktopShortcuts: ReturnType<typeof installDesktopShortcuts> | undefined
 /** Removes the native file drag's temporary exports, where the followed DSH release drags files natively. */
 let disposeFileDrag: (() => Promise<void>) | undefined
-const browserGuests = new DesktopBrowserGuests(() => runtime.auth ? [new URL(runtime.auth.url).origin] : [])
+const browserGuests: DesktopBrowserGuests = new DesktopBrowserGuests(() => runtime.auth ? [new URL(runtime.auth.url).origin] : [])
 let shellWindow: BrowserWindow | undefined
 let recoveryRunner: ReturnType<typeof createPackageRunner> | undefined
 let replacingWindow = false
@@ -163,7 +164,7 @@ const crashDumps = join(normalElectronData, 'Crashpad')
 if (ownsInstance) {
   try {
     app.setPath('crashDumps', crashDumps)
-    startCrashReporting(crashReporter, { productName: 'DSH NEXT', version, dsh: dshVersion })
+    startCrashReporting(crashReporter, { productName: 'OpenMemfit Next', version, dsh: dshVersion })
   } catch (error) { console.error('Local crash reporting is unavailable', error) }
 }
 // Finder and Dock launches carry no login-shell exports. Reading them takes one login shell's startup
@@ -176,7 +177,9 @@ const platformView = new DesktopPlatformView(join(root, 'lib', 'preload-platform
   () => language() === 'zh' ? 'zh_CN' : 'en_US', process.platform === 'darwin' || process.platform === 'win32' ? process.platform : null, dshVersion)
 /** The bundled interpreter payload of this CPU: beside the archive when packaged, prepared by `prepare:runtime` in development. */
 const primaryRuntime = join(app.isPackaged ? join(process.resourcesPath, 'runtime') : join(root, '.desktop-build', 'runtime'), process.arch, 'primary-runtime')
-const runtime = new NextDesktopRuntime({
+const agentBrowser: ElectronAgentBrowser = new ElectronAgentBrowser(browserGuests, request => { mainWindow?.webContents.send(IPC.browserAgentOpen, request) })
+const runtime: NextDesktopRuntime = new NextDesktopRuntime({
+  onBrowserRequest: (request, signal) => agentBrowser.execute(request, signal),
   home, root, primaryRuntime, executable: process.execPath, addresses: () => [...desktopLanAddresses()], systemProxy: () => systemProxy,
   prepareEnvironment: () => prepareHostEnvironment(),
   memoryProbe: {
@@ -250,7 +253,7 @@ const permissions = createNativePermissions()
 const updateInstaller = new NextUpdateInstaller({ platform: process.platform, executable: process.execPath,
   language: () => windowsLanguage,
   log: error => runtime.diagnostics.append(String(error), 'warn') })
-const updates = new NextUpdates({ version, platform: process.platform, packaged: app.isPackaged, userData: electronData,
+const updates = new NextUpdates({ enabled: false, version, platform: process.platform, packaged: app.isPackaged, userData: electronData,
   arch: process.platform === 'darwin' ? macUpdateArch(process.arch, app.runningUnderARM64Translation) : undefined,
   request: (url, init) => net.fetch(url, { ...init, credentials: 'omit' }),
   artifactRequest: createArtifactRequest(),
@@ -375,7 +378,7 @@ function createWindow(preload: string, primary = false): BrowserWindow {
   if (primary) settledMainWindowState = restored
   const window = new BrowserWindow({ width: MAIN_WINDOW_WIDTH, height: MAIN_WINDOW_HEIGHT, minWidth: MAIN_WINDOW_MIN_WIDTH, minHeight: MAIN_WINDOW_MIN_HEIGHT,
     ...(restored?.bounds ?? {}),
-    show: false, title: 'DSH NEXT',
+    show: false, title: 'OpenMemfit Next',
     ...(process.platform !== 'darwin' ? { icon: unpackedPath(join(root, 'build', process.platform === 'win32' ? 'app-icon.ico' : 'app-icon.png')) } : {}),
     ...(!primary ? auxiliaryWindowChromeOptions() : {}),
     ...(process.platform === 'win32' && primary ? {
@@ -634,7 +637,7 @@ function raiseDialogOwner(): BrowserWindow | undefined {
 
 async function confirmed(message: string, detail = t('将停止当前 Host，正在运行的任务会被中断。', 'This stops the current Host and interrupts running tasks.')): Promise<boolean> {
   const owner = raiseDialogOwner()
-  const options = { type: 'question' as const, title: 'DSH NEXT', message, detail,
+  const options = { type: 'question' as const, title: 'OpenMemfit Next', message, detail,
     buttons: [t('继续', 'Continue'), t('取消', 'Cancel')], defaultId: 1, cancelId: 1 }
   const result = await (owner === undefined ? dialog.showMessageBox(options) : dialog.showMessageBox(owner, options))
   return result.response === 0 && !quitting
@@ -650,7 +653,7 @@ async function chooseAgain(purpose: ProgramDirectoryPurpose, overlap: ProgramDir
 /** Say where Profile repair saved the previous configuration before the relaunch opens Desktop setup. */
 async function announceRepair(backup: string): Promise<void> {
   const owner = raiseDialogOwner()
-  const options = { type: 'info' as const, title: 'DSH NEXT', message: t('Profile 已修复', 'Profile repaired'),
+  const options = { type: 'info' as const, title: 'OpenMemfit Next', message: t('Profile 已修复', 'Profile repaired'),
     detail: t(`修复前的配置已备份到：\n${backup}\n\n应用将重启并打开设置向导，请重新选择插件市场、远程控制等功能。如需撤销修复，可在恢复助手的“快速恢复”页恢复修复前的配置。`,
       `The previous configuration was backed up to:\n${backup}\n\nThe app will restart and open the setup wizard, where you can choose Market, remote control and other features again. To undo the repair, restore the previous configuration from Quick recovery in the recovery assistant.`),
     buttons: [t('重启', 'Restart'), t('在文件夹中显示', 'Show in Folder')], defaultId: 0, cancelId: 0 }
@@ -675,7 +678,7 @@ async function promptAvailableUpdate(): Promise<void> {
   const owner = raiseDialogOwner()
   const options = {
     type: 'info' as const,
-    title: 'DSH NEXT',
+    title: 'OpenMemfit Next',
     message: updateLabel(snapshot, windowsLanguage),
     buttons: [manual ? t('前往下载', 'Open download page') : t('下载更新', 'Download update'), t('稍后', 'Later')],
     defaultId: 0,
@@ -731,7 +734,7 @@ async function performCommand(input: Record<string, unknown>, type: string, sour
         if (snapshot.phase === 'available' && (snapshot.installable || process.platform === 'linux')) await promptAvailableUpdate()
         else {
           const owner = raiseDialogOwner()
-          const options = { type: 'info' as const, title: 'DSH NEXT', message: updateLabel(snapshot, windowsLanguage) }
+          const options = { type: 'info' as const, title: 'OpenMemfit Next', message: updateLabel(snapshot, windowsLanguage) }
           await (owner === undefined ? dialog.showMessageBox(options) : dialog.showMessageBox(owner, options))
         }
       }).catch(error => runtime.diagnostics.append(String(error), 'warn'))
@@ -780,7 +783,7 @@ async function performCommand(input: Record<string, unknown>, type: string, sour
     if (type === 'restart-app' || type === 'restart-recovery') {
       if (!await confirmed(type === 'restart-recovery'
         ? t('重启应用并进入恢复模式？', 'Restart the application in recovery mode?')
-        : t('现在重启 DSH NEXT？', 'Restart DSH NEXT now?'), type === 'restart-recovery'
+        : t('现在重启 OpenMemfit Next？', 'Restart OpenMemfit Next now?'), type === 'restart-recovery'
         ? t('应用将先打开恢复助手，暂不加载当前 Profile 和插件。正在运行的任务会中断。', 'The recovery assistant will open before loading the current Profile and plugins. Running tasks will be interrupted.')
         : undefined)) return
       relaunch = relaunchArguments(process.argv.slice(1), type === 'restart-recovery', runtime.safeMode)
@@ -975,7 +978,7 @@ async function recoveryAction(input: Record<string, unknown>): Promise<void> {
   const action = input.action
   recoveryNotice = undefined
   if (action === 'restart') {
-    if (!await confirmed(runtime.safeMode ? t('退出安全模式并重启？', 'Exit Safe Mode and restart?') : t('现在重启 DSH NEXT？', 'Restart DSH NEXT now?'),
+    if (!await confirmed(runtime.safeMode ? t('退出安全模式并重启？', 'Exit Safe Mode and restart?') : t('现在重启 OpenMemfit Next？', 'Restart OpenMemfit Next now?'),
       runtime.safeMode
         ? t('应用将返回原 Profile，并移除临时环境。临时数据不会保留，正在运行的任务会中断。', 'The app will return to the original Profile and remove the temporary environment. Temporary data will not be kept, and running tasks will be interrupted.')
         : t('应用将退出恢复助手，重新启动原 Profile。', 'The app will leave the recovery assistant and restart the original Profile.'))) return
@@ -1062,7 +1065,7 @@ async function recoveryAction(input: Record<string, unknown>): Promise<void> {
  */
 function execDshCommand(args: readonly string[]): never {
   if (dataLocation.error) {
-    console.error(`dsh-desktop-next: the data directory choice cannot be read; open DSH NEXT to repair it: ${dataLocation.error}`)
+    console.error(`dsh-desktop-next: the data directory choice cannot be read; open OpenMemfit Next to repair it: ${dataLocation.error}`)
     return process.exit(1)
   }
   let profile: string | undefined
@@ -1092,7 +1095,7 @@ async function confirmDataDirectory(): Promise<boolean> {
   // No window exists yet; a relaunched macOS app is not activated on its own.
   if (process.platform === 'darwin') app.focus({ steal: true })
   confirmingDataDirectory = true
-  const { response } = await dialog.showMessageBox({ type: 'warning', title: 'DSH NEXT', noLink: true,
+  const { response } = await dialog.showMessageBox({ type: 'warning', title: 'OpenMemfit Next', noLink: true,
     message: t('数据目录与上次不同', 'The data directory differs from the last launch'),
     detail: [
       t(`本次：${home}（${source}）`, `This launch: ${home} (${source})`),
@@ -1174,7 +1177,7 @@ async function backupDataDirectory(): Promise<void> {
   if (failure) throw new Error(t('备份未完成：', 'Backup failed: ') + failure.message)
   runtime.diagnostics.append(`Backed up the data directory to ${destination}`)
   const done = raiseDialogOwner()
-  const notice = { type: 'info' as const, title: 'DSH NEXT', message: t('数据目录已备份', 'Data directory backed up'), detail: destination,
+  const notice = { type: 'info' as const, title: 'OpenMemfit Next', message: t('数据目录已备份', 'Data directory backed up'), detail: destination,
     buttons: [t('在文件夹中显示', 'Show in folder'), t('完成', 'Done')], defaultId: 1, cancelId: 1, noLink: true }
   void (done === undefined ? dialog.showMessageBox(notice) : dialog.showMessageBox(done, notice))
     .then(result => { if (result.response === 0) shell.showItemInFolder(destination) })
@@ -1308,6 +1311,17 @@ async function main(): Promise<void> {
     return page
   })
   ipcMain.handle(IPC.browserLinks, event => { assertDesktopSender(event); return runtime.browserLinks() })
+  ipcMain.handle(IPC.browserAgentData, async (event, action: unknown) => {
+    assertSender(event, mainWindow, APP_URL)
+    if (action !== 'state' && action !== 'clear') throw new Error('Invalid browser data action')
+    if (action === 'clear' && !await confirmed(t('清除浏览器登录和缓存？', 'Clear browser logins and cache?'), t('所有工作区的内置浏览器将退出网站登录。', 'The built-in browser will sign out of websites in all workspaces.'))) return browserGuests.browserData()
+    return browserGuests.browserData(action === 'clear')
+  })
+  ipcMain.handle(IPC.browserAgentTabs, (event, value: unknown) => {
+    assertSender(event, mainWindow, APP_URL)
+    if (!Array.isArray(value) || value.length > 128 || value.some(v => !v || typeof v !== 'object' || !['lease','owner','tabId'].every(k => typeof v[k] === 'string' && v[k].length < 4096))) throw new Error('Invalid browser tab inventory')
+    browserGuests.bindAgentTabs(event.sender, value)
+  })
   ipcMain.handle(IPC.browserAcquire, (event, workspace: unknown) => {
     assertSender(event, mainWindow, APP_URL)
     if (quitting) throw new Error('Desktop browser is unavailable')
@@ -1441,7 +1455,7 @@ async function main(): Promise<void> {
   native.createTray()
   updates.start()
   Menu.setApplicationMenu(process.platform === 'win32' ? null : Menu.buildFromTemplate([
-    { label: 'DSH NEXT', submenu: native.items() }, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' },
+    { label: 'OpenMemfit Next', submenu: native.items() }, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' },
   ]))
   if (process.platform === 'win32') {
     ipcMain.handle(IPC.windowsMenu, (event, name: unknown, x: unknown, y: unknown) => {

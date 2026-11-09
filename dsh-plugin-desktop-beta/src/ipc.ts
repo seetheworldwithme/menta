@@ -6,6 +6,8 @@ export const IPC = {
   rendererStatus: 'dsh-next:renderer-status',
   state: 'dsh-next:state', command: 'dsh-next:command',
   settingsOpen: 'dsh-next:settings-open', settingsTake: 'dsh-next:settings-take',
+  browserAgentData: 'openmemfit:browser-data',
+  browserAgentOpen: 'openmemfit:browser-open', browserAgentTabs: 'openmemfit:browser-tabs',
   browserLinks: 'dsh-next:browser-links',
   browserAcquire: 'dsh-next:browser-acquire', browserRelease: 'dsh-next:browser-release',
   browserOpenRequested: 'dsh-next:browser-open-requested',

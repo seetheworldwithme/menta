@@ -128,6 +128,9 @@ export type DesktopCommand =
     | 'diagnostics' | 'open-browser' | 'open-lan' | 'copy-browser' | 'copy-lan' | 'export-ca' | 'quit' }
 
 export interface DesktopBridge {
+  browserData?(action: 'state' | 'clear'): Promise<{ domains: string[]; cookies: number }>
+  onBrowserOpen?(listener: (request: import('./browser-agent-contract.ts').BrowserAgentOpen & { action: 'open' | 'close' | 'focus'; tabId?: string }) => void): () => void
+  syncBrowserTabs?(tabs: readonly { lease: string; owner: string; tabId: string; active?: boolean }[]): Promise<void>
   readonly renderer?: DesktopRendererBridge
   readonly permissions?: DesktopPermissions
   /** Native menu/Host requests, delivered only to the main app. */

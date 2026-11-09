@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-desktop-beta",
-  "version": "2.0.22-beta.1",
+  "version": "2.0.22-beta.7",
   "private": true,
   "description": "Desktop Beta integration for the DeepSeek Harness",
   "desktopName": "dsh-desktop-beta.desktop",
@@ -45,10 +45,16 @@
     "check:linux-package:platform": "yarn workspace dsh-community-market build && yarn build && yarn verify:frontend",
     "check:mac-package": "yarn workspace dsh-community-market build && yarn build && yarn verify:frontend",
     "check:win-package": "yarn workspace dsh-community-market build && yarn build && yarn verify:frontend",
-    "check:linux-package": "yarn workspace dsh-community-market build && yarn build && yarn verify:frontend"
+    "check:linux-package": "yarn workspace dsh-community-market build && yarn build && yarn verify:frontend",
+    "prepare:browser": "node ../dsh-plugin-desktop/scripts/prepare-browser-runtime.mjs .",
+    "verify:openmemfit-capabilities": "node scripts/verify-openmemfit-capabilities.mjs",
+    "verify:openmemfit-browser": "node scripts/verify-openmemfit-browser.mjs",
+    "verify:openmemfit-projects": "node scripts/verify-openmemfit-projects.mjs",
+    "verify:openmemfit-tool-details": "node scripts/verify-openmemfit-tool-details.mjs",
+    "verify:electron-browser": "electron scripts/verify-electron-agent-browser.mjs && node scripts/verify-electron-browser-persistence.mjs"
   },
   "dependencies": {
-    "@agents-anywhere/dsh-bridge-next": "file:../vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.1.0-desktop.cc1883dad3ff4.r5dbd817f.tgz",
+    "@agents-anywhere/dsh-bridge-next": "file:../vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.c8fef5e3b967d.r5dbd817f.tgz",
     "@deepseek-ai/cordis": "4.1.0",
     "@deepseek-ai/cordis-plugin-group": "1.1.0",
     "@deepseek-ai/cordis-plugin-include": "1.1.0",
@@ -111,6 +117,7 @@
     "@deepseek-ai/dsh-cordis-client-runner": "0.2.2-rc.1",
     "@deepseek-ai/dsh-cordis-host-runner": "0.2.2-rc.1",
     "@deepseek-ai/dsh-credentials": "0.2.2-rc.1",
+    "@deepseek-ai/dsh-cua-bundle": "0.2.2-rc.1",
     "@deepseek-ai/dsh-deepseek-account": "0.2.2-rc.1",
     "@deepseek-ai/dsh-deepseek-llm-api-extensions": "0.2.2-rc.1",
     "@deepseek-ai/dsh-experimental-agent-team": "0.2.2-rc.1",
@@ -231,8 +238,15 @@
     "@deepseek-ai/dsh-working-directory": "0.2.2-rc.1",
     "@deepseek-ai/dsh-workspace": "0.2.2-rc.1",
     "@deepseek-ai/schemastery": "^3.19.0",
+    "@fooxe/dsh-memory": "0.13.10",
+    "@guowenzhang/dsh-mcp-manager": "1.7.1",
+    "@michengai/dsh-archive-manager": "1.2.8",
+    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz",
+    "@michengai/dsh-skills-manager": "1.2.35",
+    "dsh-browser-playwright-codex": "0.7.7",
     "dsh-community-market": "0.1.0-dev.0",
-    "dshmarket": "1.73.10",
+    "dsh-usage-guard": "0.1.1",
+    "dshmarket": "1.73.15",
     "koffi": "3.1.1",
     "mdast-util-from-markdown": "^2.0.3",
     "mdast-util-gfm": "^3.1.0",
@@ -326,7 +340,15 @@
       "dsh-community-market",
       "dshmarket",
       "@agents-anywhere/dsh-bridge-next",
-      "@deepseek-ai/dsh-experimental-subagent-oar"
+      "@deepseek-ai/dsh-experimental-subagent-oar",
+      "@michengai/dsh-codex-ui",
+      "@michengai/dsh-skills-manager",
+      "@michengai/dsh-archive-manager",
+      "dsh-browser-playwright-codex",
+      "@fooxe/dsh-memory",
+      "@guowenzhang/dsh-mcp-manager",
+      "dsh-usage-guard",
+      "@deepseek-ai/dsh-cua-bundle"
     ],
     "exclusiveBundles": [
       [
@@ -336,8 +358,8 @@
     ]
   },
   "build": {
-    "appId": "ai.deepseek.dsh.desktop.beta",
-    "productName": "DSH Desktop Beta",
+    "appId": "com.megavector.openmemfit.desktop.beta",
+    "productName": "OpenMemfit Beta",
     "asar": true,
     "beforeBuild": "./scripts/before-build.ts",
     "beforePack": "./scripts/prepare-pack.ts",
@@ -373,7 +395,7 @@
       }
     ],
     "mac": {
-      "artifactName": "DSH-Desktop-Beta-${version}-${arch}.${ext}",
+      "artifactName": "OpenMemfit-Beta-${version}-${arch}.${ext}",
       "target": [
         "dir"
       ],
@@ -385,9 +407,9 @@
           "en",
           "zh_CN"
         ],
-        "NSMicrophoneUsageDescription": "DSH Desktop Beta uses the microphone when you enable a feature that records audio.",
-        "NSAudioCaptureUsageDescription": "DSH Desktop Beta captures screen audio when you request it.",
-        "NSLocalNetworkUsageDescription": "DSH Desktop Beta connects to devices on your local network when you enable network access.",
+        "NSMicrophoneUsageDescription": "OpenMemfit Beta uses the microphone when you enable a feature that records audio.",
+        "NSAudioCaptureUsageDescription": "OpenMemfit Beta captures screen audio when you request it.",
+        "NSLocalNetworkUsageDescription": "OpenMemfit Beta connects to devices on your local network when you enable network access.",
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
         }
@@ -424,7 +446,7 @@
           ]
         }
       ],
-      "artifactName": "DSH-Desktop-Beta-${version}-${arch}-Portable.${ext}",
+      "artifactName": "OpenMemfit-Beta-${version}-${arch}-Portable.${ext}",
       "icon": "build/app-icon.ico",
       "extraResources": [
         {
@@ -441,9 +463,9 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "differentialPackage": false,
-      "shortcutName": "DSH Desktop Beta",
+      "shortcutName": "OpenMemfit Beta",
       "useZip": false,
-      "artifactName": "DSH-Desktop-Beta-${version}-${arch}-Setup.${ext}",
+      "artifactName": "OpenMemfit-Beta-${version}-${arch}-Setup.${ext}",
       "installerIcon": "build/app-icon.ico",
       "uninstallerIcon": "build/app-icon.ico",
       "include": "../dsh-plugin-desktop/build/installer.nsh"
@@ -453,7 +475,7 @@
         "dir"
       ],
       "icon": "build/icons",
-      "artifactName": "DSH-Desktop-Beta-${version}-${arch}.${ext}",
+      "artifactName": "OpenMemfit-Beta-${version}-${arch}.${ext}",
       "category": "Development",
       "synopsis": "Agentic coding desktop for the DeepSeek Harness (Beta)",
       "maintainer": "DeepSeek <dsh-desktop@deepseek.com>",
@@ -504,7 +526,8 @@
       "**/node_modules/pnpm/**/*",
       ".desktop-build/payload/scripts/node-bin/**/*",
       ".desktop-build/payload/assets/**/*",
-      ".desktop-build/payload/build/**/*"
+      ".desktop-build/payload/build/**/*",
+      "**/node_modules/@deepseek-ai/dsh-experimental-cua-macos/native/bin/**/*"
     ]
   }
 }

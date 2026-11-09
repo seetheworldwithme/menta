@@ -123,6 +123,21 @@ try {
   const disabledSchedule = await rpc('setPluginEnabled', { id: scheduleRow.entryId, enabled: false })
   assert.equal(disabledSchedule.application, 'applied', JSON.stringify(disabledSchedule))
   const availableBundles = await rpc('listBundles')
+  for (const name of ['@michengai/dsh-codex-ui', '@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager']) {
+    const bundle = availableBundles.find(row => row.name === name)
+    assert.ok(bundle?.enabled && bundle.optional && !bundle.removable, `Shipped OpenMemfit defaults must be shown enabled: ${JSON.stringify(bundle)}`)
+    assert.equal(bundle.error, undefined, JSON.stringify(bundle))
+  }
+  const archiveName = '@michengai/dsh-archive-manager'
+  const archiveOff = await rpc('setBundleEnabled', { name: archiveName, enabled: false })
+  assert.equal(archiveOff.application, 'applied', JSON.stringify(archiveOff))
+  assert.equal((await rpc('listBundles')).find(row => row.name === archiveName)?.enabled, false)
+  assert.ok((await rpc('listPlugins')).every(row => row.moduleName !== archiveName || row.fiberPhase !== 'active'),
+    'Disabling Archive Manager must unload it, rather than merely changing the switch')
+  const archiveOn = await rpc('setBundleEnabled', { name: archiveName, enabled: true })
+  assert.equal(archiveOn.application, 'applied', JSON.stringify(archiveOn))
+  assert.ok((await rpc('listPlugins')).some(row => row.moduleName === archiveName && row.fiberPhase === 'active'))
+  console.log('verify-host: OpenMemfit shipped selections agree with the official manager; Archive Manager unloads and reloads live')
   // dsh 0.1.7 deleted `-web-profile` and merged its `ui-agent-team` row into `-profile`.
   for (const [name, rowIds] of [
     ['@deepseek-ai/dsh-experimental-agent-team-profile', ['agent-team', 'ui-agent-team']],

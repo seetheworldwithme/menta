@@ -1,6 +1,6 @@
 /** Check the bundled interpreter payloads inside a mounted Next application. */
 import { spawnSync } from 'node:child_process'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { workspaceDependencyPaths } from '@deepseek-ai/dsh-tool-workspace-dependencies'
 import { archivedPayload, verifyUpdaterManifestShim } from './packaged-payload.ts'
 import { expectedNextVersion, verifyNextRuntimeTree } from './prepare-runtime.ts'
@@ -12,7 +12,7 @@ const desktopRoot = resolve(import.meta.dirname, '..')
 export type RunCommand = (command: string, args: readonly string[]) => string
 
 const runCommand: RunCommand = (command, args) => {
-  const result = spawnSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120_000 })
+  const result = spawnSync(command, args, { cwd: dirname(command), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120_000 })
   if (result.error !== undefined) throw result.error
   if (result.status !== 0) throw new Error(`${command} ${args.join(' ')} ${result.signal ?? `exited with ${String(result.status)}`}: ${`${result.stdout}${result.stderr}`.trim()}`)
   return `${result.stdout}${result.stderr}`
@@ -24,7 +24,7 @@ const runCommand: RunCommand = (command, args) => {
  * and pnpm on the host's CPU; and, for a signed release, hardened-runtime signatures with the
  * upstream entitlement policy: JIT for Node, unsigned executable memory only for x64 Node, no
  * entitlements for Python.
- * @param appPath - Mounted `DSH Desktop Beta.app`.
+ * @param appPath - Mounted `OpenMemfit Beta.app`.
  * @param signed - Whether the release carries Developer ID signatures.
  * @param run - Command executor.
  * @param readEntitlements - Entitlement reader for one signed file.

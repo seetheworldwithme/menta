@@ -24,3 +24,11 @@
   disabled: true
 - id: product-analytics
   disabled: true
+
+# OpenMemfit owns the public brand slots; the official frontend remains intact.
+- id: ui-brand-official
+  disabled: true
+
+- id: ui-theme
+  config:
+    codeFontSize: 12

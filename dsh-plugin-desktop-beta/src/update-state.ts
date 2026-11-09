@@ -5,11 +5,13 @@ export interface NextUpdateState {
   received?: number
   total?: number
   error?: 'service' | 'download' | 'prepare' | 'install' | 'development' | 'unsupported'
+  configured?: boolean
   installable: boolean
 }
 
 export function updateLabel(state: NextUpdateState, language: string): string {
   const t = (zh: string, en: string) => language.toLowerCase().startsWith('zh') ? zh : en
+  if (state.configured === false) return t('此预览版请通过新的 OpenMemfit 安装包更新。', 'Update this preview using a new OpenMemfit installer.')
   switch (state.phase) {
     case 'checking': return t('正在检查更新…', 'Checking for updates…')
     case 'current': return t('已是最新版本', 'Up to date')
@@ -31,6 +33,7 @@ export function updateLabel(state: NextUpdateState, language: string): string {
 }
 
 export function updateAction(state: NextUpdateState): 'check-updates' | 'download-update' | 'install-update' | undefined {
+  if (state.configured === false) return undefined
   if (state.phase === 'ready') return 'install-update'
   if (state.phase === 'available' || state.phase === 'error' && state.version && state.error !== 'service') return 'download-update'
   if (['idle', 'current', 'error'].includes(state.phase)) return 'check-updates'

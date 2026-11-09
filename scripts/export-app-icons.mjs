@@ -86,15 +86,29 @@ async function generateLinuxIconSet(source, directory) {
 }
 
 /** Serialize the resource record; Beta and Next also record their Linux set. */
-function resourceRecord(buildDirectory, sourceSha256, channel) {
+function resourceRecord(buildDirectory, sourceSha256, channel, designGeneration = 27) {
   const linux = LINUX_ICON_CHANNELS.has(channel)
   return `${JSON.stringify({
     source: 'app-icon.icon', sourceSha256,
     mac: { input: 'app-icon.icon', legacy: 'app-icon.icns', catalogName: 'Icon' },
-    png: { platform: 'macOS', rendition: 'Default', designGeneration: 27, size: 1024 },
+    png: { platform: 'macOS', rendition: 'Default', designGeneration, size: 1024 },
     ...(linux ? { linux: { input: 'app-icon.png', sizes: LINUX_ICON_SIZES } } : {}),
     outputs: Object.fromEntries((linux ? [...outputs, ...linuxOutputs] : outputs).map(name => [name, hash(readFileSync(join(buildDirectory, name)))])),
   }, null, 2)}\n`
+}
+
+/** Xcode 26's Icon Composer predates the explicit generation flag. Other export failures remain fatal. */
+export function exportIconImage(composer, source, output, run = execFileSync) {
+  const args = [source, '--export-image', '--output-file', output,
+    '--platform', 'macOS', '--rendition', 'Default', '--width', '1024', '--height', '1024', '--scale', '1']
+  try {
+    run(composer, [...args, '--design-generation', '27'], { stdio: 'pipe' })
+    return 27
+  } catch (error) {
+    if (!String(error.stderr).includes('Unknown argument “--design-generation”')) throw error
+    run(composer, args, { stdio: 'pipe' })
+    return 'tool-default'
+  }
 }
 
 async function main() {
@@ -139,9 +153,7 @@ async function main() {
     const build = join(root, name, 'build')
     const source = join(build, 'app-icon.icon')
     const sourceSha256 = iconSourceDigest(source)
-    execFileSync(composer, [source, '--export-image', '--output-file', join(build, 'app-icon.png'),
-      '--platform', 'macOS', '--rendition', 'Default', '--width', '1024', '--height', '1024', '--scale', '1',
-      '--design-generation', '27'], { stdio: 'pipe' })
+    const designGeneration = exportIconImage(composer, source, join(build, 'app-icon.png'))
     // Compile the actual layered source through the same implementation as mac.icon.
     // The application gets Assets.car at packaging time; this ICNS is for legacy systems and DMGs.
     const { assetCatalog, icnsFile } = await generateAssetCatalogForIcon(source)
@@ -152,7 +164,7 @@ async function main() {
     const linux = LINUX_ICON_CHANNELS.has(channel)
     if (linux) await generateLinuxIconSet(join(build, 'app-icon.png'), join(build, 'icons'))
     if (sourceSha256 !== iconSourceDigest(source)) throw new Error('Icon source changed while exporting; save the document and run icons:export again')
-    writeFileSync(join(build, 'app-icon.resources.json'), resourceRecord(build, sourceSha256, channel))
+    writeFileSync(join(build, 'app-icon.resources.json'), resourceRecord(build, sourceSha256, channel, designGeneration))
     checkIconResources(build, { linux })
     console.log(`icons: ${channel} exported PNG, ICO${linux ? ', the Linux set' : ''} and native ICNS; layered Assets.car compilation passed (${assetCatalog.length} bytes)`)
   }

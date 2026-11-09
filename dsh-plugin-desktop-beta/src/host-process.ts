@@ -1,5 +1,6 @@
 /** Electron Node-mode child lifecycle for the shared Web application. */
 
+import { isBrowserAgentRequest, type BrowserAgentRequest } from './browser-agent-contract.ts'
 import type { LogInput } from './log-record.ts'
 import { spawn, type ChildProcess } from 'node:child_process'
 import { join } from 'node:path'
@@ -199,6 +200,7 @@ export class DesktopHostExitError extends Error {
 
 /** Main-process observers of Host facts that are not failures. Observers must not throw. */
 export interface DesktopHostObserver {
+  browser?(request: BrowserAgentRequest, signal: AbortSignal): Promise<unknown>
   /** A periodic memory reading the Host pushed over IPC. */
   memory?(usage: HostMemoryUsage, pid: number | undefined): void
   /** The process ended; reported before any failure it causes. */
@@ -232,6 +234,7 @@ export function exitFatalLine(stderr: string): string | undefined {
 /** One Web backend running under the Electron executable in Node mode. */
 export class DesktopHostProcess {
   private child: ChildProcess | undefined
+  private readonly browserRequests = new Map<number, AbortController>()
   private readyResolve!: (ready: DesktopHostReady) => void
   private readyReject!: (error: Error) => void
   private readonly readyPromise = new Promise<DesktopHostReady>((resolve, reject) => {
@@ -317,12 +320,31 @@ export class DesktopHostProcess {
     child.stderr?.on('data', (chunk: string) => { this.stderr = (this.stderr + chunk).slice(-MAX_HOST_DIAGNOSTIC_CHARS); this.onLog?.(chunk, 'stderr', child.pid) })
     child.stdout?.setEncoding('utf8')
     child.stdout?.on('data', (chunk: string) => { this.onLog?.(chunk, 'stdout', child.pid) })
+    child.once('exit', () => { for (const operation of this.browserRequests.values()) operation.abort(new Error('Host disconnected')); this.browserRequests.clear() })
     child.stdout?.pipe(process.stdout)
     child.on('message', (message: unknown) => {
       // Like memory readings, operation evidence is observational and never reaches control handling.
       try { if ((this.observer?.operation ?? isOperationEvidence)?.(message) === true) return } catch { /* A failing observer leaves the message to the events below. */ }
       // An authorization answer settles its own request; a malformed one fails below as invalid IPC.
       if (this.dragResources?.receive(message) === true) return
+      if (isBrowserAgentRequest(message)) {
+        const cancellation = new AbortController()
+        this.browserRequests.set(message.requestId, cancellation)
+        const signal = AbortSignal.any([cancellation.signal, AbortSignal.timeout(70_000)])
+        void Promise.resolve().then(() => {
+          if (this.stopping || !this.observer?.browser) throw new Error('Desktop browser is unavailable')
+          return this.observer.browser(message, signal)
+        }).then(value => {
+          if (child.connected) child.send({ type: 'browser-agent-result', requestId: message.requestId, value }, () => {})
+        }, (error: unknown) => {
+          const failure = error as { code?: string; message?: string }
+          if (child.connected) child.send({ type: 'browser-agent-result', requestId: message.requestId, error: { code: failure.code, message: failure.message ?? String(error) } }, () => {})
+        }).finally(() => { this.browserRequests.delete(message.requestId) }).catch(() => {})
+        return
+      }
+      if (message && typeof message === 'object' && 'type' in message && message.type === 'browser-agent-cancel') {
+        const id = (message as {requestId?: number}).requestId; if (id !== undefined) this.browserRequests.get(id)?.abort(new Error('Browser operation cancelled')); return
+      }
       if (!isDesktopHostEvent(message)) {
         this.fail(new Error('dsh desktop host sent an invalid IPC event'))
         child.kill('SIGTERM')

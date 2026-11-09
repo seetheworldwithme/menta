@@ -200,8 +200,8 @@ function OfficialComputerUseRow({ t, official, provider, available, installing, 
           : <span className="dshNextComponentRowId">{title}</span>}
         <span className="dshNextComponentRowModule">
           {t(
-            '仅支持 macOS 14 及以上的 PTC 模式。首次开启时会下载并安装官方插件。开启后，PTC 模式的会话改用 macOS Computer Use，取代 Computer Use（Next）；其他模式仍使用 Computer Use（Next）。',
-            'Supports PTC mode on macOS 14 and later only. Turning it on the first time downloads and installs the official plugin. When on, macOS Computer Use replaces Computer Use (Next) in PTC sessions; other modes keep Computer Use (Next).',
+            missing ? '支持 macOS 14 及以上的 PTC 模式。此 Profile 中缺少组件，首次开启时会下载并安装官方插件。' : '已随应用内置，开启时无需下载。支持 macOS 14 及以上的 PTC 模式；开启后，该模式使用官方 macOS 控制组件。其他模式继续使用通用电脑控制。',
+            missing ? 'PTC mode requires macOS 14 or later. Enabling this missing component downloads and installs the official plugin.' : 'Included in the application; enabling it requires no download. PTC sessions on macOS 14 and later use this official component. Other modes use the general computer control provider.',
           )}
         </span>
         <code className="dshNextComponentRowModule">{OFFICIAL_BUNDLE}</code>

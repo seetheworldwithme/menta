@@ -1,0 +1,38 @@
+diff --git a/lib/client.js b/lib/client.js
+--- a/lib/client.js
++++ b/lib/client.js
+@@ -746,10 +746,12 @@
+         }
+ 
+         function apply(ctx) {
++            // Desktop owns the native backend's settings; the standalone Playwright card is inapplicable.
++            if (window.desktopNext?.browserData) return;
+             ctx.effect(() =>
+                 ctx.slots.inject('settings.section', () =>
+                     ctx.slots.register(
+-                        { name: 'settings.section', id: 'browser-toggle', order: 106, label: () => '浏览器' },
++                        { name: 'settings.section', id: 'browser-toggle', order: 106, label: () => document.documentElement.lang.startsWith('zh') ? '浏览器控制' : 'Browser control' },
+                         BrowserPanel,
+                     ),
+                 ),
+diff --git a/lib/config.js b/lib/config.js
+--- a/lib/config.js
++++ b/lib/config.js
+@@ -6,7 +6,7 @@
+ /** Schemastery validation for {@link PlaywrightConfig}. */
+ export const Config = z.object({
+     launch: z.object({
+-        executablePath: z.string(),
++        executablePath: process.env.OPENMEMFIT_BROWSER_EXECUTABLE ? z.string().default(process.env.OPENMEMFIT_BROWSER_EXECUTABLE) : z.string(),
+         channel: z.string(),
+         // Visible window by default: the agent drives a browser the user can
+         // watch and rescue by hand (login, captcha, dialogs).
+@@ -15,7 +15,7 @@
+         // login state survives close/reopen. false = legacy launch() mode.
+         persistent: z.boolean().default(true),
+         // Profile directory for persistent mode. Empty = ~/.dsh/browser-profiles/playwright.
+-        profileDir: z.string().default(''),
++        profileDir: z.string().default(process.env.OPENMEMFIT_BROWSER_PROFILE || ''),
+         // Headless only: a headful window must behave like a normal Chrome the
+         // user opened by hand, so the fixed CSS viewport is ignored there (see
+         // ensureContext) and the page tracks the real window size instead.

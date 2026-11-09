@@ -11,7 +11,7 @@ afterEach(() => homes.splice(0).forEach(path => rmSync(path, { recursive: true, 
 
 it('prefers the in-app choice over DSH_DESKTOP_NEXT_HOME, which applies only without one, over the shared default', () => {
   const user = home(), locationRoot = home(), variable = home(), selected = home()
-  const shared = join(user, '.dsh-beta')
+  const shared = join(user, '.openmemfit-desktop-beta')
   expect(defaultDataDirectory(user)).toBe(shared)
   expect(readDataDirectory(locationRoot, undefined, user)).toEqual({ home: shared, source: 'default', fallback: shared })
   expect(readDataDirectory(locationRoot, variable, user)).toEqual({ home: variable, source: 'environment', fallback: variable })
@@ -22,7 +22,7 @@ it('prefers the in-app choice over DSH_DESKTOP_NEXT_HOME, which applies only wit
 
 it('keeps the choice in one fixed place: a choice file inside the variable directory is no longer read', () => {
   const locationRoot = home(), variable = home(), selected = home()
-  expect(dataDirectoryLocationRoot(true, () => join(locationRoot, 'appData'), variable)).toBe(join(locationRoot, 'appData', 'DSH Desktop Beta', 'home'))
+  expect(dataDirectoryLocationRoot(true, () => join(locationRoot, 'appData'), variable)).toBe(join(locationRoot, 'appData', 'OpenMemfit Beta', 'home'))
   expect(dataDirectoryLocationRoot(false, () => { throw new Error('Development keeps its anchor beside the package') }, variable)).toBe(join(variable, '.desktop-next', 'home'))
   writeFileSync(join(variable, 'desktop-next-location.json'), JSON.stringify({ home: selected }))
   expect(readDataDirectory(locationRoot, variable)).toEqual({ home: variable, source: 'environment', fallback: variable })

@@ -5,15 +5,20 @@ import { describe, expect, it, vi } from 'vitest'
 import { packageLinuxArtifacts, type LinuxPackageOptions } from '../../dsh-plugin-desktop/scripts/package-linux.ts'
 import { packageMacSmoke, type MacSmokePackageOptions } from '../../dsh-plugin-desktop/scripts/package-mac.ts'
 import { verifyMacRelease } from '../../dsh-plugin-desktop/scripts/verify-mac-release.ts'
-import { linuxPackageTargets, macApplicationDirectory, macSmokeTarget } from '../scripts/package-targets.ts'
+import { linuxPackageTargets, macApplicationDirectory, macSmokeTarget, macSmokeOutput } from '../scripts/package-targets.ts'
 import { nextMacVerification } from '../scripts/verify-mac-release.ts'
 
 // A one-file inventory stands in for the application's native files.
-vi.mock('../scripts/mac-runtime.ts', () => ({ NEXT_MAC_NATIVE_ENTRIES: [{ arch: 'arm64', path: 'node_modules/fixture-native/bin/uv' }] }))
+vi.mock('../scripts/mac-runtime.ts', () => ({ NEXT_MAC_NATIVE_ENTRIES: [{ arch: 'arm64', path: 'node_modules/fixture-native/bin/uv' }, { arch: 'x86_64', path: 'node_modules/fixture-intel/bin/uv' }] }))
 
 type Command = readonly string[]
 
 describe('smoke installer selection', () => {
+  it('keeps alternate preview outputs inside dist', () => {
+    expect(macSmokeOutput({})).toBe('mac-smoke')
+    expect(macSmokeOutput({ DSH_MAC_SMOKE_OUTPUT: 'openmemfit-beta3' })).toBe('openmemfit-beta3')
+    for (const value of ['..', '.', '../mac-smoke', '/tmp/output', 'a/b', 'a\\b']) expect(() => macSmokeOutput({ DSH_MAC_SMOKE_OUTPUT: value })).toThrow()
+  })
   it('builds the DMG unless the smoke asks for the application directory only', () => {
     expect(macSmokeTarget({})).toBe('dmg')
     expect(macSmokeTarget({ DSH_MAC_SMOKE_TARGET: '' })).toBe('dmg')
@@ -82,11 +87,11 @@ describe('macOS smoke verification', () => {
     const commands: Command[] = []
     const options = nextMacVerification(false, '/repo/dist/mac-smoke', { DSH_MAC_SMOKE_ARCH: 'arm64', DSH_MAC_SMOKE_TARGET: 'dir' },
       (command, args) => { commands.push([command, ...args]) })
-    const app = '/repo/dist/mac-smoke/mac-arm64/DSH Desktop Beta.app'
+    const app = '/repo/dist/mac-smoke/mac-arm64/OpenMemfit Beta.app'
     expect(verifyMacRelease({ ...options, verifyRuntime: () => undefined }).appPath).toBe(app)
     expect(commands.map(([command]) => command)).not.toContain('hdiutil')
-    expect(commands).toContainEqual(['lipo', `${app}/Contents/MacOS/DSH Desktop Beta`, '-verify_arch', 'arm64'])
-    expect(commands).not.toContainEqual(['lipo', `${app}/Contents/MacOS/DSH Desktop Beta`, '-verify_arch', 'x86_64'])
+    expect(commands).toContainEqual(['lipo', `${app}/Contents/MacOS/OpenMemfit Beta`, '-verify_arch', 'arm64'])
+    expect(commands).not.toContainEqual(['lipo', `${app}/Contents/MacOS/OpenMemfit Beta`, '-verify_arch', 'x86_64'])
     expect(commands).toContainEqual(['lipo', `${app}/Contents/Resources/app.asar.unpacked/node_modules/fixture-native/bin/uv`, '-verify_arch', 'arm64'])
   })
 
@@ -104,4 +109,13 @@ describe('macOS smoke verification', () => {
       rmSync(dist, { recursive: true, force: true })
     }
   })
+})
+
+
+it('checks only target native entries for a single-CPU smoke and both for releases',()=>{
+ const arm=nextMacVerification(false,'/dist',{DSH_MAC_SMOKE_ARCH:'arm64'})
+ expect(arm.nativeEntries!.every(entry=>entry.arch==='arm64')).toBe(true)
+ expect(arm.nativeEntries!.length).toBeGreaterThan(0)
+ const universal=nextMacVerification(true,'/dist',{})
+ expect(new Set(universal.nativeEntries!.map(entry=>entry.arch))).toEqual(new Set(['arm64','x86_64']))
 })

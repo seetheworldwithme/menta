@@ -52,8 +52,8 @@ function runPackagedNode(path: string, args: readonly string[], timeout: number,
 }
 
 async function verifyFinalArtifacts(result: { outDir: string }): Promise<string[]> {
-  const paths = ['mac/DSH Desktop Beta.app/Contents/MacOS/DSH Desktop Beta', 'mac-arm64/DSH Desktop Beta.app/Contents/MacOS/DSH Desktop Beta',
-    'mac-universal/DSH Desktop Beta.app/Contents/MacOS/DSH Desktop Beta', 'win-unpacked/DSH Desktop Beta.exe', 'linux-unpacked/dsh-desktop-beta',
+  const paths = ['mac/OpenMemfit Beta.app/Contents/MacOS/OpenMemfit Beta', 'mac-arm64/OpenMemfit Beta.app/Contents/MacOS/OpenMemfit Beta',
+    'mac-universal/OpenMemfit Beta.app/Contents/MacOS/OpenMemfit Beta', 'win-unpacked/OpenMemfit Beta.exe', 'linux-unpacked/dsh-desktop-beta',
     'linux-arm64-unpacked/dsh-desktop-beta']
   const executables = paths.map(path => join(result.outDir, path)).filter(existsSync)
   if (!executables.length) throw new Error('No packaged Next executable to verify')

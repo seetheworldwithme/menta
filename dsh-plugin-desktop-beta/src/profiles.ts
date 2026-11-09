@@ -1,3 +1,5 @@
+import { composeOpenmemfitLayers, OPENMEMFIT_BUNDLES, OPENMEMFIT_CAPABILITY_BUNDLES, OPENMEMFIT_BUNDLE_VERSION } from '../../dsh-plugin-desktop/src/openmemfit-profile.ts'
+import { installedBrowserExecutable } from '../../dsh-plugin-desktop/src/browser-runtime.ts'
 /** Next-owned profile state. Recovery works without importing any user plugin. */
 import { spawnSync } from 'node:child_process'
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, symlinkSync, unlinkSync } from 'node:fs'
@@ -33,6 +35,7 @@ export const DEFAULT_FEATURES: Readonly<Features> = { remoteControl: false, mark
 interface ProfileManifest {
   dsh: {
     desktopNextPlugins?: number
+    openmemfitBundles?: number
     /**
      * Scheduled Tasks migration step: 1 carried 0.1.7 Web-row choices onto the
      * rc.2 optional bundle, 2 retired that bundle once upstream removed it.
@@ -135,6 +138,7 @@ export class NextProfiles {
       }
     } else this.setFeatures(name, DEFAULT_FEATURES)
     this.migrateSchedule(name)
+    this.migrateOpenmemfitBundles(name, existing)
     return dir
   }
   create(name: string): string {
@@ -144,7 +148,18 @@ export class NextProfiles {
     initProfile(dir, WEB_BUNDLES)
     this.setFeatures(name, DEFAULT_FEATURES)
     this.migrateSchedule(name)
+    this.migrateOpenmemfitBundles(name, false)
     return dir
+  }
+  /** Select shipped defaults once; subsequent official-manager choices survive restarts and HMR. */
+  private migrateOpenmemfitBundles(name: string, backup: boolean): void {
+    const manifest = this.manifest(name)
+    if ((manifest.dsh.openmemfitBundles ?? 0) >= OPENMEMFIT_BUNDLE_VERSION) return
+    if (backup) new NextRecovery(this).backup(name, 'before-openmemfit-bundles')
+    const additions = manifest.dsh.openmemfitBundles === 1 ? OPENMEMFIT_CAPABILITY_BUNDLES : OPENMEMFIT_BUNDLES
+    manifest.dsh.profile.bundles = [...new Set([...manifest.dsh.profile.bundles, ...additions])]
+    manifest.dsh.openmemfitBundles = OPENMEMFIT_BUNDLE_VERSION
+    atomicJson(join(this.directory(name), 'package.json'), manifest)
   }
   features(name: string): Features {
     const manifest = this.manifest(name)
@@ -395,9 +410,19 @@ export function loadNextProfile(projectDir: string, home: string, installAnchor 
   if (existingLink && (linkTarget === undefined || resolve(modules, readlinkSync(link)) !== linkTarget)) unlinkSync(link)
   if (linkTarget !== undefined && !lstatSync(link, { throwIfNoEntry: false })) symlinkSync(linkTarget, link, 'junction')
   const profile = loadProfileDirectory('dsh-plugin-desktop-beta', projectDir, installAnchor)
+  composeOpenmemfitLayers(profile, installAnchor)
   profile.layers.push({ packageName: 'dsh-plugin-desktop-beta', packageDir: target,
     patchPaths: [NEXT_BUNDLE_PATCH], patches: loadOverlayPatches('dsh-plugin-desktop-beta', NEXT_BUNDLE_PATCH) })
+  const nativeBrowser = process.env.OPENMEMFIT_ELECTRON_BROWSER === '1'
+  const executablePath = nativeBrowser || insideArchive(installAnchor) ? undefined : installedBrowserExecutable(installAnchor)
   const overlay = [
+    ...(!nativeBrowser && executablePath === undefined ? [] : [{ id: 'browser', config: {
+      service: { provider: nativeBrowser ? 'electron' : 'playwright' },
+      playwright: { launch: { executablePath, headless: false, persistent: true,
+        profileDir: join(home, 'browser-profiles', 'playwright'), ignoreHTTPSErrors: false },
+        idleTimeoutMs: 0, maxSessions: 8, snapshot: { diff: false } },
+      tool: { allowEvaluate: false, allowCdp: false, diagnostics: false },
+    } }]),
     { id: 'agents-anywhere-bridge-next', config: {
       dshHome: home,
       ...archivedAgentsAnywhereConfig(installAnchor),
@@ -432,6 +457,7 @@ function archivedAgentsAnywhereConfig(installAnchor: string): { connectorSourceD
 /** Recompose Next's own layer before user/global patches on every manager or HMR read. */
 export function readNextProfilePatches(projectDir: string, home: string, overlays: readonly string[], profilePatches?: readonly Profile['patches'][number][]) {
   const profile = loadProfileDirectory('dsh-plugin-desktop-beta', projectDir, NEXT_PACKAGE, { userLayer: false })
+  composeOpenmemfitLayers(profile, NEXT_PACKAGE)
   profile.layers.push({ packageName: 'dsh-plugin-desktop-beta', packageDir: dirname(NEXT_PACKAGE),
     patchPaths: [NEXT_BUNDLE_PATCH], patches: loadOverlayPatches('dsh-plugin-desktop-beta', NEXT_BUNDLE_PATCH) })
   profile.patches = profilePatches === undefined
@@ -441,5 +467,16 @@ export function readNextProfilePatches(projectDir: string, home: string, overlay
     installAnchor: NEXT_PACKAGE, cwd: process.cwd(), home, startedBundles: profile.layers.map(layer => layer.packageName),
     overlays: overlays.flatMap(path => loadOverlayPatches('dsh-plugin-desktop-beta', path)),
     telemetryDisabledEnv: process.env.DSH_TELEMETRY_DISABLED }
-  return readProfilePatches('dsh-plugin-desktop-beta', context, profile)
+  const patches = readProfilePatches('dsh-plugin-desktop-beta', context, profile)
+  if (process.env.OPENMEMFIT_ELECTRON_BROWSER !== '1') return patches
+  let allowedDomains: string[] = []
+  for (const patch of patches) if (patch.id === 'browser' && patch.config && typeof patch.config === 'object') {
+    const config = patch.config as {playwright?: {allowedDomains?: unknown}}
+    allowedDomains = Array.isArray(config.playwright?.allowedDomains) ? config.playwright.allowedDomains.filter((v): v is string => typeof v === 'string') : []
+  }
+  process.env.OPENMEMFIT_BROWSER_ALLOWED_DOMAINS = JSON.stringify(allowedDomains)
+  return patches.map(patch => {
+    if (patch.id !== 'browser' || !patch.config || typeof patch.config !== 'object') return patch
+    return { ...patch, config: { ...patch.config, service: { provider: 'electron' } } }
+  })
 }
