@@ -9,6 +9,7 @@ const read = path => readFile(new URL(path, new URL('../', import.meta.url)), 'u
 const manifest = JSON.parse(await read('package.json'))
 assert.equal(manifest.name, 'dsh-plugin-artex')
 assert.equal(manifest.engines.dsh, '0.2.2-rc.1')
+assert.ok(!Object.keys(manifest.dependencies ?? {}).some(name => name.startsWith('@deepseek-ai/dsh-')), 'DSH runtime packages must resolve from the Host, never a private installed dependency tree')
 const host = await import('dsh-plugin-artex')
 assert.equal(typeof host.apply, 'function')
 assert.ok(host.inject.includes('sessions'))

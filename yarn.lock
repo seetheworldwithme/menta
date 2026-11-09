@@ -17131,6 +17131,9 @@ __metadata:
     zod: "npm:4.4.3"
   peerDependencies:
     "@deepseek-ai/cordis": 4.1.0
+  peerDependenciesMeta:
+    "@deepseek-ai/cordis":
+      optional: true
   languageName: unknown
   linkType: soft
 
