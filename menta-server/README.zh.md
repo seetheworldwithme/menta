@@ -23,14 +23,15 @@ team:dev 重载服务端；yarn workspace menta-server admin:dev 开启前端开
 
 Beta 与 Next 的默认账户入口为“登录团队”。填写服务地址、邮箱和密码后，在“团队资源”或设置中的“团队工作空间”查看授权资源、安装插件和查看采集策略。Stable 在扩展/高级模式提供同一入口，兼容模式保留原有上游界面。
 
-受管安装可在启动 Desktop 的环境中设置：
+团队安装可在启动 Desktop 的环境中固定服务地址：
 
 ~~~text
 MENTA_SERVER_URL=https://menta.company.example
-MENTA_TEAM_REQUIRED=1
 ~~~
 
-MENTA_SERVER_URL 固定服务器，MENTA_TEAM_REQUIRED=1 从首次使用起要求团队身份。首次成功登录也会将当前 Profile 标记为受管；退出登录不解除绑定。服务地址和登录凭证保存在 Profile 的 .menta-team/account.json（私有文件），不会下发给 Renderer。解除绑定属于设备管理操作，需要管理员在停止 Desktop 后备份并移除该 Profile 的 .menta-team/account.json，同时撤销服务端会话。不要对仍在执行任务的 Profile 解除绑定。
+未登录团队时，用户可以使用个人配置的 API Key、模型和本地功能，也可以安装个人插件；这些操作不依赖团队服务器。团队插件、技能、MCP 和共享模型需要登录并获得授权。团队策略仅在已登录期间生效：退出或登录失效后恢复个人使用，停止新的会话/记忆采集并撤下团队资源；网络故障不会绕过仍然有效的团队登录策略。此前按团队策略停用的个人插件可在退出后手动重新启用。
+
+MENTA_SERVER_URL 固定服务器。首次成功登录会为当前 Profile 保留团队地址绑定；退出登录不清除该地址。旧版 MENTA_TEAM_REQUIRED=1 仅兼容地址绑定标记，不再要求个人功能先登录。服务地址和登录凭证保存在 Profile 的 .menta-team/account.json（私有文件），凭证不会下发给 Renderer。切换绑定服务时，先停止 Desktop、备份该文件并撤销原服务端会话，再移除该文件及启动环境中的固定地址配置。
 
 团队模型出现在官方模型选择器的“团队模型”提供方下。当前支持 OpenAI Chat Completions 兼容的**文本、工具调用与流式响应**；模型服务基础地址一般包含 /v1。此通道不声明图像、音频或 Responses API 支持。
 

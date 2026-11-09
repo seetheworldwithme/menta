@@ -11,12 +11,12 @@ export class TeamModelAdapter extends LlmAdapter {
   }
   override async resolveModel(provider: string, model: string): Promise<LlmResolvedModelInfo> {
     const r = this.client.catalog?.resources.find(r => r.kind === 'model' && r.id === model)
-    if (!r) throw new LlmError('团队模型不可用，请同步团队资源', 'AUTH')
+    if (!r) throw new LlmError(this.client.signedIn ? '团队模型不可用，请同步团队资源' : '请先登录团队账户后使用团队模型', 'TEAM_MODEL_UNAVAILABLE')
     return { provider, id: model, name: r.name, inputModalities: ['text'], context: { contextWindow: Number(r.config.contextWindow) }, defaultMaxTokens: Number(r.config.maxTokens) }
   }
   override async *stream(options: GenerateOptions): AsyncIterable<StreamChunk> {
     const catalog = await this.client.refresh()
-    if (!catalog.resources.some(r => r.kind === 'model' && r.id === options.model)) throw new LlmError('无权使用此团队模型', 'AUTH')
+    if (!catalog.resources.some(r => r.kind === 'model' && r.id === options.model)) throw new LlmError('无权使用此团队模型', 'TEAM_MODEL_UNAVAILABLE')
     const messages: Record<string, unknown>[] = []
     if (options.system) messages.push({ role: 'system', content: options.system })
     for (const message of options.messages) {

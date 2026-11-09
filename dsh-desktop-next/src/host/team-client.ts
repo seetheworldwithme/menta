@@ -41,10 +41,12 @@ export class TeamClient {
     this.save()
   }
   get managed() { return this.required || this.stored.enrolled }
+  // Enrollment remembers the team address; only a live login activates its policies.
+  get signedIn() { return !!this.stored.token }
   get queueDirectory() { return this.queue }
   save() { atomicJson(this.file, this.stored) }
   state(): TeamState {
-    return { serverUrl: this.stored.serverUrl, managed: this.managed, signedIn: !!this.stored.token,
+    return { serverUrl: this.stored.serverUrl, managed: this.managed, signedIn: this.signedIn,
       user: this.stored.user, catalog: this.catalog, error: this.error, pendingUploads: readdirSync(this.queue).filter(n => n.endsWith('.json')).length, installed: this.stored.installed }
   }
   async request(path: string, init: RequestInit = {}): Promise<Response> {
@@ -90,6 +92,16 @@ export class TeamClient {
       this.catalog = catalog; this.stored.user = catalog.user; this.error = undefined; this.save(); return catalog
     }).catch(error => { if (current()) { this.catalog = undefined; this.error = error instanceof Error ? error.message : '团队同步失败' }; throw error }).finally(() => { if (this.refreshing === pending) this.refreshing = undefined })
     return this.refreshing = pending
+  }
+  async personalPolicy(): Promise<TeamCatalog['policy'] | undefined> {
+    if (!this.signedIn) return undefined
+    try { return (await this.refresh()).policy }
+    catch (error) {
+      // Expired/revoked login returns to personal use. Network failures while
+      // still signed in must not silently bypass the active team's policy.
+      if (this.signedIn) throw error
+      return undefined
+    }
   }
   async logout() {
     ++this.revision; this.refreshing = undefined

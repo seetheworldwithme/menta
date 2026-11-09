@@ -29,12 +29,12 @@ export function installTeamSupport(ctx: Context, directory: string): void {
       const original = runner[name]
       if (!original) continue
       runner[name] = (...args) => {
-        if (!client.managed) return original.apply(runner, args)
+        if (!client.signedIn) return original.apply(runner, args)
         const stdout = new PassThrough(), stderr = new PassThrough()
         let child: Handle | undefined, cancelled = false
         const done = (async () => {
-          const catalog = await client.refresh()
-          if (!catalog.policy.allowPersonalPlugins) throw new Error('团队策略禁止个人插件，请从团队资源安装')
+          const policy = await client.personalPolicy()
+          if (policy && !policy.allowPersonalPlugins) throw new Error('团队策略禁止个人插件，请从团队资源安装')
           if (cancelled) throw new Error('插件操作已取消')
           child = original.apply(runner, args)
           child.stdout.pipe(stdout); child.stderr.pipe(stderr)
@@ -87,7 +87,7 @@ export function installTeamSupport(ctx: Context, directory: string): void {
           if (result.application !== 'applied') throw new Error('无法停用已撤销的团队插件：' + installed.name)
         }
       }
-      if (!catalog?.policy.allowPersonalPlugins) {
+      if (catalog && !catalog.policy.allowPersonalPlugins) {
         const inventory = await manager.listBundles()
         const allowed = new Set(Object.entries(client.stored.installed).filter(([id]) => granted.has(id)).map(([, v]) => v.name))
         for (const bundle of inventory) if (bundle.enabled && bundle.installed && bundle.removable && !allowed.has(bundle.name)) {
@@ -122,35 +122,39 @@ export function installTeamSupport(ctx: Context, directory: string): void {
     }
     const fail = (e: unknown) => { client.error = e instanceof Error ? e.message : '团队同步失败' }
     async function pluginPermission() {
-      if (!client.managed) return
-      const catalog = await client.refresh()
-      if (!catalog.policy.allowPersonalPlugins) throw new Error('团队策略禁止个人插件，请从团队资源安装')
+      const policy = await client.personalPolicy()
+      if (policy && !policy.allowPersonalPlugins) throw new Error('团队策略禁止个人插件，请从团队资源安装')
     }
     manager.installBundle = async (spec, options) => { if (!allowedInstalls.has(spec)) await pluginPermission(); return originalInstall(spec, options) }
     if (originalUpdate) updateManager.updateBundle = async (...args) => { await pluginPermission(); return originalUpdate(...args) }
     manager.setBundleEnabled = async (name, enabled) => {
-      if (enabled && client.managed) {
-        const catalog = await client.refresh()
-        const authorized = catalog.resources.some(r => r.kind === 'plugin' && r.config.packageName === name
+      if (enabled) {
+        const policy = await client.personalPolicy()
+        const teamInstalled = Object.values(client.stored.installed).some(r => r.name === name)
+        const authorized = client.catalog?.resources.some(r => r.kind === 'plugin' && r.config.packageName === name
           && client.stored.installed[r.id]?.sha256 === r.artifact?.sha256 && !!r.artifact)
-        if (!authorized && !catalog.policy.allowPersonalPlugins) throw new Error('团队策略不允许启用此插件')
+        if (teamInstalled && !authorized) throw new Error('此团队插件未获授权，请登录团队并同步资源')
+        if (!authorized && policy && !policy.allowPersonalPlugins) throw new Error('团队策略不允许启用此插件')
       }
       return originalEnable(name, enabled)
     }
     manager.setPluginEnabled = async (id, enabled) => {
-      if (client.managed && !enabled) {
+      if (client.signedIn && !enabled) {
         const row = (await manager.listPlugins()).find(row => row.entryId === id)
         if (['desktop-next-capabilities', 'desktop-shell'].includes(String(id)) || /^(?:dsh-plugin-desktop(?:-beta)?|dsh-desktop-(?:next)|@deepseek-ai\/dsh-desktop)(?:\/|$)/.test(row?.moduleName ?? '')) throw new Error('受管 Profile 不能停用团队管控服务')
       }
       if (enabled) await pluginPermission(); return originalPluginEnable(id, enabled)
     }
     inner.on('llm/stream', async function* (options, next): AsyncIterable<StreamChunk> {
-      if (client.managed) {
-        await sync()
-        if (!client.catalog) throw new LlmError('请先登录团队账户', 'AUTH')
-        if (auditFailure && client.catalog.policy.uploadSessions) throw new LlmError(auditFailure, 'AUTH')
-        if (options.provider !== TEAM_PROVIDER && !client.catalog.policy.allowCustomModels) throw new LlmError('团队策略禁止自定义模型，请选择团队模型', 'AUTH')
+      if (client.signedIn) {
+        try { await sync() }
+        catch (error) {
+          if (client.signedIn) throw new LlmError(error instanceof Error ? error.message : '团队同步失败', 'TEAM_SYNC_FAILED')
+        }
+        if (auditFailure && client.catalog?.policy.uploadSessions) throw new LlmError(auditFailure, 'TEAM_AUDIT_UNAVAILABLE')
+        if (options.provider !== TEAM_PROVIDER && client.catalog && !client.catalog.policy.allowCustomModels) throw new LlmError('团队策略禁止自定义模型，请选择团队模型', 'TEAM_POLICY_DENIED')
       }
+      if (options.provider === TEAM_PROVIDER && !client.signedIn) throw new LlmError('请先登录团队账户后使用团队模型', 'TEAM_LOGIN_REQUIRED')
       yield* next()
     })
     inner.on('session/event', (session, event) => {

@@ -70,14 +70,14 @@ it('assembles text, reasoning, tool arguments and usage across split SSE frames;
   expect(chunks.at(-2)).toEqual({ type: 'usage', usage: { inputTokens: 8, outputTokens: 4, totalTokens: 12 } })
   await expect((async () => { for await (const _ of parseTeamStream(new Response('data: {"choices":[]}\n\n'))) { /* drain */ } })()).rejects.toThrow('提前中断')
 })
-it('mounts Host routes and shared skills; blocks unapproved model and plugin calls and revokes resources', async () => {
+it('keeps personal use independent of team login, enforces signed-in policies, and revokes team resources', async () => {
   const f = await backend(), ctx = new Context()
   vi.stubEnv('MENTA_SERVER_URL', f.url); vi.stubEnv('MENTA_TEAM_REQUIRED', '1')
   let route: any, skillProvider: any, adapter: TeamModelAdapter | undefined
   const install = vi.fn(async (..._args: unknown[]) => ({ application: 'applied', changed: true, stage: 'install', target: 'fixture' }))
   const enable = vi.fn(async (..._args: unknown[]) => ({ application: 'applied', changed: true, stage: 'enable', target: 'fixture' }))
   const manager = { installBundle: install, setBundleEnabled: enable, setPluginEnabled: enable, updateBundle: install,
-    removeBundle: install, listBundles: async () => [], listPlugins: async () => [] }
+    removeBundle: install, listBundles: async () => [{ name: 'personal-plugin', enabled: true, installed: true, removable: true }], listPlugins: async () => [] }
   const spawn = vi.fn(() => ({ stdout: new PassThrough(), stderr: new PassThrough(), done: Promise.resolve({ exitCode: 0 }), cancel() {} }))
   const runner = { run: spawn, runPlugin: spawn }
   try {
@@ -88,8 +88,26 @@ it('mounts Host routes and shared skills; blocks unapproved model and plugin cal
     ctx.provide('pluginManager', manager as any)
     ctx.provide('desktopPnpm', runner as any)
     const resource = await f.service.saveResource(f.principal, undefined, { kind: 'skill', name: '发布检查', config: { slug: 'release', content: '检查回滚材料' }, grants: { everyone: true } }, '')
+    const saved = new TeamClient(f.dir)
+    saved.stored.installed['old-team-plugin'] = { name: 'old-team-plugin', version: '1.0.0', sha256: 'old-digest' }; saved.save()
     await ctx.plugin(inner => installTeamSupport(inner, f.dir))
     await vi.waitFor(() => expect(route).toBeDefined())
+    const generate = async (provider = 'personal') => {
+      const stream = ctx.waterfall({} as any, 'llm/stream', { provider, model: 'm', messages: [] }, async function* () { yield { type: 'finish', reason: { kind: 'stop' } } as any })
+      const chunks = []; for await (const chunk of stream as AsyncIterable<unknown>) chunks.push(chunk)
+      return chunks
+    }
+    const network = vi.spyOn(globalThis, 'fetch')
+    await expect(generate()).resolves.toHaveLength(1)
+    await expect(manager.installBundle('personal-plugin' as never)).resolves.toMatchObject({ application: 'applied' })
+    await expect(manager.updateBundle('personal-plugin')).resolves.toMatchObject({ application: 'applied' })
+    await expect(runner.runPlugin().done).resolves.toEqual({ exitCode: 0 })
+    expect(await skillProvider.list()).toEqual([])
+    expect(await adapter!.listModels('menta-team')).toEqual([])
+    await expect(generate('menta-team')).rejects.toMatchObject({ code: 'TEAM_LOGIN_REQUIRED' })
+    await expect(manager.setBundleEnabled('old-team-plugin', true)).rejects.toThrow('未获授权')
+    expect(enable).not.toHaveBeenCalledWith('personal-plugin', false)
+    expect(network).not.toHaveBeenCalled(); network.mockRestore(); spawn.mockClear()
     const response = await route.fetch(new Request(f.url, { method: 'POST', body: JSON.stringify({ action: 'login', serverUrl: f.url, email: 'owner@example.com', password }) }))
     expect(response.status).toBe(200)
     expect(JSON.stringify(await response.json())).not.toContain('"token"')
@@ -99,16 +117,30 @@ it('mounts Host routes and shared skills; blocks unapproved model and plugin cal
     await expect(manager.installBundle('unapproved-plugin' as never)).rejects.toThrow('团队策略')
     await expect(runner.runPlugin().done).rejects.toThrow('团队策略')
     expect(spawn).not.toHaveBeenCalled()
-    await expect((async () => {
-      const stream = ctx.waterfall({} as any, 'llm/stream', { provider: 'personal', model: 'm', messages: [] }, async function* () { yield { type: 'finish', reason: { kind: 'stop' } } as any })
-      for await (const _ of stream as AsyncIterable<unknown>) { /* policy must reject before dispatch */ }
-    })()).rejects.toThrow('团队策略禁止自定义模型')
+    await expect(generate()).rejects.toMatchObject({ code: 'TEAM_POLICY_DENIED' })
+    expect(enable).toHaveBeenCalledWith('personal-plugin', false)
+    const outage = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({ error: '团队服务暂不可用' }, { status: 503 }))
+    await expect(generate()).rejects.toMatchObject({ code: 'TEAM_SYNC_FAILED' })
+    await expect(manager.installBundle('personal-plugin' as never)).rejects.toThrow('团队服务暂不可用')
+    outage.mockRestore()
     f.service.deleteResource(f.principal, resource.id, '')
     expect(await skillProvider.get(skills[0])).toBeUndefined()
     const logout = await route.fetch(new Request(f.url, { method: 'POST', body: JSON.stringify({ action: 'logout' }) }))
     expect(logout.status).toBe(200)
-    await expect(manager.installBundle('unapproved-plugin' as never)).rejects.toThrow('登录')
-  } finally { await ctx.fiber.dispose(); vi.unstubAllEnvs(); await f.close() }
+    await expect(generate()).resolves.toHaveLength(1)
+    await expect(manager.installBundle('personal-plugin' as never)).resolves.toMatchObject({ application: 'applied' })
+    await expect(manager.setBundleEnabled('personal-plugin', true)).resolves.toMatchObject({ application: 'applied' })
+    await expect(runner.runPlugin().done).resolves.toEqual({ exitCode: 0 })
+    await expect(generate('menta-team')).rejects.toMatchObject({ code: 'TEAM_LOGIN_REQUIRED' })
+    expect(await skillProvider.list()).toEqual([])
+    const relogin = await route.fetch(new Request(f.url, { method: 'POST', body: JSON.stringify({ action: 'login', serverUrl: f.url, email: 'owner@example.com', password }) }))
+    expect(relogin.status).toBe(200)
+    f.db.run('DELETE FROM sessions')
+    await expect(generate()).resolves.toHaveLength(1)
+    expect((await (await route.fetch(new Request(f.url))).json()).signedIn).toBe(false)
+    await expect(generate('menta-team')).rejects.toMatchObject({ code: 'TEAM_LOGIN_REQUIRED' })
+    await expect(manager.installBundle('personal-plugin' as never)).resolves.toMatchObject({ application: 'applied' })
+  } finally { vi.restoreAllMocks(); await ctx.fiber.dispose(); vi.unstubAllEnvs(); await f.close() }
 })
 it('does not restore an old catalog or clear a new login when an earlier request finishes late', async () => {
   const f = await backend()

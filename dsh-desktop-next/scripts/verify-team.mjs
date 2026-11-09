@@ -16,9 +16,23 @@ const root = fileURLToPath(new URL('..', import.meta.url)), home = mkdtempSync(j
 const db = new Database(':memory:'), password = 'Smoke-Only-Password-2026'
 const service = new TeamService(db, 'ac'.repeat(32), { allowHttp: true })
 const backend = createTeamServer(service, { publicUrl: 'http://127.0.0.1:4317' })
-let calls = 0, host
+let calls = 0, personalCalls = 0, host
 const upstream = createServer(async (req, res) => {
   const chunks = []; for await (const chunk of req) chunks.push(chunk)
+  if (req.url === '/personal/v1/messages') {
+    assert.equal(req.headers['x-api-key'], 'smoke-personal-key')
+    assert.equal(JSON.parse(Buffer.concat(chunks).toString()).model, 'deepseek-flash'); personalCalls++
+    const events = [
+      { type: 'message_start', message: { id: 'personal-reply', type: 'message', role: 'assistant', model: 'deepseek-flash', content: [], stop_reason: null, usage: { input_tokens: 4, output_tokens: 0 } } },
+      { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
+      { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'Personal model connected' } },
+      { type: 'content_block_stop', index: 0 },
+      { type: 'message_delta', delta: { stop_reason: 'end_turn', stop_sequence: null }, usage: { output_tokens: 4 } },
+      { type: 'message_stop' },
+    ]
+    res.writeHead(200, { 'content-type': 'text/event-stream' })
+    res.end(events.map(event => 'event: ' + event.type + '\ndata: ' + JSON.stringify(event) + '\n\n').join('')); return
+  }
   if (req.url === '/mcp') {
     assert.equal(req.headers.authorization, 'Bearer smoke-mcp-key')
     if (req.method !== 'POST') { res.writeHead(405); res.end(); return }
@@ -42,6 +56,7 @@ try {
   const serverUrl = 'http://127.0.0.1:' + backend.address().port
   await service.bootstrap('owner@example.com', password, 'Host smoke', 'Host smoke team')
   const principal = service.authenticate((await service.login({ email: 'owner@example.com', password, kind: 'desktop' }, '')).token)
+  service.savePolicy(principal, { value: { allowPersonalPlugins: true } }, '')
   const skill = await service.saveResource(principal, undefined, { kind: 'skill', name: '发布检查', config: { slug: 'release-check', content: 'Check release evidence.' }, grants: { everyone: true } }, '')
   const model = await service.saveResource(principal, undefined, { kind: 'model', name: 'Fixture model', config: { baseUrl: 'http://127.0.0.1:' + upstream.address().port + '/v1', model: 'fixture-model' }, secret: 'smoke-private-key', grants: { everyone: true } }, '')
   const mcp = await service.saveResource(principal, undefined, { kind: 'mcp', name: 'Fixture MCP', config: { serverName: 'fixture', url: 'http://127.0.0.1:' + upstream.address().port + '/mcp' }, secret: 'smoke-mcp-key', grants: { everyone: true } }, '')
@@ -66,10 +81,17 @@ export function apply(ctx) {
   const artifact = join(home, 'probe.tgz')
   execFileSync('tar', ['--format=ustar', '-czf', artifact, '-C', join(home, 'artifact'), 'package'], { env: { ...process.env, COPYFILE_DISABLE: '1' } })
   service.putArtifact(principal, plugin.id, readFileSync(artifact), '')
+  const personalSource = join(home, 'personal-artifact', 'package'); mkdirSync(personalSource, { recursive: true })
+  writeFileSync(join(personalSource, 'package.json'), JSON.stringify({ name: 'menta-personal-host-probe', version: '1.0.0', type: 'module', dsh: { bundle: { patch: './cordis.patch.yml' } } }))
+  writeFileSync(join(personalSource, 'cordis.patch.yml'), '- insert:\n    - id: personal-host-probe\n      name: ./probe.js\n')
+  writeFileSync(join(personalSource, 'probe.js'), readFileSync(join(source, 'probe.js'), 'utf8').replace('/api/team-host-probe', '/api/personal-host-probe'))
+  const personalArtifact = join(home, 'personal-probe.tgz')
+  execFileSync('tar', ['--format=ustar', '-czf', personalArtifact, '-C', join(home, 'personal-artifact'), 'package'], { env: { ...process.env, COPYFILE_DISABLE: '1' } })
   const profiles = new NextProfiles(home), directory = profiles.ensure('desktop')
   profiles.setFeatures('desktop', { remoteControl: false, market: false, dshMarket: false })
   host = new DesktopHostProcess(process.execPath, root, directory, undefined, {
     ...process.env, DSH_HOME: home, DSH_TELEMETRY_DISABLED: '1', MENTA_SERVER_URL: serverUrl, MENTA_TEAM_REQUIRED: '1',
+    DEEPSEEK_API_KEY: 'smoke-personal-key', DEEPSEEK_BASE_URL: 'http://127.0.0.1:' + upstream.address().port + '/personal',
   }, undefined, undefined, undefined, join(root, 'scripts', 'fixtures', 'isolated-user-host.mjs'))
   const ready = await host.start(), origin = new URL(ready.url).origin
   const landing = await fetch(ready.url, { redirect: 'manual' }), cookie = landing.headers.get('set-cookie')?.split(';')[0]
@@ -80,6 +102,16 @@ export function apply(ctx) {
   }
   const team = body => request('/api/menta-team', body)
   assert.equal((await team()).value.managed, true)
+  assert.equal((await team()).value.signedIn, false)
+  const personalInstall = await request('/api/pluginManager/installBundle', { type: 'client-request', rpcId: crypto.randomUUID(), method: 'pluginManager/installBundle', payload: { args: { spec: 'file:' + personalArtifact } } })
+  assert.equal(personalInstall.value.result.ok, true, JSON.stringify(personalInstall))
+  assert.equal(personalInstall.value.result.value.application, 'applied', JSON.stringify(personalInstall))
+  const personal = () => request('/api/personal-host-probe', { provider: 'deepseek-official', model: 'deepseek-flash' })
+  const beforeLogin = await personal()
+  assert.equal(beforeLogin.status, 200, JSON.stringify(beforeLogin))
+  assert.ok(beforeLogin.value.chunks.some(r => r.type === 'text-delta' && r.text === 'Personal model connected'))
+  assert.equal(personalCalls, 1)
+  assert.equal(service.uploads(principal, new URLSearchParams()).total, 0, 'Personal sessions must not be uploaded before team login')
   const login = await team({ action: 'login', serverUrl, email: 'owner@example.com', password })
   assert.equal(login.status, 200, JSON.stringify(login)); assert.equal(login.value.catalog.resources.length, 4)
   assert.ok(!JSON.stringify(login.value).includes('smoke-private-key')); assert.equal(login.value.token, undefined)
@@ -117,8 +149,18 @@ export function apply(ctx) {
   assert.equal(revoked.status, 404, 'Revoked plugin must unload its actual Host route'); await revoked.body?.cancel()
   assert.equal((await team({ action: 'logout' })).status, 200)
   assert.equal((await team()).value.managed, true)
+  const uploadsBeforePersonalUse = service.uploads(principal, new URLSearchParams()).total
+  const afterLogout = await personal()
+  assert.equal(afterLogout.status, 200, JSON.stringify(afterLogout)); assert.equal(personalCalls, 2)
+  const signedOut = await request('/api/personal-host-probe', { action: 'inspect', toolName })
+  assert.deepEqual(signedOut.value.models, []); assert.equal(signedOut.value.hasMcp, false)
+  assert.ok(!signedOut.value.skills.some(r => r.name === 'team-release-check'))
+  const teamDenied = await request('/api/personal-host-probe', { provider: 'menta-team', model: model.id })
+  assert.equal(teamDenied.status, 400); assert.match(teamDenied.value.error, /登录团队/)
+  await team({ action: 'sync' })
+  assert.equal(service.uploads(principal, new URLSearchParams()).total, uploadsBeforePersonalUse, 'Signed-out personal sessions must stay local')
   assert.equal(service.verifyAudit().valid, true)
-  console.log('verify-team: real Host login, private model proxy, Skill catalog/revocation, MCP registration/call/revocation, .tgz installation/unload, custom-model policy, session uploads and logout passed')
+  console.log('verify-team: signed-out personal API-key model/plugin use, login policy, team model/Skill/MCP/plugin authorization and revocation, session uploads, and personal use without uploads after logout passed')
 } finally {
   if (host) await host.stop(true)
   await close(backend); await close(upstream); db.close(); rmSync(home, { recursive: true, force: true })

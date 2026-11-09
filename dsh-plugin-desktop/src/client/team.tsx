@@ -31,9 +31,9 @@ function TeamPanel() {
     }}><label>团队服务地址<input name="serverUrl" type="url" required defaultValue={state.serverUrl} placeholder="https://menta.company.com" readOnly={state.managed && !!state.serverUrl}/></label>
       <label>邮箱<input name="email" type="email" required autoComplete="username" defaultValue={state.user?.email}/></label><label>密码<input name="password" type="password" required autoComplete="current-password"/></label>
       <button className="mentaTeamPrimary" disabled={busy}>{busy ? '正在登录…' : '登录团队'}</button><p>登录后此 Profile 受团队策略管理。管理员可要求上传会话轨迹或记忆；采集状态会在此处持续显示。</p>
-      {state.managed && <p>此 Profile 已加入团队，退出登录后需重新登录才能继续使用受管功能</p>}
+      <p>未登录时可使用个人配置的模型和本地功能；团队插件、技能、MCP 和共享模型需要登录后使用</p>
     </form> : <>
-      <div className="mentaTeamIdentity"><Users size={20}/><div><strong>{catalog?.organization ?? '团队账户'}</strong><small>{state.user?.name} · {state.user?.email}</small></div><button onClick={() => setChangingPassword(!changingPassword)}>修改密码</button><button disabled={busy} onClick={() => { if (confirm('退出团队登录？此 Profile 的团队策略绑定会保留。')) void run({ action: 'logout' }) }}>退出</button></div>
+      <div className="mentaTeamIdentity"><Users size={20}/><div><strong>{catalog?.organization ?? '团队账户'}</strong><small>{state.user?.name} · {state.user?.email}</small></div><button onClick={() => setChangingPassword(!changingPassword)}>修改密码</button><button disabled={busy} onClick={() => { if (confirm('退出团队登录？退出后团队资源不可用，个人模型和本地功能可继续使用。')) void run({ action: 'logout' }) }}>退出</button></div>
       {(state.user?.mustChangePassword || changingPassword) && <form className="mentaTeamLogin" onSubmit={e => {
         e.preventDefault(); const f = new FormData(e.currentTarget); void run({ action: 'password', currentPassword: f.get('currentPassword'), password: f.get('password') }).then(result => { if (result) setChangingPassword(false) })
       }}><h3>修改登录密码</h3><label>当前密码<input name="currentPassword" type="password" autoComplete="current-password" required/></label><label>新密码<input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={256} required/></label><button disabled={busy}>保存新密码</button></form>}
