@@ -1,4 +1,4 @@
-/** Cordis Host surface for selecting the launcher-owned DSH profile. */
+/** Cordis Host surface for selecting the launcher-owned Menta profile. */
 
 import type { Context } from '@deepseek-ai/cordis'
 import type { DesktopProfileSummary } from './profile-manager.ts'
@@ -57,5 +57,5 @@ export function apply(ctx: Context): void {
       ],
     })
     return () => { registration.dispose() }
-  }, 'dsh-plugin-desktop: native profile selector')
+  }, 'Menta: native profile selector')
 }

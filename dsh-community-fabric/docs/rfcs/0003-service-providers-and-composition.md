@@ -9,7 +9,7 @@ English | [中文](0003-service-providers-and-composition.zh.md)
 | Scope | Service dependencies, Providers, and deterministic plugin-set composition |
 | Depends on | [RFC 0001](0001-plugin-manifest-capabilities-events.md) |
 | Community input | [Issue #23 composition comment](https://github.com/omdsh-dev/community/issues/23#issuecomment-5307228009) |
-| Reference implementation | DSH Community Fabric (not implemented) |
+| Reference implementation | Menta Community Fabric (not implemented) |
 
 ## 0. Summary
 
@@ -27,7 +27,7 @@ For v0.1, `requires`, `provides`, `contributes`, `permissions`, and `subscriptio
 
 This RFC also does not:
 
-- expose a generic service locator, raw Cordis/Koishi Context, DSH object, or dependency-injection container to plugins;
+- expose a generic service locator, raw Cordis/Koishi Context, Menta object, or dependency-injection container to plugins;
 - make capability declarations a security sandbox in trusted in-process execution;
 - introduce demand activation—selected and authorized v0.1 plugins still activate while a runtime generation is assembled;
 - standardize every model, search, Git, UI, tool, or storage service in one generic protocol;
@@ -40,7 +40,7 @@ The words MUST, SHOULD, and MAY have the draft strength defined by RFC 0001. The
 
 ### 2.1 Host capability
 
-A **Host capability** is implemented and owned by the Host integration or its versioned DSH Adapter. The Host advertises it in the Host Descriptor. Plugins may require and, where applicable, request permission to use it, but they cannot replace or shadow it through `provides`.
+A **Host capability** is implemented and owned by the Host integration or its versioned Menta Adapter. The Host advertises it in the Host Descriptor. Plugins may require and, where applicable, request permission to use it, but they cannot replace or shadow it through `provides`.
 
 Examples include activation-scoped logging, `storage.local`, mediated network access, or the registration API for a domain Provider. A capability may expose a Provider SPI, but the capability itself remains Host-owned.
 
@@ -368,7 +368,7 @@ This RFC deliberately separates semantic reservation from implementation:
 - implement activation-owned Provider bindings and typed consumer proxies;
 - implement bounded calls, health, teardown, replacement, and dependent reactivation;
 - keep the runtime behind an experimental API range;
-- validate it with fake Providers before adapting real DSH services.
+- validate it with fake Providers before adapting real Menta services.
 
 ### Stage D — domain contracts and interoperability evidence
 
@@ -388,7 +388,7 @@ declare dependency/provider/contribution/permission/subscription
   → implement against generated typed contracts
   → run fake-Host lifecycle and conflict fixtures
   → test Provider replacement and cleanup
-  → package without importing DSH, Cordis, or Host internals
+  → package without importing Menta, Cordis, or Host internals
 ```
 
 The SDK should generate narrow dependency properties and binding functions from the manifest and contract registry. Editors should complete versions and features, explain why a candidate is incompatible, and display the same Composition Plan as the Host. Authors should never need to coordinate load order, probe `ctx.get()`, mutate another plugin's registry entry, or import a concrete Provider plugin merely to consume its service.
@@ -416,6 +416,6 @@ The Broker must nevertheless enforce its own supported boundary: owner-scoped ha
 - [RFC 0001: Manifest, Capabilities, and Events](0001-plugin-manifest-capabilities-events.md).
 - [Research: Mature Plugin Framework Patterns](../research/mature-plugin-frameworks.md), especially Koishi-style dependency replacement and activation ownership.
 - [Research: The VS Code Extension Model](../research/vscode-extension-model.md), especially domain Providers, contribution cardinality, selection, timeout, and replacement rules.
-- [Research: What DSH Plugin Developers Actually Need](../research/dsh-plugin-needs.md), especially versioned service negotiation, Provider arbitration, health, and owner-scoped disposal.
+- [Research: What Menta Plugin Developers Actually Need](../research/dsh-plugin-needs.md), especially versioned service negotiation, Provider arbitration, health, and owner-scoped disposal.
 
 The community comment establishes the missing composition layer; the research notes supply implementation evidence. This RFC turns both into a testable design while keeping the experimental v0.1 runtime deliberately small.

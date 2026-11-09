@@ -63,7 +63,7 @@ function context(
     ...(arch === undefined ? {} : { arch }),
     packager: {
       ...(executableName === undefined ? {} : { executableName }),
-      appInfo: { productFilename: 'DSH Desktop' },
+      appInfo: { productFilename: 'Menta' },
     },
   }
 }
@@ -198,7 +198,7 @@ describe('packaged desktop runtime verification', () => {
     expect(resolveRuntimePackageRoot('pnpm', resolveEntry, readManifest)).toBe(packageRoot)
   })
 
-  it('tracks every generated DSH CLI chunk without pinning one release hash', () => {
+  it('tracks every generated Menta CLI chunk without pinning one release hash', () => {
     expect(REQUIRED_DSH_CLI_RUNTIME_ENTRIES).toContain('node_modules/@deepseek-ai/dsh/lib/bin.js')
     expect(REQUIRED_DSH_CLI_RUNTIME_ENTRIES).toEqual(expect.arrayContaining([
       expect.stringMatching(/^node_modules\/@deepseek-ai\/dsh\/lib\/plugin-[^/]+\.js$/u),
@@ -334,13 +334,13 @@ describe('packaged desktop runtime verification', () => {
   it.each([
     [
       'darwin',
-      join('/build', 'DSH Desktop.app', 'Contents', 'Resources', 'app.asar'),
-      join('/build', 'DSH Desktop.app', 'Contents', 'MacOS', 'DSH Desktop'),
+      join('/build', 'Menta.app', 'Contents', 'Resources', 'app.asar'),
+      join('/build', 'Menta.app', 'Contents', 'MacOS', 'Menta'),
     ],
     [
       'win32',
       join('/build', 'resources', 'app.asar'),
-      join('/build', 'DSH Desktop.exe'),
+      join('/build', 'Menta.exe'),
     ],
   ])('inspects the %s selective ASAR layout', (platform, expectedPath, expectedExecutable) => {
     const runtimeContext = context('/build', platform)

@@ -94,7 +94,7 @@ vi.mock('../src/desktop-terminal.ts', async importOriginal => ({ ...await import
 vi.mock('electron', async () => {
   const { EventEmitter } = await import('node:events')
   const app = Object.assign(new EventEmitter(), {
-    setName() {}, setPath: (name: string, path: string) => fixture.appPaths.set(name, path), getPath: (name: string) => fixture.appPaths.get(name) ?? process.env.DSH_DESKTOP_NEXT_HOME, getLocale: () => 'en-US', getPreferredSystemLanguages: () => ['zh-Hans-CN', 'en-US'], isReady: () => true, whenReady: async () => {},
+    setName() {}, setPath: (name: string, path: string) => fixture.appPaths.set(name, path), getPath: (name: string) => fixture.appPaths.get(name) ?? process.env.MENTA_BETA_HOME, getLocale: () => 'en-US', getPreferredSystemLanguages: () => ['zh-Hans-CN', 'en-US'], isReady: () => true, whenReady: async () => {},
     requestSingleInstanceLock: () => { fixture.lockPaths.push(fixture.appPaths.get('userData')!); return fixture.ownsInstance }, exit: vi.fn(), relaunch: vi.fn(), focus: vi.fn(), quit: vi.fn(() => app.emit('before-quit', { preventDefault() {} })),
     getAppMetrics: () => [],
   })
@@ -203,7 +203,7 @@ afterEach(() => {
 
 it('repairs a crashed renderer and fences old document reports while preserving its Host', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-renderer-repair-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   fixture.hostReady = true
   try {
     await import('../src/main.ts')
@@ -246,7 +246,7 @@ it('repairs a crashed renderer and fences old document reports while preserving 
 
 it.runIf(installFileActions)('accepts file actions only from the main application frame', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-file-actions-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   fixture.hostReady = true
   try {
     await import('../src/main.ts')
@@ -268,9 +268,9 @@ it.runIf(installFileActions)('accepts file actions only from the main applicatio
   } finally { vi.unstubAllEnvs(); rmSync(home, { recursive: true, force: true }) }
 })
 
-it.skipIf(installFileActions)('registers no file actions where the followed DSH release has no client for them', async () => {
+it.skipIf(installFileActions)('registers no file actions where the followed Menta release has no client for them', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-file-actions-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   try {
     await import('../src/main.ts')
     await vi.waitFor(() => expect(fixture.windows).toHaveLength(1))
@@ -281,7 +281,7 @@ it.skipIf(installFileActions)('registers no file actions where the followed DSH 
 
 it.runIf(installDesktopFileDrag)('accepts file drags only from the main application frame, asks the running Host about resources, and stops at quit', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-file-drag-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   fixture.hostReady = true
   try {
     await import('../src/main.ts')
@@ -307,9 +307,9 @@ it.runIf(installDesktopFileDrag)('accepts file drags only from the main applicat
   } finally { vi.unstubAllEnvs(); rmSync(home, { recursive: true, force: true }) }
 })
 
-it.skipIf(installDesktopFileDrag)('registers no file drag where the followed DSH release drags no files natively', async () => {
+it.skipIf(installDesktopFileDrag)('registers no file drag where the followed Menta release drags no files natively', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-file-drag-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   try {
     await import('../src/main.ts')
     await vi.waitFor(() => expect(fixture.windows).toHaveLength(1))
@@ -319,7 +319,7 @@ it.skipIf(installDesktopFileDrag)('registers no file drag where the followed DSH
 
 it('uses the existing recovery assistant only after exhausting automatic renderer repair', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-renderer-exhausted-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   fixture.hostReady = true
   fixture.report.mockImplementation(() => fixture.runtimeOptions!.onFailure())
   try {
@@ -345,7 +345,7 @@ it('uses the existing recovery assistant only after exhausting automatic rendere
 
 it('records who started each main-window document, and reports exhaustion after a mounted interface as a runtime failure', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-renderer-navigation-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   fixture.hostReady = true
   try {
     await import('../src/main.ts')
@@ -380,7 +380,7 @@ it('records who started each main-window document, and reports exhaustion after 
 
 it.each(['close', 'quit', 'host-failure'] as const)('cancels pending renderer repair on %s', async action => {
   const home = mkdtempSync(join(tmpdir(), 'next-renderer-cancel-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   try {
     await import('../src/main.ts')
     await vi.waitFor(() => expect(fixture.windows).toHaveLength(1))
@@ -404,7 +404,7 @@ it('starts Safe Mode with fresh desktop and Chromium state while preserving norm
   writeFileSync(preferences, '{broken normal settings')
   writeFileSync(join(normalState, 'normal-session'), 'keep normal session')
   writeFileSync(join(safeState, 'previous-session'), 'discard previous safe session')
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const argv = [...process.argv]
   process.argv.push('--next-safe-mode')
   try {
@@ -438,7 +438,7 @@ it.each([false, true])('does not create or reset safe desktop state owned by ano
     mkdirSync(safeState, { recursive: true })
     writeFileSync(join(safeState, 'running-session'), 'keep running session')
   }
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const argv = [...process.argv]
   process.argv.push('--next-safe-mode')
   fixture.ownsInstance = false
@@ -454,7 +454,7 @@ it.each([false, true])('does not create or reset safe desktop state owned by ano
 
 it('preserves safe desktop state and blocks relaunch when final Host shutdown fails', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-safe-close-failure-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const argv = [...process.argv]
   process.argv.push('--next-safe-mode')
   const logError = vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -477,7 +477,7 @@ it('preserves safe desktop state and blocks relaunch when final Host shutdown fa
 
 it('captures scoped client errors with either Electron console-message signature without crashing on missing text', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-console-message-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   try {
     await import('../src/main.ts')
     await vi.waitFor(() => expect(fixture.windows).toHaveLength(1))
@@ -500,7 +500,7 @@ it('captures scoped client errors with either Electron console-message signature
 
 it('keeps the Windows caption buttons transparent so full-window official surfaces show beneath them', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-windows-caption-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const platform = Object.getOwnPropertyDescriptor(process, 'platform')!
   Object.defineProperty(process, 'platform', { ...platform, value: 'win32' })
   try {
@@ -524,7 +524,7 @@ it('keeps the Windows caption buttons transparent so full-window official surfac
 
 it('pops the official editing context menu with Windows labels in the application language', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-context-menu-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const platform = Object.getOwnPropertyDescriptor(process, 'platform')!
   Object.defineProperty(process, 'platform', { ...platform, value: 'win32' })
   try {
@@ -545,7 +545,7 @@ it('pops the official editing context menu with Windows labels in the applicatio
     ], { window })
     const sender = { sender: window.webContents, senderFrame: window.webContents.mainFrame }
     fixture.handlers.get('dsh-next:locale')!(sender, 'en')
-    window.webContents.emit('context-menu', {}, { isEditable: false, selectionText: 'DSH', editFlags })
+    window.webContents.emit('context-menu', {}, { isEditable: false, selectionText: 'Menta', editFlags })
     expect(fixture.popup).toHaveBeenLastCalledWith([{ role: 'copy', enabled: true, label: 'Copy', accelerator: '' }], { window })
     window.webContents.emit('context-menu', {}, { isEditable: false, selectionText: '', editFlags })
     expect(fixture.popup).toHaveBeenCalledTimes(2)
@@ -564,7 +564,7 @@ it('pops the official editing context menu with Windows labels in the applicatio
 
 it('exits before claiming the instance when an elevated Windows launch restarted de-elevated', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-de-elevated-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   fixture.startupElevation = { relaunched: true }
   try {
     await import('../src/main.ts')
@@ -581,7 +581,7 @@ it('exits before claiming the instance when an elevated Windows launch restarted
 
 /** Start the main process as an AppImage's AppRun starts `<app> dsh plugin list` on Linux, with `process.execve` replaced. */
 async function launchLinuxDshCommand(home: string, check: (execve: ReturnType<typeof vi.fn>) => Promise<void>): Promise<void> {
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const argv = [...process.argv]
   const platform = Object.getOwnPropertyDescriptor(process, 'platform')!
   const original = process.execve
@@ -642,7 +642,7 @@ it('runs no `dsh` command on the fallback directory when the data directory choi
 
 it('explains the first Windows GPU launch failure in a native dialog, records it and quits', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-sandbox-gpu-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   fixture.startupElevation = { relaunched: false, state: { elevation: { elevated: true, type: 'full' }, kept: 'shell-other-user' } }
   fixture.elevation = { elevated: true, type: 'full' }
   const platform = Object.getOwnPropertyDescriptor(process, 'platform')!
@@ -664,7 +664,7 @@ it('explains the first Windows GPU launch failure in a native dialog, records it
     app.emit('child-process-gone', {}, gpu)
     expect(dialog.showMessageBoxSync).toHaveBeenCalledOnce()
     const options = vi.mocked(dialog.showMessageBoxSync).mock.calls[0]![0]
-    expect(options).toMatchObject({ type: 'error', title: 'OpenMemfit Beta 无法启动', buttons: ['退出'], noLink: true })
+    expect(options).toMatchObject({ type: 'error', title: 'Menta Beta 无法启动', buttons: ['退出'], noLink: true })
     expect(options.message).toContain('GPU 进程')
     expect(options.detail).toContain('以普通权限自动重新启动没有成功')
     expect(options.detail).toContain('「以管理员身份运行此程序」')
@@ -683,12 +683,12 @@ it('explains the first Windows GPU launch failure in a native dialog, records it
 
 it('starts local-only Crashpad before any window and turns renderer and child failures into memory incidents', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-memory-incidents-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   try {
     await import('../src/main.ts')
     await vi.waitFor(() => expect(fixture.windows).toHaveLength(1))
     const { app } = await import('electron')
-    expect(fixture.crashStart).toHaveBeenCalledExactlyOnceWith({ productName: 'OpenMemfit Beta', uploadToServer: false, globalExtra: expect.objectContaining({ appVersion: expect.any(String) }) })
+    expect(fixture.crashStart).toHaveBeenCalledExactlyOnceWith({ productName: 'Menta Beta', uploadToServer: false, globalExtra: expect.objectContaining({ appVersion: expect.any(String) }) })
     // Safe Mode swaps userData for disposable state; dumps stay beside the normal launch.
     expect(fixture.appPaths.get('crashDumps')).toBe(join(home, 'electron-user-data', 'Crashpad'))
     expect(fixture.memory.start).toHaveBeenCalledOnce()
@@ -713,7 +713,7 @@ it('starts local-only Crashpad before any window and turns renderer and child fa
 
 it('explains a Windows renderer launch failure only for the Desktop windows', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-sandbox-renderer-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const platform = Object.getOwnPropertyDescriptor(process, 'platform')!
   try {
     await import('../src/main.ts')
@@ -739,7 +739,7 @@ it('explains a Windows renderer launch failure only for the Desktop windows', as
 
 it.each(['normal', '--next-safe-mode'])('stages an explicit update before hiding windows, and preserves its installer until handoff in %s', async mode => {
   const home = mkdtempSync(join(tmpdir(), 'next-install-update-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const platform = Object.getOwnPropertyDescriptor(process, 'platform')!
   Object.defineProperty(process, 'platform', { ...platform, value: 'darwin' })
   const argv = [...process.argv]
@@ -780,7 +780,7 @@ it.each(['normal', '--next-safe-mode'])('stages an explicit update before hiding
 
 it.each(['timeout', 'failure'] as const)('still launches a staged update before forced exit when shutdown hits %s', async outcome => {
   const home = mkdtempSync(join(tmpdir(), 'next-install-update-forced-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const platform = Object.getOwnPropertyDescriptor(process, 'platform')!
   Object.defineProperty(process, 'platform', { ...platform, value: 'darwin' })
   const stagedPath = () => join(fixture.appPaths.get('userData')!, 'staged-update')
@@ -836,7 +836,7 @@ it.each(['timeout', 'failure'] as const)('still launches a staged update before 
 
 it('sends an available Linux update to its release page from the tray and Settings instead of downloading it', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-linux-update-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const platform = Object.getOwnPropertyDescriptor(process, 'platform')!
   Object.defineProperty(process, 'platform', { ...platform, value: 'linux' })
   let snapshot = { phase: 'current', version: '2.0.21-beta.1', installable: false }
@@ -880,7 +880,7 @@ it('sends an available Linux update to its release page from the tray and Settin
 
 it.each(['darwin', 'win32'] as const)('reopens the main window at its saved bounds, maximized again on %s, and saves each settled change', async platformName => {
   const home = mkdtempSync(join(tmpdir(), 'main-window-restore-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const platform = Object.getOwnPropertyDescriptor(process, 'platform')!
   Object.defineProperty(process, 'platform', { ...platform, value: platformName })
   const statePath = join(home, 'desktop-window-state.json')
@@ -944,7 +944,7 @@ it.each([
   ['off-screen', { version: 1, bounds: { x: 4000, y: -900, width: 2400, height: 1600 }, maximized: false }, { x: 0, y: 25, width: 1728, height: 1092 }, undefined],
 ])('opens the main window inside the current work area when its saved state is %s', async (_name, state, expected, warning) => {
   const home = mkdtempSync(join(tmpdir(), 'main-window-fallback-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   writeFileSync(join(home, 'desktop-window-state.json'), JSON.stringify(state))
   try {
     await import('../src/main.ts')
@@ -960,13 +960,13 @@ it.each([
 
 it('retains the Host when hiding to tray, restores the window, keeps failed-Host controls, validates IPC, and stops on explicit quit', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-main-native-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   try {
     await import('../src/main.ts')
     await vi.waitFor(() => expect(fixture.windows).toHaveLength(1))
     const window = fixture.windows[0]
     const tray = fixture.trays[0]
-    expect(tray.menu[0].label).toBe('打开 OpenMemfit Beta')
+    expect(tray.menu[0].label).toBe('打开 Menta Beta')
     expect(tray.menu.at(-1).accelerator).toBe('CmdOrCtrl+Q')
     expect(tray.menu.some((item: any) => item.accelerator === 'CmdOrCtrl+,')).toBe(true)
     const preventDefault = vi.fn()
@@ -1016,9 +1016,9 @@ it('retains the Host when hiding to tray, restores the window, keeps failed-Host
     expect(() => takeSettings({ sender: controls.webContents, senderFrame: controls.webContents.mainFrame })).toThrow('Rejected')
     fixture.phase = 'ready'
     fixture.handlers.get('dsh-next:locale')!({ ...sender, senderFrame: {} }, 'en')
-    expect(tray.menu[0].label).toBe('打开 OpenMemfit Beta')
+    expect(tray.menu[0].label).toBe('打开 Menta Beta')
     fixture.handlers.get('dsh-next:locale')!(sender, 'en')
-    expect(tray.menu[0].label).toBe('Open OpenMemfit Beta')
+    expect(tray.menu[0].label).toBe('Open Menta Beta')
     const { app, dialog, systemPreferences, desktopCapturer } = await import('electron')
     const previousUrl = controls.webContents.mainFrame.url
     expect((await fixture.onPermission!('query', 'screen')).status).not.toBe('granted')
@@ -1056,7 +1056,7 @@ it('retains the Host when hiding to tray, restores the window, keeps failed-Host
 
 it.each(['ready', 'error'] as const)('allows five seconds for native menu teardown when the Host is %s, then forces exit', async phase => {
   const home = mkdtempSync(join(tmpdir(), 'next-menu-exit-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   fixture.phase = phase
   let finishClose!: () => void
   fixture.close.mockImplementation(() => new Promise<void>(resolve => { finishClose = resolve }))
@@ -1088,7 +1088,7 @@ it.each(['ready', 'error'] as const)('allows five seconds for native menu teardo
 
 it('cancels the forced-exit deadline after graceful menu shutdown', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-menu-graceful-exit-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   let finishClose!: () => void
   fixture.close.mockImplementation(() => new Promise<void>(resolve => { finishClose = resolve }))
   try {
@@ -1111,7 +1111,7 @@ it('cancels the forced-exit deadline after graceful menu shutdown', async () => 
 
 it('boots recovery in the preferred OS language even when the app locale is English, without starting a Host', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-recovery-boot-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const argv = [...process.argv]
   process.argv.push('--next-recovery')
   try {
@@ -1134,7 +1134,7 @@ it('boots recovery in the preferred OS language even when the app locale is Engl
 
 it('retries safe-mode entry after background recovery cleanup failed', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-recovery-stop-retry-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   try {
     await import('../src/main.ts')
     await vi.waitFor(() => expect(fixture.windows).toHaveLength(1))
@@ -1156,7 +1156,7 @@ it('retries safe-mode entry after background recovery cleanup failed', async () 
 
 it('shares a failed safe-mode request and retries termination before changing modes', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-safe-mode-retry-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const argv = [...process.argv]
   process.argv.push('--next-recovery')
   try {
@@ -1189,7 +1189,7 @@ it('shares a failed safe-mode request and retries termination before changing mo
 
 it('shares pending mode requests and allows a fresh relaunch request after cancellation', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-safe-mode-request-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const argv = [...process.argv]
   process.argv.push('--next-recovery')
   try {
@@ -1217,7 +1217,7 @@ it('shares pending mode requests and allows a fresh relaunch request after cance
 
 it('persists a Profile switch and relaunches the app only after hiding windows and closing its Host', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-profile-switch-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   try {
     await import('../src/main.ts')
     await vi.waitFor(() => expect(fixture.windows).toHaveLength(1))
@@ -1256,7 +1256,7 @@ it('persists a Profile switch and relaunches the app only after hiding windows a
 
 it.each(['complete', 'official', 'skip'] as const)('shows first-run onboarding without a Host and saves before starting it on %s', async outcome => {
   const home = mkdtempSync(join(tmpdir(), 'next-onboarding-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   fixture.needsOnboarding = true
   try {
     await import('../src/main.ts')
@@ -1318,7 +1318,7 @@ it.each(['complete', 'official', 'skip'] as const)('shows first-run onboarding w
 
 it('reopens setup through a confirmed relaunch without resetting the Profile or stopping the Host before hiding windows', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-onboarding-relaunch-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   try {
     await import('../src/main.ts')
     await vi.waitFor(() => expect(fixture.windows).toHaveLength(1))
@@ -1353,7 +1353,7 @@ it('reopens setup through a confirmed relaunch without resetting the Profile or 
 
 it.each(['complete', 'skip', 'close'] as const)('reopens a completed Profile with its saved choices and handles %s', async outcome => {
   const home = mkdtempSync(join(tmpdir(), 'next-onboarding-reopen-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const argv = [...process.argv]
   process.argv.push('--next-onboarding')
   try {
@@ -1399,7 +1399,7 @@ it.each(['complete', 'skip', 'close'] as const)('reopens a completed Profile wit
 
 it.each(['--next-recovery', '--next-safe-mode'])('keeps %s independent of onboarding and clears its flag when switching Profiles', async mode => {
   const home = mkdtempSync(join(tmpdir(), 'next-onboarding-bypass-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   fixture.needsOnboarding = true
   const argv = [...process.argv]
   process.argv.push(mode, '--next-onboarding')
@@ -1427,7 +1427,7 @@ it.each(['--next-recovery', '--next-safe-mode'])('keeps %s independent of onboar
 
 it('opens recovery instead of onboarding when a Profile manifest is broken', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-onboarding-broken-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   fixture.needsOnboarding = true; fixture.corruptProfile = true
   try {
     await import('../src/main.ts')
@@ -1440,7 +1440,7 @@ it('opens recovery instead of onboarding when a Profile manifest is broken', asy
 
 it('does not mark an unfinished flow complete when its window closes', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-onboarding-close-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   fixture.needsOnboarding = true
   try {
     await import('../src/main.ts')
@@ -1458,7 +1458,7 @@ it('does not mark an unfinished flow complete when its window closes', async () 
 
 it.each([false, true])('only safe mode permits the main window alongside recovery (safe=%s)', async safe => {
   const home = mkdtempSync(join(tmpdir(), 'next-recovery-windows-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const argv = [...process.argv]
   if (safe) process.argv.push('--next-safe-mode')
   try {
@@ -1488,7 +1488,7 @@ it.each([false, true])('only safe mode permits the main window alongside recover
 
 it('routes terminal commands by their authenticated window, ignoring a forged source in the payload', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-terminal-routing-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const argv = [...process.argv]
   process.argv.push('--next-safe-mode')
   try {
@@ -1516,7 +1516,7 @@ it('routes terminal commands by their authenticated window, ignoring a forged so
 
 it.each(['cancelled', 'retired', 'failed'] as const)('handles %s main-window navigation without confusing it with a Host failure', async kind => {
   const home = mkdtempSync(join(tmpdir(), 'next-navigation-failure-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   let rejectLoad!: (error: Error) => void
   fixture.load.mockImplementationOnce(() => new Promise<void>((_resolve, reject) => { rejectLoad = reject }))
   try {
@@ -1550,7 +1550,7 @@ it.each([
   ['--next-safe-mode', 'normal-mode'],
 ] as const)('relaunches instead of reloading the current process from %s via %s', async (mode, type) => {
   const home = mkdtempSync(join(tmpdir(), 'next-recovery-safe-navigation-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const argv = [...process.argv]
   process.argv.push(mode)
   try {
@@ -1587,7 +1587,7 @@ it.each([
   ['recover', false],
 ] as const)('relaunches Safe Mode via %s with the correct next startup mode', async (type, remainSafe) => {
   const home = mkdtempSync(join(tmpdir(), 'next-safe-recovery-relaunch-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const argv = [...process.argv]
   process.argv.push('--next-safe-mode')
   try {
@@ -1607,7 +1607,7 @@ it.each([
 
 it('relaunches into Desktop setup after Profile repair and shows where the previous configuration is', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-profile-repair-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const argv = [...process.argv]
   process.argv.push('--next-recovery')
   try {
@@ -1637,7 +1637,7 @@ it('relaunches into Desktop setup after Profile repair and shows where the previ
 
 it.each(['--next-safe-mode', '--next-recovery'])('restarts the whole app in normal mode from the recovery footer after %s', async mode => {
   const home = mkdtempSync(join(tmpdir(), 'next-recovery-footer-restart-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const argv = [...process.argv]
   process.argv.push(mode, '--next-onboarding')
   try {
@@ -1677,7 +1677,7 @@ it.each(['--next-safe-mode', '--next-recovery'])('restarts the whole app in norm
 
 it.each(['success', 'cancel', 'failure'] as const)('restores a checkpoint with dependency reconciliation and accurate feedback: %s', async outcome => {
   const home = mkdtempSync(join(tmpdir(), 'next-checkpoint-feedback-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const argv = [...process.argv]
   process.argv.push('--next-recovery')
   try {
@@ -1727,7 +1727,7 @@ it.each(['success', 'cancel', 'failure'] as const)('restores a checkpoint with d
 
 it('disables and re-enables a Profile bundle from recovery without running the package manager', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-bundle-selection-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const argv = [...process.argv]
   process.argv.push('--next-recovery')
   try {
@@ -1769,7 +1769,7 @@ it('disables and re-enables a Profile bundle from recovery without running the p
 
 it('reveals the saved failure report, explains a missing one, and clears the previous failed action', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-failure-report-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const argv = [...process.argv]
   process.argv.push('--next-recovery')
   try {
@@ -1780,7 +1780,7 @@ it('reveals the saved failure report, explains a missing one, and clears the pre
     const command = fixture.handlers.get('dsh-next:command')!
     const { shell } = await import('electron')
     const logs = join(home, 'logs')
-    const report = join(logs, 'dsh-plugin-desktop-beta-failure-2026-10-29T10-30-00-000Z-host-boot.log')
+    const report = join(logs, 'menta-beta-failure-2026-10-29T10-30-00-000Z-host-boot.log')
     mkdirSync(logs, { recursive: true })
     writeFileSync(report, 'report')
     fixture.runtime!.actionFailure = 'Diagnostics export failed'
@@ -1800,7 +1800,7 @@ it('reveals the saved failure report, explains a missing one, and clears the pre
 
 it('opens the window immediately without blocking on slow shell environment or system proxy probes', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-parallel-env-probe-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const proxyDeferred = Promise.withResolvers<{ HTTP_PROXY?: string }>()
   vi.doMock('../src/system-proxy.ts', async importOriginal => ({
     ...await importOriginal<typeof import('../src/system-proxy.ts')>(),
@@ -1827,7 +1827,7 @@ it('opens the window immediately without blocking on slow shell environment or s
 
 it('starts reading the login-shell environment before Electron is ready, and reads it once', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-early-shell-env-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const read = vi.fn(async () => ({ updates: {}, source: 'process' as const, fallbackReason: 'not-packaged' as const }))
   vi.doMock('../src/shell-environment.ts', async importOriginal => ({
     ...await importOriginal<typeof import('../src/shell-environment.ts')>(),
@@ -1856,7 +1856,7 @@ it('starts reading the login-shell environment before Electron is ready, and rea
 
 it('registers the application scheme with the V8 code cache', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-code-cache-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   try {
     await import('../src/main.ts')
     expect(fixture.registerSchemes).toHaveBeenCalledExactlyOnceWith([{ scheme: 'dsh-app',
@@ -1870,10 +1870,10 @@ it('registers the application scheme with the V8 code cache', async () => {
 const locationFile = () => join(fixture.locationRoot, 'desktop-next-location.json')
 const recordedHome = () => (JSON.parse(readFileSync(join(fixture.locationRoot, 'desktop-next-last-home.json'), 'utf8')) as { home: string }).home
 
-it('keeps the in-app data directory ahead of DSH_DESKTOP_NEXT_HOME and reports how it was chosen', async () => {
+it('keeps the in-app data directory ahead of MENTA_BETA_HOME and reports how it was chosen', async () => {
   const chosen = mkdtempSync(join(tmpdir(), 'next-chosen-home-')), variable = mkdtempSync(join(tmpdir(), 'next-variable-home-'))
   writeFileSync(locationFile(), JSON.stringify({ home: chosen }))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', variable)
+  vi.stubEnv('MENTA_BETA_HOME', variable)
   try {
     await import('../src/main.ts')
     await vi.waitFor(() => expect(fixture.windows).toHaveLength(1))
@@ -1893,7 +1893,7 @@ it.each([{ response: 0, keeps: 'the last directory' }, { response: 1, keeps: 'th
     writeFileSync(join(fixture.locationRoot, 'desktop-next-last-home.json'), JSON.stringify({ home: previous }))
     // The relaunch inherited no choice of the last directory: the choice file was removed and the
     // variable set later never reached it. A temporary directory stands in for the default home.
-    vi.stubEnv('DSH_DESKTOP_NEXT_HOME', fallback)
+    vi.stubEnv('MENTA_BETA_HOME', fallback)
     const { app, dialog } = await import('electron')
     vi.mocked(dialog.showMessageBox).mockClear().mockResolvedValueOnce({ response, checkboxChecked: false })
     try {
@@ -1928,7 +1928,7 @@ it('keeps a later launch from opening a window until the data-directory question
   const previous = mkdtempSync(join(tmpdir(), 'next-last-home-')), fallback = mkdtempSync(join(tmpdir(), 'next-fallback-home-'))
   new NextProfiles(previous).ensure('desktop')
   writeFileSync(join(fixture.locationRoot, 'desktop-next-last-home.json'), JSON.stringify({ home: previous }))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', fallback)
+  vi.stubEnv('MENTA_BETA_HOME', fallback)
   const { app, dialog } = await import('electron')
   const answer = Promise.withResolvers<{ response: number; checkboxChecked: boolean }>()
   vi.mocked(dialog.showMessageBox).mockClear().mockReturnValueOnce(answer.promise)
@@ -1944,7 +1944,7 @@ it('keeps a later launch from opening a window until the data-directory question
 
 it('changes the data directory from settings through the recovery checks and records it for the next launch', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-settings-home-')), target = mkdtempSync(join(tmpdir(), 'next-settings-target-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   try {
     await import('../src/main.ts')
     await vi.waitFor(() => expect(fixture.windows).toHaveLength(1))
@@ -1973,7 +1973,7 @@ it('changes the data directory from settings through the recovery checks and rec
 it.each([false, true])('restores the default from recovery by forgetting the in-app choice (directory changes: %s)', async changes => {
   const chosen = mkdtempSync(join(tmpdir(), 'next-chosen-home-')), variable = mkdtempSync(join(tmpdir(), 'next-variable-home-'))
   writeFileSync(locationFile(), JSON.stringify({ home: changes ? chosen : variable }))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', variable)
+  vi.stubEnv('MENTA_BETA_HOME', variable)
   const argv = [...process.argv]
   process.argv.push('--next-recovery')
   try {
@@ -2003,7 +2003,7 @@ it.each([false, true])('restores the default from recovery by forgetting the in-
 
 it('backs up the data directory while the Host is stopped and starts it again, also when copying fails', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-backup-home-')), parent = mkdtempSync(join(tmpdir(), 'next-backup-parent-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   try {
     await import('../src/main.ts')
     await vi.waitFor(() => expect(fixture.windows).toHaveLength(1))
@@ -2048,7 +2048,7 @@ it('backs up the data directory while the Host is stopped and starts it again, a
 
 it('refuses data-directory changes and backups from Safe Mode', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-safe-data-directory-'))
-  vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
+  vi.stubEnv('MENTA_BETA_HOME', home)
   const argv = [...process.argv]
   process.argv.push('--next-safe-mode')
   try {

@@ -1,4 +1,4 @@
-/** DSH Desktop Host plugin: owns the selected native shell generation. */
+/** Menta Host plugin: owns the selected native shell generation. */
 
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { fileURLToPath } from 'node:url'
@@ -150,31 +150,31 @@ export function apply(ctx: Context, config: DesktopShellConfig): void {
   const runtime = ctx.get('desktopRuntime')
   if (runtime === undefined) {
     process.stderr.write(
-      'dsh-plugin-desktop: this profile is composed with the DSH Desktop shell, which requires the desktop launcher (desktopRuntime).\n'
-      + 'Start it with `dsh-desktop`, or select this profile inside the packaged DSH Desktop application.\n'
-      + 'The desktop terminal, profile, and update rows stay inactive in an ordinary DSH boot.\n',
+      'Menta: this profile is composed with the Menta shell, which requires the desktop launcher (desktopRuntime).\n'
+      + 'Start it with `dsh-desktop`, or select this profile inside the packaged Menta application.\n'
+      + 'The desktop terminal, profile, and update rows stay inactive in an ordinary Menta boot.\n',
     )
     return
   }
   const appExit = ctx.get('appExit')
   if (appExit === undefined) {
-    throw new Error('dsh-plugin-desktop: the launcher did not provide ctx.appExit')
+    throw new Error('Menta: the launcher did not provide ctx.appExit')
   }
   const browserAccess = ctx.get('desktopBrowserAccess')
   if (browserAccess === undefined) {
-    throw new Error('dsh-plugin-desktop: the launcher did not provide ctx.desktopBrowserAccess')
+    throw new Error('Menta: the launcher did not provide ctx.desktopBrowserAccess')
   }
   const lanHttps = ctx.get('desktopLanHttps')
   if (lanHttps === undefined) {
-    throw new Error('dsh-plugin-desktop: the launcher did not provide ctx.desktopLanHttps')
+    throw new Error('Menta: the launcher did not provide ctx.desktopLanHttps')
   }
   const resolved = resolveDesktopConfig(config)
   if (ctx.webServer.host !== desktopWebServerHost(resolved.networkExposure)) {
-    throw new Error('dsh-plugin-desktop: desktop shell WebServer host does not match networkExposure')
+    throw new Error('Menta: desktop shell WebServer host does not match networkExposure')
   }
   const webServerPort = ctx.webServer.port
   if (webServerPort === undefined) {
-    throw new Error('dsh-plugin-desktop: the WebServer has not bound a port')
+    throw new Error('Menta: the WebServer has not bound a port')
   }
   lanHttps.attach(webServerPort)
   const iconFilename = runtime.platform === 'darwin'
@@ -219,7 +219,7 @@ export function apply(ctx: Context, config: DesktopShellConfig): void {
         res.end(req.method === 'HEAD' ? undefined : caCertificate)
       },
     }),
-    'dsh-plugin-desktop: public LAN HTTPS CA route',
+    'Menta: public LAN HTTPS CA route',
   )
   ctx.on('webserver/index-inject', table => {
     table.push(...desktopBootRecoveryInjections())
@@ -228,7 +228,7 @@ export function apply(ctx: Context, config: DesktopShellConfig): void {
   if (desktopSettings !== undefined) {
     const reportSettingsError = (operation: string, cause: unknown): void => {
       ctx.logger.error(
-        `dsh-plugin-desktop: failed to ${operation}: ${cause instanceof Error ? cause.message : String(cause)}`,
+        `Menta: failed to ${operation}: ${cause instanceof Error ? cause.message : String(cause)}`,
       )
     }
     const settingsRoutes = [
@@ -261,7 +261,7 @@ export function apply(ctx: Context, config: DesktopShellConfig): void {
             )
           },
         }),
-        `dsh-plugin-desktop: private settings route ${path}`,
+        `Menta: private settings route ${path}`,
       )
     }
   }
@@ -279,7 +279,7 @@ export function apply(ctx: Context, config: DesktopShellConfig): void {
         )
       },
     }),
-    'dsh-plugin-desktop: renderer boot report route',
+    'Menta: renderer boot report route',
   )
   if (runtime.platform === 'win32') {
     ctx.effect(
@@ -294,12 +294,12 @@ export function apply(ctx: Context, config: DesktopShellConfig): void {
             rendererOrigin,
             () => runtime.pickDirectory(),
             cause => {
-              ctx.logger.error(`dsh-plugin-desktop: native directory picker failed: ${cause instanceof Error ? cause.message : String(cause)}`)
+              ctx.logger.error(`Menta: native directory picker failed: ${cause instanceof Error ? cause.message : String(cause)}`)
             },
           )
         },
       }),
-      'dsh-plugin-desktop: native directory picker route',
+      'Menta: native directory picker route',
     )
     ctx.effect(
       () => ctx.webServer.register({
@@ -313,12 +313,12 @@ export function apply(ctx: Context, config: DesktopShellConfig): void {
             rendererOrigin,
             path => runtime.validateDirectory(path),
             cause => {
-              ctx.logger.error(`dsh-plugin-desktop: workspace directory validation failed: ${cause instanceof Error ? cause.message : String(cause)}`)
+              ctx.logger.error(`Menta: workspace directory validation failed: ${cause instanceof Error ? cause.message : String(cause)}`)
             },
           )
         },
       }),
-      'dsh-plugin-desktop: workspace directory validation route',
+      'Menta: workspace directory validation route',
     )
   }
   ctx.effect(() => {
@@ -331,12 +331,12 @@ export function apply(ctx: Context, config: DesktopShellConfig): void {
       void lanHttps.setEnabled(browserEnabled && exposure === 'lan').then((snapshot) => {
         if (snapshot.state === 'failed') {
           ctx.logger.error(
-            `dsh-plugin-desktop: LAN HTTPS edge failed to start (${snapshot.errorCode ?? 'unknown'})`,
+            `Menta: LAN HTTPS edge failed to start (${snapshot.errorCode ?? 'unknown'})`,
           )
         }
       }).catch((cause: unknown) => {
         ctx.logger.error(
-          `dsh-plugin-desktop: LAN HTTPS edge transition failed: ${cause instanceof Error ? cause.message : String(cause)}`,
+          `Menta: LAN HTTPS edge transition failed: ${cause instanceof Error ? cause.message : String(cause)}`,
         )
       })
     }
@@ -381,7 +381,7 @@ export function apply(ctx: Context, config: DesktopShellConfig): void {
       pending ??= setImmediate(() => {
         pending = undefined
         void runtime.requestRestart().catch((cause: unknown) => {
-          ctx.logger.error('dsh-plugin-desktop: failed to restart after startup setting change')
+          ctx.logger.error('Menta: failed to restart after startup setting change')
           ctx.logger.error(cause)
         })
       })
@@ -391,7 +391,7 @@ export function apply(ctx: Context, config: DesktopShellConfig): void {
       if (pending !== undefined) clearImmediate(pending)
       void lanHttps.stop()
     }
-  }, 'dsh-plugin-desktop: live browser access and restart-applied native settings')
+  }, 'Menta: live browser access and restart-applied native settings')
   if (runtime.platform !== 'linux') {
     watchUiThemeSource(ctx, (preference) => { runtime.setThemeSource(preference) })
   }
@@ -412,11 +412,11 @@ export function apply(ctx: Context, config: DesktopShellConfig): void {
         lifetime.signal,
       ).catch((cause: unknown) => {
         if (!lifetime.signal.aborted) {
-          accountCtx.logger.error(`dsh-plugin-desktop: platform sign-in watcher stopped: ${cause instanceof Error ? cause.message : String(cause)}`)
+          accountCtx.logger.error(`Menta: platform sign-in watcher stopped: ${cause instanceof Error ? cause.message : String(cause)}`)
         }
       })
       return () => { lifetime.abort() }
-    }, 'dsh-plugin-desktop: platform sign-in hand-off')
+    }, 'Menta: platform sign-in hand-off')
   })
   ctx.effect(
     () => {
@@ -440,7 +440,7 @@ export function apply(ctx: Context, config: DesktopShellConfig): void {
         authenticationUrl: ctx.connection.authenticatedUrl(new URL(url).origin),
         rendererAccessHeader: browserAccess.rendererHeader,
         productName: DESKTOP_PRODUCT_NAME,
-        windowTitle: 'DeepSeek Harness Desktop',
+        windowTitle: 'Menta',
         iconPath,
         trayIcons,
         readLocalePreference: () => {
@@ -487,6 +487,6 @@ export function apply(ctx: Context, config: DesktopShellConfig): void {
         },
       })
     },
-    'dsh-plugin-desktop: native shell generation',
+    'Menta: native shell generation',
   )
 }

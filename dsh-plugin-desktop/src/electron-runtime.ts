@@ -86,7 +86,7 @@ import {
 export function desktopProductVersion(moduleUrl: string = import.meta.url): string {
   const value: unknown = JSON.parse(readFileSync(new URL('../package.json', moduleUrl), 'utf8'))
   if (value === null || typeof value !== 'object' || typeof (value as { version?: unknown }).version !== 'string') {
-    throw new Error('dsh-plugin-desktop: package.json has no product version')
+    throw new Error('Menta: package.json has no product version')
   }
   return (value as { version: string }).version
 }
@@ -128,7 +128,7 @@ export function requestDesktopArtifact(url: string, init: RequestInit): Promise<
       settled = true
       const status = incoming.statusCode
       if (status === undefined) {
-        reject(new Error('dsh-plugin-desktop: the update download response carried no HTTP status.'))
+        reject(new Error('Menta: the update download response carried no HTTP status.'))
         return
       }
       const headers = new Headers()
@@ -180,7 +180,7 @@ export function requestDesktopArtifact(url: string, init: RequestInit): Promise<
   })
 }
 
-/** Native adapter used by the DSH Desktop launcher and owned by its Cordis shell plugin. */
+/** Native adapter used by the Menta launcher and owned by its Cordis shell plugin. */
 export class ElectronDesktopRuntime implements DesktopRuntime {
   configureDeveloperLogging(preferences: DiagnosticPreferences): void { configureDeveloperLogging(preferences) }
 
@@ -231,7 +231,7 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
     this.nextTransitionNotice = new NextTransitionNotice({
       path: join(app.getPath('userData'), 'notices', 'next-transition-v1'),
       show: options => this.showDesktopMessageBox(options),
-      reportError: cause => { this.logError(`dsh-plugin-desktop: Next transition notice failed: ${String(cause)}`) },
+      reportError: cause => { this.logError(`Menta: Next transition notice failed: ${String(cause)}`) },
     })
     this.updates = {
       get isPackaged() { return app.isPackaged },
@@ -270,7 +270,7 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
     timeoutMs: number = RENDERER_BOOT_TIMEOUT_MS,
   ): Promise<RendererHealthVerdict> {
     if (this.rendererHealthGate !== undefined) {
-      throw new Error('dsh-plugin-desktop: renderer boot monitoring already started')
+      throw new Error('Menta: renderer boot monitoring already started')
     }
     const gate = new DesktopRendererHealthGate(options)
     this.rendererHealthGate = gate
@@ -288,7 +288,7 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
   /** @inheritdoc */
   schedule(spec: DesktopShellSpec): () => Promise<void> {
     if (this.scheduled !== undefined || this.mountTask !== undefined) {
-      throw new Error('dsh-plugin-desktop: a native shell generation is already registered')
+      throw new Error('Menta: a native shell generation is already registered')
     }
     const previousThemeSource = nativeTheme.themeSource
     this.scheduled = spec
@@ -319,7 +319,7 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
   mountScheduled(beforeInteractive?: () => void): Promise<void> {
     const spec = this.scheduled
     if (spec === undefined) {
-      return Promise.reject(new Error('dsh-plugin-desktop: the Cordis shell plugin did not register a window'))
+      return Promise.reject(new Error('Menta: the Cordis shell plugin did not register a window'))
     }
     if (this.mountTask === undefined) {
       this.setLocalePreference(spec.readLocalePreference())
@@ -383,7 +383,7 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
         this.rendererHealthGate?.acceptNativeMount()
         void this.nextTransitionNotice.open(this.locale, DESKTOP_RELEASE_CHANNEL,
           () => this.generation === generation && !this.quitting).then(() => this.offerUpdateArtifactCleanup()).catch((cause: unknown) => {
-          this.logError(`dsh-plugin-desktop: failed to resolve update installer cleanup: ${cause instanceof Error ? cause.message : String(cause)}`)
+          this.logError(`Menta: failed to resolve update installer cleanup: ${cause instanceof Error ? cause.message : String(cause)}`)
         })
       }).catch((cause: unknown) => {
         if (this.generation === generation) this.generation = undefined
@@ -412,7 +412,7 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
       return
     }
     if (!isPlatformLoginDestination(request.url)) {
-      this.logError('dsh-plugin-desktop: refused a platform sign-in page outside HTTPS or loopback HTTP')
+      this.logError('Menta: refused a platform sign-in page outside HTTPS or loopback HTTP')
       return
     }
     const url = platformLoginUrl(request.url, nativeTheme.shouldUseDarkColors)
@@ -420,7 +420,7 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
     // otherwise the built-in window replays the callback with the renderer's credentials.
     if (request.external) {
       void shell.openExternal(url).catch((cause: unknown) => {
-        this.logError(`dsh-plugin-desktop: failed to open the platform sign-in page: ${cause instanceof Error ? cause.message : String(cause)}`)
+        this.logError(`Menta: failed to open the platform sign-in page: ${cause instanceof Error ? cause.message : String(cause)}`)
       })
       return
     }
@@ -502,7 +502,7 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
    */
   configureTerminal(spec: DesktopTerminalSpec): void {
     if (this.terminalSpec !== undefined) {
-      throw new Error('dsh-plugin-desktop: terminal profile is already configured')
+      throw new Error('Menta: terminal profile is already configured')
     }
     this.terminalSpec = { ...spec }
   }
@@ -512,11 +512,11 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
     try {
       const spec = this.terminalSpec
       if (spec === undefined) {
-        throw new Error('dsh-plugin-desktop: terminal profile is not configured')
+        throw new Error('Menta: terminal profile is not configured')
       }
       const electronVersion = process.versions.electron
       if (electronVersion === undefined) {
-        throw new Error('dsh-plugin-desktop: terminal requires the Electron runtime version')
+        throw new Error('Menta: terminal requires the Electron runtime version')
       }
       openDesktopTerminal({
         platform: this.platform,
@@ -540,7 +540,7 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
   /** @inheritdoc */
   reloadRenderer(): void {
     if (this.generation === undefined) {
-      throw new Error('dsh-plugin-desktop: renderer reload requires an active shell generation')
+      throw new Error('Menta: renderer reload requires an active shell generation')
     }
     this.generation.reloadRenderer()
   }
@@ -548,7 +548,7 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
   /** @inheritdoc */
   toggleDeveloperTools(): void {
     if (this.generation === undefined) {
-      throw new Error('dsh-plugin-desktop: Developer Tools require an active shell generation')
+      throw new Error('Menta: Developer Tools require an active shell generation')
     }
     this.generation.toggleDeveloperTools()
   }
@@ -598,17 +598,17 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
     if (report.status === 'failed') {
       const plugins = report.plugins.length === 0 ? 'Unknown client plugin' : report.plugins.join(', ')
       const error = report.error === undefined ? 'The client Loader did not provide an error message.' : report.error
-      this.logError(`dsh-plugin-desktop: renderer boot failed (plugins: ${plugins}): ${error}`)
+      this.logError(`Menta: renderer boot failed (plugins: ${plugins}): ${error}`)
     }
     let handled = false
     try {
       handled = this.onRendererBoot(report) === true
     } catch (cause) {
-      this.logError(`dsh-plugin-desktop: failed to persist renderer boot health: ${cause instanceof Error ? cause.message : String(cause)}`)
+      this.logError(`Menta: failed to persist renderer boot health: ${cause instanceof Error ? cause.message : String(cause)}`)
     }
     if (report.status === 'failed' && !handled) {
       void this.showRendererBootRecovery(report).catch((cause: unknown) => {
-        this.logError(`dsh-plugin-desktop: failed to show plugin recovery: ${cause instanceof Error ? cause.message : String(cause)}`)
+        this.logError(`Menta: failed to show plugin recovery: ${cause instanceof Error ? cause.message : String(cause)}`)
       })
     }
   }
@@ -775,7 +775,7 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
   private trayCommand(invoke: () => void | Promise<void>): () => void {
     return () => {
       void Promise.resolve().then(invoke).catch((cause: unknown) => {
-        this.logError(`dsh-plugin-desktop: tray command failed: ${cause instanceof Error ? cause.message : String(cause)}`)
+        this.logError(`Menta: tray command failed: ${cause instanceof Error ? cause.message : String(cause)}`)
       })
     }
   }
@@ -877,7 +877,7 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
     const copy = desktopNativeCopy(this.currentLocale)
     const platform = this.platformStrategy.updateDownloadPlatform
     if (platform === undefined) {
-      throw new Error(`dsh-plugin-desktop: updates are unavailable on ${this.platform}`)
+      throw new Error(`Menta: updates are unavailable on ${this.platform}`)
     }
     const destinationPath = await this.chooseUpdateDestination(version, channel)
     if (destinationPath === undefined) return
@@ -896,12 +896,12 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
     try {
       await recordDesktopUpdateArtifact(app.getPath('userData'), artifact)
     } catch (cause) {
-      this.logError(`dsh-plugin-desktop: failed to remember update installer for cleanup: ${cause instanceof Error ? cause.message : String(cause)}`)
+      this.logError(`Menta: failed to remember update installer for cleanup: ${cause instanceof Error ? cause.message : String(cause)}`)
     }
 
     if (platform === 'darwin') {
       const openError = await shell.openPath(artifactPath)
-      if (openError !== '') throw new Error(`dsh-plugin-desktop: failed to open update disk image: ${openError}`)
+      if (openError !== '') throw new Error(`Menta: failed to open update disk image: ${openError}`)
       signal.throwIfAborted()
       await this.showUpdateMessageBox({
         type: 'info',
@@ -928,7 +928,7 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
     if (result.response !== 0) return
 
     const spec = this.scheduled
-    if (spec === undefined) throw new Error('dsh-plugin-desktop: no active shell can exit for update installation')
+    if (spec === undefined) throw new Error('Menta: no active shell can exit for update installation')
     signal.throwIfAborted()
     await this.launchWindowsUpdateInstaller(artifactPath)
     this.quitting = true
@@ -1008,7 +1008,7 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
       child.once('spawn', () => {
         child.off('error', fail)
         child.once('error', cause => {
-          this.logError(`dsh-plugin-desktop: update installer failed after launch: ${cause.message}`)
+          this.logError(`Menta: update installer failed after launch: ${cause.message}`)
         })
         child.unref()
         resolve()
@@ -1020,7 +1020,7 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
   private reportTerminalLaunchError(cause: unknown): void {
     const error = cause instanceof Error ? cause : new Error(String(cause))
     const copy = desktopNativeCopy(this.currentLocale)
-    this.logError(`dsh-plugin-desktop: failed to open terminal: ${error.message}`)
+    this.logError(`Menta: failed to open terminal: ${error.message}`)
     void this.showDesktopMessageBox({
       type: 'error',
       title: copy.terminalErrorTitle,
@@ -1030,7 +1030,7 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
       defaultId: 0,
       cancelId: 0,
     }).catch((dialogCause: unknown) => {
-      this.logError(`dsh-plugin-desktop: failed to show terminal error: ${dialogCause instanceof Error ? dialogCause.message : String(dialogCause)}`)
+      this.logError(`Menta: failed to show terminal error: ${dialogCause instanceof Error ? dialogCause.message : String(dialogCause)}`)
     })
   }
 
@@ -1038,7 +1038,7 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
   private reportDiagnosticExportError(cause: unknown): void {
     const error = cause instanceof Error ? cause : new Error(String(cause))
     const copy = desktopNativeCopy(this.currentLocale)
-    this.logError(`dsh-plugin-desktop: failed to export diagnostics: ${error.message}`)
+    this.logError(`Menta: failed to export diagnostics: ${error.message}`)
     void this.showDesktopMessageBox({
       type: 'error',
       title: copy.diagnosticsErrorTitle,
@@ -1048,7 +1048,7 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
       defaultId: 0,
       cancelId: 0,
     }).catch((dialogCause: unknown) => {
-      this.logError(`dsh-plugin-desktop: failed to show diagnostics error: ${dialogCause instanceof Error ? dialogCause.message : String(dialogCause)}`)
+      this.logError(`Menta: failed to show diagnostics error: ${dialogCause instanceof Error ? dialogCause.message : String(dialogCause)}`)
     })
   }
 
@@ -1057,7 +1057,7 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
     const changeMode = (mode: DesktopShellSpec['mode']): void => {
       if (!this.platformStrategy.canToggleShellMode || mode === spec.mode) return
       void spec.requestModeChange(mode).catch((cause: unknown) => {
-        this.logError(`dsh-plugin-desktop: failed to change shell mode: ${cause instanceof Error ? cause.message : String(cause)}`)
+        this.logError(`Menta: failed to change shell mode: ${cause instanceof Error ? cause.message : String(cause)}`)
       })
     }
     const tools = this.contributedTrayItems('tools')
@@ -1070,7 +1070,7 @@ export class ElectronDesktopRuntime implements DesktopRuntime {
       try {
         this.generation?.requestRendererReload()
       } catch (cause) {
-        this.logError(`dsh-plugin-desktop: failed to reload the renderer from the tray: ${cause instanceof Error ? cause.message : String(cause)}`)
+        this.logError(`Menta: failed to reload the renderer from the tray: ${cause instanceof Error ? cause.message : String(cause)}`)
       }
     }
     const template: Electron.MenuItemConstructorOptions[] = [

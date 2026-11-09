@@ -1,8 +1,8 @@
-# DSH Desktop plugin services
+# Menta plugin services
 
 English | [中文](plugin-services.zh.md)
 
-This document is the supported integration contract for plugin authors. It covers the public Host services `desktopProfiles` and `desktopPnpm`, plus the Client service `desktopWindow`, exported by DSH Desktop 2.x in compatibility, extended, and advanced presentation modes. It does not grant third-party access to raw Electron APIs or launcher bootstrap state.
+This document is the supported integration contract for plugin authors. It covers the public Host services `desktopProfiles` and `desktopPnpm`, plus the Client service `desktopWindow`, exported by Menta 2.x in compatibility, extended, and advanced presentation modes. It does not grant third-party access to raw Electron APIs or launcher bootstrap state.
 
 ## Layers and data flow
 
@@ -42,7 +42,7 @@ flowchart LR
 
 The launcher resolves one profile before the Loader tree mounts. `desktopProfiles.current` remains fixed until that whole Cordis generation is disposed. The `desktop-pnpm` Host row builds `desktopPnpm` from launcher-private facts and the upstream subprocess service. A profile or mode switch disposes the current generation and starts a new one; service references must not cross that boundary.
 
-The renderer receives ordinary Web Client modules over the existing loopback carrier. It cannot read the Host services directly, and DSH Desktop adds no preload or Electron IPC bridge for them. Instead, the Desktop Client provides immutable native-layout facts through `desktopWindow` for its own Cordis-fiber lifetime. A plugin with browser UI continues to use normal DSH Host routes, RPC, client metadata, services, and slots.
+The renderer receives ordinary Web Client modules over the existing loopback carrier. It cannot read the Host services directly, and Menta adds no preload or Electron IPC bridge for them. Instead, the Desktop Client provides immutable native-layout facts through `desktopWindow` for its own Cordis-fiber lifetime. A plugin with browser UI continues to use normal Menta Host routes, RPC, client metadata, services, and slots.
 
 ## Public Client Cordis service
 
@@ -176,8 +176,8 @@ The actual stream type is Node's `Readable`. Every method validates non-empty, N
 | Method | Process and working directory | Supported purpose |
 | --- | --- | --- |
 | `run(argv, signal?)` | Runs the packaged pnpm JavaScript entry directly, with the active Profile directory as `cwd`. | Any caller-owned pnpm operation. |
-| `runPlugin(argv, invokingDir, signal?)` | Runs packaged `dsh plugin --profile <active>` with the supplied plugin argv from an absolute caller directory. | Compatibility adapter for plugin managers that rely on DSH bundle reconciliation. |
-| `runExternalMarketPluginInstall(argv, invokingDir, signal?)` | Uses the same packaged DSH plugin CLI but accepts only `add`, flag-style options, and one exact-version npm target. | Narrow compatibility adapter for the bundled `dshmarket` runtime. |
+| `runPlugin(argv, invokingDir, signal?)` | Runs packaged `dsh plugin --profile <active>` with the supplied plugin argv from an absolute caller directory. | Compatibility adapter for plugin managers that rely on Menta bundle reconciliation. |
+| `runExternalMarketPluginInstall(argv, invokingDir, signal?)` | Uses the same packaged Menta plugin CLI but accepts only `add`, flag-style options, and one exact-version npm target. | Narrow compatibility adapter for the bundled `dshmarket` runtime. |
 
 New integrations should prefer direct pnpm argv, for example:
 
@@ -187,7 +187,7 @@ New integrations should prefer direct pnpm argv, for example:
 ['install', '--no-frozen-lockfile']
 ```
 
-For `run()`, the caller owns package identity policy, command construction, `dsh.profile.bundles` reconciliation, receipts, and post-operation validation. The compatibility adapters delegate bundle reconciliation to the packaged DSH CLI. None of the three methods snapshots, rolls back, retries, protects, or records package operations. Desktop recovery is independent: each healthy startup writes one of three rotating configuration checkpoints covering the active Profile plus shared Harness-home settings and patches, and the user may explicitly restore an exact slot from Recovery.
+For `run()`, the caller owns package identity policy, command construction, `dsh.profile.bundles` reconciliation, receipts, and post-operation validation. The compatibility adapters delegate bundle reconciliation to the packaged Menta CLI. None of the three methods snapshots, rolls back, retries, protects, or records package operations. Desktop recovery is independent: each healthy startup writes one of three rotating configuration checkpoints covering the active Profile plus shared Harness-home settings and patches, and the user may explicitly restore an exact slot from Recovery.
 
 The service starts at most one package operation per generation. A second call while one is active throws synchronously. It exposes output instead of choosing a progress UI, and it has no built-in timeout. The consumer owns deadlines, reads both streams, reports progress, calls `cancel()` or aborts its signal when needed, awaits `done`, and checks both `exitCode` and `signal`.
 
@@ -210,7 +210,7 @@ The fact that a private type is present in emitted declarations does not make it
 
 ### Desktop-only plugin: required injection
 
-A plugin that only makes sense inside DSH Desktop can declare both services as required dependencies. Cordis keeps the plugin pending until both providers are available and unloads its effects if a required service disappears.
+A plugin that only makes sense inside Menta can declare both services as required dependencies. Cordis keeps the plugin pending until both providers are available and unloads its effects if a required service disappears.
 
 ```ts
 import type { Context } from '@deepseek-ai/cordis'
@@ -257,9 +257,9 @@ export function apply(ctx: Context): void {
 
 In production, validate `target` against the plugin's trust policy before invoking a package manager. A process exit code of zero does not replace domain-specific post-install validation.
 
-### Cross-environment plugin: optional Desktop adapter and ordinary DSH fallback
+### Cross-environment plugin: optional Desktop adapter and ordinary Menta fallback
 
-Do not put Desktop services in the top-level required `inject` list when the same package must activate under ordinary DSH. The launcher registers `desktopProfiles` before Loader entries mount, so its presence is the Desktop environment discriminator. If present, create a nested `ctx.inject()` callback that waits for `desktopPnpm`; if absent, mount the existing ordinary DSH implementation.
+Do not put Desktop services in the top-level required `inject` list when the same package must activate under ordinary DSH. The launcher registers `desktopProfiles` before Loader entries mount, so its presence is the Desktop environment discriminator. If present, create a nested `ctx.inject()` callback that waits for `desktopPnpm`; if absent, mount the existing ordinary Menta implementation.
 
 ```ts
 import type { Context } from '@deepseek-ai/cordis'
@@ -285,13 +285,13 @@ export function apply(ctx: Context, config: { profile?: string }): void {
     const profile = config.profile ?? 'web'
     ctx.effect(
       () => mountManager(ctx, ordinaryDshAdapter(profile)),
-      'example: ordinary DSH plugin manager',
+      'example: ordinary Menta plugin manager',
     )
     return
   }
 
   // ctx.inject() still treats desktopPnpm as required for this nested
-  // callback. The parent plugin remains loadable in ordinary DSH because the
+  // callback. The parent plugin remains loadable in ordinary Menta because the
   // Desktop-only dependency is not in its top-level inject list.
   ctx.inject(['desktopPnpm'], (desktopCtx) => {
     desktopCtx.effect(() => mountManager(desktopCtx, {
@@ -326,7 +326,7 @@ This fixture is under `tests/`, is absent from the npm `files` list and Electron
 
 1. Start package mutations only from an explicit user or administrator action.
 2. Use `desktopProfiles.current` as one snapshot; do not retain the service across restart.
-3. Prefer explicit pnpm argv through `run(argv, signal?)`; use a plugin adapter only when compatibility requires DSH bundle reconciliation.
+3. Prefer explicit pnpm argv through `run(argv, signal?)`; use a plugin adapter only when compatibility requires Menta bundle reconciliation.
 4. Reconcile Profile bundles and validate domain state in the caller after pnpm completes.
 5. Supply an `AbortSignal` for the user-facing deadline and retain the handle for explicit cancellation.
 6. Drain stdout and stderr, but bound any in-memory history used by a status endpoint.
@@ -337,7 +337,7 @@ This fixture is under `tests/`, is absent from the npm `files` list and Electron
 
 ## Bundled dshmarket adapter
 
-The bundled `dshmarket` runtime consumes `runPlugin()` for ordinary plugin commands and `runExternalMarketPluginInstall()` for an exact npm add. The latter resolves the version before it crosses the service and rejects non-exact or multi-target requests. Both operations use the active Desktop Profile and the packaged DSH CLI; neither creates an install transaction, snapshot, receipt, automatic rollback, or recovery prompt.
+The bundled `dshmarket` runtime consumes `runPlugin()` for ordinary plugin commands and `runExternalMarketPluginInstall()` for an exact npm add. The latter resolves the version before it crosses the service and rejects non-exact or multi-target requests. Both operations use the active Desktop Profile and the packaged Menta CLI; neither creates an install transaction, snapshot, receipt, automatic rollback, or recovery prompt.
 
 ## Stability boundary
 

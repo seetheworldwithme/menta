@@ -1,4 +1,4 @@
-# RFC 0001：DSH 统一插件 contract——Manifest、Capability 与事件模型
+# RFC 0001：Menta 统一插件 contract——Manifest、Capability 与事件模型
 
 [English](0001-plugin-manifest-capabilities-events.md) | 中文
 
@@ -7,20 +7,20 @@
 | 状态 | Draft / 征求意见 |
 | 目标版本 | 实验性 v0.1 |
 | 范围 | 插件与 Host 的互操作 contract |
-| 参考实现 | DSH Community Fabric（尚未实现） |
+| 参考实现 | Menta Community Fabric（尚未实现） |
 | 讨论方式 | [社区 Issue #23](https://github.com/omdsh-dev/community/issues/23)、相关 discussion 或修改本文档的 PR |
 
 ## 0. 一句话摘要
 
-为 DSH 社区定义一套由社区治理、可被静态分析的插件互操作标准：插件通过 manifest 声明身份与能力需求，Host 通过机器可读描述、能力协商和统一生命周期决定是否以及如何激活插件。
+为 Menta 社区定义一套由社区治理、可被静态分析的插件互操作标准：插件通过 manifest 声明身份与能力需求，Host 通过机器可读描述、能力协商和统一生命周期决定是否以及如何激活插件。
 
 它借鉴浏览器扩展“manifest + capability + 统一 API”的思路，也借鉴 Forge/Fabric 把扩展挂在稳定生命周期上的经验，但不会宣称已经具备浏览器级沙箱，也不会另造一套与现有 DSH/Cordis 平行的插件加载生态。
 
 ## 1. Draft 边界
 
-这是一份社区讨论稿，不是 DeepSeek 或 DSH 官方标准，也不是当前可用的开发 API。
+这是一份社区讨论稿，不是 DeepSeek 或 Menta 官方标准，也不是当前可用的开发 API。
 
-当前 DSH 插件继续通过已有 package manifest、Cordis service、slot 与 patch 组合。Fabric 的第一步是建立由 Host integration 装配、位于版本化 DSH Adapter 之上的互操作层，不要求上游立即修改，也不要求 Host 移除 legacy 或内置扩展。
+当前 Menta 插件继续通过已有 package manifest、Cordis service、slot 与 patch 组合。Fabric 的第一步是建立由 Host integration 装配、位于版本化 Menta Adapter 之上的互操作层，不要求上游立即修改，也不要求 Host 移除 legacy 或内置扩展。
 
 本 RFC 使用“必须”“应该”“可以”表达提案强度，但在 RFC 被接受、schema 发布且一致性测试存在前，这些词不构成稳定兼容承诺。
 
@@ -36,7 +36,7 @@
 - **组合冲突**：多个插件修改同一行为时，缺少声明、顺序和冲突规则。
 - **分发困难**：市场与启动器缺少可静态读取的兼容元数据，只能依赖人工组合和锁版本。
 
-本提案把上游特有变化集中到版本化 DSH Adapter，产品策略与用户体验由 Host integration 负责。插件侧 contract 与治理不绑定某个 DSH 版本；上游变化时，Adapter 与 Host 负责适配、明确降级或拒载，不能伪装成仍支持原有语义。
+本提案把上游特有变化集中到版本化 Menta Adapter，产品策略与用户体验由 Host integration 负责。插件侧 contract 与治理不绑定某个 Menta 版本；上游变化时，Adapter 与 Host 负责适配、明确降级或拒载，不能伪装成仍支持原有语义。
 
 这并不意味着标准可以完全不受上游影响。若上游不再暴露实现某项能力所需的观察点或操作点，对应 Host capability 就必须暂时下线。
 
@@ -51,7 +51,7 @@
 
 ## 4. 非目标
 
-- 不要求 DSH 上游立即采纳本提案。
+- 不要求 Menta 上游立即采纳本提案。
 - 不统一 GUI、Web UI 与 TUI 的内部渲染技术。
 - 不在本 RFC 中实现包管理器、市场后台、排行榜或账号系统。
 - 不把“静态声明通过”描述为代码安全审核。
@@ -188,7 +188,7 @@ Schema 与工具必须在语义上区分五类声明，即使最终 JSON 层级�
 
 标准不规定某一种 loader 或源码转换实现。Host 通过 manifest 找到 entrypoint，再用自己的原生机制按标准生命周期激活。Fabric-managed 插件必须走这条入口；Host 的其他扩展路径必须明确标为非标准。
 
-符合标准的 Fabric entrypoint 运行时不依赖 DSH、Cordis、Desktop 或 Adapter package。Package inspection、依赖规则和 conformance fixtures 会阻止意外耦合；trusted in-process 模式仍不能把这条受支持边界变成恶意代码沙箱。
+符合标准的 Fabric entrypoint 运行时不依赖 Menta、Cordis、Desktop 或 Adapter package。Package inspection、依赖规则和 conformance fixtures 会阻止意外耦合；trusted in-process 模式仍不能把这条受支持边界变成恶意代码沙箱。
 
 ### 7.2 Host Descriptor
 
@@ -358,12 +358,12 @@ Command handler、subscription、Provider、UI contribution 以及未来其他�
 Fabric 不能通过重新发明 loader 来解决 loader 割裂。参考 adapter 应把 Fabric contract 映射到现有 DSH/Cordis composition：
 
 - manifest 负责静态发现与协商；
-- Host integration 通过版本化 DSH Adapter，把获准 capability 映射到已有 service、slot、route 或事件；
+- Host integration 通过版本化 Menta Adapter，把获准 capability 映射到已有 service、slot、route 或事件；
 - 原生 Cordis lifecycle 继续拥有实际资源释放；
 - 无法等价映射的能力必须报告不支持，不能偷偷使用内部接口近似；
 - 现有插件可以通过迁移工具补 manifest，但不会因为 Fabric 出现而立即失效。
 
-可移植 v0.1 contract 拒绝把修改上游源码、猴子补丁和私有函数 hook 当作插件 API。现有 `cordis.patch.yml` 是 DSH 官方的声明式 profile 组合层，不是源码 patch；Fabric Adapter 本身也可能通过标准 bundle patch 进入现有 composition。单独标记、固定版本的 Adapter 实验可以研究经过审查的私有兼容桥，但不能把 patch target 暴露给普通插件、宣传成可移植 capability，或凭此通过 portable conformance。
+可移植 v0.1 contract 拒绝把修改上游源码、猴子补丁和私有函数 hook 当作插件 API。现有 `cordis.patch.yml` 是 Menta 官方的声明式 profile 组合层，不是源码 patch；Fabric Adapter 本身也可能通过标准 bundle patch 进入现有 composition。单独标记、固定版本的 Adapter 实验可以研究经过审查的私有兼容桥，但不能把 patch target 暴露给普通插件、宣传成可移植 capability，或凭此通过 portable conformance。
 
 本仓库当前公开的 `desktopProfiles` 与 `desktopPnpm` 是 Desktop 特定 Host service，不会自动成为跨 Host 标准。若社区希望标准化其中某一用途，应另写 capability RFC，并由多个 Host 共同证明语义可移植。
 
@@ -411,7 +411,7 @@ Fabric 不能通过重新发明 loader 来解决 loader 割裂。参考 adapter 
 - `commands` 只提供 flat action leaf 与同 ID runtime binding，不包含 command tree 或交互式 presentation；
 - activation-scoped Disposable / AsyncDisposable、有界 drain 与重复 activation；
 - 故障插件、重复 ID、未声明/未绑定 contribution、timeout、取消和关闭 fixtures。
-- 完整 v0.1 能力存在后，由至少两个不同 Host product 或 integration 提供互操作证据；它们可以共享同一个版本化 DSH Adapter。
+- 完整 v0.1 能力存在后，由至少两个不同 Host product 或 integration 提供互操作证据；它们可以共享同一个版本化 Menta Adapter。
 
 ### 后续独立 RFC
 
@@ -447,7 +447,7 @@ Fabric 不能通过重新发明 loader 来解决 loader 割裂。参考 adapter 
 1. **Schema validation**：公开 `dsh-plugin.json` / Host Descriptor Schema、required 且已识别的 `$schema`、完整 SemVer 规则、registry，以及合法/非法 fixtures。
 2. **Host conformance**：required / optional 协商、未知版本、授权拒绝、activation 顺序、best-effort 关闭、标准 callback 异常、真实 Runtime/trust 描述，以及插件/activation effect ownership。
 3. **Plugin validation**：manifest 与 entrypoint 一致、只使用已声明 capability、contribution 声明/绑定一致且 ID 无冲突、optional 降级路径、重复 activation 后同步/异步资源可释放、错误可理解。
-4. **Interop evidence**：两个独立 Host product 或 integration 与三个示例插件完成同一组场景，作为 v0.1 从 Draft 晋级的标准证据。两个 Host 可以共享 DSH Adapter，但 integration 与 descriptor 证据必须独立。
+4. **Interop evidence**：两个独立 Host product 或 integration 与三个示例插件完成同一组场景，作为 v0.1 从 Draft 晋级的标准证据。两个 Host 可以共享 Menta Adapter，但 integration 与 descriptor 证据必须独立。
 
 由于 Events 属于 RFC 标题与 v0.1 范围，至少一个不可变观察事件必须拥有最小版本化 envelope、payload schema、隐私裁剪、scope 内顺序、回压/timeout、异常处理、关闭语义和 headless contract tests。
 

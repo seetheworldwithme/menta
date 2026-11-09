@@ -1,5 +1,5 @@
 /**
- * Per-channel DSH home resolution.
+ * Per-channel Menta home resolution.
  *
  * Stable and Beta historically shared `~/.dsh`. Sharing one home also shares
  * `profiles/node_modules`, the installation-wide module index that each core
@@ -8,7 +8,7 @@
  * missing. Each channel therefore owns a home directory name.
  *
  * Existing installations are never moved implicitly: when this channel's own
- * home does not exist yet and the shared home is already a usable DSH home,
+ * home does not exist yet and the shared home is already a usable Menta home,
  * the shared home stays in use and the caller reports the overlap instead.
  */
 
@@ -44,7 +44,7 @@ export interface DesktopChannelHomeOptions {
   readonly identity?: DesktopProductIdentity
   readonly environment?: NodeJS.ProcessEnv
   readonly homeDirectory?: string
-  /** Probe overridden by tests; reports whether a path is a usable DSH home. */
+  /** Probe overridden by tests; reports whether a path is a usable Menta home. */
   readonly homeInUse?: (path: string) => boolean
 }
 

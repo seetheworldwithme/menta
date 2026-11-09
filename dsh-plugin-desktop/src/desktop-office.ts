@@ -14,7 +14,7 @@ export const name = 'desktop-office'
 export interface Config {
   /** Bundled payload directory; the sibling `office-skills` directory holds the skill resources. Missing resources fail Host startup. */
   readonly source: string
-  /** Directory under the DSH home receiving the installed payload. */
+  /** Directory under the Menta home receiving the installed payload. */
   readonly root: string
 }
 
@@ -64,7 +64,7 @@ export function desktopPrimaryRuntime(location: DesktopPrimaryRuntimeLocation): 
 /**
  * Resolve the Office composition for one Host start.
  * @param runtime - Payload the shell located, or undefined when the shell passed none.
- * @param home - DSH home receiving the installation.
+ * @param home - Menta home receiving the installation.
  * @returns The configuration, or undefined for a development tree whose payload was not prepared.
  * @throws For a packaged Host whose payload is missing.
  */

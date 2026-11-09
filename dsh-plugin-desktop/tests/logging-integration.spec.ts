@@ -54,9 +54,9 @@ describe('logging end-to-end', () => {
     dispose()
 
     const day = todaySuffix()
-    expect(readdirSync(dir).sort()).toEqual([`dsh-${day}.error.log`, `dsh-${day}.log`])
-    const full = readFileSync(join(dir, `dsh-${day}.log`), 'utf8')
-    const error = readFileSync(join(dir, `dsh-${day}.error.log`), 'utf8')
+    expect(readdirSync(dir).sort()).toEqual([`menta-${day}.error.log`, `menta-${day}.log`])
+    const full = readFileSync(join(dir, `menta-${day}.log`), 'utf8')
+    const error = readFileSync(join(dir, `menta-${day}.error.log`), 'utf8')
     expect(full).toContain('[I] [test] hello from info')
     expect(full).toContain('[W] [test] careful from warn')
     expect(full).toContain('[E] [test] boom from error')
@@ -71,7 +71,7 @@ describe('logging end-to-end', () => {
     const logger = new ElectronStderrLogger(sink)
     logger.errorCause(new Error('crash in main'))
     const day = todaySuffix()
-    expect(readFileSync(join(dir, `dsh-${day}.log`), 'utf8')).toContain('crash in main')
+    expect(readFileSync(join(dir, `menta-${day}.log`), 'utf8')).toContain('crash in main')
   })
 })
 
@@ -93,8 +93,8 @@ describe('agent failure logging end-to-end', () => {
     disposeExporter()
 
     const day = todaySuffix()
-    const full = readFileSync(join(dir, `dsh-${day}.log`), 'utf8')
-    const error = readFileSync(join(dir, `dsh-${day}.error.log`), 'utf8')
+    const full = readFileSync(join(dir, `menta-${day}.log`), 'utf8')
+    const error = readFileSync(join(dir, `menta-${day}.error.log`), 'utf8')
 
     // The digest line: the only place the code, the session and the turn meet,
     // and the token a reporter can grep for after reproducing the failure.
@@ -133,7 +133,7 @@ describe('agent failure logging end-to-end', () => {
     disposeListener()
     disposeExporter()
 
-    expect(readFileSync(join(dir, `dsh-${todaySuffix()}.log`), 'utf8'))
+    expect(readFileSync(join(dir, `menta-${todaySuffix()}.log`), 'utf8'))
       .toContain('[RPC_FAILED]: host channel closed')
   })
 
@@ -153,7 +153,7 @@ describe('agent failure logging end-to-end', () => {
     ctx.logger('constraint').error('prefixed', new Error('outer', { cause: new Error('inner') }))
     dispose()
 
-    const full = readFileSync(join(dir, `dsh-${todaySuffix()}.log`), 'utf8')
+    const full = readFileSync(join(dir, `menta-${todaySuffix()}.log`), 'utf8')
     expect(full).toContain('[E] [constraint] prefixed {}')
     expect(full).not.toContain('outer')
     expect(full).not.toContain('inner')
@@ -168,7 +168,7 @@ it('persists structured Cordis metadata in the existing rotating files with reda
   const dispose = ctx.logger.exporter(new FileExporter(sink, 'debug'))
   try {
     ctx.logger('fixture-plugin').warn('Authorization: Bearer private-value')
-    const full = readFileSync(join(dir, `dsh-${todaySuffix()}.log`), 'utf8')
+    const full = readFileSync(join(dir, `menta-${todaySuffix()}.log`), 'utf8')
     const record = full.split('\n').filter(line => line.startsWith('{')).map(line => JSON.parse(line)).at(-1)
     expect(record).toMatchObject({ source: 'host.kernel.fixture-plugin', event: 'log', level: 'warn', runId: 'kernel-test', fields: { hostSequence: expect.any(Number), hostTime: expect.any(Number) } })
     expect(full).not.toContain('private-value')

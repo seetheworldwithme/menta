@@ -111,7 +111,7 @@ describe('packaged filesystem smoke', () => {
 })
 
 describe('Electron asar archive view', () => {
-  const resourcesRoot = join(tmpdir(), 'DSH Desktop', 'resources')
+  const resourcesRoot = join(tmpdir(), 'Menta', 'resources')
   const moduleIn = (...segments: string[]): string => pathToFileURL(join(resourcesRoot, ...segments)).href
 
   it('turns the archive view off for code shipped unpacked', () => {
@@ -137,7 +137,7 @@ describe('Electron asar archive view', () => {
   })
 })
 
-describe('installed DSH product version', () => {
+describe('installed Menta product version', () => {
   function fixture(manifest: unknown): { readonly moduleUrl: URL; readonly manifestPath: string } {
     const root = mkdtempSync(join(tmpdir(), 'dsh-product-version-'))
     temporaryDirectories.push(root)

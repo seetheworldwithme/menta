@@ -80,7 +80,7 @@ describe('Desktop Safe Mode environment', () => {
     })
   })
 
-  it('creates an isolated DSH home and Desktop state outside the normal Harness home', async () => {
+  it('creates an isolated Menta home and Desktop state outside the normal Harness home', async () => {
     const root = await userData()
     const paths = resetDesktopSafeModeEnvironment(root, () => new Date('2026-09-03T00:00:00.000Z'))
 

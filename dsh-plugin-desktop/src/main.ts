@@ -1,4 +1,4 @@
-/** DSH Desktop executable: minimal Electron bootstrap around the Host Cordis root. */
+/** Menta executable: minimal Electron bootstrap around the Host Cordis root. */
 
 // Tool subprocesses start the private Node runner through this Electron binary,
 // so that runner child needs ELECTRON_RUN_AS_NODE. Exporting it from this
@@ -400,7 +400,7 @@ function notifyWindowsVolumeConcerns(
   const label = runtime.locale === 'zh'
     ? concernLabel === 'application install' ? '应用安装目录'
       : concernLabel === 'desktop user data' ? '桌面用户数据'
-        : concernLabel === 'DSH home' ? 'DSH 主目录'
+        : concernLabel === 'Menta home' ? 'Menta 主目录'
           : '某个配置路径'
     : concernLabel ?? 'A configured path'
   try {
@@ -618,7 +618,7 @@ async function start(): Promise<void> {
   const installationId = await getOrCreateDesktopInstallationId(app.getPath('userData'))
   runtime = new ElectronDesktopRuntime(async target => {
     if (shutdown === undefined) {
-      throw new Error('dsh-plugin-desktop: shutdown coordinator is not ready')
+      throw new Error('Menta: shutdown coordinator is not ready')
     }
     if (restartRequested) return
     if (target === 'safe-mode') {
@@ -854,7 +854,7 @@ async function start(): Promise<void> {
     const windowsVolumeConcerns = diagnoseWindowsVolumes(process.platform, [
       { label: 'application install', path: process.execPath },
       { label: 'desktop user data', path: desktopUserDataDir },
-      { label: 'DSH home', path: homeDir },
+      { label: 'Menta home', path: homeDir },
     ])
     warnWindowsVolumeConcerns(electronLogger, windowsVolumeConcerns)
     const selectionStatePath = join(profileUserDataDir, 'profile-selection', 'state.json')
@@ -989,7 +989,7 @@ async function start(): Promise<void> {
     }
     if (!recoveryModeRequested) {
       const copy = desktopNativeCopy(locale)
-      // Both releases used to share one DSH home, and with it the installation
+      // Both releases used to share one Menta home, and with it the installation
       // module index that each core generation rewrites. Offer the move once per
       // launch; nothing is copied, so the shared directory keeps working as is.
       if (dataDirectoryLocation !== undefined
@@ -1177,21 +1177,21 @@ async function start(): Promise<void> {
           await selectRecoveryDataDirectory(
             targetDirectory,
             signal,
-            'change DSH data directory from Recovery Assistant',
+            'change Menta data directory from Recovery Assistant',
           )
         },
         restoreDefaultDirectory: async (signal: AbortSignal, createIfMissing: boolean) => {
           await selectRecoveryDataDirectory(
             defaultHome,
             signal,
-            'restore default DSH data directory from Recovery Assistant',
+            'restore default Menta data directory from Recovery Assistant',
             createIfMissing,
           )
         },
         resetDirectory: async () => {
           const lease = acquireDesktopDataOperationLock(
             desktopUserDataDir,
-            'factory reset DSH data directory from Recovery Assistant',
+            'factory reset Menta data directory from Recovery Assistant',
           )
           try {
             await resetDesktopDataDirectory({
@@ -1723,21 +1723,21 @@ async function start(): Promise<void> {
           generation.bindHost(hostCtx)
           hostCtx.effect(
             () => async () => { await flushProfilePreferencesWrites() },
-            'dsh-plugin-desktop: flush Profile preference writes',
+            'Menta: flush Profile preference writes',
           )
           hostCtx.effect(
             () => releasePnpmRuntime,
-            'dsh-plugin-desktop: packaged pnpm runtime PATH',
+            'Menta: packaged pnpm runtime PATH',
           )
           if (dshRuntime !== undefined) {
             hostCtx.effect(
               () => releaseDshRuntime,
-              'dsh-plugin-desktop: packaged dsh runtime PATH',
+              'Menta: packaged dsh runtime PATH',
             )
           }
           hostCtx.effect(
             () => releasePackageResolver,
-            'dsh-plugin-desktop: profile package resolution',
+            'Menta: profile package resolution',
           )
           // Official plugin metadata and package lookups read the packages this resolver loads.
           await hostCtx.plugin(DesktopPluginPackages)
@@ -1819,7 +1819,7 @@ async function start(): Promise<void> {
           hostCtx.effect(() => () => {
             if (pendingSettingsRestart !== undefined) clearImmediate(pendingSettingsRestart)
             pendingSettingsRestart = undefined
-          }, 'dsh-plugin-desktop: pending Desktop settings restart')
+          }, 'Menta: pending Desktop settings restart')
           const readMarket = () => desktopMarketSnapshotWithEffective(
             desktopProfileMarketSnapshot(readProfilePreferences().market),
             effectiveMarket,
@@ -1839,7 +1839,7 @@ async function start(): Promise<void> {
             readWeb: () => {
               const port = hostCtx.webServer.port
               if (port === undefined) {
-                throw new Error('dsh-plugin-desktop: the WebServer has not bound a port')
+                throw new Error('Menta: the WebServer has not bound a port')
               }
               const lan = lanHttps.snapshot()
               const lanOrigins = lan.state === 'ready' && lan.actualPort !== null
@@ -1992,7 +1992,7 @@ async function run(): Promise<void> {
       })
       app.exit(0)
     } catch (cause) {
-      const message = `dsh-plugin-desktop: failed to export diagnostics: ${cause instanceof Error ? cause.stack ?? cause.message : String(cause)}\n`
+      const message = `Menta: failed to export diagnostics: ${cause instanceof Error ? cause.stack ?? cause.message : String(cause)}\n`
       await new Promise<void>(resolve => {
         process.stderr.write(message, () => { resolve() })
       })

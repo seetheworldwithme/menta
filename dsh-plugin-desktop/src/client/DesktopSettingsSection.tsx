@@ -128,7 +128,7 @@ export async function readDesktopSettingsUntilLanSettled(
     if (latest.web.lanState !== 'starting' || read === LAN_POLL_MAX_READS - 1) return latest
     await wait(signal)
   }
-  throw new Error('dsh-plugin-desktop: unreachable LAN settings polling state')
+  throw new Error('Menta: unreachable LAN settings polling state')
 }
 
 /** Persist ordinary-browser permission and refresh the already-running edge. */
@@ -316,7 +316,7 @@ export function marketBody(option: (typeof MARKET_OPTIONS)[number], t: Translate
   return (
     <>
       {t(option.body)}{' '}
-      <RepositoryLink href={AWESOME_DSH_PLUGIN_URL}>awesome-dsh-plugin</RepositoryLink>
+      <RepositoryLink href={AWESOME_DSH_PLUGIN_URL}>{t('pluginSourceLink')}</RepositoryLink>
     </>
   )
 }
@@ -525,12 +525,12 @@ export function DesktopSettingsSection({
     void run('material', async () => {
       if (platform === 'darwin') {
         if (next !== 'off' && next !== 'transparent') {
-          throw new Error(`dsh-plugin-desktop: invalid macOS material ${JSON.stringify(next)}`)
+          throw new Error(`Menta: invalid macOS material ${JSON.stringify(next)}`)
         }
         await desktopSettings.set('macosMaterial', next)
       } else if (platform === 'linux') {
         if (next !== 'off' && next !== 'transparent') {
-          throw new Error(`dsh-plugin-desktop: invalid Linux material ${JSON.stringify(next)}`)
+          throw new Error(`Menta: invalid Linux material ${JSON.stringify(next)}`)
         }
         await desktopSettings.set('linuxMaterial', next)
       }

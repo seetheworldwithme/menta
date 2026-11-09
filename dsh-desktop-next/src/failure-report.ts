@@ -17,7 +17,7 @@ const LOG_TAIL_CHARS = 64 * 1024
 /** Upper bound of the inspected error section. */
 const ERROR_DETAIL_CHARS = 64 * 1024
 /** The exact generated name syntax; pruning touches only files that match it. */
-const REPORT_NAME = /^dsh-desktop-next-failure-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z-[a-z]+(?:-[a-z]+)*\.log$/u
+const REPORT_NAME = /^menta-next-failure-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z-[a-z]+(?:-[a-z]+)*\.log$/u
 
 /** What one report records. */
 export interface FailureReportInput {
@@ -40,10 +40,10 @@ export interface FailureReportInput {
 /**
  * @param time - When the failure was reported.
  * @param stage - Where it stopped the Desktop.
- * @returns `dsh-desktop-next-failure-<ISO time with ':' and '.' as '-'>-<stage>.log`, which sorts by time.
+ * @returns `menta-next-failure-<ISO time with ':' and '.' as '-'>-<stage>.log`, which sorts by time.
  */
 export function failureReportFileName(time: Date, stage: DesktopFailureStage): string {
-  return `dsh-desktop-next-failure-${time.toISOString().replaceAll(/[:.]/gu, '-')}-${stage}.log`
+  return `menta-next-failure-${time.toISOString().replaceAll(/[:.]/gu, '-')}-${stage}.log`
 }
 
 function bounded(text: string, limit: number, label: string): string {
@@ -65,7 +65,7 @@ function logTail(log: string): string {
  */
 export function renderFailureReport(input: FailureReportInput): string {
   const lines = [
-    'OpenMemfit Next failure report',
+    'Menta Next failure report',
     'Review it before sharing: it can contain local paths and plugin output.',
     '',
     `time: ${input.time.toISOString()}`,

@@ -52,7 +52,7 @@ export function manualInstallHint(item: CatalogItem): MarketManualInstallHint | 
   }
 
   // A repository identity alone does not prove that the repository contains a
-  // DSH plugin entry. GitHub instructions require an adapter-owned,
+  // Menta plugin entry. GitHub instructions require an adapter-owned,
   // structured install-method sidecar and are deliberately omitted until that
   // evidence crosses the Host boundary.
   return undefined

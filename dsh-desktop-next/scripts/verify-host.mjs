@@ -125,7 +125,7 @@ try {
   const availableBundles = await rpc('listBundles')
   for (const name of ['@michengai/dsh-codex-ui', '@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager']) {
     const bundle = availableBundles.find(row => row.name === name)
-    assert.ok(bundle?.enabled && bundle.optional && !bundle.removable, `Shipped OpenMemfit defaults must be shown enabled: ${JSON.stringify(bundle)}`)
+    assert.ok(bundle?.enabled && bundle.optional && !bundle.removable, `Shipped Menta defaults must be shown enabled: ${JSON.stringify(bundle)}`)
     assert.equal(bundle.error, undefined, JSON.stringify(bundle))
   }
   const archiveName = '@michengai/dsh-archive-manager'
@@ -137,7 +137,7 @@ try {
   const archiveOn = await rpc('setBundleEnabled', { name: archiveName, enabled: true })
   assert.equal(archiveOn.application, 'applied', JSON.stringify(archiveOn))
   assert.ok((await rpc('listPlugins')).some(row => row.moduleName === archiveName && row.fiberPhase === 'active'))
-  console.log('verify-host: OpenMemfit shipped selections agree with the official manager; Archive Manager unloads and reloads live')
+  console.log('verify-host: Menta shipped selections agree with the official manager; Archive Manager unloads and reloads live')
   // dsh 0.1.7 deleted `-web-profile` and merged its `ui-agent-team` row into `-profile`.
   for (const [name, rowIds] of [
     ['@deepseek-ai/dsh-experimental-agent-team-profile', ['agent-team', 'ui-agent-team']],

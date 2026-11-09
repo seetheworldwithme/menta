@@ -70,7 +70,7 @@ describe('desktop renderer action dispatch', () => {
     await expect(dispatch('restart')).resolves.toBeUndefined()
     await settle()
     expect(logError).toHaveBeenCalledExactlyOnceWith(
-      'dsh-plugin-desktop: failed to restart Desktop: relaunch refused',
+      'Menta: failed to restart Desktop: relaunch refused',
     )
   })
 

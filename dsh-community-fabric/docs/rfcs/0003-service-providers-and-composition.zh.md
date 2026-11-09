@@ -9,7 +9,7 @@
 | 范围 | 服务依赖、Provider 与插件集合的确定性组合 |
 | 依赖 | [RFC 0001](0001-plugin-manifest-capabilities-events.zh.md) |
 | 社区输入 | [Issue #23 的 composition 评论](https://github.com/omdsh-dev/community/issues/23#issuecomment-5307228009) |
-| 参考实现 | DSH Community Fabric（尚未实现） |
+| 参考实现 | Menta Community Fabric（尚未实现） |
 
 ## 0. 一句话摘要
 
@@ -27,7 +27,7 @@ Fabric 需要在执行任何插件代码之前完成插件集合的组合。一�
 
 本 RFC 同样不会：
 
-- 向插件暴露通用 service locator、原始 Cordis/Koishi Context、DSH 对象或依赖注入容器；
+- 向插件暴露通用 service locator、原始 Cordis/Koishi Context、Menta 对象或依赖注入容器；
 - 把 trusted in-process 执行中的 capability 声明包装成安全沙箱；
 - 引入按需激活——v0.1 仍在组装 runtime generation 时激活所有已选中、已授权的插件；
 - 把 model、search、Git、UI、tool 或 storage 等所有服务塞进一套万能协议；
@@ -40,7 +40,7 @@ Fabric 需要在执行任何插件代码之前完成插件集合的组合。一�
 
 ### 2.1 Host capability
 
-**Host capability** 由 Host integration 或其版本化 DSH Adapter 实现和拥有。Host 在 Host Descriptor 中公布它。插件可以依赖它，并在适用时申请使用权限，但不能通过 `provides` 替换或遮蔽它。
+**Host capability** 由 Host integration 或其版本化 Menta Adapter 实现和拥有。Host 在 Host Descriptor 中公布它。插件可以依赖它，并在适用时申请使用权限，但不能通过 `provides` 替换或遮蔽它。
 
 例如 activation-scoped logging、`storage.local`、受控网络访问，或注册某类领域 Provider 的 API。Capability 可以暴露 Provider SPI，但 capability 本身仍由 Host 拥有。
 
@@ -368,7 +368,7 @@ Composition decision 由 Composition Plan 与 Host/Broker policy 决定。已接
 - 实现 activation-owned Provider binding 与 typed consumer proxy；
 - 实现有界调用、health、teardown、replacement 与 dependent reactivation；
 - 把 runtime 保持在 experimental API range；
-- 先使用 fake Provider 验证，再适配真实 DSH service。
+- 先使用 fake Provider 验证，再适配真实 Menta service。
 
 ### Stage D——领域 contract 与互操作证据
 
@@ -388,7 +388,7 @@ Composition decision 由 Composition Plan 与 Host/Broker policy 决定。已接
   → 使用生成的强类型 contract 实现
   → 运行 fake-Host lifecycle 与 conflict fixture
   → 测试 Provider replacement 与清理
-  → 打包，且不导入 DSH、Cordis 或 Host internal
+  → 打包，且不导入 Menta、Cordis 或 Host internal
 ```
 
 SDK 应该从 manifest 和 contract registry 生成窄类型 dependency property 与 binding function。Editor 应该能补全版本和 feature、解释候选项为什么不兼容，并展示与 Host 相同的 Composition Plan。作者不应再协调加载顺序、探测 `ctx.get()`、修改其他插件的 registry entry，或为了消费服务而导入某个具体 Provider plugin。
@@ -416,6 +416,6 @@ Broker 仍必须强制执行自己的受支持边界：owner-scoped handle、已
 - [RFC 0001：Manifest、Capability 与事件模型](0001-plugin-manifest-capabilities-events.zh.md)。
 - [调研：成熟插件框架模式](../research/mature-plugin-frameworks.zh.md)，特别是 Koishi 风格的依赖替换与 activation ownership。
 - [调研：VS Code 扩展模型](../research/vscode-extension-model.zh.md)，特别是领域 Provider、contribution cardinality、选择、超时与 replacement rule。
-- [调研：DSH 插件开发者的真实需求](../research/dsh-plugin-needs.zh.md)，特别是版本化 service negotiation、Provider arbitration、health 与 owner-scoped disposal。
+- [调研：Menta 插件开发者的真实需求](../research/dsh-plugin-needs.zh.md)，特别是版本化 service negotiation、Provider arbitration、health 与 owner-scoped disposal。
 
 社区评论指出了缺失的组合层，调研文档提供了实现证据。本 RFC 把二者转化为可测试设计，同时让实验性 v0.1 runtime 保持克制。

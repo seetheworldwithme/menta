@@ -13,7 +13,7 @@ import {
 import { isAbsolute, basename, dirname, join } from 'node:path'
 import { withFileLock, writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
 
-const BIN_NAME = 'dsh-plugin-desktop'
+const BIN_NAME = 'Menta'
 const STATE_VERSION = 1
 const STATE_DIRECTORY_NAME = 'desktop-market'
 const STATE_FILENAME = 'state.json'

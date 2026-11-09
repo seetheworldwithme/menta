@@ -1,4 +1,4 @@
-# 调研：DSH 插件开发者真正需要什么
+# 调研：Menta 插件开发者真正需要什么
 
 [English](dsh-plugin-needs.md) | 中文
 
@@ -8,7 +8,7 @@
 
 我们使用了两组证据：
 
-1. 公开的 [DSH 1024Store / awesome DeepSeek Harness 插件目录](https://github.com/imsai-sh/awesome-deepseek-harness-plugins)，快照为 commit [`415a2d0`](https://github.com/imsai-sh/awesome-deepseek-harness-plugins/tree/415a2d0a78c93b3671dc2718721e52f39f06fb96)，其自动生成 README 在 2026-08-17 列出 3,809 个仓库；
+1. 公开的 [Menta 1024Store / awesome DeepSeek Harness 插件目录](https://github.com/imsai-sh/awesome-deepseek-harness-plugins)，快照为 commit [`415a2d0`](https://github.com/imsai-sh/awesome-deepseek-harness-plugins/tree/415a2d0a78c93b3671dc2718721e52f39f06fb96)，其自动生成 README 在 2026-08-17 列出 3,809 个仓库；
 2. 对十二个开源插件做静态源码检查，覆盖 UI、工具、会话、记忆、模型、文件、外部集成、包管理和终端。
 
 我们 clone 仓库并阅读 manifest、patch、Host/Client 入口、测试和文档，没有安装依赖或执行第三方插件代码。这是按功能选取的样本，不是随机统计；它可以说明需要哪些 contract，不能说明流行度或代码质量。
@@ -19,7 +19,7 @@
 
 | 插件 | 用户功能 | 当前实现方式 | 兼容层需求 |
 | --- | --- | --- | --- |
-| [DSH Better Sidebar](https://github.com/omdsh-dev/DSH-better-sidebar/tree/a673f2399f14c5cec8e1673511049721512e28ad) | 文件、编辑器、终端、Git 组成的完整工作台，并允许第三方注册 Tab 和文件查看器。 | Host/Client 双 face；私有 HTTP/WS 路由、UI slot、Client 服务注册、结构探测和原生 PTY。 | 版本化侧栏/Tab/文件查看器贡献、跨 face bridge、受控文件、进程/PTY 和冲突规则。 |
+| [Menta Better Sidebar](https://github.com/omdsh-dev/DSH-better-sidebar/tree/a673f2399f14c5cec8e1673511049721512e28ad) | 文件、编辑器、终端、Git 组成的完整工作台，并允许第三方注册 Tab 和文件查看器。 | Host/Client 双 face；私有 HTTP/WS 路由、UI slot、Client 服务注册、结构探测和原生 PTY。 | 版本化侧栏/Tab/文件查看器贡献、跨 face bridge、受控文件、进程/PTY 和冲突规则。 |
 | [dsh-stylevault](https://github.com/GptsApp/dsh-stylevault/tree/b627f3a40c86cee9016d3749368479c08b5443b9) | 主题目录与实时外观编辑。 | Client theme API、设置 UI 和 localStorage；语义 token 不足时使用 DOM 观察和生成 class patch。 | 主题/token 贡献、声明式设置、持久 Client storage，以及明确的宿主专属 escape hatch。 |
 | [dsh-session-export](https://github.com/bwndlct/dsh-session-export/tree/eb18389192e36934718877fd7c6eb397f5cf1cd4) | 用模型工具或斜杠命令导出会话。 | 读取内部 session event，并通过 Node fs 直接写工作区。 | 标准 transcript 投影、命令/工具、受控 artifact 导出、workspace scope 和用户可见结果。 |
 | [dsh-memento](https://github.com/PerryLink/dsh-memento/tree/724ad2ec2853f136d9730858295d4d397f4711fc) | 长期记忆、工具、prompt 注入、审批和管理面板。 | 双 face；storage/tool 服务加内部事件词汇、结构化服务探测和原始 UI。 | 插件私有 storage、上下文贡献流程、工具/拦截器 contract、transcript read 和强类型管理 UI。 |
@@ -32,7 +32,7 @@
 | [dsh-files](https://github.com/taxueseek/dsh-files/tree/2c453ab3f74659f91a84a35f71ff270eea77e674) | 文件上传卡片和文档读取工具。 | 双 face；自建上传路由、直接写工作区、注册 tool、conversation slot、全页 DOM 拖放、自定义 CSS、TTL 和去重。 | 文件选择/上传/artifact API、附件贡献、quota、session/workspace scope、tool 和 composer 贡献。 |
 | [dsh-sidechain](https://github.com/omdsh-dev/dsh-sidechain/tree/ee6fadd9bae9efb36477ec17c58e1409eeabaf88) | 侧会话与子会话面板。 | Host agents/subagents + Client conversation UI；patch Agent 方法以改变 settlement 和消息投递。 | Session action、子会话身份、delivery/interceptor contract、持久关系和强类型 conversation 贡献。 |
 
-这十二个样本中，两个只需要 Host，一个实质上只需要 Client，另外九个同时需要两个 face。跨 face 行为不是少数特例，而是有一定复杂度的 DSH 插件的常见形态。
+这十二个样本中，两个只需要 Host，一个实质上只需要 Client，另外九个同时需要两个 face。跨 face 行为不是少数特例，而是有一定复杂度的 Menta 插件的常见形态。
 
 ## 3. 开发者反复需要的能力
 
@@ -165,17 +165,17 @@ export default definePlugin((ctx) => {
 - 生成类型只暴露协商后的 API；
 - 注册项随激活自动释放；
 - fake Host 使用与真实 Host 相同的 schema、取消、生命周期和错误行为；
-- DSH Adapter 翻译到官方 service 和 slot；
+- Menta Adapter 翻译到官方 service 和 slot；
 - 无法保持语义时返回带人类说明的 `unsupported`，不默默使用私有 workaround。
 
 高级插件可以同时有 Host 入口和隔离 Client view，但它们使用生成的 bridge，不互相 import 实现，也不发明私有 HTTP 路由。
 
 ## 6. 产品结论
 
-Koishi 和 Chrome 是很好的参考，但真实 DSH 插件能告诉我们理论标准会在哪里失效。真正有用的 Fabric 兼容层必须覆盖插件如何扩展 agent，而不只是模块如何加载。
+Koishi 和 Chrome 是很好的参考，但真实 Menta 插件能告诉我们理论标准会在哪里失效。真正有用的 Fabric 兼容层必须覆盖插件如何扩展 agent，而不只是模块如何加载。
 
 决定性的产品边界是：
 
-> 插件用 Fabric contract 描述并实现自己的意图；宿主拥有位置、授权、生命周期、传输和策略；只有 DSH Adapter 接触与版本相关的上游机制。
+> 插件用 Fabric contract 描述并实现自己的意图；宿主拥有位置、授权、生命周期、传输和策略；只有 Menta Adapter 接触与版本相关的上游机制。
 
 这样才能让生态持续演进，同时不虚假承诺所有 UI 都能跨宿主运行，也不把可信 JavaScript 插件假装成已经被 sandbox 隔离。

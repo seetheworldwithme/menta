@@ -135,7 +135,7 @@ describe('Desktop local-window policy', () => {
       locale: 'zh',
     }) as unknown as InstanceType<typeof electron.BrowserWindow>
 
-    window.webListeners.get('context-menu')?.({}, { isEditable: false, selectionText: 'DSH', editFlags })
+    window.webListeners.get('context-menu')?.({}, { isEditable: false, selectionText: 'Menta', editFlags })
     expect(electron.buildFromTemplate).toHaveBeenCalledWith([{ role: 'copy', enabled: true, accelerator: '' }])
   })
 })

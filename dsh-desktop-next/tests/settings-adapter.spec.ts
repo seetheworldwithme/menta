@@ -101,7 +101,7 @@ it('renders full login links and opens or copies the exact selected address', as
   links.lanUrls = state.lan.addresses.map(address => `https://${address}:5678/?token=browser-login`)
   expect((await adapter.api.read()).web).toMatchObject({
     localUrl: links.localUrl, lanUrls: links.lanUrls,
-    lanCaUrls: state.lan.addresses.map(address => `https://${address}:5678/.well-known/dsh-desktop-ca.crt`),
+    lanCaUrls: state.lan.addresses.map(address => `https://${address}:5678/.well-known/menta-ca.crt`),
   })
   for (const url of [links.localUrl, ...links.lanUrls]) {
     await adapter.api.openBrowser!(url)

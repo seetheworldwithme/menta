@@ -372,8 +372,8 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
         <div className="dshNextMarketSourceNoticeCopy">
           <IconWarningOutlineRegular size={14} aria-hidden="true" />
           <span>{t(
-            '“快速配置”会自动开启官方的“自定义插件市场”插件，直接配置下方已适配官方索引格式的内置插件市场（dsh-market）默认源，并将其同步为选中源。',
-            '"Quick configuration" automatically enables the official "Custom Plugin Market" plugin, configures the default source of the adapted built-in plugin market below (dsh-market), and syncs it as the selected source.',
+            '“快速配置”会自动开启官方的“自定义插件市场”插件，直接配置下方已适配官方索引格式的内置社区插件市场默认源，并将其同步为选中源。',
+            '"Quick configuration" automatically enables the official "Custom Plugin Market" plugin, configures the default source of the adapted built-in plugin market below, and syncs it as the selected source.',
           )}</span>
         </div>
         <Button variant="primary" size="sm" disabled={importing} onClick={() => { void handleImport() }}>
@@ -444,7 +444,7 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
               <div className="dshNextMarketSourceHeaderMain">
                 <div className="dshNextMarketSourceTitle">
                   <strong>{zh ? marketDef.title.zh : marketDef.title.en}</strong>
-                  <Tag>{marketDef.bundle === COMMUNITY ? t('社区插件市场', 'Community Market') : t('dsh-market', 'dsh-market')}</Tag>
+                  <Tag>{marketDef.bundle === COMMUNITY ? t('社区插件市场', 'Community Market') : t('社区插件市场', 'Community Plugin Market')}</Tag>
                   {marketDef.bundle === COMMUNITY && <Tag>Beta</Tag>}
                   {isCurrentMarket && <Tag tone="info">{t('当前使用', 'In use')}</Tag>}
                   {isMarketConfigured && <Tag tone="success">{t('已配置', 'Configured')}</Tag>}

@@ -1,5 +1,5 @@
 /**
- * Test fixtures for upstream APIs that differ between the DSH releases Next and Beta follow.
+ * Test fixtures for upstream APIs that differ between the Menta releases Next and Beta follow.
  * Like src/upstream-family.ts, this file is a declared difference between the variants while
  * Beta tracks a newer upstream prerelease than Next.
  */

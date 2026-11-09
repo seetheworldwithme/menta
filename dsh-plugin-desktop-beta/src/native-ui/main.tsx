@@ -18,7 +18,7 @@ import { Onboarding } from './onboarding.tsx'
 
 function App() {
   const adapter = useMemo(() => window.desktopNext ? new NextSettingsAdapter(window.desktopNext) : undefined, [])
-  if (!adapter) return <Alert variant="destructive"><AlertDescription>Desktop controls could not load. Restart OpenMemfit Beta.</AlertDescription></Alert>
+  if (!adapter) return <Alert variant="destructive"><AlertDescription>Desktop controls could not load. Restart Menta Beta.</AlertDescription></Alert>
   return <NativePages adapter={adapter} />
 }
 

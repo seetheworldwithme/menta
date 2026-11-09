@@ -19,7 +19,7 @@ export const DESKTOP_AA_SELECT_PATH = '/api/desktop/aa/select'
 
 export const DESKTOP_MARKET_SELECT_PATH = '/api/desktop/market/select'
 
-/** Open the launcher-owned DSH terminal without accepting command text. */
+/** Open the launcher-owned Menta terminal without accepting command text. */
 export const DESKTOP_TERMINAL_OPEN_PATH = '/api/desktop/terminal/open'
 
 /** Queue an orderly Desktop relaunch after acknowledging the renderer. */

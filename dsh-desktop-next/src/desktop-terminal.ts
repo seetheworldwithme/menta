@@ -1,4 +1,4 @@
-/** Isolated command-line environment launched from the DSH Desktop tray. */
+/** Isolated command-line environment launched from the Menta tray. */
 
 import type { ChildProcess, SpawnOptions } from 'node:child_process'
 import {
@@ -50,7 +50,7 @@ const EXECUTABLE_FILE_MODE = 0o700
 const PRIVATE_FILE_MODE = 0o600
 const WINDOWS_SHELL_COMMANDS = ['pwsh.exe', 'powershell.exe', 'cmd.exe'] as const
 
-/** Platforms with a native terminal launch contract owned by DSH Desktop. */
+/** Platforms with a native terminal launch contract owned by Menta. */
 export type DesktopTerminalPlatform = 'darwin' | 'win32'
 
 /** Process launcher injected by the Electron adapter. */
@@ -90,7 +90,7 @@ export interface DesktopTerminalOptions {
   pnpmBinPath: string
   /** Electron version used by pnpm native dependency installation. */
   electronVersion: string
-  /** DSH profile selected by the desktop application. */
+  /** Menta profile selected by the desktop application. */
   profileName: string
   /** Product version displayed in the welcome message. */
   productVersion: string
@@ -137,7 +137,7 @@ export interface DesktopTerminalLaunch {
 /**
  * Keep generated command shims stable for one selected profile.
  * @param userDataDir - Electron-owned persistent data directory.
- * @param profileName - profile embedded in the generated DSH shim.
+ * @param profileName - profile embedded in the generated Menta shim.
  * @returns private per-profile terminal state directory.
  */
 export function desktopTerminalStateDirectory(userDataDir: string, profileName: string): string {
@@ -158,9 +158,9 @@ interface DesktopTerminalFiles {
 
 /** Reject values that cannot be represented safely in generated command files. */
 function assertScriptValue(label: string, value: string): void {
-  if (value.length === 0) throw new Error(`dsh-desktop-next: terminal ${label} must not be empty`)
+  if (value.length === 0) throw new Error(`Menta Next: terminal ${label} must not be empty`)
   if (/[\0\r\n]/.test(value)) {
-    throw new Error(`dsh-desktop-next: terminal ${label} must not contain NUL or newlines`)
+    throw new Error(`Menta Next: terminal ${label} must not contain NUL or newlines`)
   }
 }
 
@@ -172,7 +172,7 @@ function quoteSh(value: string): string {
 /** Escape printable text following an `echo(` batch builtin. */
 function escapeBatchText(value: string): string {
   if (/\r|\n/.test(value)) {
-    throw new Error('dsh-desktop-next: terminal Windows welcome text must not contain newlines')
+    throw new Error('Menta Next: terminal Windows welcome text must not contain newlines')
   }
   return value
     .replaceAll('^', '^^')
@@ -211,7 +211,7 @@ function prepareStateDirectory(stateDir: string): void {
   mkdirSync(stateDir, { recursive: true, mode: STATE_DIRECTORY_MODE })
   const stat = lstatSync(stateDir)
   if (!stat.isDirectory() || stat.isSymbolicLink()) {
-    throw new Error(`dsh-desktop-next: terminal state path is not a private directory: ${stateDir}`)
+    throw new Error(`Menta Next: terminal state path is not a private directory: ${stateDir}`)
   }
   chmodSync(stateDir, STATE_DIRECTORY_MODE)
 }
@@ -238,7 +238,7 @@ function windowsShim(): string {
   ].join('\r\n')
 }
 
-/** Build the DSH shim with Loader internals and one process-local default profile. */
+/** Build the Menta shim with Loader internals and one process-local default profile. */
 function macDshShim(options: DesktopTerminalOptions): string {
   return [
     '#!/bin/sh',
@@ -251,7 +251,7 @@ function macDshShim(options: DesktopTerminalOptions): string {
   ].join('\n')
 }
 
-/** Build the Windows DSH shim with Loader internals and one local default profile. */
+/** Build the Windows Menta shim with Loader internals and one local default profile. */
 function windowsDshShim(): string {
   return [
     '@echo off',
@@ -339,10 +339,10 @@ function macWelcome(
   shimDir: string,
   bashRcPath: string,
 ): string {
-  const commandHelp = 'dsh --dump-config'
-  const pluginAdd = 'dsh plugin add <third-party-plugin>'
-  const pluginRemove = 'dsh plugin remove <third-party-plugin>'
-  const pluginUpdate = 'dsh plugin update'
+  const commandHelp = 'menta --dump-config'
+  const pluginAdd = 'menta plugin add <third-party-plugin>'
+  const pluginRemove = 'menta plugin remove <third-party-plugin>'
+  const pluginUpdate = 'menta plugin update'
   return [
     '#!/bin/sh',
     `unset ${RUN_AS_NODE}`,
@@ -350,18 +350,18 @@ function macWelcome(
     `export PATH=${quoteSh(shimDir)}:"\${PATH:-}"`,
     `cd ${quoteSh(options.profileDir)}`,
     "printf '\\033[2J\\033[3J\\033[H'",
-    `printf '%s\\n' ${quoteSh(`DSH Desktop ${options.productVersion} terminal`)}`,
+    `printf '%s\\n' ${quoteSh(`Menta ${options.productVersion} terminal`)}`,
     `printf '%s\\n' ${quoteSh(terminalModeLabel(options.mode))}`,
     `printf '%s\\n' ${quoteSh(`Profile: ${options.profileName}`)}`,
     `printf '%s\\n' ${quoteSh(`Profile directory: ${options.profileDir}`)}`,
-    `printf '%s\\n' ${quoteSh(`Harness home: ${options.homeDir}`)}`,
+    `printf '%s\\n' ${quoteSh(`Menta data directory: ${options.homeDir}`)}`,
     `printf '%s\\n' ${quoteSh(`Plugin commands without --profile modify the ${options.profileName} profile.`)}`,
     `printf '%s\\n' ${quoteSh('Commands:')}`,
     `printf '  %s\\n' ${quoteSh(commandHelp)}`,
     `printf '  %s\\n' ${quoteSh(pluginAdd)}`,
     `printf '  %s\\n' ${quoteSh(pluginRemove)}`,
     `printf '  %s\\n' ${quoteSh(pluginUpdate)}`,
-    `printf '%s\\n' ${quoteSh('Restart DSH Desktop after plugin changes.')}`,
+    `printf '%s\\n' ${quoteSh('Restart Menta after plugin changes.')}`,
     'case "${SHELL:-/bin/zsh}" in',
     '  */bash)',
     '    export DSH_DESKTOP_USER_BASHRC="${HOME:-}/.bashrc"',
@@ -384,55 +384,55 @@ function macWelcome(
 
 /** Build the PowerShell script that remains active in the new console. */
 function windowsWelcome(): string {
-  const commandHelp = 'dsh --dump-config'
-  const pluginAdd = 'dsh plugin add <third-party-plugin>'
-  const pluginRemove = 'dsh plugin remove <third-party-plugin>'
-  const pluginUpdate = 'dsh plugin update'
+  const commandHelp = 'menta --dump-config'
+  const pluginAdd = 'menta plugin add <third-party-plugin>'
+  const pluginRemove = 'menta plugin remove <third-party-plugin>'
+  const pluginUpdate = 'menta plugin update'
   return [
     `Remove-Item Env:${RUN_AS_NODE} -ErrorAction SilentlyContinue`,
     `$dshDesktopShimDir = $env:${WINDOWS_SHIM_DIRECTORY}`,
     `$dshDesktopPath = @($env:${PATH} -split ';' | Where-Object { -not [string]::Equals($_, $dshDesktopShimDir, [StringComparison]::OrdinalIgnoreCase) })`,
     `$env:${PATH} = (@($dshDesktopShimDir) + $dshDesktopPath) -join ';'`,
     `Set-Location -LiteralPath $env:${WINDOWS_PROFILE_DIRECTORY}`,
-    `Write-Host ("DSH Desktop {0} terminal" -f $env:${WINDOWS_PRODUCT_VERSION})`,
+    `Write-Host ("Menta {0} terminal" -f $env:${WINDOWS_PRODUCT_VERSION})`,
     `Write-Host $env:${WINDOWS_TERMINAL_MODE}`,
     `Write-Host ("Profile: {0}" -f $env:${DEFAULT_PROFILE})`,
     `Write-Host ("Profile directory: {0}" -f $env:${WINDOWS_PROFILE_DIRECTORY})`,
-    `Write-Host ("Harness home: {0}" -f $env:${DSH_HOME})`,
+    `Write-Host ("Menta data directory: {0}" -f $env:${DSH_HOME})`,
     `Write-Host ("Plugin commands without --profile modify the {0} profile." -f $env:${DEFAULT_PROFILE})`,
     `Write-Host 'Commands:'`,
     `Write-Host '  ${commandHelp}'`,
     `Write-Host '  ${pluginAdd}'`,
     `Write-Host '  ${pluginRemove}'`,
     `Write-Host '  ${pluginUpdate}'`,
-    `Write-Host 'Restart DSH Desktop after plugin changes.'`,
+    `Write-Host 'Restart Menta after plugin changes.'`,
     '',
   ].join('\r\n')
 }
 
 /** Build the fallback batch welcome script used when PowerShell is unavailable. */
 function windowsCmdWelcome(): string {
-  const commandHelp = 'dsh --dump-config'
-  const pluginAdd = 'dsh plugin add <third-party-plugin>'
-  const pluginRemove = 'dsh plugin remove <third-party-plugin>'
-  const pluginUpdate = 'dsh plugin update'
+  const commandHelp = 'menta --dump-config'
+  const pluginAdd = 'menta plugin add <third-party-plugin>'
+  const pluginRemove = 'menta plugin remove <third-party-plugin>'
+  const pluginUpdate = 'menta plugin update'
   return [
     '@echo off',
     'setlocal EnableDelayedExpansion',
     `set "${RUN_AS_NODE}="`,
     `cd /d "!${WINDOWS_PROFILE_DIRECTORY}!"`,
-    `echo(DSH Desktop !${WINDOWS_PRODUCT_VERSION}! terminal`,
+    `echo(Menta !${WINDOWS_PRODUCT_VERSION}! terminal`,
     `echo(!${WINDOWS_TERMINAL_MODE}!`,
     `echo(Profile: !${DEFAULT_PROFILE}!`,
     `echo(Profile directory: !${WINDOWS_PROFILE_DIRECTORY}!`,
-    `echo(Harness home: !${DSH_HOME}!`,
+    `echo(Menta data directory: !${DSH_HOME}!`,
     `echo(Plugin commands without --profile modify the !${DEFAULT_PROFILE}! profile.`,
     'echo(Commands:',
     `echo(  ${escapeBatchText(commandHelp)}`,
     `echo(  ${escapeBatchText(pluginAdd)}`,
     `echo(  ${escapeBatchText(pluginRemove)}`,
     `echo(  ${escapeBatchText(pluginUpdate)}`,
-    `echo(${escapeBatchText('Restart DSH Desktop after plugin changes.')}`,
+    `echo(${escapeBatchText('Restart Menta after plugin changes.')}`,
     'endlocal & set "ELECTRON_RUN_AS_NODE="',
     '',
   ].join('\r\n')
@@ -441,7 +441,7 @@ function windowsCmdWelcome(): string {
 /** Create command shims and the interactive welcome script. */
 function prepareDesktopTerminalFiles(options: DesktopTerminalOptions): DesktopTerminalFiles {
   if (options.platform !== 'darwin' && options.platform !== 'win32') {
-    throw new Error(`dsh-desktop-next: terminal is unsupported on ${options.platform}`)
+    throw new Error(`Menta Next: terminal is unsupported on ${options.platform}`)
   }
   assertDesktopProfileName(options.profileName)
   for (const [label, value] of [
@@ -468,6 +468,7 @@ function prepareDesktopTerminalFiles(options: DesktopTerminalOptions): DesktopTe
     }
     const bashRcPath = join(options.stateDir, 'bashrc')
     replacePrivateFile(files.dshShimPath, macDshShim(options), EXECUTABLE_FILE_MODE)
+    replacePrivateFile(join(shimDir, 'menta'), macDshShim(options), EXECUTABLE_FILE_MODE)
     replacePrivateFile(files.pnpmShimPath, macPnpmShim(options), EXECUTABLE_FILE_MODE)
     replacePrivateFile(files.nodeShimPath, macShim(options.appExecutable), EXECUTABLE_FILE_MODE)
     replacePrivateFile(join(options.stateDir, '.zshrc'), macZshRc(options, shimDir), PRIVATE_FILE_MODE)
@@ -486,13 +487,14 @@ function prepareDesktopTerminalFiles(options: DesktopTerminalOptions): DesktopTe
       windowsCmdWelcomePath,
     }
     replacePrivateFile(files.dshShimPath, windowsDshShim(), PRIVATE_FILE_MODE)
+    replacePrivateFile(join(shimDir, 'menta.cmd'), windowsDshShim(), PRIVATE_FILE_MODE)
     replacePrivateFile(files.pnpmShimPath, windowsPnpmShim(), PRIVATE_FILE_MODE)
     replacePrivateFile(files.nodeShimPath, windowsShim(), PRIVATE_FILE_MODE)
     replacePrivateFile(files.welcomePath, windowsWelcome(), PRIVATE_FILE_MODE)
     replacePrivateFile(windowsCmdWelcomePath, windowsCmdWelcome(), PRIVATE_FILE_MODE)
     return files
   }
-  throw new Error(`dsh-desktop-next: terminal is unsupported on ${options.platform}`)
+  throw new Error(`Menta Next: terminal is unsupported on ${options.platform}`)
 }
 
 /** Copy the Host environment and scope desktop command discovery to one terminal child. */
@@ -598,7 +600,7 @@ function resolveWindowsShell(
       executable,
     }
   }
-  throw new Error('dsh-desktop-next: terminal requires pwsh.exe, powershell.exe, or cmd.exe on Windows')
+  throw new Error('Menta Next: terminal requires pwsh.exe, powershell.exe, or cmd.exe on Windows')
 }
 
 /** Convert one selected Windows shell into an argv-only launch. */
@@ -609,7 +611,7 @@ function windowsShellArgv(
   if (shell.kind === 'cmd') {
     const welcome = files.windowsCmdWelcomePath
     if (welcome === undefined) {
-      throw new Error('dsh-desktop-next: terminal did not generate the Windows command prompt welcome script')
+      throw new Error('Menta Next: terminal did not generate the Windows command prompt welcome script')
     }
     return ['/D', '/K', 'call', welcome]
   }
@@ -634,7 +636,7 @@ function resolveWindowsCommandProcessor(
   const resolveExecutable = options.windowsExecutableResolver ?? defaultWindowsExecutableResolver
   const executable = resolveExecutable('cmd.exe', environment, exists)
   if (executable === undefined) {
-    throw new Error('dsh-desktop-next: terminal requires cmd.exe to create a visible Windows console')
+    throw new Error('Menta Next: terminal requires cmd.exe to create a visible Windows console')
   }
   assertScriptValue('cmd.exe executable', executable)
   return executable
@@ -650,7 +652,7 @@ function windowsLaunchBroker(
   return [
     '@echo off',
     'setlocal EnableDelayedExpansion',
-    `start "OpenMemfit Next" /D "!${WINDOWS_PROFILE_DIRECTORY}!" ${target}`,
+    `start "Menta Next" /D "!${WINDOWS_PROFILE_DIRECTORY}!" ${target}`,
     'exit /b %errorlevel%',
     '',
   ].join('\r\n')
@@ -664,11 +666,11 @@ function reportLaunchError(options: DesktopTerminalOptions, cause: Error): void 
       return
     } catch (reportCause) {
       const detail = reportCause instanceof Error ? reportCause.message : String(reportCause)
-      process.stderr.write(`dsh-desktop-next: terminal error reporter failed: ${detail}\n`)
+      process.stderr.write(`Menta Next: terminal error reporter failed: ${detail}\n`)
       return
     }
   }
-  process.stderr.write(`dsh-desktop-next: failed to open terminal: ${cause.message}\n`)
+  process.stderr.write(`Menta Next: failed to open terminal: ${cause.message}\n`)
 }
 
 /**

@@ -90,7 +90,7 @@ export function installDesktopChildProcessLogging(
       ...(details.serviceName === undefined ? [] : [`service: ${details.serviceName}`]),
     ]
     logger.error(
-      `dsh-plugin-desktop: child process gone (${identity.join(', ')}, reason: ${details.reason}, exitCode: ${formatDesktopExitCode(details.exitCode)})`,
+      `Menta: child process gone (${identity.join(', ')}, reason: ${details.reason}, exitCode: ${formatDesktopExitCode(details.exitCode)})`,
     )
     // A failing observer must never cost the log line that precedes it.
     try { observer?.(details) } catch { /* correlation is best effort */ }

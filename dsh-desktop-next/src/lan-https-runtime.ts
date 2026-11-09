@@ -8,7 +8,7 @@ import {
 } from './lan-https-ingress.ts'
 
 /** Public CA download path served through the Desktop Web carrier and HTTPS edge. */
-export const DESKTOP_LAN_HTTPS_CA_PATH = '/.well-known/dsh-desktop-ca.crt'
+export const DESKTOP_LAN_HTTPS_CA_PATH = '/.well-known/menta-ca.crt'
 
 /** Renderer-safe state for an available, inactive, or failed LAN HTTPS edge. */
 export interface DesktopLanHttpsRuntimeSnapshot {
@@ -97,7 +97,7 @@ export class DesktopLanHttpsRuntime {
   attach(targetPort: number): void {
     if (this.targetPort !== undefined) {
       if (this.targetPort === targetPort) return
-      throw new Error('dsh-desktop-next: LAN HTTPS runtime is already attached to another port')
+      throw new Error('Menta Next: LAN HTTPS runtime is already attached to another port')
     }
     this.targetPort = targetPort
     this.attachIngress()
@@ -126,7 +126,7 @@ export class DesktopLanHttpsRuntime {
   /** Hot-enable or disable the edge without rebuilding the Host generation. */
   async setEnabled(enabled: boolean): Promise<DesktopLanHttpsRuntimeSnapshot> {
     if (typeof enabled !== 'boolean') {
-      throw new TypeError('dsh-desktop-next: LAN HTTPS enabled state must be a boolean')
+      throw new TypeError('Menta Next: LAN HTTPS enabled state must be a boolean')
     }
     this.enabled = enabled
     const transition = this.serial.then(async () => {

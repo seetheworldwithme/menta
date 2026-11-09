@@ -1,4 +1,4 @@
-/** Desktop-owned pnpm execution capability for the active DSH Profile. */
+/** Desktop-owned pnpm execution capability for the active Menta Profile. */
 
 import { delimiter, isAbsolute } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -12,7 +12,7 @@ import type {
 import { assertDesktopProfileName } from './profile-manager.ts'
 import { withDesktopPnpmPolicy } from './pnpm-policy.ts'
 
-const BIN_NAME = 'dsh-plugin-desktop'
+const BIN_NAME = 'Menta'
 const ELECTRON_HEADERS_URL = 'https://electronjs.org/headers'
 const TERMINATION_GRACE_MS = 3_000
 
@@ -124,7 +124,7 @@ function validateBootstrap(bootstrap: DesktopPnpmBootstrap): void {
     ['Node command directory', bootstrap.nodeBinDir],
     ['Node command', bootstrap.nodeShimPath],
     ['environment preloader', bootstrap.clearEnvironmentPath],
-    ['DSH bootstrap', bootstrap.dshBootstrapPath],
+    ['Menta bootstrap', bootstrap.dshBootstrapPath],
   ] as const) assertAbsolutePath(label, value)
   if (bootstrap.electronVersion.length === 0 || bootstrap.electronVersion.includes('\0')) {
     throw new Error(`${BIN_NAME}: desktop pnpm Electron version must not be empty or contain NUL`)
@@ -146,7 +146,7 @@ class DesktopPnpmService extends Service implements DesktopPnpm {
         active.child.terminate()
         await active.done.catch(() => {})
       },
-      'dsh-plugin-desktop: active pnpm operation teardown',
+      'Menta: active pnpm operation teardown',
     )
   }
 

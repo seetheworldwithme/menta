@@ -1,5 +1,5 @@
 /**
- * Upstream APIs that differ between the DSH releases Next and Beta follow. While Beta tracks a
+ * Upstream APIs that differ between the Menta releases Next and Beta follow. While Beta tracks a
  * newer upstream prerelease than Next, this file is a declared difference between the variants
  * (scripts/verify-desktop-variants.mjs); callers import these names from here so that the rest
  * of the source stays mirrored.

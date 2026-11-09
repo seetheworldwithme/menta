@@ -590,7 +590,7 @@ function replaceDocument(path: string, text: string): void {
   }
 }
 
-/** Resolve the public Web template once and reject an incompatible DSH release. */
+/** Resolve the public Web template once and reject an incompatible Menta release. */
 function requiredWebBundles(): string[] {
   const template = PROFILE_TEMPLATES.web
   if (template === undefined) {
@@ -1569,7 +1569,7 @@ function loadDesktopMachinePatches(home: string): PatchOptions[] {
 
 /**
  * Load and compose one desktop profile generation.
- * @param telemetryDisabled - inherited DSH telemetry opt-out value.
+ * @param telemetryDisabled - inherited Menta telemetry opt-out value.
  * @param home - Harness home containing profiles and the machine-wide patch.
  * @param platform - native platform selecting launcher-owned safety overlays.
  * @param profileName - existing or lazily available Web profile to compose.
@@ -1945,7 +1945,7 @@ export function prepareDesktopProfile(
     patches.push({ id: 'session-telemetry-otel', disabled: true })
   }
   // Upstream mounts its Desktop product analytics for every Profile named
-  // `desktop` and reports to DeepSeek's collector by default. DSH Desktop does
+  // `desktop` and reports to DeepSeek's collector by default. Menta does
   // not take part in that collection, so both rows stay off after every bundle
   // and user layer. The exporter also requires the upstream Electron shell's
   // DSH_CLIENT_VERSION, which this launcher never provides.

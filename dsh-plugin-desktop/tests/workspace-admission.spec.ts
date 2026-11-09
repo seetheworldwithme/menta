@@ -68,7 +68,7 @@ describe('Electron workspace admission', () => {
       message: expect.stringContaining('EXFAT'),
     }))
     expect(options.logError).toHaveBeenLastCalledWith(
-      'dsh-plugin-desktop: workspace volume decision=blocked path=E:\\repo',
+      'Menta: workspace volume decision=blocked path=E:\\repo',
     )
   })
 
@@ -88,7 +88,7 @@ describe('Electron workspace admission', () => {
       cancelId: 1,
     }))
     expect(options.logError).toHaveBeenLastCalledWith(
-      `dsh-plugin-desktop: workspace volume decision=${decision} path=E:\\repo`,
+      `Menta: workspace volume decision=${decision} path=E:\\repo`,
     )
   })
 
@@ -119,7 +119,7 @@ describe('Electron workspace admission', () => {
       noLink: true,
     }))
     expect(options.logError).toHaveBeenCalledWith(
-      'dsh-plugin-desktop: launch workspace path is missing: C:\\gone',
+      'Menta: launch workspace path is missing: C:\\gone',
     )
   })
 
@@ -155,7 +155,7 @@ describe('Electron workspace admission', () => {
     expect(inspectPath).not.toHaveBeenCalled()
     expect(options.showMessageBox).not.toHaveBeenCalled()
     expect(options.logError).toHaveBeenCalledWith(
-      'dsh-plugin-desktop: launch workspace path is not absolute: work\\repo',
+      'Menta: launch workspace path is not absolute: work\\repo',
     )
   })
 

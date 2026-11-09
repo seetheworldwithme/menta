@@ -17,7 +17,7 @@
       isolate:
         computerUse: computer-use-next
 # Upstream mounts its Desktop product analytics for every Profile named
-# `desktop` and reports to DeepSeek's collector by default. DSH Desktop does
+# `desktop` and reports to DeepSeek's collector by default. Menta does
 # not take part in that collection. Its exporter also requires the upstream
 # Electron shell's DSH_CLIENT_VERSION, which Next never provides.
 - id: desktop-product-telemetry
@@ -25,7 +25,7 @@
 - id: product-analytics
   disabled: true
 
-# OpenMemfit owns the public brand slots; the official frontend remains intact.
+# Menta owns the public brand slots; the official frontend remains intact.
 - id: ui-brand-official
   disabled: true
 

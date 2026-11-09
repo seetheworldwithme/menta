@@ -2,7 +2,7 @@
 
 English | [中文](mature-plugin-frameworks.zh.md)
 
-Status: Research note, 2026-08-17. This is design input for DSH Community Fabric, not a published Fabric API.
+Status: Research note, 2026-08-17. This is design input for Menta Community Fabric, not a published Fabric API.
 
 ## 1. Question and method
 
@@ -14,7 +14,7 @@ We compared primary documentation from three mature systems:
 - [Chrome extension permissions](https://developer.chrome.com/docs/extensions/develop/concepts/declare-permissions), [optional runtime grants](https://developer.chrome.com/docs/extensions/reference/api/permissions), [message passing](https://developer.chrome.com/docs/extensions/develop/concepts/messaging), [service-worker lifecycle](https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle), and [extension UI](https://developer.chrome.com/docs/extensions/develop/ui);
 - [VS Code extension anatomy](https://code.visualstudio.com/api/get-started/extension-anatomy), [contribution points](https://code.visualstudio.com/api/references/contribution-points), [extension capabilities](https://code.visualstudio.com/api/extension-capabilities/overview), [web extensions](https://code.visualstudio.com/api/extension-guides/web-extensions), and [webviews](https://code.visualstudio.com/api/extension-guides/webview).
 
-They solve different product problems. The goal is not to copy one framework. It is to identify patterns that remain useful for DSH GUI, Web UI, TUI, launchers, and future isolated runtimes.
+They solve different product problems. The goal is not to copy one framework. It is to identify patterns that remain useful for Menta GUI, Web UI, TUI, launchers, and future isolated runtimes.
 
 ## 2. What each framework gets right
 
@@ -46,7 +46,7 @@ What Fabric should not expose:
 - TypeScript declaration merging as the public compatibility contract;
 - same-process service access described as a security permission.
 
-Fabric should generate a minimal typed context from the manifest. The Broker may use Cordis internally, but the plugin-facing contract must remain independent of Cordis and DSH versions.
+Fabric should generate a minimal typed context from the manifest. The Broker may use Cordis internally, but the plugin-facing contract must remain independent of Cordis and Menta versions.
 
 ### 2.2 Chrome: static intent, separate faces, mediated messages
 
@@ -74,7 +74,7 @@ What Fabric must qualify:
 
 - a capability declaration is only a request; support, user grant, and technical enforcement are separate facts;
 - Chrome's security model depends on browser process and origin isolation. A trusted in-process Node plugin does not gain the same protection by adopting similar manifest fields;
-- Fabric needs DSH scopes such as session, workspace, tool execution, model access, and profile, not Chrome URL match patterns.
+- Fabric needs Menta scopes such as session, workspace, tool execution, model access, and profile, not Chrome URL match patterns.
 
 ### 2.3 VS Code: declare the contribution, bind the implementation
 
@@ -186,11 +186,11 @@ manifest: declare identity, faces, requirements, permissions,
 code:     bind handlers and providers to declared IDs
 SDK:      expose only negotiated capabilities as typed APIs
 Broker:   own cleanup, cross-face messages, grants, errors, and audit
-Adapter:  translate stable contracts to the pinned DSH runtime
+Adapter:  translate stable contracts to the pinned Menta runtime
 testkit:  validate the manifest and run the same lifecycle/capability fixtures as Hosts
 ```
 
-A developer should not need to import DSH source, discover a Cordis service name, edit a patch file, create a private HTTP route, or manipulate the product DOM for common features. The normal loop should be scaffold → declare → implement → test against a fake Host → run against a development Adapter → pack.
+A developer should not need to import Menta source, discover a Cordis service name, edit a patch file, create a private HTTP route, or manipulate the product DOM for common features. The normal loop should be scaffold → declare → implement → test against a fake Host → run against a development Adapter → pack.
 
 ## 7. What this research changes
 
@@ -202,6 +202,6 @@ Fabric should keep v0.1 small, but its architecture must leave the right seams:
 4. split business behavior into observation, action, interceptor, context-contribution, and job protocols;
 5. treat permissions as a four-stage support/request/grant/enforcement model;
 6. make activation scopes and automatic cleanup non-negotiable;
-7. never expose the upstream Cordis Context or internal DSH objects as the compatibility API.
+7. never expose the upstream Cordis Context or internal Menta objects as the compatibility API.
 
-The dedicated [VS Code extension-model study](vscode-extension-model.md) expands its contribution, Provider, UI, placement, lifecycle, and arbitration patterns from official documentation and samples. The [DSH plugin-needs study](dsh-plugin-needs.md) then tests the combined conclusions against real community plugins.
+The dedicated [VS Code extension-model study](vscode-extension-model.md) expands its contribution, Provider, UI, placement, lifecycle, and arbitration patterns from official documentation and samples. The [Menta plugin-needs study](dsh-plugin-needs.md) then tests the combined conclusions against real community plugins.

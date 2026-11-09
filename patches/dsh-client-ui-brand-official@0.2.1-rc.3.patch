@@ -1,0 +1,19 @@
+--- a/lib/client.js
++++ b/lib/client.js
+@@ -13,14 +13,14 @@
+ 		* @returns the official whale mark.
+ 		*/
+ 		function OfficialBrandMark({ size }) {
+-			return (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.FishLogo, { size });
++			return (0, react_jsx_runtime.jsx)("svg", { width: size, height: size, viewBox: "0 0 24 24", "aria-hidden": true, children: (0, react_jsx_runtime.jsx)("path", { d: "M5 19V5l7 8 7-8v14", fill: "none", stroke: "currentColor", strokeWidth: 2.4, strokeLinecap: "round", strokeLinejoin: "round" }) });
+ 		}
+ 		/**
+ 		* Render the official name artwork without its independently slotted mark.
+ 		* @returns the official name wordmark.
+ 		*/
+ 		function OfficialBrandName() {
+-			return (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.BrandWordmark, { includeMark: false });
++			return (0, react_jsx_runtime.jsx)("span", { children: "Menta" });
+ 		}
+ 		//#endregion
+ 		//#region lib/types/client/index.js

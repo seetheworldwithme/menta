@@ -17,7 +17,7 @@ import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { writeFileAtomic } from '@deepseek-ai/dsh-atomic-write'
 import { parseSemVer } from './update-checker.ts'
 
-const BIN_NAME = 'dsh-plugin-desktop'
+const BIN_NAME = 'Menta'
 const LEGACY_STATE_VERSION = 1
 const STATE_VERSION = 2
 const SETUP_REVISION = 1

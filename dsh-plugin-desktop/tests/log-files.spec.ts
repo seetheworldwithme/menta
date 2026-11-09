@@ -28,9 +28,9 @@ function sink(maxFileBytes = 10 * 1024 * 1024, maxDirectoryBytes = 200 * 1024 * 
 
 describe('logFileName', () => {
   it('names the full and error logs by date and segment', () => {
-    expect(logFileName('2026-08-16', false, 0)).toBe('dsh-2026-08-16.log')
-    expect(logFileName('2026-08-16', true, 0)).toBe('dsh-2026-08-16.error.log')
-    expect(logFileName('2026-08-16', false, 2)).toBe('dsh-2026-08-16.2.log')
+    expect(logFileName('2026-08-16', false, 0)).toBe('menta-2026-08-16.log')
+    expect(logFileName('2026-08-16', true, 0)).toBe('menta-2026-08-16.error.log')
+    expect(logFileName('2026-08-16', false, 2)).toBe('menta-2026-08-16.2.log')
   })
 })
 
@@ -51,12 +51,12 @@ describe('LogFileSink', () => {
   it('skips an unsafe entry occupying the next log file name', () => {
     const { s, dir } = sink()
     const day = todaySuffix()
-    const occupied = join(dir, `dsh-${day}.log`)
+    const occupied = join(dir, `menta-${day}.log`)
     mkdirSync(occupied)
 
     expect(() => { s.write('info', 'safe output') }).not.toThrow()
     expect(existsSync(occupied)).toBe(true)
-    expect(readFileSync(join(dir, `dsh-${day}.1.log`), 'utf8')).toBe('safe output\n')
+    expect(readFileSync(join(dir, `menta-${day}.1.log`), 'utf8')).toBe('safe output\n')
   })
 
   it('writes info to the full log only, and errors to both logs', () => {
@@ -65,9 +65,9 @@ describe('LogFileSink', () => {
     s.write('error', 'hello error')
     s.close()
     const day = todaySuffix()
-    expect(readdirSync(dir).sort()).toEqual([`dsh-${day}.error.log`, `dsh-${day}.log`])
-    expect(readFileSync(join(dir, `dsh-${day}.log`), 'utf8')).toBe('hello info\nhello error\n')
-    expect(readFileSync(join(dir, `dsh-${day}.error.log`), 'utf8')).toBe('hello error\n')
+    expect(readdirSync(dir).sort()).toEqual([`menta-${day}.error.log`, `menta-${day}.log`])
+    expect(readFileSync(join(dir, `menta-${day}.log`), 'utf8')).toBe('hello info\nhello error\n')
+    expect(readFileSync(join(dir, `menta-${day}.error.log`), 'utf8')).toBe('hello error\n')
   })
 
   it('rotates a file when it exceeds the per-file cap', () => {
@@ -77,7 +77,7 @@ describe('LogFileSink', () => {
     s.close()
     const day = todaySuffix()
     const files = readdirSync(dir).filter(f => !f.includes('.error')).sort()
-    expect(files).toEqual([`dsh-${day}.1.log`, `dsh-${day}.log`])
+    expect(files).toEqual([`menta-${day}.1.log`, `menta-${day}.log`])
   })
 
   it('continues rotation from files written by an earlier process', () => {
@@ -90,9 +90,9 @@ describe('LogFileSink', () => {
 
     const day = todaySuffix()
     const files = readdirSync(dir).filter(file => !file.includes('.error')).sort()
-    expect(files).toEqual([`dsh-${day}.1.log`, `dsh-${day}.log`])
-    expect(readFileSync(join(dir, `dsh-${day}.log`), 'utf8')).toBe('12345678\n')
-    expect(readFileSync(join(dir, `dsh-${day}.1.log`), 'utf8')).toBe('abcdefgh\n')
+    expect(files).toEqual([`menta-${day}.1.log`, `menta-${day}.log`])
+    expect(readFileSync(join(dir, `menta-${day}.log`), 'utf8')).toBe('12345678\n')
+    expect(readFileSync(join(dir, `menta-${day}.1.log`), 'utf8')).toBe('abcdefgh\n')
   })
 
   it('rotates by UTF-8 bytes rather than JavaScript character count', () => {
@@ -101,8 +101,8 @@ describe('LogFileSink', () => {
     s.write('info', '\u6d4b\u8bd5')
 
     const day = todaySuffix()
-    expect(readFileSync(join(dir, `dsh-${day}.log`), 'utf8')).toBe('\u4e2d\u6587\n')
-    expect(readFileSync(join(dir, `dsh-${day}.1.log`), 'utf8')).toBe('\u6d4b\u8bd5\n')
+    expect(readFileSync(join(dir, `menta-${day}.log`), 'utf8')).toBe('\u4e2d\u6587\n')
+    expect(readFileSync(join(dir, `menta-${day}.1.log`), 'utf8')).toBe('\u6d4b\u8bd5\n')
   })
 
   it('truncates one oversized record to the per-file byte cap', () => {
@@ -110,7 +110,7 @@ describe('LogFileSink', () => {
     s.write('info', 'x'.repeat(20))
 
     const day = todaySuffix()
-    const path = join(dir, `dsh-${day}.log`)
+    const path = join(dir, `menta-${day}.log`)
     expect(readFileSync(path, 'utf8')).toBe(`${'x'.repeat(9)}\n`)
   })
 
@@ -120,15 +120,15 @@ describe('LogFileSink', () => {
     s.write('info', 'abcdefgh')
 
     const day = todaySuffix()
-    expect(readdirSync(dir)).toEqual([`dsh-${day}.1.log`])
-    expect(readFileSync(join(dir, `dsh-${day}.1.log`), 'utf8')).toBe('abcdefgh\n')
+    expect(readdirSync(dir)).toEqual([`menta-${day}.1.log`])
+    expect(readFileSync(join(dir, `menta-${day}.1.log`), 'utf8')).toBe('abcdefgh\n')
   })
 
   it('purges only owned regular log files', () => {
     const { s, dir } = sink()
     const nested = join(dir, 'nested')
     const foreign = join(dir, 'notes.txt')
-    const oldLog = join(dir, 'dsh-2020-01-01.log')
+    const oldLog = join(dir, 'menta-2020-01-01.log')
     mkdirSync(nested)
     writeFileSync(foreign, 'keep')
     writeFileSync(oldLog, 'remove')
@@ -150,7 +150,7 @@ describe('LogFileSink', () => {
     s.write('info', 'second')
     s.close()
     const day = todaySuffix()
-    expect(readFileSync(join(dir, `dsh-${day}.log`), 'utf8')).toBe('second\n')
+    expect(readFileSync(join(dir, `menta-${day}.log`), 'utf8')).toBe('second\n')
   })
 
   it('writeHeader writes a marker line before ordinary lines', () => {
@@ -159,7 +159,7 @@ describe('LogFileSink', () => {
     s.write('info', 'after header')
     s.close()
     const day = todaySuffix()
-    const text = readFileSync(join(dir, `dsh-${day}.log`), 'utf8')
+    const text = readFileSync(join(dir, `menta-${day}.log`), 'utf8')
     expect(text.split('\n')[0]).toBe('--- dsh 2.0.0 darwin run 123 ---')
     expect(text).toContain('after header')
   })
@@ -170,7 +170,7 @@ describe('LogFileSink', () => {
     s.write('error', 'Authorization: Bearer abc.def.secret')
 
     const day = todaySuffix()
-    const text = readFileSync(join(dir, `dsh-${day}.log`), 'utf8')
+    const text = readFileSync(join(dir, `menta-${day}.log`), 'utf8')
     expect(text).toContain('Bearer ****')
     expect(text).not.toContain('abc.def.secret')
   })

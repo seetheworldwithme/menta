@@ -6,7 +6,7 @@ import { dirname, isAbsolute, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { compare, valid } from 'semver'
 
-const BIN_NAME = 'dsh-plugin-desktop'
+const BIN_NAME = 'Menta'
 const MAX_MANIFEST_BYTES = 1024 * 1024
 const MAX_VERSION_LENGTH = 128
 

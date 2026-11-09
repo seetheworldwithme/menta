@@ -27,7 +27,7 @@ import {
 } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 
-const BIN_NAME = 'dsh-plugin-desktop'
+const BIN_NAME = 'Menta'
 const MANIFEST_VERSION = 4
 const PREVIOUS_MANIFEST_VERSION = 3
 const LEGACY_MANIFEST_VERSION = 2
@@ -88,7 +88,7 @@ export interface ProfileCheckpointOptions {
   readonly desktopPackageName?: string
   /** Release channel of the Desktop edition that captured the checkpoint. */
   readonly releaseChannel?: DesktopProfileCheckpointReleaseChannel
-  /** DSH runtime version bundled with the Desktop edition. */
+  /** Menta runtime version bundled with the Desktop edition. */
   readonly dshVersion?: string
   readonly maxFileBytes?: Partial<Record<DesktopProfileCheckpointFilename, number>>
   readonly now?: () => number

@@ -16,4 +16,4 @@ The successor must compare newer than the installed version under SemVer. In par
 
 The matching macOS/Windows download endpoint must serve the promoted installer for `channel=stable` and its exact `X-DSH-Desktop-Target-Version`. Keep the version response and installer publication aligned; optional SHA-256 digests remain enforced. The client rechecks the Stable stream after download confirmation and stops if the target changes. User confirmation remains required before downloading or launching the installer.
 
-Next installers use the `DSH-NEXT` filename and a confirmation explaining that DSH NEXT installs as a separate app. macOS instructions tell users to add and open DSH NEXT. This change does not rename the apps, change their application identities, or implement data migration. Next's own update channel remains `next`.
+Next installers use the `Menta-Next` filename and a confirmation explaining that Menta Next installs as a separate app. macOS instructions tell users to add and open Menta Next. This change does not rename the apps, change their application identities, or implement data migration. Next's own update channel remains `next`.

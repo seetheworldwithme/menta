@@ -185,7 +185,7 @@ describe('community market Host routes', () => {
       await expect(response.json()).resolves.toMatchObject({
         sources: [{
           sourceRecordId: builtInSource().sourceRecordId,
-          name: 'DSH 1024Store',
+          name: 'Menta 1024Store',
           endpoint: DSH_1024STORE_ENDPOINT,
           partnership: true,
           enabled: false,
@@ -380,7 +380,7 @@ describe('community market Host routes', () => {
   })
 
   it.each([
-    [DSH_1024STORE_KEY, DSH_1024STORE_ADAPTER_ID, DSH_1024STORE_PROVIDER_ID, 'DSH 1024Store'],
+    [DSH_1024STORE_KEY, DSH_1024STORE_ADAPTER_ID, DSH_1024STORE_PROVIDER_ID, 'Menta 1024Store'],
     [DSHFIND_KEY, DSHFIND_ADAPTER_ID, DSHFIND_PROVIDER_ID, 'dshfind'],
   ] as const)('adds reviewed built-in provider %s as a disabled source', async (key, adapterId, providerId, name) => {
     const server = await startMarketServer([])

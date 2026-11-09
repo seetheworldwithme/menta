@@ -135,7 +135,7 @@ export function apply(ctx: ClientContext): void {
   ctx.effect(installUiDiagnostics, 'Desktop client failure diagnostics')
   ctx.effect(
     () => provideDesktopWindow(ctx, desktopWindowService(environment)),
-    'dsh-plugin-desktop: native window geometry service',
+    'Menta: native window geometry service',
   )
   const desktopSettings = applyDesktopSettings(ctx, environment)
   registerPluginControls(ctx)
@@ -146,16 +146,16 @@ export function apply(ctx: ClientContext): void {
   // two launchers crush each other, and compatibility mode installs no frame styles.
   ctx.effect(
     () => installSidebarFooterStyles(),
-    'dsh-plugin-desktop: sidebar footer stacking styles',
+    'Menta: sidebar footer stacking styles',
   )
   ctx.effect(
     () => startRendererBootReporter(ctx.loader),
-    'dsh-plugin-desktop: renderer boot health report',
+    'Menta: renderer boot health report',
   )
   if (environment.platform === 'win32') {
     ctx.effect(
       () => installDesktopDirectoryPickerBridge(),
-      'dsh-plugin-desktop: native directory picker bridge',
+      'Menta: native directory picker bridge',
     )
   }
   if (environment.mode === 'advanced') applyAdvancedShell(ctx, environment)
@@ -170,9 +170,9 @@ export function apply(ctx: ClientContext): void {
         ready: async () => { await whenWorkspaceListsReady(scope) },
         create: async path => (await scope.workspaces.create({ path })).workspaceId,
         open: async workspaceId => { await scope.uiWorkspace.openWorkspace(workspaceId) },
-        reportError: message => { console.error(`dsh-plugin-desktop: ${message}`) },
+        reportError: message => { console.error(`Menta: ${message}`) },
       }),
-      'dsh-plugin-desktop: launch workspace bridge',
+      'Menta: launch workspace bridge',
     )
   })
 }

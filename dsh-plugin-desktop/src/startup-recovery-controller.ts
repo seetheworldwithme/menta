@@ -18,7 +18,7 @@ import type {
 import { maskSecrets } from './mask-secrets.ts'
 import { assertDesktopProfileName } from './profile-manager.ts'
 
-const BIN_NAME = 'dsh-plugin-desktop'
+const BIN_NAME = 'Menta'
 const PREVIEW_TTL_MS = 5 * 60 * 1000
 const MAX_PREVIEWS = 256
 const BUNDLE_ID_PATTERN = /^bundle_[A-Za-z0-9_-]{32}$/u
@@ -289,7 +289,7 @@ export class DesktopStartupRecoveryController {
         .some(bundle => bundle.packageName === preview.packageName)) {
         throw new DesktopStartupRecoveryControllerError(
           'operation-failed',
-          'The DSH plugin command completed, but the plugin remains in the current Profile.',
+          'The Menta plugin command completed, but the plugin remains in the current Profile.',
         )
       }
       return { action: 'uninstall', packageName: preview.packageName }

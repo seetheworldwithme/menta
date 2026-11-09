@@ -1,12 +1,12 @@
-# DSH Plugin Ecosystem Manifesto
+# Menta Plugin Ecosystem Manifesto
 
 [中文](plugin-ecosystem.md) | English
 
-The DSH plugin ecosystem is growing quickly. The more plugins there are, the more their ability to work together matters: if every plugin assumes or even overrides another plugin's internals, installing a few plugins starts to conflict and the ecosystem fragments. This is nobody's fault — it is the natural result of missing shared conventions.
+The Menta plugin ecosystem is growing quickly. The more plugins there are, the more their ability to work together matters: if every plugin assumes or even overrides another plugin's internals, installing a few plugins starts to conflict and the ecosystem fragments. This is nobody's fault — it is the natural result of missing shared conventions.
 
 ## Our vision
 
-We want to build an **open, composable, and sustainable** DSH plugin ecosystem:
+We want to build an **open, composable, and sustainable** Menta plugin ecosystem:
 
 - **Open**: anyone can participate; official, desktop, and third-party plugins compose on the same platform as equals.
 - **Composable**: plugins extend against the same conventions, so they can be installed together and work together without interfering with each other.
@@ -20,7 +20,7 @@ We want to build an **open, composable, and sustainable** DSH plugin ecosystem:
 
 ## The desktop shell is the first example
 
-DSH Desktop is the first practitioner of this approach: the desktop shell itself is an ordinary DSH plugin on the same composition path as official and third-party plugins, with no special privileges. We did not fork upstream source into a fixed shell — we made "the desktop" an equal member of the plugin ecosystem.
+Menta is the first practitioner of this approach: the desktop shell itself is an ordinary Menta plugin on the same composition path as official and third-party plugins, with no special privileges. We did not fork upstream source into a fixed shell — we made "the desktop" an equal member of the plugin ecosystem.
 
 ## A living document, built with the community
 
@@ -32,7 +32,7 @@ Once the plugin marketplace ships, plugins that follow this manifesto will be ea
 
 ## From a manifesto to a testable contract
 
-[DSH Community Fabric](../dsh-community-fabric/README.md) is turning this vision into a public Draft for manifests, capabilities, Host Descriptors, and events. It currently contains documentation only, not a released standard or runtime; plugins still use existing DSH and Cordis APIs today.
+[Menta Community Fabric](../dsh-community-fabric/README.md) is turning this vision into a public Draft for manifests, capabilities, Host Descriptors, and events. It currently contains documentation only, not a released standard or runtime; plugins still use existing Menta and Cordis APIs today.
 
 Fabric capabilities begin as compatibility, consent, and audit declarations. They do not present in-process JavaScript as a security sandbox. Only a Host with evidence of real isolation may claim technical permission enforcement.
 

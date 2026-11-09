@@ -410,7 +410,7 @@ process.stderr.write("plugin started\\n" + report + "plugin teardown\\n".repeat(
 })
 
 describe('Host fatal line', () => {
-  /** What the DSH runtime's fail-loud handler writes for one fatal process event. */
+  /** What the Menta runtime's fail-loud handler writes for one fatal process event. */
   function failLoudReport(event: 'unhandledRejection' | 'uncaughtException', error: Error): string {
     let written = ''
     const proc = Object.assign(new EventEmitter(), { stderr: { write(chunk: string) { written += chunk } }, exit: vi.fn() })
@@ -424,7 +424,7 @@ describe('Host fatal line', () => {
     return written
   }
 
-  it('finds the line the DSH runtime prints when it fails loud, among other Host output (#1574)', () => {
+  it('finds the line the Menta runtime prints when it fails loud, among other Host output (#1574)', () => {
     const report = failLoudReport('unhandledRejection', new Error('Call deadline exceeded'))
     expect(exitFatalLine(`remote-web-ui: relay lease claim failed\n${report}(node:28708) PromiseRejectionHandledWarning: Promise rejection was handled asynchronously (rejection id: 3804)\n`))
       .toBe('dsh: fatal load failure: Error: Call deadline exceeded')

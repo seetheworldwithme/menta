@@ -23,7 +23,7 @@ import { installProfilePackageResolver } from './module-resolution.ts'
 const OK_MARKER = 'DSH_PACKAGED_RUNTIME_OK'
 
 function assert(condition: unknown, message: string): asserts condition {
-  if (!condition) throw new Error(`dsh-plugin-desktop: packaged runtime smoke ${message}`)
+  if (!condition) throw new Error(`Menta: packaged runtime smoke ${message}`)
 }
 
 const installAnchor = new URL('../package.json', import.meta.url)

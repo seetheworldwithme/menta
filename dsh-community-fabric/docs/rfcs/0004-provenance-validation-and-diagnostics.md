@@ -216,7 +216,7 @@ This is diagnostic metadata only:
 - it does not promote a private seam into a Fabric capability;
 - it does not allow an ordinary plugin to provide executable patch instructions in its manifest.
 
-An experimental, version-pinned DSH Adapter may use a reviewed compatibility bridge. Such effects are labeled experimental and excluded from portable conformance until replaced by a public, testable capability.
+An experimental, version-pinned Menta Adapter may use a reviewed compatibility bridge. Such effects are labeled experimental and excluded from portable conformance until replaced by a public, testable capability.
 
 ## 12. Privacy and retention
 
@@ -244,15 +244,15 @@ A conforming prototype must test at least:
 - legacy-effect declaration never authorizes execution;
 - reports from a different Host descriptor, platform, suite, or artifact are visibly non-matching.
 
-Tests must run headlessly. At least one real Adapter integration test should compare ledger observations with actual DSH registrations and teardown.
+Tests must run headlessly. At least one real Adapter integration test should compare ledger observations with actual Menta registrations and teardown.
 
 ## 14. Relationship to other work
 
 - [RFC 0001](0001-plugin-manifest-capabilities-events.md) owns manifest, negotiation, lifecycle, and basic activation ownership.
 - [RFC 0003](0003-service-providers-and-composition.md) owns service-provider conflict and replacement policy; this RFC records only the resulting runtime transitions as observed effects while decisions remain in the Composition Plan.
 - [RFC 0002](0002-runtime-presentation-invocation-transport.md) owns invocation and Runtime/Presentation identity; this RFC records opaque identities and redacted outcomes.
-- [DSH plugin-needs research](../research/dsh-plugin-needs.md) supplies real examples of private routes, UI registration, processes, package operations, and monkey patches that require ownership.
-- [DSH Community Market](../../../dsh-community-market/README.md) may display reports but cannot create or upgrade their trust class.
+- [Menta plugin-needs research](../research/dsh-plugin-needs.md) supplies real examples of private routes, UI registration, processes, package operations, and monkey patches that require ownership.
+- [Menta Community Market](../../../dsh-community-market/README.md) may display reports but cannot create or upgrade their trust class.
 
 ## 15. Open questions
 

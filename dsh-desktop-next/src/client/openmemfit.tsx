@@ -1,4 +1,4 @@
-/** OpenMemfit presentation over the official Harness services and declared slots. */
+/** Menta presentation over the official Harness services and declared slots. */
 import { useCallback, useSyncExternalStore } from 'react'
 import { registerBrowserSettings } from './browser-settings.tsx'
 import { OPENMEMFIT_ACCOUNT_STYLES, registerOpenmemfitAccount } from './openmemfit-account.tsx'
@@ -122,24 +122,7 @@ export function registerOpenmemfit(ctx: Context): void {
   registerToolDetailsClose(ctx)
   registerBrowserSettings(ctx)
   ctx.inject(['theme', 'slots', 'locale', 'remote', 'remote.pluginManager'], ctx => {
-    ctx.effect(() => ctx.locale.register('openmemfit', { zh: { language: 'zh', appearance: '外观' }, en: { language: 'en', appearance: 'Appearance' } }), 'OpenMemfit labels')
-    ctx.effect(() => {
-      let original = document.title
-      let branded = original
-      const update = () => {
-        const current = document.title
-        const next = current.replace(/DeepSeek Harness/g, 'OpenMemfit')
-        if (current === next) return
-        original = current
-        branded = next
-        document.title = next
-      }
-      const observer = new MutationObserver(update)
-      const title = document.querySelector('title')
-      if (title) observer.observe(title, { childList: true, characterData: true, subtree: true })
-      update()
-      return () => { observer.disconnect(); if (document.title === branded) document.title = original }
-    }, 'OpenMemfit window title')
+    ctx.effect(() => ctx.locale.register('openmemfit', { zh: { language: 'zh', appearance: '外观' }, en: { language: 'en', appearance: 'Appearance' } }), 'Menta labels')
     ctx.effect(() => ctx.theme.overrideTokens('openmemfit', {
       '--dsw-alias-bg-base': { light: '#ffffff', dark: '#191919' },
       '--dsw-alias-bg-layer-1': { light: '#f8f8f8', dark: '#202020' },
@@ -148,7 +131,7 @@ export function registerOpenmemfit(ctx: Context): void {
       '--dsw-alias-brand-primary': { light: '#242424', dark: '#ededed' },
       '--dsw-alias-label-primary': { light: '#242424', dark: '#ededed' },
       '--dsw-alias-label-secondary': { light: '#737373', dark: '#a3a3a3' },
-    }), 'OpenMemfit light and dark surfaces')
+    }), 'Menta light and dark surfaces')
     ctx.effect(() => {
       const root = document.documentElement
       root.setAttribute('data-openmemfit', '')
@@ -158,9 +141,9 @@ export function registerOpenmemfit(ctx: Context): void {
       style.textContent = OPENMEMFIT_STYLES
       document.head.appendChild(style)
       return () => { style.remove(); root.removeAttribute('data-openmemfit'); root.style.removeProperty('--openmemfit-ui-size') }
-    }, 'OpenMemfit interface presentation')
+    }, 'Menta interface presentation')
     ctx.slots.inject('sidebar.brand.mark', () => ctx.slots.register({ name: 'sidebar.brand.mark' }, Mark))
-    ctx.slots.inject('sidebar.brand.name', () => ctx.slots.register({ name: 'sidebar.brand.name' }, () => <span className="openmemfitWordmark">OpenMemfit</span>))
+    ctx.slots.inject('sidebar.brand.name', () => ctx.slots.register({ name: 'sidebar.brand.name' }, () => <span className="openmemfitWordmark">Menta</span>))
     ctx.slots.inject('conversation.hero.brand.mark', () => ctx.slots.register({ name: 'conversation.hero.brand.mark', priority: -100 }, () => <Mark size={64} />))
     const glyphs: Record<string, string> = {
       'browser-toggle': 'M2 5h12M5 2v3M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1',

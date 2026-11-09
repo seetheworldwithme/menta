@@ -39,10 +39,10 @@ function options(
   return {
     platform,
     appExecutable: platform === 'win32'
-      ? 'C:\\Program Files\\DSH 100% Desktop\\DSH Desktop.exe'
-      : "/Applications/DSH O'Brien.app/Contents/MacOS/DSH Desktop",
+      ? 'C:\\Program Files\\Menta 100% Desktop\\Menta.exe'
+      : "/Applications/DSH O'Brien.app/Contents/MacOS/Menta",
     pnpmBinPath: platform === 'win32'
-      ? 'C:\\Program Files\\DSH Desktop\\resources\\app.asar.unpacked\\node_modules\\pnpm\\bin\\pnpm.mjs'
+      ? 'C:\\Program Files\\Menta\\resources\\app.asar.unpacked\\node_modules\\pnpm\\bin\\pnpm.mjs'
       : "/Applications/DSH O'Brien.app/Contents/Resources/app.asar.unpacked/node_modules/pnpm/bin/pnpm.mjs",
     electronVersion: '43.4.0',
     stateDir,
@@ -437,7 +437,7 @@ describe('desktop Host pnpm runtime', () => {
     // CP437 ships with every Windows install and is not UTF-8, so it decodes the shim's UTF-8 path
     // bytes into a directory that cannot exist. A Latin-1 name keeps the fixture free of any
     // dependency on East Asian code page tables.
-    const packagedRoot = join(root, 'DSH café')
+    const packagedRoot = join(root, 'Menta café')
     const captureEntry = join(packagedRoot, 'capture.mjs')
     const captureOutput = join(root, 'capture.txt')
     const codePageHarness = join(root, 'oem-console.cmd')
@@ -615,14 +615,14 @@ describe('desktop Host pnpm runtime', () => {
 })
 
 describe('desktop Host dsh runtime', () => {
-  it('content-addresses Windows DSH shims and reuses an exact generation', () => {
+  it('content-addresses Windows Menta shims and reuses an exact generation', () => {
     const root = temporaryDirectory()
     const stateDir = join(root, 'runtime')
     const environment: NodeJS.ProcessEnv = { Path: 'C:\\Windows' }
     const runtimeOptions = {
       platform: 'win32' as const,
-      appExecutable: 'C:\\Program Files\\DSH Desktop\\DSH Desktop.exe',
-      dshBootstrapPath: 'C:\\Program Files\\DSH Desktop\\resources\\app.asar\\desktop-cli.js',
+      appExecutable: 'C:\\Program Files\\Menta\\Menta.exe',
+      dshBootstrapPath: 'C:\\Program Files\\Menta\\resources\\app.asar\\desktop-cli.js',
       profileName: 'web',
       homeDir: 'C:\\Users\\tester\\.dsh',
       stateDir,

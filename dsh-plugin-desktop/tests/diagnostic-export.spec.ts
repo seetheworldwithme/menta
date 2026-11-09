@@ -84,16 +84,16 @@ describe('exportDiagnosticsZip', () => {
 
   it('produces a zip containing the log files and system info', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'dsh-dx-'))
-    writeFileSync(join(dir, 'dsh-2026-08-16.log'), 'hello\n')
+    writeFileSync(join(dir, 'menta-2026-08-16.log'), 'hello\n')
     const out = await exportDiagnosticsZip(dir, dir, { appVersion: APP_VERSION })
     expect(existsSync(out)).toBe(true)
     expect(out.endsWith('.zip')).toBe(true)
 
     const zip = new AdmZip(out)
     const names = zip.getEntries().map(entry => entry.entryName)
-    expect(names).toContain('dsh-2026-08-16.log')
+    expect(names).toContain('menta-2026-08-16.log')
     expect(names).toContain('system-info.txt')
-    expect(zip.readAsText('dsh-2026-08-16.log')).toBe('hello\n')
+    expect(zip.readAsText('menta-2026-08-16.log')).toBe('hello\n')
     expect(zip.readAsText('system-info.txt')).toContain('platform:')
     expect(zip.readAsText('system-info.txt')).toContain(`desktop-version: ${APP_VERSION}`)
   })
@@ -116,7 +116,7 @@ describe('exportDiagnosticsZip', () => {
     const root = mkdtempSync(join(tmpdir(), 'dsh-dx-lifecycle-'))
     const logs = join(root, 'logs')
     mkdirSync(logs)
-    writeFileSync(join(logs, 'dsh-2026-08-16.log'), 'after startup\n')
+    writeFileSync(join(logs, 'menta-2026-08-16.log'), 'after startup\n')
     const lifecycleEvidencePath = writeLifecycleEvidence(root)
 
     const out = await exportDiagnosticsZip(logs, root, {
@@ -145,7 +145,7 @@ describe('exportDiagnosticsZip', () => {
     const lifecycleDir = join(root, 'lifecycle-events')
     mkdirSync(logs)
     mkdirSync(lifecycleDir)
-    writeFileSync(join(logs, 'dsh-2026-08-16.log'), 'seven77')
+    writeFileSync(join(logs, 'menta-2026-08-16.log'), 'seven77')
     writeFileSync(join(lifecycleDir, 'startup.jsonl'), 'bad\n')
 
     const out = await exportDiagnosticsZip(logs, root, {
@@ -158,7 +158,7 @@ describe('exportDiagnosticsZip', () => {
     const names = zip.getEntries().map(entry => entry.entryName)
     expect(names).toContain(DESKTOP_LIFECYCLE_EVIDENCE_ENTRY)
     expect(names).not.toContain(DESKTOP_LIFECYCLE_SUMMARY_ENTRY)
-    expect(names).not.toContain('dsh-2026-08-16.log')
+    expect(names).not.toContain('menta-2026-08-16.log')
     expect(zip.readAsText('system-info.txt')).toContain('included-lifecycle-evidence: true')
     expect(zip.readAsText('system-info.txt')).toContain('omitted-lifecycle-summary: true')
     expect(zip.readAsText('system-info.txt')).toContain('omitted-log-files: 1')
@@ -171,7 +171,7 @@ describe('exportDiagnosticsZip', () => {
     const lifecycleDir = join(root, 'lifecycle-events')
     mkdirSync(logs)
     mkdirSync(lifecycleDir)
-    writeFileSync(join(logs, 'dsh-2026-08-16.log'), 'owned\n')
+    writeFileSync(join(logs, 'menta-2026-08-16.log'), 'owned\n')
     writeFileSync(target, 'bad\n')
     symlinkSync(target, join(lifecycleDir, 'startup.jsonl'), 'file')
 
@@ -194,7 +194,7 @@ describe('exportDiagnosticsZip', () => {
     const lifecycleDir = join(root, 'lifecycle-events')
     mkdirSync(logs)
     mkdirSync(target)
-    writeFileSync(join(logs, 'dsh-2026-08-16.log'), 'owned\n')
+    writeFileSync(join(logs, 'menta-2026-08-16.log'), 'owned\n')
     writeFileSync(join(target, 'startup.jsonl'), 'bad\n')
     symlinkSync(target, lifecycleDir, process.platform === 'win32' ? 'junction' : 'dir')
 
@@ -218,7 +218,7 @@ describe('exportDiagnosticsZip', () => {
     const logs = join(userData, 'logs')
     mkdirSync(join(target, 'user-data', 'logs'), { recursive: true })
     symlinkSync(target, linkedAncestor, process.platform === 'win32' ? 'junction' : 'dir')
-    writeFileSync(join(logs, 'dsh-2026-08-16.log'), 'owned\n')
+    writeFileSync(join(logs, 'menta-2026-08-16.log'), 'owned\n')
     const lifecycleEvidencePath = writeLifecycleEvidence(userData)
 
     const out = await exportDiagnosticsZip(logs, userData, {
@@ -238,7 +238,7 @@ describe('exportDiagnosticsZip', () => {
     const reports = join(crashes, 'reports')
     mkdirSync(logs)
     mkdirSync(reports, { recursive: true })
-    writeFileSync(join(logs, 'dsh-2026-08-16.log'), 'before crash\n')
+    writeFileSync(join(logs, 'menta-2026-08-16.log'), 'before crash\n')
     writeFileSync(join(reports, 'crash-id.dmp'), 'minidump')
     writeFileSync(join(reports, 'metadata.json'), '{"secret":"ignored"}')
 
@@ -260,7 +260,7 @@ describe('exportDiagnosticsZip', () => {
     const crashes = join(root, 'Crashpad')
     mkdirSync(logs)
     mkdirSync(crashes)
-    writeFileSync(join(logs, 'dsh-2026-08-16.log'), 'sixsix')
+    writeFileSync(join(logs, 'menta-2026-08-16.log'), 'sixsix')
     writeFileSync(join(crashes, 'latest.dmp'), 'eight888')
 
     const out = await exportDiagnosticsZip(logs, root, {
@@ -272,7 +272,7 @@ describe('exportDiagnosticsZip', () => {
     const zip = new AdmZip(out)
     const names = zip.getEntries().map(entry => entry.entryName)
     expect(names).toContain('crash-dumps/latest.dmp')
-    expect(names).not.toContain('dsh-2026-08-16.log')
+    expect(names).not.toContain('menta-2026-08-16.log')
     expect(zip.readAsText('system-info.txt')).toContain('omitted-log-files: 1')
   })
 
@@ -283,7 +283,7 @@ describe('exportDiagnosticsZip', () => {
     const crashes = join(root, 'Crashpad')
     mkdirSync(logs)
     mkdirSync(target)
-    writeFileSync(join(logs, 'dsh-2026-08-16.log'), 'owned\n')
+    writeFileSync(join(logs, 'menta-2026-08-16.log'), 'owned\n')
     writeFileSync(join(target, 'crash.dmp'), 'minidump')
     symlinkSync(target, crashes, process.platform === 'win32' ? 'junction' : 'dir')
 
@@ -296,14 +296,14 @@ describe('exportDiagnosticsZip', () => {
 
   it('archives only owned regular log files', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'dsh-dx-'))
-    writeFileSync(join(dir, 'dsh-2026-08-16.error.log'), 'owned\n')
+    writeFileSync(join(dir, 'menta-2026-08-16.error.log'), 'owned\n')
     writeFileSync(join(dir, 'notes.txt'), 'foreign\n')
-    mkdirSync(join(dir, 'dsh-2020-01-01.log'))
+    mkdirSync(join(dir, 'menta-2020-01-01.log'))
 
     const out = await exportDiagnosticsZip(dir, dir, { appVersion: APP_VERSION })
 
     const names = new AdmZip(out).getEntries().map(entry => entry.entryName).sort()
-    expect(names).toEqual(['dsh-2026-08-16.error.log', 'system-info.txt'])
+    expect(names).toEqual(['menta-2026-08-16.error.log', 'system-info.txt'])
   })
 
   it('rejects a linked diagnostics output directory', async () => {
@@ -312,7 +312,7 @@ describe('exportDiagnosticsZip', () => {
     const target = join(root, 'target')
     mkdirSync(logs)
     mkdirSync(target)
-    writeFileSync(join(logs, 'dsh-2026-08-16.log'), 'owned\n')
+    writeFileSync(join(logs, 'menta-2026-08-16.log'), 'owned\n')
     symlinkSync(target, join(root, 'diagnostics'), process.platform === 'win32' ? 'junction' : 'dir')
 
     await expect(exportDiagnosticsZip(logs, root, { appVersion: APP_VERSION }))
@@ -324,7 +324,7 @@ describe('exportDiagnosticsZip', () => {
     const target = join(root, 'target')
     const logs = join(root, 'logs')
     mkdirSync(target)
-    writeFileSync(join(target, 'dsh-2026-08-16.log'), 'owned\n')
+    writeFileSync(join(target, 'menta-2026-08-16.log'), 'owned\n')
     symlinkSync(target, logs, process.platform === 'win32' ? 'junction' : 'dir')
 
     await expect(exportDiagnosticsZip(logs, root, { appVersion: APP_VERSION }))
@@ -337,17 +337,17 @@ describe('exportDiagnosticsZip', () => {
     const hostLogs = join(logs, 'host')
     mkdirSync(hostLogs, { recursive: true })
     // The Host writes the agent failure chain; the two files share a name.
-    writeFileSync(join(logs, 'dsh-2026-08-16.log'), 'from main\n')
-    writeFileSync(join(hostLogs, 'dsh-2026-08-16.log'), 'from host\n')
+    writeFileSync(join(logs, 'menta-2026-08-16.log'), 'from main\n')
+    writeFileSync(join(hostLogs, 'menta-2026-08-16.log'), 'from host\n')
     writeFileSync(join(hostLogs, 'notes.txt'), 'foreign\n')
 
     const out = await exportDiagnosticsZip(logs, root, { appVersion: APP_VERSION, hostLogsDir: hostLogs })
 
     const zip = new AdmZip(out)
     const names = zip.getEntries().map(entry => entry.entryName).sort()
-    expect(names).toEqual(['dsh-2026-08-16.log', 'host/dsh-2026-08-16.log', 'system-info.txt'])
-    expect(zip.readAsText('dsh-2026-08-16.log')).toBe('from main\n')
-    expect(zip.readAsText('host/dsh-2026-08-16.log')).toBe('from host\n')
+    expect(names).toEqual(['host/menta-2026-08-16.log', 'menta-2026-08-16.log', 'system-info.txt'])
+    expect(zip.readAsText('menta-2026-08-16.log')).toBe('from main\n')
+    expect(zip.readAsText('host/menta-2026-08-16.log')).toBe('from host\n')
     expect(zip.readAsText('system-info.txt')).toContain('included-log-files: 2')
   })
 
@@ -355,7 +355,7 @@ describe('exportDiagnosticsZip', () => {
     const root = mkdtempSync(join(tmpdir(), 'dsh-dx-host-inline-'))
     const logs = join(root, 'logs')
     mkdirSync(logs)
-    writeFileSync(join(logs, 'dsh-2026-08-16.log'), 'inline host\n')
+    writeFileSync(join(logs, 'menta-2026-08-16.log'), 'inline host\n')
 
     // Host runs inside the Electron main process; there is no logs/host.
     const out = await exportDiagnosticsZip(logs, root, {
@@ -364,7 +364,7 @@ describe('exportDiagnosticsZip', () => {
     })
 
     const names = new AdmZip(out).getEntries().map(entry => entry.entryName).sort()
-    expect(names).toEqual(['dsh-2026-08-16.log', 'system-info.txt'])
+    expect(names).toEqual(['menta-2026-08-16.log', 'system-info.txt'])
   })
 
   it('rejects a linked Host log directory', async () => {
@@ -373,8 +373,8 @@ describe('exportDiagnosticsZip', () => {
     const target = join(root, 'target')
     mkdirSync(logs)
     mkdirSync(target)
-    writeFileSync(join(logs, 'dsh-2026-08-16.log'), 'owned\n')
-    writeFileSync(join(target, 'dsh-2026-08-16.log'), 'foreign\n')
+    writeFileSync(join(logs, 'menta-2026-08-16.log'), 'owned\n')
+    writeFileSync(join(target, 'menta-2026-08-16.log'), 'foreign\n')
     symlinkSync(target, join(logs, 'host'), process.platform === 'win32' ? 'junction' : 'dir')
 
     await expect(exportDiagnosticsZip(logs, root, {
@@ -388,11 +388,11 @@ describe('exportDiagnosticsZip', () => {
     const root = mkdtempSync(join(tmpdir(), 'dsh-dx-host-default-'))
     const hostLogs = join(root, 'logs', 'host')
     mkdirSync(hostLogs, { recursive: true })
-    writeFileSync(join(hostLogs, 'dsh-2026-08-16.log'), 'agent turn failed\n')
+    writeFileSync(join(hostLogs, 'menta-2026-08-16.log'), 'agent turn failed\n')
 
     const out = await exportDesktopDiagnostics(root, { appVersion: APP_VERSION })
 
-    expect(new AdmZip(out).readAsText('host/dsh-2026-08-16.log')).toBe('agent turn failed\n')
+    expect(new AdmZip(out).readAsText('host/menta-2026-08-16.log')).toBe('agent turn failed\n')
   })
 
   it('retains only the three newest diagnostics archives', async () => {
@@ -401,7 +401,7 @@ describe('exportDiagnosticsZip', () => {
     const diagnostics = join(root, 'diagnostics')
     mkdirSync(logs)
     mkdirSync(diagnostics)
-    writeFileSync(join(logs, 'dsh-2026-08-16.log'), 'owned\n')
+    writeFileSync(join(logs, 'menta-2026-08-16.log'), 'owned\n')
     for (let index = 1; index <= 3; index += 1) {
       const path = join(diagnostics, `diagnostics-${String(index)}.zip`)
       writeFileSync(path, `old ${String(index)}`)
@@ -420,9 +420,9 @@ describe('exportDiagnosticsZip', () => {
     const root = mkdtempSync(join(tmpdir(), 'dsh-dx-limit-'))
     const logs = join(root, 'logs')
     mkdirSync(logs)
-    const oldest = join(logs, 'dsh-2026-08-14.log')
-    const middle = join(logs, 'dsh-2026-08-15.log')
-    const newest = join(logs, 'dsh-2026-08-16.log')
+    const oldest = join(logs, 'menta-2026-08-14.log')
+    const middle = join(logs, 'menta-2026-08-15.log')
+    const newest = join(logs, 'menta-2026-08-16.log')
     writeFileSync(oldest, 'oldest')
     writeFileSync(middle, 'middle')
     writeFileSync(newest, 'newest')
@@ -437,9 +437,9 @@ describe('exportDiagnosticsZip', () => {
 
     const zip = new AdmZip(out)
     const names = zip.getEntries().map(entry => entry.entryName).sort()
-    expect(names).toContain('dsh-2026-08-16.log')
-    expect(names).not.toContain('dsh-2026-08-15.log')
-    expect(names).not.toContain('dsh-2026-08-14.log')
+    expect(names).toContain('menta-2026-08-16.log')
+    expect(names).not.toContain('menta-2026-08-15.log')
+    expect(names).not.toContain('menta-2026-08-14.log')
     expect(zip.readAsText('system-info.txt')).toContain('omitted-log-files: 2')
   })
 })

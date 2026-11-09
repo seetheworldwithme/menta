@@ -105,7 +105,7 @@ function catalogIndex(record: LocalSourceRecord = source()): CatalogFullIndex {
   return {
     source: {
       ...record,
-      name: 'DSH 1024Store',
+      name: 'Menta 1024Store',
       endpoint: 'https://deepseek1024.com/api/v2/plugins',
       partnership: true,
     },

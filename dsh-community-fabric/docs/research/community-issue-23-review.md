@@ -32,7 +32,7 @@ None of these documents claims that a runtime, SDK, schema release, or compatibi
 | Adopted | The current Fabric drafts include the requirement. |
 | Adopted with limits | The underlying need is accepted, but the draft narrows an unsafe or over-broad implementation. |
 | Separate RFC | The idea is useful but needs its own contract, evidence, and review before it can become portable API. |
-| Adapter experiment | A version-pinned implementation may explore the idea behind the DSH Adapter boundary; plugins cannot depend on it as stable Fabric API. |
+| Adapter experiment | A version-pinned implementation may explore the idea behind the Menta Adapter boundary; plugins cannot depend on it as stable Fabric API. |
 | Not portable core | The idea may belong to a product or UI, but it is not a cross-Host Fabric requirement. |
 | Recorded | The input is linked for traceability but does not itself create a normative change. |
 
@@ -47,7 +47,7 @@ None of these documents claims that a runtime, SDK, schema release, or compatibi
 | [Patch/version churn and the need for credible verification](https://github.com/omdsh-dev/community/issues/23#issuecomment-5305638423) | Adopted | RFC 0004 separates listing, declaration, testing, attestation, and enforced isolation. A passing format check is never presented as “safe”. |
 | [URL query state for multi-panel Web UI](https://github.com/omdsh-dev/community/issues/23#issuecomment-5305642357) | Not portable core | Deep-link and URL-state conventions belong to a Web Presentation capability. They cannot be required of TUI, native GUI, or headless Runtime implementations. |
 | [Installation preview and runtime provenance](https://github.com/omdsh-dev/community/issues/23#issuecomment-5305656025) | Adopted | RFC 0004 defines an installation-impact report, validation report, activation ownership, and a Host-observed effect ledger with cleanup diagnostics. |
-| [dsh-forge / dsh-neoforge runtime mixin proof of concept](https://github.com/omdsh-dev/community/issues/23#issuecomment-5305908558) | Adapter experiment | The current [dsh-neoforge proof of concept](https://github.com/r05En1cU/dsh-neoforge) provides useful evidence for explicit conflict detection, reversible ownership, and lifecycle cleanup. Runtime method replacement remains an experimental, version-pinned DSH Adapter technique; manifests cannot carry executable mixin instructions and plugins cannot treat private targets as portable API. |
+| [dsh-forge / dsh-neoforge runtime mixin proof of concept](https://github.com/omdsh-dev/community/issues/23#issuecomment-5305908558) | Adapter experiment | The current [dsh-neoforge proof of concept](https://github.com/r05En1cU/dsh-neoforge) provides useful evidence for explicit conflict detection, reversible ownership, and lifecycle cleanup. Runtime method replacement remains an experimental, version-pinned Menta Adapter technique; manifests cannot carry executable mixin instructions and plugins cannot treat private targets as portable API. |
 | [Static validation, separate schema/API versions, capability registry, contribution IDs, migration metadata, and validation reports](https://github.com/omdsh-dev/community/issues/23#issuecomment-5306132230) | Adopted with limits | RFC 0001 requires static JSON, explicit schema selection, an authoritative machine-readable registry, and deterministic contribution identities. RFC 0004 defines report evidence and a read-only `legacyEffects` diagnostic section; declaring a legacy effect never authorizes it. |
 | [dsh-TUI as an early conformance implementation](https://github.com/omdsh-dev/community/issues/23#issuecomment-5306241618) | Adopted with limits | Real TUI evidence is welcome and headless conformance is required, but no implementation self-certifies by volunteering. Mutable `before-*` interception remains outside v0.1 until ordering, timeout, cancellation, privacy, and audit semantics are specified. |
 | [Remote SSH counterexample, command trees, invocation capabilities, and ephemeral presentation](https://github.com/omdsh-dev/community/issues/23#issuecomment-5306386927) | Separate RFC | RFC 0002 separates Runtime, Presentation, Control, Transport, and Invocation. Presentation capabilities travel with each invocation; command trees and non-persistent presentation messages are first-class draft contracts rather than TUI-only metadata. |
@@ -72,11 +72,11 @@ A trusted in-process Node.js plugin can import operating-system modules outside 
 
 ### 3.4 Legacy compatibility is owned by the Adapter
 
-Fabric-managed plugins use public contracts. A reviewed DSH Adapter may temporarily map a stable contract to a pinned private seam, but the seam is not exposed to plugin authors. When upstream changes, the Adapter must adapt, degrade, or reject activation instead of asking every plugin to patch a new target.
+Fabric-managed plugins use public contracts. A reviewed Menta Adapter may temporarily map a stable contract to a pinned private seam, but the seam is not exposed to plugin authors. When upstream changes, the Adapter must adapt, degrade, or reject activation instead of asking every plugin to patch a new target.
 
 ### 3.5 Products may coexist with legacy loading
 
-Fabric can prohibit bypass loading for Fabric-managed plugins. It cannot claim that every DSH product immediately removes its existing Cordis/plugin/profile paths. Compatibility mode and non-Fabric plugins remain explicit product boundaries during migration.
+Fabric can prohibit bypass loading for Fabric-managed plugins. It cannot claim that every Menta product immediately removes its existing Cordis/plugin/profile paths. Compatibility mode and non-Fabric plugins remain explicit product boundaries during migration.
 
 ## 4. What should be built next
 
@@ -85,9 +85,9 @@ The next implementation work should stay smaller than the full vision and distin
 ### 4.1 Experimental v0.1 critical path
 
 1. freeze a Draft manifest Schema, Host Descriptor Schema, capability registry, and event envelope;
-2. implement a pure manifest/Host-capability negotiator with no DSH dependency;
+2. implement a pure manifest/Host-capability negotiator with no Menta dependency;
 3. add a Broker prototype that owns registrations, activation lifetime, and the minimum transition ledger;
-4. build one version-pinned DSH Adapter and compare its observed effects with real DSH registrations;
+4. build one version-pinned Menta Adapter and compare its observed effects with real Menta registrations;
 5. publish headless fixtures for supported, degraded, conflicting, cancelled, and incomplete-cleanup cases;
 6. collect v0.1 results from at least two Host integrations without treating either implementation as the standard itself.
 

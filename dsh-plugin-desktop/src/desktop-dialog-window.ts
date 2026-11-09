@@ -92,7 +92,7 @@ export class DesktopDialogWindow {
 
   async run(): Promise<DesktopDialogResult> {
     if (this.options.buttons.length === 0 || this.options.buttons.length > MAX_BUTTONS) {
-      throw new Error(`dsh-plugin-desktop: Desktop dialog requires 1-${String(MAX_BUTTONS)} buttons`)
+      throw new Error(`Menta: Desktop dialog requires 1-${String(MAX_BUTTONS)} buttons`)
     }
     const cancelId = normalizedIndex(this.options.cancelId, this.options.buttons.length - 1, this.options.buttons.length)
     const defaultId = normalizedIndex(this.options.defaultId, 0, this.options.buttons.length)

@@ -21,12 +21,13 @@ import { ON_DEMAND_BUNDLES, PROFILE_TEMPLATES } from './upstream-family.ts'
 export const NEXT_PACKAGE = fileURLToPath(new URL('../package.json', import.meta.url))
 export const WEB_BUNDLES = [...PROFILE_TEMPLATES.web!.bundles]
 const NEXT_BUNDLE_PATCH = fileURLToPath(new URL('../cordis.patch.yml', import.meta.url))
-/** How long removing on-demand bundles of another DSH release may hold up a Host start; pnpm runs offline. */
+/** How long removing on-demand bundles of another Menta release may hold up a Host start; pnpm runs offline. */
 const ON_DEMAND_REMOVAL_TIMEOUT_MS = 30_000
 export const AA_PACKAGE = '@agents-anywhere/dsh-bridge-next'
 export const COMMUNITY_MARKET_PACKAGE = 'dsh-community-market'
 export const DSH_MARKET_PACKAGE = 'dshmarket'
 export const OFFICIAL_MARKET_PACKAGE = '@deepseek-ai/dsh-experimental-plugin-market-bundle'
+export const MENTA_EXPLORATION_PACKAGE = 'menta-plugin-exploration'
 /** Legacy shell shape, now projected from the standard Profile bundle selection. */
 export interface Features { remoteControl: boolean; market: boolean; dshMarket?: boolean; officialMarket?: boolean }
 export interface OnboardingChoices { features: Features; computerUse: boolean }
@@ -36,6 +37,7 @@ interface ProfileManifest {
   dsh: {
     desktopNextPlugins?: number
     openmemfitBundles?: number
+    mentaWorkbench?: 1
     /**
      * Scheduled Tasks migration step: 1 carried 0.1.7 Web-row choices onto the
      * rc.2 optional bundle, 2 retired that bundle once upstream removed it.
@@ -139,6 +141,7 @@ export class NextProfiles {
     } else this.setFeatures(name, DEFAULT_FEATURES)
     this.migrateSchedule(name)
     this.migrateOpenmemfitBundles(name, existing)
+    this.migrateWorkbench(name, existing)
     return dir
   }
   create(name: string): string {
@@ -149,6 +152,7 @@ export class NextProfiles {
     this.setFeatures(name, DEFAULT_FEATURES)
     this.migrateSchedule(name)
     this.migrateOpenmemfitBundles(name, false)
+    this.migrateWorkbench(name, false)
     return dir
   }
   /** Select shipped defaults once; subsequent official-manager choices survive restarts and HMR. */
@@ -159,6 +163,15 @@ export class NextProfiles {
     const additions = manifest.dsh.openmemfitBundles === 1 ? OPENMEMFIT_CAPABILITY_BUNDLES : OPENMEMFIT_BUNDLES
     manifest.dsh.profile.bundles = [...new Set([...manifest.dsh.profile.bundles, ...additions])]
     manifest.dsh.openmemfitBundles = OPENMEMFIT_BUNDLE_VERSION
+    atomicJson(join(this.directory(name), 'package.json'), manifest)
+  }
+  /** Select the shipped workbench once; later plugin-manager choices remain authoritative. */
+  private migrateWorkbench(name: string, backup: boolean): void {
+    const manifest = this.manifest(name)
+    if (manifest.dsh.mentaWorkbench === 1) return
+    if (backup) new NextRecovery(this).backup(name, 'before-menta-workbench')
+    manifest.dsh.profile.bundles = [...new Set([...manifest.dsh.profile.bundles, MENTA_EXPLORATION_PACKAGE])]
+    manifest.dsh.mentaWorkbench = 1
     atomicJson(join(this.directory(name), 'package.json'), manifest)
   }
   features(name: string): Features {
@@ -269,7 +282,7 @@ export class NextProfiles {
   }
   /**
    * Remove the official on-demand bundles (the Codex and Claude Code subagents, Computer Use) that this Profile
-   * installed for another DSH release, as removing them in Plugins does. Their release pins every DSH package they
+   * installed for another Menta release, as removing them in Plugins does. Their release pins every Menta package they
    * depend on, and the Profile's hoisted pnpm layout puts those packages at its top level, where the runtime resolver
    * prefers them to the installation's own: once this application runs another release, core rows load the old
    * packages or are denied, so the subagent tools disappear, or the Host stops at storage-domain. The bundles
@@ -277,7 +290,7 @@ export class NextProfiles {
    * they leave the selection; Plugins then offers them as not installed, and switching one on installs the current release.
    * @param name - Profile name.
    * @param pnpm - The bundled pnpm.
-   * @param runtimeVersion - The DSH release this installation runs.
+   * @param runtimeVersion - The Menta release this installation runs.
    * @returns The bundles removed; empty when none was installed for another release.
    */
   removeStaleOnDemandBundles(name: string, pnpm: ProfilePnpmInvocation, runtimeVersion = getDshRuntimeVersion()): string[] {
@@ -363,12 +376,12 @@ function retireLinkProjections(projectDir: string): void {
   try {
     removeLinkProjectionsSafely(projectDir)
   } catch (cause) {
-    process.stderr.write(`dsh-desktop-next: could not remove dsh 0.1.5 link projections from ${projectDir}: ${String(cause)}\n`)
+    process.stderr.write(`Menta Next: could not remove dsh 0.1.5 link projections from ${projectDir}: ${String(cause)}\n`)
   }
 }
 
 /**
- * Remove the official on-demand bundles a Profile installed for another DSH release before the Host resolves its
+ * Remove the official on-demand bundles a Profile installed for another Menta release before the Host resolves its
  * packages (see {@link NextProfiles.removeStaleOnDemandBundles}). A failed removal must not keep the Host from
  * starting; the next launch retries.
  */
@@ -376,16 +389,16 @@ function retireStaleOnDemandBundles(manager: NextProfiles, name: string, pnpm: P
   try {
     const removed = manager.removeStaleOnDemandBundles(name, pnpm)
     if (removed.length > 0) {
-      process.stderr.write(`dsh-desktop-next: removed ${removed.join(', ')} from Profile ${name}: installed for another DSH release than ${getDshRuntimeVersion()}; switching one on in Plugins installs this release\n`)
+      process.stderr.write(`Menta Next: removed ${removed.join(', ')} from Profile ${name}: installed for another Menta release than ${getDshRuntimeVersion()}; switching one on in Plugins installs this release\n`)
     }
   } catch (cause) {
-    process.stderr.write(`dsh-desktop-next: could not remove on-demand bundles of another DSH release from Profile ${name}: ${String(cause)}\n`)
+    process.stderr.write(`Menta Next: could not remove on-demand bundles of another Menta release from Profile ${name}: ${String(cause)}\n`)
   }
 }
 
 /**
  * Add product capabilities without replacing the upstream Web presentation.
- * @param pnpm - The bundled pnpm; the Host passes it so that on-demand bundles of another DSH release leave the Profile first.
+ * @param pnpm - The bundled pnpm; the Host passes it so that on-demand bundles of another Menta release leave the Profile first.
  */
 export function loadNextProfile(projectDir: string, home: string, installAnchor = NEXT_PACKAGE, pnpm?: ProfilePnpmInvocation): Profile {
   const manager = new NextProfiles(home)

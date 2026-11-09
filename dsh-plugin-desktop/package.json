@@ -1,8 +1,8 @@
 {
   "name": "dsh-plugin-desktop",
   "version": "2.0.18",
-  "description": "DSH Desktop: an Electron shell composed as a DeepSeek Harness Cordis plugin",
-  "desktopName": "dsh-desktop.desktop",
+  "description": "Menta desktop application",
+  "desktopName": "menta.desktop",
   "license": "MIT",
   "publishConfig": {
     "registry": "https://registry.npmjs.org"
@@ -17,7 +17,8 @@
   "types": "lib/types/index.d.ts",
   "bin": {
     "dsh-desktop": "lib/bin.js",
-    "dsh-plugin-desktop": "lib/bin.js"
+    "dsh-plugin-desktop": "lib/bin.js",
+    "menta": "lib/bin.js"
   },
   "exports": {
     ".": {
@@ -72,7 +73,8 @@
       "types": "./lib/types/updates.d.ts",
       "default": "./lib/updates.js"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
   },
   "files": [
     "build/app-icon.ico",
@@ -93,7 +95,8 @@
     "build/app-icon.icon/**",
     "build/app-icon.icns",
     "build/app-icon.resources.json",
-    "build/icons/**"
+    "build/icons/**",
+    "locale"
   ],
   "engines": {
     "node": "^22.19.0 || >=24.0.0"
@@ -347,7 +350,7 @@
     "@fooxe/dsh-memory": "0.13.10",
     "@guowenzhang/dsh-mcp-manager": "1.7.1",
     "@michengai/dsh-archive-manager": "1.2.8",
-    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.4.tgz",
+    "@michengai/dsh-codex-ui": "file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.6.tgz",
     "@michengai/dsh-skills-manager": "1.2.35",
     "adm-zip": "^0.6.0",
     "dsh-browser-playwright-codex": "0.7.7",
@@ -406,8 +409,8 @@
     "vitest": "4.1.8"
   },
   "build": {
-    "appId": "ai.deepseek.dsh.desktop",
-    "productName": "DSH Desktop",
+    "appId": "com.megavector.menta.desktop",
+    "productName": "Menta",
     "asar": false,
     "afterPack": "./scripts/verify-packaged-runtime.ts",
     "afterAllArtifactBuild": "./scripts/verify-electron-fuses.ts",
@@ -444,7 +447,7 @@
       "extendInfo": {
         "CFBundleAllowMixedLocalizations": true,
         "CFBundleDevelopmentRegion": "en",
-        "NSMicrophoneUsageDescription": "DSH Desktop uses the microphone for voice input.",
+        "NSMicrophoneUsageDescription": "Menta uses the microphone for voice input.",
         "CFBundleLocalizations": [
           "en",
           "zh_CN"
@@ -486,7 +489,7 @@
           ]
         }
       ],
-      "artifactName": "DSH-Desktop-${version}-${arch}-Portable.${ext}",
+      "artifactName": "Menta-${version}-${arch}-Portable.${ext}",
       "icon": "build/app-icon.ico"
     },
     "nsis": {
@@ -500,10 +503,10 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "differentialPackage": false,
-      "shortcutName": "DSH Desktop",
+      "shortcutName": "Menta",
       "uninstallerIcon": "build/app-icon.ico",
       "useZip": false,
-      "artifactName": "DSH-Desktop-${version}-${arch}-Setup.${ext}"
+      "artifactName": "Menta-${version}-${arch}-Setup.${ext}"
     },
     "linux": {
       "target": [
@@ -521,11 +524,11 @@
         }
       ],
       "icon": "build/icons",
-      "artifactName": "DSH-Desktop-${version}-${arch}.${ext}",
+      "artifactName": "Menta-${version}-${arch}.${ext}",
       "category": "Development",
-      "synopsis": "Agentic coding desktop for the DeepSeek Harness",
-      "maintainer": "DeepSeek <dsh-desktop@deepseek.com>",
-      "executableName": "dsh-desktop",
+      "synopsis": "Menta AI workspace",
+      "maintainer": "MegaVector",
+      "executableName": "menta",
       "syncDesktopName": true,
       "asar": false,
       "extraResources": [
@@ -536,7 +539,7 @@
       ]
     },
     "deb": {
-      "packageName": "dsh-desktop",
+      "packageName": "menta",
       "packageCategory": "devel",
       "priority": "optional"
     },

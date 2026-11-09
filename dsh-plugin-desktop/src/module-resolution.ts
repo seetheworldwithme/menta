@@ -354,7 +354,7 @@ function registrationForParent(
   }
 
   // The public Loader fallback evaluates a bare dynamic import from its own
-  // module. One DSH process owns one active Profile; during an HMR hand-over,
+  // module. One Menta process owns one active Profile; during an HMR hand-over,
   // the most recently retained registration is authoritative.
   return undefined
 }
@@ -706,11 +706,11 @@ function ensureResolverState(): ProcessResolverState {
 export function installProfilePackageResolver(profileBaseUrl: string): () => void {
   const parsed = new URL(profileBaseUrl)
   if (parsed.protocol !== 'file:' || parsed.search.length > 0 || parsed.hash.length > 0) {
-    throw new Error('dsh-plugin-desktop: Profile package resolver requires a plain file URL')
+    throw new Error('Menta: Profile package resolver requires a plain file URL')
   }
   const profileManifestPath = fileURLToPath(parsed)
   if (basename(profileManifestPath) !== 'package.json') {
-    throw new Error('dsh-plugin-desktop: Profile package resolver requires a package.json anchor')
+    throw new Error('Menta: Profile package resolver requires a package.json anchor')
   }
   const normalizedBaseUrl = pathToFileURL(profileManifestPath).href
   const profileDirectory = dirname(profileManifestPath)

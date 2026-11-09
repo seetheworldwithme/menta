@@ -9,7 +9,7 @@ import type { DesktopPlatform, DesktopTrayIcons } from './runtime.ts'
 function loadTrayIcon(path: string): NativeImage {
   const image = nativeImage.createFromPath(path)
   if (image.isEmpty()) {
-    throw new Error(`dsh-plugin-desktop: failed to load tray icon ${path}`)
+    throw new Error(`Menta: failed to load tray icon ${path}`)
   }
   return image
 }

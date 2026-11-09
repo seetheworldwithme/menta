@@ -1,10 +1,10 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createRequire } from 'node:module'
 import { expect, it, vi } from 'vitest'
 import { composeEntries } from '@deepseek-ai/dsh-app-boot'
-import { loadNextProfile, NEXT_PACKAGE, NextProfiles, readNextProfilePatches } from '../src/profiles.ts'
+import { MENTA_EXPLORATION_PACKAGE, loadNextProfile, NEXT_PACKAGE, NextProfiles, readNextProfilePatches } from '../src/profiles.ts'
 import { NextUpdates } from '../src/updates.ts'
 import { updateAction, updateLabel } from '../src/update-state.ts'
 
@@ -19,16 +19,41 @@ it('composes the complete shipped UI in a fresh Profile without installing or re
     const profile = loadNextProfile(dir, home)
     expect(readFileSync(join(dir, 'package.json'), 'utf8')).toBe(before)
     const require = createRequire(NEXT_PACKAGE)
-    for (const name of ['@michengai/dsh-codex-ui', '@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager', 'dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard']) {
+    for (const name of ['@michengai/dsh-codex-ui', '@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager', 'dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard', MENTA_EXPLORATION_PACKAGE]) {
       expect(manifest.dsh.profile.bundles).toContain(name)
       const layers = profile.layers.filter(layer => layer.packageName === name)
       expect(layers, name).toHaveLength(1)
-      expect(join(layers[0]!.packageDir, 'package.json')).toBe(require.resolve(`${name}/package.json`))
+      expect(realpathSync(join(layers[0]!.packageDir, 'package.json'))).toBe(realpathSync(require.resolve(`${name}/package.json`)))
     }
     const rows = composeEntries([readNextProfilePatches(dir, home, [])])
     expect(rows.find(row => row.id === 'ui-brand-official')?.disabled).toBe(true)
     expect(rows.find(row => row.id === 'codex-ui-sidebar')?.disabled).not.toBe(true)
     expect(rows.find(row => row.id === 'ui-theme')?.config).toMatchObject({ codeFontSize: 12 })
+    expect(rows.find(row => row.id === 'menta-exploration')?.name).toBe(MENTA_EXPLORATION_PACKAGE)
+  } finally { rmSync(home, { recursive: true, force: true }) }
+})
+
+it('restores the shipped workbench to an existing Menta Profile once and respects later removal', () => {
+  const home = mkdtempSync(join(tmpdir(), 'menta-workbench-default-'))
+  try {
+    const manager = new NextProfiles(home)
+    const dir = manager.ensure('desktop')
+    const file = join(dir, 'package.json')
+    const before = JSON.parse(readFileSync(file, 'utf8'))
+    delete before.dsh.mentaWorkbench
+    before.dsh.profile.bundles = before.dsh.profile.bundles.filter((name: string) => name !== MENTA_EXPLORATION_PACKAGE)
+    before.custom = 'preserved'
+    writeFileSync(file, JSON.stringify(before))
+    manager.ensure('desktop')
+    const restored = JSON.parse(readFileSync(file, 'utf8'))
+    expect(restored.custom).toBe('preserved')
+    expect(restored.dsh.profile.bundles.filter((name: string) => name === MENTA_EXPLORATION_PACKAGE)).toHaveLength(1)
+    restored.dsh.profile.bundles = restored.dsh.profile.bundles.filter((name: string) => name !== MENTA_EXPLORATION_PACKAGE)
+    writeFileSync(file, JSON.stringify(restored))
+    const removed = readFileSync(file, 'utf8')
+    manager.ensure('desktop')
+    expect(readFileSync(file, 'utf8')).toBe(removed)
+    expect(loadNextProfile(dir, home).layers.some(layer => layer.packageName === MENTA_EXPLORATION_PACKAGE)).toBe(false)
   } finally { rmSync(home, { recursive: true, force: true }) }
 })
 
@@ -58,7 +83,7 @@ it('migrates the first preview once and preserves a disabled bundle through star
   } finally { rmSync(home, { recursive: true, force: true }) }
 })
 
-it('an OpenMemfit preview never queries or downloads a DSH Desktop release', async () => {
+it('an Menta preview never queries or downloads a Menta release', async () => {
   const request = vi.fn()
   const home = mkdtempSync(join(tmpdir(), 'openmemfit-no-vendor-update-'))
   try {
@@ -69,7 +94,7 @@ it('an OpenMemfit preview never queries or downloads a DSH Desktop release', asy
     await updates.download()
     expect(request).not.toHaveBeenCalled()
     expect(updateAction(updates.snapshot())).toBeUndefined()
-    expect(updateLabel(updates.snapshot(), 'zh')).toContain('OpenMemfit')
+    expect(updateLabel(updates.snapshot(), 'zh')).toContain('Menta')
     updates.dispose()
   } finally { rmSync(home, { recursive: true, force: true }) }
 })

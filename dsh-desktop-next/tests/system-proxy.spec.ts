@@ -147,7 +147,7 @@ describe('withSystemProxy', () => {
     expect(environment).toBe(base)
   })
 
-  it('keeps a proxy written in the DSH home .env file', () => {
+  it('keeps a proxy written in the Menta home .env file', () => {
     const base = snapshot({ source: 'user-env', path: '/home/.env', values: { HTTP_PROXY: 'http://corp:8080' } })
     const { environment, resolution } = withSystemProxy(base, { http: PROXY, https: PROXY }, [])
 

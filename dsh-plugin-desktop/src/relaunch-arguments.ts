@@ -5,7 +5,7 @@ import { desktopArgumentsWithoutLaunchWorkspace } from './launch-workspace-path.
 
 /** One-process launch marker used to enter recovery before Profile Host boot. */
 export const DESKTOP_RECOVERY_MODE_ARGUMENT = '--dsh-desktop-recovery'
-/** Process marker selecting the disposable Safe Mode DSH environment. */
+/** Process marker selecting the disposable Safe Mode Menta environment. */
 export const DESKTOP_SAFE_MODE_ARGUMENT = '--dsh-desktop-safe-mode'
 
 /**

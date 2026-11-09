@@ -82,7 +82,7 @@ function lstatOptional(filename: string): ReturnType<typeof lstatSync> | undefin
 
 function assertOwnedMarker(stats: NonNullable<ReturnType<typeof lstatSync>>): void {
   if (stats.isSymbolicLink() || !stats.isFile() || stats.nlink > 1) {
-    throw new Error('dsh-plugin-desktop: active run marker is invalid')
+    throw new Error('Menta: active run marker is invalid')
   }
 }
 
@@ -126,7 +126,7 @@ function writeCurrentRun(statePath: string, currentRun: StoredDesktopRun): void 
   mkdirSync(directory, { recursive: true, mode: PRIVATE_DIRECTORY_MODE })
   const directoryStats = lstatSync(directory)
   if (directoryStats.isSymbolicLink() || !directoryStats.isDirectory()) {
-    throw new Error('dsh-plugin-desktop: active run directory is invalid')
+    throw new Error('Menta: active run directory is invalid')
   }
   try { chmodSync(directory, PRIVATE_DIRECTORY_MODE) } catch {}
 

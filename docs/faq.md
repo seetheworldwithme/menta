@@ -1,40 +1,40 @@
-# DSH Desktop 常见问题
+# Menta 常见问题
 
 [English](faq.en.md)
 
 本页回答当前正式版本最常见的安装、平台、运行环境和插件问题。功能范围以[最新 GitHub Release](https://github.com/anywhere-labs/deepseek-harness-desktop/releases/latest)和[用户指南](user-guide.md)为准。
 
-## DSH Desktop 是什么？
+## Menta 是什么？
 
-DSH Desktop 是面向 Windows、macOS 和 Linux 的开源 DeepSeek Harness 桌面客户端。它把官方 Harness 的本地 Web UI、Host 服务和插件系统装进原生桌面应用，并提供窗口、系统托盘、终端、更新和 profile 管理。
+Menta 是面向 Windows、macOS 和 Linux 的开源 DeepSeek Harness 桌面客户端。它把官方 Harness 的本地 Web UI、Host 服务和插件系统装进原生桌面应用，并提供窗口、系统托盘、终端、更新和 profile 管理。
 
 ## 这是 DeepSeek 官方产品吗？
 
-不是。DSH Desktop 是社区维护的独立开源项目，不隶属于 DeepSeek，也未获得 DeepSeek 官方背书。项目名称仅用于说明它与官方 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的技术关系。
+不是。Menta 是社区维护的独立开源项目，不隶属于 DeepSeek，也未获得 DeepSeek 官方背书。项目名称仅用于说明它与官方 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的技术关系。
 
 ## 支持哪些操作系统？
 
 当前正式安装包支持 Windows x64、universal macOS（Intel 与 Apple Silicon）和 Linux（x64 与 arm64）。Linux 提供 deb、AppImage 和 tar.gz 三种格式，只在 [GitHub Release](https://github.com/anywhere-labs/dsh-desktop/releases/latest) 发布；选择与安装方法见 [README 的 Linux 安装](../README.md#linux)。
 
-## 需要安装 Node.js、pnpm 或 DSH 吗？
+## 需要安装 Node.js、pnpm 或 Menta 吗？
 
-不需要。安装包已经包含 Electron、Node.js、pnpm 和固定版本的 DSH 依赖。普通用户下载安装后即可启动，Desktop 也不会修改系统全局 PATH 或用户的 shell 配置。
+不需要。安装包已经包含 Electron、Node.js、pnpm 和固定版本的 Menta 依赖。普通用户下载安装后即可启动，Desktop 也不会修改系统全局 PATH 或用户的 shell 配置。
 
 ## 首次启动需要下载运行环境吗？
 
 不需要另行下载 Node.js 或 Harness 核心。安装包较大，是因为运行时和固定版本依赖已经包含在内，以换取更确定的首次启动和版本组合。使用云端模型、检查更新或下载新版本时仍然需要网络。
 
-## DSH Desktop 会修改官方 Harness 吗？
+## Menta 会修改官方 Harness 吗？
 
 不会。仓库固定一个未修改的官方 Harness 上游版本。兼容模式在独立 overlay frame 下运行上游默认 Web client；扩展窗口与增强模式分别通过插件/profile composition 边界安装各自的 Desktop root registration，并继续承载官方 slot occupant。所有模式都不会直接修改上游源码。
 
 ## 数据是否保存在本地？
 
-Desktop Host、profile 和 DSH home 位于本机。是否向外部服务发送内容取决于用户配置的模型或工具提供商；使用云端模型时，相应请求仍会发送给该提供商。
+Desktop Host、profile 和 Menta home 位于本机。是否向外部服务发送内容取决于用户配置的模型或工具提供商；使用云端模型时，相应请求仍会发送给该提供商。
 
-## 可以安装 DSH 插件吗？
+## 可以安装 Menta 插件吗？
 
-可以。DSH Desktop 使用官方 Harness 插件体系。可以从托盘打开 DSH Terminal，然后运行 `dsh plugin add`、`dsh plugin remove` 和 `dsh plugin update`；命令默认作用于当前激活的 profile，插件变更后需要重启 Desktop。
+可以。Menta 使用官方 Harness 插件体系。可以从托盘打开 Menta Terminal，然后运行 `dsh plugin add`、`dsh plugin remove` 和 `dsh plugin update`；命令默认作用于当前激活的 profile，插件变更后需要重启 Desktop。
 
 ## Desktop profile 和已有 web profile 会自动同步吗？
 

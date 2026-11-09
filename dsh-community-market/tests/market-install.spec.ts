@@ -110,7 +110,7 @@ function listed(installed: string, versions: readonly PluginVersion[]): PluginVe
   return { status: 'listed', installed, registry: mirror, attempts: [{ registry: mirror }], versions, omitted: 0 }
 }
 
-/** A manager offering the version operations of DSH 0.2.2, listing `list` and updating in place. */
+/** A manager offering the version operations of Menta 0.2.2, listing `list` and updating in place. */
 function versioned(bundles: readonly BundleInfo[], list: PluginVersionList) {
   const fake = manager(bundles)
   const withVersions = Object.assign(fake, {
@@ -150,7 +150,7 @@ describe('npm latest resolution', () => {
     )
   })
 
-  it('requires a stable latest version and a valid DSH bundle declaration', async () => {
+  it('requires a stable latest version and a valid Menta bundle declaration', async () => {
     const http = (value: unknown): CatalogHttpClient => ({
       getJson: vi.fn(async () => ({
         finalUrl: `https://registry.npmjs.org/${packageName}/latest`,
@@ -201,7 +201,7 @@ describe('official inventory projection', () => {
     expect(marketInstallationView(bundle('dsh-plugin-locked', {
       updatable: true, removable: false, readOnlyReason: 'management-required',
     }), true)).toMatchObject({ updatable: false })
-    // DSH releases before 0.2.2 report no `updatable` flag at all.
+    // Menta releases before 0.2.2 report no `updatable` flag at all.
     const { updatable: _, ...legacy } = bundle('dsh-plugin-legacy')
     expect(marketInstallationView(legacy as BundleInfo, true)).toMatchObject({ updatable: false })
   })
@@ -257,7 +257,7 @@ describe('Profile package operations through the official manager', () => {
       providerId: DSH_1024STORE_PROVIDER_ID,
       enabled: true,
       order: 0,
-      name: 'DSH 1024Store',
+      name: 'Menta 1024Store',
       endpoint: 'https://deepseek1024.com/api/v2/plugins',
       partnership: true,
     }, page, ['dev', 'tools'], new AbortController().signal)
@@ -371,7 +371,7 @@ describe('Profile package operations through the official manager', () => {
 
     await expect(service.executePreview(preview.intent, new AbortController().signal)).rejects.toMatchObject({
       code: 'operation-failed',
-      message: `The plugin is not compatible with the running DSH version (${packageName}@${version}).`,
+      message: `The plugin is not compatible with the running Menta version (${packageName}@${version}).`,
     })
   })
 
@@ -731,7 +731,7 @@ describe('community plugin updates through the official manager', () => {
       [{
         from: '1.0.0', to: '1.2.0', step: 'check',
         result: failed(packageName, { error: { code: 'incompatible-version', incompatible: [incompatible('1.2.0')] } }),
-      }, 'refused', [`The plugin is not compatible with the running DSH version (${packageName}@1.2.0).`]],
+      }, 'refused', [`The plugin is not compatible with the running Menta version (${packageName}@1.2.0).`]],
       [{
         from: '1.0.0', to: '1.2.0', step: 'remove',
         result: failed(packageName, { stage: 'remove', error: { code: 'bundle-in-use', diagnostic: 'still running' } }),

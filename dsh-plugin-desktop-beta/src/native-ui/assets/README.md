@@ -9,4 +9,4 @@ The remote-control step reuses the phone and tablet artwork from
 The arrangement follows `components/device-family.tsx` with `portableOnly`, using
 the grid positions in `components/dsh/product-content.module.css`. Both images are
 retained without edits. They are decorative product previews, not a live connection
-or the current DSH session.
+or the current Menta session.

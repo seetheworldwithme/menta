@@ -51,7 +51,7 @@ export class ElectronWorkspaceAdmission {
   /** Select one directory through the native platform adapter, coalescing concurrent requests. */
   async pickDirectory(): Promise<string | null> {
     if (!this.options.canPickDirectory) {
-      throw new Error(`dsh-plugin-desktop: native workspace picker is unavailable on ${this.options.platform}`)
+      throw new Error(`Menta: native workspace picker is unavailable on ${this.options.platform}`)
     }
     if (this.pickTask !== undefined) return await this.pickTask
     const task = this.showDirectoryPicker()
@@ -75,13 +75,13 @@ export class ElectronWorkspaceAdmission {
   async admitWorkspacePath(path: string): Promise<boolean> {
     const absolute = this.options.platform === 'win32' ? win32.isAbsolute(path) : posix.isAbsolute(path)
     if (!absolute) {
-      this.options.logError(`dsh-plugin-desktop: launch workspace path is not absolute: ${path}`)
+      this.options.logError(`Menta: launch workspace path is not absolute: ${path}`)
       return false
     }
     const entry = (this.options.inspectPath ?? inspectPathOnDisk)(path)
     if (entry === undefined || !entry.directory) {
       const missing = entry === undefined
-      this.options.logError(`dsh-plugin-desktop: launch workspace path is ${missing ? 'missing' : 'not a directory'}: ${path}`)
+      this.options.logError(`Menta: launch workspace path is ${missing ? 'missing' : 'not a directory'}: ${path}`)
       const zh = this.options.locale() === 'zh'
       await this.options.showMessageBox({
         type: 'error',
@@ -111,7 +111,7 @@ export class ElectronWorkspaceAdmission {
     const decision = evaluateWindowsWorkspaceVolume(this.options.platform, path, this.options.volumeQuery)
     if (decision.action === 'allow') return true
 
-    this.options.logError(`dsh-plugin-desktop: unsafe workspace volume: ${formatWindowsVolumeConcern(decision.concern)}`)
+    this.options.logError(`Menta: unsafe workspace volume: ${formatWindowsVolumeConcern(decision.concern)}`)
     const zh = this.options.locale() === 'zh'
     if (decision.action === 'confirm') {
       const result = await this.options.showMessageBox({
@@ -122,14 +122,14 @@ export class ElectronWorkspaceAdmission {
           : 'This workspace is on a removable NTFS/ReFS drive.',
         detail: zh
           ? `使用过程中拔出磁盘会导致命令或插件操作失败。请保持磁盘连接。\n\n${path}`
-          : `Disconnecting the drive while DSH Desktop is running can break commands or plugin operations. Keep it connected.\n\n${path}`,
+          : `Disconnecting the drive while Menta is running can break commands or plugin operations. Keep it connected.\n\n${path}`,
         buttons: zh ? ['使用此文件夹', '选择其他文件夹'] : ['Use This Folder', 'Choose Another Folder'],
         defaultId: 1,
         cancelId: 1,
         noLink: true,
       })
       const accepted = result.response === 0
-      this.options.logError(`dsh-plugin-desktop: workspace volume decision=${accepted ? 'confirmed' : 'cancelled'} path=${path}`)
+      this.options.logError(`Menta: workspace volume decision=${accepted ? 'confirmed' : 'cancelled'} path=${path}`)
       return accepted
     }
 
@@ -137,8 +137,8 @@ export class ElectronWorkspaceAdmission {
       type: 'error',
       title: zh ? '不支持的工作区存储' : 'Unsupported Workspace Storage',
       message: zh
-        ? `${decision.concern.fileSystem ?? '当前文件系统'} 不能安全用作 DSH Desktop 工作区。`
-        : `${decision.concern.fileSystem ?? 'This filesystem'} cannot safely host a DSH Desktop workspace.`,
+        ? `${decision.concern.fileSystem ?? '当前文件系统'} 不能安全用作 Menta 工作区。`
+        : `${decision.concern.fileSystem ?? 'This filesystem'} cannot safely host a Menta workspace.`,
       detail: zh
         ? `请选择本地 NTFS 或 ReFS 磁盘上的文件夹。exFAT、FAT32、网络盘和无法检测的磁盘不会被保存为工作区。\n\n${path}`
         : `Choose a folder on a local NTFS or ReFS volume. exFAT, FAT32, network drives, and uninspectable volumes are not persisted as workspaces.\n\n${path}`,
@@ -147,7 +147,7 @@ export class ElectronWorkspaceAdmission {
       cancelId: 0,
       noLink: true,
     })
-    this.options.logError(`dsh-plugin-desktop: workspace volume decision=blocked path=${path}`)
+    this.options.logError(`Menta: workspace volume decision=blocked path=${path}`)
     return false
   }
 

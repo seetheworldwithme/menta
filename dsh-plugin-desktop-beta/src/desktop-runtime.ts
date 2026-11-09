@@ -82,7 +82,7 @@ export class NextDesktopRuntime {
   private failureReport: DesktopFailureReport | undefined
   /** Settles once the current report is saved or has failed; never rejects. */
   private failureReportWrite: Promise<void> = Promise.resolve()
-  /** Plugin operations journaled for failure reports, where the followed DSH release reports them. */
+  /** Plugin operations journaled for failure reports, where the followed Menta release reports them. */
   private readonly operationHistory: ReturnType<NonNullable<typeof createOperationHistory>> | undefined
 
   constructor(readonly options: RuntimeOptions) {
@@ -240,7 +240,7 @@ export class NextDesktopRuntime {
    * @param address - Session-scoped file reference the application window supplied.
    * @param signal - Cancels the Host's read.
    * @returns The file's path and content identity, or null when the file cannot be borrowed. Rejects while no Host runs
-   * or where the followed DSH release drags no files natively.
+   * or where the followed Menta release drags no files natively.
    */
   dragResource(address: string, signal: AbortSignal): Promise<{ readonly path: string; readonly sha256: string; readonly size: number } | null> {
     const resources = this.backend.host === undefined ? undefined : this.hostProcess?.dragResources

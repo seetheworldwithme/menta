@@ -365,7 +365,7 @@ try {
       `Market choices retain their stylesheet ${stage}`)
   }
   await assertMarketStyles('on initial load')
-  await communityChoice.getByText('DSH Desktop 内置的开放插件市场，支持添加和选择自定义插件数据源。').waitFor()
+  await communityChoice.getByText('Menta 内置的开放插件市场，支持添加和选择自定义插件数据源。').waitFor()
   assert.equal(await dshChoice.getByRole('link', { name: 'awesome-dsh-plugin', exact: true }).count(), 1)
   const waitSelected = async choice => {
     await page.waitForFunction(selector => {
@@ -680,7 +680,7 @@ try {
   await openSettingsPanel()
   // Native shortcuts appear on every official Settings section, like the original Desktop.
   const actions = page.locator('.dshDesktopNativeActions[data-placement="settings"]')
-  await actions.getByRole('button', { name: /^(打开 DSH 终端|Open DSH Terminal)$/ }).click()
+  await actions.getByRole('button', { name: /^(打开 Menta 终端|Open Menta Terminal)$/ }).click()
   assert.equal(controlCommands.at(-1).type, 'terminal')
   const restartOptions = actions.getByRole('button', { name: /^(重启|Restart)$/ })
   await restartOptions.click()
@@ -695,7 +695,7 @@ try {
   assert.equal(await page.getByRole('button', { name: /^(桌面设置|Desktop settings)$/ }).locator('svg rect[width="13"][height="9"]').count(), 1)
   await page.getByRole('button', { name: /^(桌面设置|Desktop settings)$/ }).click()
   const settings = page.locator('[data-next-desktop-settings]')
-  await settings.getByRole('heading', { name: /^(OpenMemfit Next 设置|OpenMemfit Next settings)$/ }).waitFor()
+  await settings.getByRole('heading', { name: /^(Menta Next 设置|Menta Next settings)$/ }).waitFor()
   const pluginNotice = settings.locator('[data-next-plugin-settings-notice]')
   await pluginNotice.getByText('插件市场和远程控制设置已移至插件页面。', { exact: true }).waitFor()
   await page.screenshot({ path: join(screenshots, 'desktop-plugin-settings-notice.png'), animations: 'disabled' })
@@ -706,7 +706,7 @@ try {
   assert.equal(await context.pages().length, 1, 'Leaving Settings for Plugins must reuse the main window')
   await openSettingsPanel()
   await page.getByRole('button', { name: /^(桌面设置|Desktop settings)$/ }).click()
-  await settings.getByRole('heading', { name: /^(OpenMemfit Next 设置|OpenMemfit Next settings)$/ }).waitFor()
+  await settings.getByRole('heading', { name: /^(Menta Next 设置|Menta Next settings)$/ }).waitFor()
   assert.equal(await settings.locator('nav').count(), 0)
   const updateSection = settings.locator('[data-next-updates]')
   const releaseNotes = updateSection.getByRole('link', { name: /^(更新公告|Release notes)$/ })
@@ -741,7 +741,7 @@ try {
   const dataDirectory = settings.locator('[data-next-data-directory]')
   await dataDirectory.locator('code').getByText('[temporary test home]', { exact: true }).waitFor()
   await dataDirectory.getByText('应用内选择', { exact: true }).waitFor()
-  await dataDirectory.getByText('应用内选择优先于 DSH_DESKTOP_NEXT_HOME。如需重置当前数据目录，请先备份，再到恢复助手中操作。', { exact: true }).waitFor()
+  await dataDirectory.getByText('应用内选择优先于 MENTA_NEXT_HOME。如需重置当前数据目录，请先备份，再到恢复助手中操作。', { exact: true }).waitFor()
   assert.equal(await dataDirectory.evaluate(row => row.previousElementSibling?.classList.contains('dshDesktopSettingsToolActions')
     && row.nextElementSibling?.classList.contains('dshDesktopSettingsMaterialField')), true)
   await dataDirectory.getByRole('button', { name: /^(切换|Change)$/ }).click()
@@ -754,7 +754,7 @@ try {
   await page.waitForFunction(() => [...document.querySelectorAll('[data-next-data-directory] button')].every(button => button.disabled))
   controlState.safeMode = false
   controlState.dataDirectory = { source: 'environment', environmentHome: '[temporary test home]' }
-  await dataDirectory.getByText('DSH_DESKTOP_NEXT_HOME', { exact: true }).waitFor()
+  await dataDirectory.getByText('MENTA_NEXT_HOME', { exact: true }).waitFor()
   assert.equal(await dataDirectory.getByText(/优先于/).count(), 0)
   await page.waitForFunction(() => [...document.querySelectorAll('[data-next-data-directory] button')].every(button => !button.disabled))
   assert.equal(await settings.getByRole('radio', { name: /^broken/ }).getAttribute('aria-disabled'), 'true')
@@ -801,9 +801,9 @@ try {
   // Windows offers no window material, so the material selector disappears entirely.
   assert.equal(await settings.locator('[data-desktop-material-row]').count(), 0)
   controlState.platform = 'linux'
-  await actions.getByRole('button', { name: /打开 DSH 终端|Open DSH Terminal/ }).waitFor({ state: 'hidden' })
+  await actions.getByRole('button', { name: /打开 Menta 终端|Open Menta Terminal/ }).waitFor({ state: 'hidden' })
   controlState.platform = 'darwin'
-  await actions.getByRole('button', { name: /打开 DSH 终端|Open DSH Terminal/ }).waitFor({ state: 'visible' })
+  await actions.getByRole('button', { name: /打开 Menta 终端|Open Menta Terminal/ }).waitFor({ state: 'visible' })
   // Each local/LAN login link has its own row and native open/copy target.
   const webSettings = settings.locator('section[aria-labelledby="dsh-desktop-web-title"]')
   const browserAccess = webSettings.getByRole('switch', { name: /允许在浏览器中打开|Allow opening this Profile in a browser/ })
@@ -855,7 +855,7 @@ try {
   recoveryPage.on('pageerror', error => { recoveryErrors.push(error.message); diagnostics.push('Recovery: ' + error.message) })
   recoveryPage.on('console', message => { if (message.type() === 'error') diagnostics.push('Recovery: ' + message.text()) })
   controlState.phase = 'error'; controlState.failure = 'Fixture: invalid Profile manifest <script>unsafe()</script>'
-  const failureReport = 'dsh-desktop-next-failure-2026-10-29T10-30-00-000Z-host-boot.log'
+  const failureReport = 'menta-next-failure-2026-10-29T10-30-00-000Z-host-boot.log'
   controlState.failureReport = { status: 'saved', file: '/fixture/logs/' + failureReport }
   controlState.recovery.repairBackup = { id: 'fixture-repair', created: new Date().toISOString(), fileCount: 2, totalBytes: 96 }
   await recoveryPage.route('http://next-recovery.test/**', async route => {
@@ -955,7 +955,7 @@ try {
   await webPage.getByRole('button', { name: /^(插件|Plugins)$/ }).click()
   await webPage.locator('[data-next-plugin-controls]').waitFor()
   await webPage.locator('[data-next-computer-use]').getByRole('button', { name: /^(权限设置|Permission settings)$/ }).click()
-  await webPage.getByRole('dialog', { name: /^(系统权限|System permissions)$/ }).getByText(/请在运行 DSH 的桌面应用中管理系统权限/).waitFor()
+  await webPage.getByRole('dialog', { name: /^(系统权限|System permissions)$/ }).getByText(/请在运行 Menta 的桌面应用中管理系统权限/).waitFor()
   await webPage.getByRole('dialog', { name: /^(系统权限|System permissions)$/ }).press('Escape')
   await verifyWebBrowserFallback(webPage)
   await webContext.close()

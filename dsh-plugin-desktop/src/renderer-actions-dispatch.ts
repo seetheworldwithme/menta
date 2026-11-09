@@ -7,7 +7,7 @@
  * exited, hung, or never booted cannot take these operations down with it.
  */
 export interface DesktopRendererActionHandlers {
-  /** Open the already-configured DSH Desktop terminal for the active profile. */
+  /** Open the already-configured Menta terminal for the active profile. */
   openTerminal(): void
   /** Request one confirmed, orderly Electron relaunch. */
   restart(): Promise<void>
@@ -44,7 +44,7 @@ export function createDesktopRendererActionDispatcher(
   const acknowledge = (operation: string, run: () => void | Promise<void>): void => {
     setImmediate(() => {
       void Promise.resolve().then(run).catch((cause: unknown) => {
-        logError(`dsh-plugin-desktop: failed to ${operation}: ${describe(cause)}`)
+        logError(`Menta: failed to ${operation}: ${describe(cause)}`)
       })
     })
   }
@@ -59,7 +59,7 @@ export function createDesktopRendererActionDispatcher(
         acknowledge('restart Desktop in recovery mode', () => actions.restartToRecovery())
         return
       case 'reload': acknowledge('reload the renderer', () => { actions.reload() }); return
-      default: throw new Error('dsh-plugin-desktop: unsupported Desktop renderer action')
+      default: throw new Error('Menta: unsupported Desktop renderer action')
     }
   }
 }

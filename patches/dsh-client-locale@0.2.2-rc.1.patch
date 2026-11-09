@@ -1,0 +1,31 @@
+--- a/lib/client.js
++++ b/lib/client.js
+@@ -1,3 +1,8 @@
++
++// Desktop product copy only. Translate templates before interpolating user/session values.
++function mentaProductText(text) {
++  return text.replace(/DeepSeek Harness(?: Desktop)?|OpenMemfit|DSH Desktop|DSH NEXT|(?<![\w@/.-])DSH(?![\w/-]|\.[\w])/g, value => value === "DSH NEXT" ? "Menta Next" : "Menta");
++}
+ window.__ModuleLoader__.load({
+ 	id: "@deepseek-ai/dsh-client-locale",
+ 	factory: (require) => {
+@@ -1527,8 +1532,8 @@
+ 			* @returns the first available translation, including an empty string.
+ 			*/
+ 			resolveText(text) {
+-				if (typeof text === "string") return text;
+-				return this.fallbackChain(this.snapshot.active).reduceRight((resolved, locale) => text[localeKey(locale)] ?? resolved, text.en);
++				if (typeof text === "string") return mentaProductText(text);
++				return mentaProductText(this.fallbackChain(this.snapshot.active).reduceRight((resolved, locale) => text[localeKey(locale)] ?? resolved, text.en));
+ 			}
+ 			/**
+ 			* LocaleFace getSnapshot: the current snapshot (carries `revision`; stable
+@@ -1718,7 +1723,7 @@
+ 				const locales = this.dicts.get(ns);
+ 				for (const locale of chain) {
+ 					const value = locales?.get(localeKey(locale))?.[key];
+-					if (value !== void 0) return value;
++					if (value !== void 0) return mentaProductText(value);
+ 				}
+ 			}
+ 			/**

@@ -31,7 +31,7 @@ import type {
   DesktopSetupWizardWindowsMaterial,
 } from './setup-wizard-contract.ts'
 
-const BIN_NAME = 'dsh-plugin-desktop'
+const BIN_NAME = 'Menta'
 /**
  * Section keys of the two Wizard-owned groups, `[current, legacy]`.
  *

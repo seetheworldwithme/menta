@@ -35,10 +35,10 @@ export function createDesktopBrowserAccess(
   token: string = randomBytes(ACCESS_TOKEN_BYTES).toString('base64url'),
 ): DesktopBrowserAccess {
   if (typeof ordinaryBrowserEnabled !== 'boolean') {
-    throw new TypeError('dsh-plugin-desktop: ordinary browser access must be a boolean')
+    throw new TypeError('Menta: ordinary browser access must be a boolean')
   }
   if (!ACCESS_TOKEN_PATTERN.test(token)) {
-    throw new TypeError('dsh-plugin-desktop: renderer access token must be 32 base64url bytes')
+    throw new TypeError('Menta: renderer access token must be 32 base64url bytes')
   }
   let enabled = ordinaryBrowserEnabled
   return Object.freeze({
@@ -49,7 +49,7 @@ export function createDesktopBrowserAccess(
     }),
     setOrdinaryBrowserEnabled(next: boolean) {
       if (typeof next !== 'boolean') {
-        throw new TypeError('dsh-plugin-desktop: ordinary browser access must be a boolean')
+        throw new TypeError('Menta: ordinary browser access must be a boolean')
       }
       enabled = next
     },

@@ -79,16 +79,16 @@ function packageName(filename) {
 }
 
 function expectedResolution(entry) {
-  // OpenMemfit prepares the official helper's two missing native binaries without changing
+  // Menta prepares the official helper's two missing native binaries without changing
   // the pinned upstream checkout or its original tarball. Bind the replacement to that
   // exact source archive as well as the prepared artifact's digest.
-  const nativeReceiptPath = join(root, 'vendor/openmemfit/cua-native.provenance.json')
+  const nativeReceiptPath = join(root, 'vendor/menta/cua-native.provenance.json')
   if (entry.name === '@deepseek-ai/dsh-experimental-cua-macos' && existsSync(nativeReceiptPath)) {
     const native = readJson(nativeReceiptPath)
     if (native.version === entry.version) {
       if (native.sourceSha256 !== entry.sha256 || basename(native.artifact) !== native.artifact
-        || sha256(join(root, 'vendor/openmemfit', native.artifact)) !== native.sha256) fail('OpenMemfit native helper provenance differs')
-      return `file:vendor/openmemfit/${native.artifact}`
+        || sha256(join(root, 'vendor/menta', native.artifact)) !== native.sha256) fail('Menta native helper provenance differs')
+      return `file:vendor/menta/${native.artifact}`
     }
   }
   const source = `file:${vendorRelative}/${entry.filename}`
@@ -210,7 +210,7 @@ function checkVendor() {
   }
   for (const selector of Object.keys(resolutions).filter(isChannelResolution)) {
     const name = selector.slice(0, selector.indexOf('@npm:'))
-    if (!names.has(name)) fail(`workspace has a stale ${channel} DSH resolution for ${selector}`)
+    if (!names.has(name)) fail(`workspace has a stale ${channel} Menta resolution for ${selector}`)
   }
   for (const entry of readdirSync(vendorDirectory, { withFileTypes: true })) {
     if (!entry.isFile() || !expectedFiles.has(entry.name)) fail(`unexpected vendored runtime entry ${entry.name}`)

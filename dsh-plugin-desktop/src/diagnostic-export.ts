@@ -68,7 +68,7 @@ export function waitForDiagnosticExportWorker(
     timeout = setTimeout(() => {
       settle(
         () => reject(new Error(
-          `dsh-plugin-desktop: diagnostic export worker timed out after ${String(timeoutMs)}ms`,
+          `Menta: diagnostic export worker timed out after ${String(timeoutMs)}ms`,
         )),
         true,
       )
@@ -81,7 +81,7 @@ export function waitForDiagnosticExportWorker(
     worker.once('exit', (code) => {
       settle(
         () => reject(new Error(
-          `dsh-plugin-desktop: diagnostic export worker exited with code ${String(code)}`,
+          `Menta: diagnostic export worker exited with code ${String(code)}`,
         )),
         false,
       )
@@ -99,10 +99,10 @@ export function exportDiagnosticsZip(
 ): Promise<string> {
   const maxEvidenceBytes = options.maxEvidenceBytes ?? MAX_DIAGNOSTIC_EVIDENCE_BYTES
   if (!Number.isSafeInteger(maxEvidenceBytes) || maxEvidenceBytes <= 0) {
-    return Promise.reject(new Error('dsh-plugin-desktop: diagnostic evidence byte limit must be a positive integer'))
+    return Promise.reject(new Error('Menta: diagnostic evidence byte limit must be a positive integer'))
   }
   if (options.appVersion.length === 0 || options.appVersion.length > 512 || /[\0\r\n]/u.test(options.appVersion)) {
-    return Promise.reject(new Error('dsh-plugin-desktop: diagnostic app version must be a single non-empty line'))
+    return Promise.reject(new Error('Menta: diagnostic app version must be a single non-empty line'))
   }
 
   const worker = new Worker(workerEntryUrl(), {

@@ -18,7 +18,7 @@ export const DESKTOP_LAN_HTTPS_AVAILABLE = true
 export function parseDesktopOpenBrowser(value: unknown): boolean {
   if (value === undefined) return false
   if (typeof value === 'boolean') return value
-  throw new Error('dsh-plugin-desktop: dsh-desktop.openBrowser must be a boolean')
+  throw new Error('Menta: dsh-desktop.openBrowser must be a boolean')
 }
 
 /** Browser access can only be granted by an explicitly selected compatibility shell. */
@@ -50,7 +50,7 @@ export function desktopNetworkExposureForBrowserAccess(
 export function parseDesktopNetworkExposure(value: unknown): DesktopNetworkExposure {
   if (value === undefined) return 'loopback'
   if (value === 'loopback' || value === 'lan') return value
-  throw new Error('dsh-plugin-desktop: dsh-desktop.networkExposure must be "loopback" or "lan"')
+  throw new Error('Menta: dsh-desktop.networkExposure must be "loopback" or "lan"')
 }
 
 /** Project stored intent; runtime edge status is reported separately by the Host. */
@@ -73,12 +73,12 @@ export function desktopLoopbackBrowserUrl(port: number): string {
 /** HTTPS URLs advertised for the edge's startup-sampled LAN IPv4 addresses. */
 export function desktopLanBrowserUrls(port: number, addresses: readonly string[]): readonly string[] {
   if (!Number.isSafeInteger(port) || port < 1 || port > 65_535) {
-    throw new TypeError('dsh-plugin-desktop: LAN HTTPS port must be an integer from 1 through 65535')
+    throw new TypeError('Menta: LAN HTTPS port must be an integer from 1 through 65535')
   }
   const urls = addresses.map((address) => {
     if (!/^\d{1,3}(?:\.\d{1,3}){3}$/u.test(address)
       || address.split('.').some(part => Number(part) > 255)) {
-      throw new TypeError(`dsh-plugin-desktop: invalid LAN IPv4 address ${JSON.stringify(address)}`)
+      throw new TypeError(`Menta: invalid LAN IPv4 address ${JSON.stringify(address)}`)
     }
     return `https://${address}:${String(port)}/`
   })

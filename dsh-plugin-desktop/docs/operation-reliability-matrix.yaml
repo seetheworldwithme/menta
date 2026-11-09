@@ -92,7 +92,7 @@ operations:
     owner: DesktopStartupRecoveryController and removeRecoveryPlugin (src/startup-recovery-controller.ts, src/recovery-plugin-uninstall.ts)
     entrypoints: [previewUninstall, executeUninstall, removeRecoveryPlugin]
     deadline: { owner: removeRecoveryPlugin, maximum: 120000ms }
-    cancellation: { owner: removeRecoveryPlugin, behavior: optional abort signal or deadline terminates the packaged DSH child process }
+    cancellation: { owner: removeRecoveryPlugin, behavior: optional abort signal or deadline terminates the packaged Menta child process }
     exclusivity: Recovery serializes plugin removal with every other mutating recovery operation
     idempotency: confirmation is one-shot; success removes the bundle target so it cannot be previewed again
     persistedState: { owner: official dsh plugin remove, scope: current Profile package manifest, lockfile, modules, and reconciled bundle list }

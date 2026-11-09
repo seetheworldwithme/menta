@@ -67,6 +67,6 @@ it('fails loud on an unhandled rejection instead of serving on in a broken state
   // The generation was released before exit, so it refuses to boot again.
   send({ kind: 'call', id: 1, method: 'boot', args: [{ launchEnvironmentLayers: [] }, {}, 'token'] })
   await vi.waitFor(() => {
-    expect(parentPort.postMessage).toHaveBeenCalledWith({ kind: 'result', id: 1, error: 'DSH Host generation already started or stopped' })
+    expect(parentPort.postMessage).toHaveBeenCalledWith({ kind: 'result', id: 1, error: 'Menta Host generation already started or stopped' })
   })
 })

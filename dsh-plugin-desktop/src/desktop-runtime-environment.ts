@@ -61,7 +61,7 @@ export interface DesktopPnpmRuntimeInstallation {
   dispose(): void
 }
 
-/** Inputs used to publish the packaged DSH command to Windows Host plugins. */
+/** Inputs used to publish the packaged Menta command to Windows Host plugins. */
 export interface DesktopDshRuntimeOptions {
   platform: NodeJS.Platform
   appExecutable: string
@@ -72,7 +72,7 @@ export interface DesktopDshRuntimeOptions {
   environment?: NodeJS.ProcessEnv
 }
 
-/** Generated DSH command and its reversible Host PATH update. */
+/** Generated Menta command and its reversible Host PATH update. */
 export interface DesktopDshRuntimeInstallation {
   pathDir: string
   dshShimPath: string
@@ -82,10 +82,10 @@ export interface DesktopDshRuntimeInstallation {
 /** Reject a value that cannot be represented in a generated command file. */
 function assertScriptValue(label: string, value: string): void {
   if (value.length === 0) {
-    throw new Error(`dsh-plugin-desktop: command runtime ${label} must not be empty`)
+    throw new Error(`Menta: command runtime ${label} must not be empty`)
   }
   if (/[\0\r\n]/u.test(value)) {
-    throw new Error(`dsh-plugin-desktop: command runtime ${label} must not contain NUL or newlines`)
+    throw new Error(`Menta: command runtime ${label} must not contain NUL or newlines`)
   }
 }
 
@@ -97,7 +97,7 @@ function quoteSh(value: string): string {
 /** Quote one Windows batch argv word without permitting quote injection. */
 function quoteBatchWord(value: string): string {
   if (/["\r\n]/u.test(value)) {
-    throw new Error('dsh-plugin-desktop: pnpm runtime Windows arguments must not contain quotes or newlines')
+    throw new Error('Menta: pnpm runtime Windows arguments must not contain quotes or newlines')
   }
   return `"${value.replaceAll('%', '%%')}"`
 }
@@ -105,7 +105,7 @@ function quoteBatchWord(value: string): string {
 /** Escape a value inside the quoted right-hand side of a batch `set` command. */
 function escapeBatchSetValue(value: string): string {
   if (/["\r\n]/u.test(value)) {
-    throw new Error('dsh-plugin-desktop: pnpm runtime Windows environment values must not contain quotes or newlines')
+    throw new Error('Menta: pnpm runtime Windows environment values must not contain quotes or newlines')
   }
   return value.replaceAll('%', '%%')
 }
@@ -115,7 +115,7 @@ function preparePrivateDirectory(directory: string): void {
   mkdirSync(directory, { recursive: true, mode: DIRECTORY_MODE })
   const stat = lstatSync(directory)
   if (!stat.isDirectory() || stat.isSymbolicLink()) {
-    throw new Error(`dsh-plugin-desktop: command runtime path is not a private directory: ${directory}`)
+    throw new Error(`Menta: command runtime path is not a private directory: ${directory}`)
   }
   chmodSync(directory, DIRECTORY_MODE)
 }
@@ -266,7 +266,7 @@ function reportCleanupFailure(filename: string, cause: unknown): void {
   const code = (cause as NodeJS.ErrnoException).code
   try {
     process.stderr.write(
-      `dsh-plugin-desktop: deferred command runtime cleanup for ${JSON.stringify(filename)}`
+      `Menta: deferred command runtime cleanup for ${JSON.stringify(filename)}`
         + `${code === undefined ? '' : ` (${code})`}\n`,
     )
   } catch {
@@ -449,7 +449,7 @@ function windowsPnpmShim(options: DesktopPnpmRuntimeOptions): string {
   ].join('\r\n')
 }
 
-/** Build the public Windows DSH command scoped to one active profile. */
+/** Build the public Windows Menta command scoped to one active profile. */
 function windowsDshShim(options: DesktopDshRuntimeOptions): string {
   return [
     '@echo off',
@@ -540,15 +540,15 @@ function installPathDirectory(
   }
 }
 
-/** Install the packaged DSH command into the Windows Host process PATH. */
+/** Install the packaged Menta command into the Windows Host process PATH. */
 export function installDesktopDshRuntime(options: DesktopDshRuntimeOptions): DesktopDshRuntimeInstallation {
   if (options.platform !== 'win32') {
-    throw new Error(`dsh-plugin-desktop: dsh runtime is unsupported on ${options.platform}`)
+    throw new Error(`Menta: dsh runtime is unsupported on ${options.platform}`)
   }
   assertDesktopProfileName(options.profileName)
   for (const [label, value] of [
     ['application executable', options.appExecutable],
-    ['DSH bootstrap', options.dshBootstrapPath],
+    ['Menta bootstrap', options.dshBootstrapPath],
     ['Harness home', options.homeDir],
     ['state directory', options.stateDir],
   ] as const) assertScriptValue(label, value)
@@ -581,7 +581,7 @@ export function installDesktopDshRuntime(options: DesktopDshRuntimeOptions): Des
  */
 export function installDesktopPnpmRuntime(options: DesktopPnpmRuntimeOptions): DesktopPnpmRuntimeInstallation {
   if (options.platform !== 'darwin' && options.platform !== 'linux' && options.platform !== 'win32') {
-    throw new Error(`dsh-plugin-desktop: pnpm runtime is unsupported on ${options.platform}`)
+    throw new Error(`Menta: pnpm runtime is unsupported on ${options.platform}`)
   }
   for (const [label, value] of [
     ['application executable', options.appExecutable],

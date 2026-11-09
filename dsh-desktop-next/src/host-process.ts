@@ -207,7 +207,7 @@ export interface DesktopHostObserver {
   exited?(exit: MemoryHostExit, pid: number | undefined): void
   /**
    * Plugin operation evidence the Host pushed over IPC: its run announcement and its records. Without
-   * this observer, a Desktop whose DSH release reports plugin operations drops the evidence.
+   * this observer, a Desktop whose Menta release reports plugin operations drops the evidence.
    * @returns Whether the message was such evidence; other messages go on to the Host's own events.
    */
   operation?(message: unknown): boolean
@@ -251,7 +251,7 @@ export class DesktopHostProcess {
   private readonly accessRequests = new Map<number, { resolve: () => void; reject: (error: Error) => void }>()
   private readonly loggingRequests = new Map<number, { resolve: () => void; reject: (error: Error) => void }>()
   private readonly injectionRequests = new Map<number, { resolve: (injections: readonly unknown[]) => void; reject: (error: Error) => void }>()
-  /** Authorizes the workspace files native file drags borrow, where the followed DSH release drags files natively. */
+  /** Authorizes the workspace files native file drags borrow, where the followed Menta release drags files natively. */
   readonly dragResources = createFileDragAuthorization?.(message => new Promise<void>((resolve, reject) => {
     const child = this.child
     if (!child?.connected || this.stopping || this.failureReported) { reject(new Error('Next Host is unavailable')); return }

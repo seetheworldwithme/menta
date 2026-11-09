@@ -7,7 +7,7 @@ import { isErrorType } from './log-level.ts'
 import { sanitize } from './diagnostic-record.ts'
 import { maskSecrets } from './mask-secrets.ts'
 
-const OWNED_LOG_FILE = /^dsh-\d{4}-\d{2}-\d{2}(?:\.error)?(?:\.\d+)?\.log$/u
+const OWNED_LOG_FILE = /^menta-\d{4}-\d{2}-\d{2}(?:\.error)?(?:\.\d+)?\.log$/u
 
 /** Return whether a leaf name belongs to the desktop diagnostic log set. */
 export function isDesktopLogFileName(name: string): boolean {
@@ -53,7 +53,7 @@ function localDateSuffix(date: Date): string {
 
 /** Build the file name for one date, level kind, and rotation segment. */
 export function logFileName(suffix: string, error: boolean, segment: number): string {
-  const base = `dsh-${suffix}${error ? '.error' : ''}`
+  const base = `menta-${suffix}${error ? '.error' : ''}`
   return segment === 0 ? `${base}.log` : `${base}.${segment}.log`
 }
 
@@ -74,15 +74,15 @@ export class LogFileSink {
     this.maxFileBytes = options.maxFileBytes
     this.maxDirectoryBytes = options.maxDirectoryBytes
     if (this.maxFileBytes < 2 || this.maxDirectoryBytes < 1) {
-      throw new Error('dsh-plugin-desktop: log size limits must be positive')
+      throw new Error('Menta: log size limits must be positive')
     }
     if (!existsSync(directory)) mkdirSync(directory, { recursive: true })
     const directoryStats = lstatSync(directory)
     if (directoryStats.isSymbolicLink()) {
-      throw new Error('dsh-plugin-desktop: refusing linked log directory')
+      throw new Error('Menta: refusing linked log directory')
     }
     if (!directoryStats.isDirectory()) {
-      throw new Error('dsh-plugin-desktop: log path is not a directory')
+      throw new Error('Menta: log path is not a directory')
     }
     this.directoryBytes = this.measureDirectoryBytes()
   }
@@ -185,7 +185,7 @@ export class LogFileSink {
   }
 
   private loadState(suffix: string, error: boolean): { bytes: number, segment: number } {
-    const prefix = `dsh-${suffix}${error ? '.error' : ''}`
+    const prefix = `menta-${suffix}${error ? '.error' : ''}`
     let current = { bytes: 0, segment: 0 }
     for (const entry of this.ownedFiles()) {
       const name = entry.name

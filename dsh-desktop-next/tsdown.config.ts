@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { defineConfig } from 'tsdown'
 
-// Workers of the modules that only a variant following a newer DSH release carries; each runs from its own file in lib/.
+// Workers of the modules that only a variant following a newer Menta release carries; each runs from its own file in lib/.
 const upstreamFamilyWorkers = existsSync('src/upstream-family')
   ? Object.fromEntries(readdirSync('src/upstream-family').filter(name => name.endsWith('-worker.ts'))
     .map(name => [name.slice(0, -'.ts'.length), `src/upstream-family/${name}`]))

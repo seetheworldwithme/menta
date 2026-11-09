@@ -16,4 +16,4 @@
 
 对应的 macOS、Windows 下载接口必须针对 `channel=stable` 和精确的 `X-DSH-Desktop-Target-Version` 返回已发布的接替安装包。版本信息与安装包发布应保持一致；提供 SHA-256 时继续强制校验。用户确认下载后，客户端再次检查 stable 更新流，目标变化时停止下载。下载和启动安装包仍须用户确认。
 
-Next 安装包使用 `DSH-NEXT` 文件名，下载确认说明 DSH NEXT 将作为独立应用安装；macOS 提示用户添加并打开 DSH NEXT。此次修改不重命名应用、不更改应用身份，也不实现数据迁移。Next 自身仍使用 `next` 更新渠道。
+Next 安装包使用 `Menta-Next` 文件名，下载确认说明 Menta Next 将作为独立应用安装；macOS 提示用户添加并打开 Menta Next。此次修改不重命名应用、不更改应用身份，也不实现数据迁移。Next 自身仍使用 `next` 更新渠道。

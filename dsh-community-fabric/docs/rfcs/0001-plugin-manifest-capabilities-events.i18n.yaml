@@ -1,4 +1,4 @@
 # Bilingual-pair consistency record. Both languages carry equal authority.
 # Update both files and record their normalized Git blob hashes after editing either side.
-0001-plugin-manifest-capabilities-events.md: d705fa5cbb10518f4ed999c6b0863f496da8e38b
-0001-plugin-manifest-capabilities-events.zh.md: 7fcbed64300a4affcd32c3da59c3a71a8cb030c0
+0001-plugin-manifest-capabilities-events.md: f35b3e4e76f30f6443eeab649e890c725c1027fe
+0001-plugin-manifest-capabilities-events.zh.md: abda4ac0fc87ed85230a3265e0b2ce5e08988c02

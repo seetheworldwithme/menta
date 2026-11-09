@@ -4,7 +4,7 @@ import { type Context, Service } from '@deepseek-ai/cordis'
 
 /** Native actions deliberately exposed without command, path, or restart arguments. */
 export interface DesktopActions {
-  /** Open the already-configured DSH Desktop terminal for the active profile. */
+  /** Open the already-configured Menta terminal for the active profile. */
   openTerminal(): void
   /** Request one orderly Host-owned application restart. */
   requestRestart(): Promise<void>
@@ -33,7 +33,7 @@ export class DesktopActionsService extends Service implements DesktopActions {
     super(ctx, 'desktopActions')
     ctx.effect(
       () => () => { this.disposed = true },
-      'dsh-plugin-desktop: desktop actions lifetime',
+      'Menta: desktop actions lifetime',
     )
   }
 
@@ -63,7 +63,7 @@ export class DesktopActionsService extends Service implements DesktopActions {
   }
 
   private assertActive(): void {
-    if (this.disposed) throw new Error('dsh-plugin-desktop: desktopActions service disposed')
+    if (this.disposed) throw new Error('Menta: desktopActions service disposed')
   }
 }
 

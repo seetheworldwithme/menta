@@ -1,0 +1,52 @@
+--- a/native/Sources/CuaNative/SharedHelperRuntime.swift
++++ b/native/Sources/CuaNative/SharedHelperRuntime.swift
+@@ -294,7 +294,7 @@
+               let executable = bundle.executableURL, let processPath = NativePlatform.executablePath(getpid()),
+               executable.resolvingSymlinksInPath() == URL(fileURLWithPath: processPath).resolvingSymlinksInPath() else {
+             throw NativeFailure(code: "NATIVE_APPLICATION_REQUIRED",
+-                                message: "Computer Use requires its signed application bundle; set helperPath to DSH Computer Use.app/Contents/MacOS/dsh-cua-native")
++                                message: "Computer Use requires its signed application bundle; set helperPath to Menta Computer Use.app/Contents/MacOS/dsh-cua-native")
+         }
+         let configuration = NSWorkspace.OpenConfiguration()
+         configuration.activates = false
+--- a/native/build_app.py
++++ b/native/build_app.py
+@@ -31,14 +31,14 @@
+     """Publish a complete signed bundle before atomically selecting its generation."""
+     output.mkdir(parents=True, exist_ok=True)
+     with tempfile.TemporaryDirectory(prefix=".prepare-", dir=output) as temporary:
+-        staged = Path(temporary) / "DSH Computer Use.app"
++        staged = Path(temporary) / "Menta Computer Use.app"
+         executable = staged / "Contents/MacOS/dsh-cua-native"
+         executable.parent.mkdir(parents=True)
+         shutil.copy2(binary, executable)
+         shutil.copy2(plist, staged / "Contents/Info.plist")
+         resources = staged / "Contents/Resources"
+         resources.mkdir()
+-        for filename in ["DSHComputerUse.icns", "LICENSE.computer-use-icon", "LICENSE.cua-driver"]:
++        for filename in ["MentaComputerUse.icns", "LICENSE.computer-use-icon", "LICENSE.cua-driver"]:
+             shutil.copy2(plist.with_name(filename), resources / filename)
+         subprocess.run(["/usr/bin/codesign", "--force", "--sign", identity, "--options", "runtime",
+                         "--timestamp=none" if identity == "-" else "--timestamp", str(staged)], check=True)
+--- a/native/Info.plist
++++ b/native/Info.plist
+@@ -3,15 +3,15 @@
+ <plist version="1.0">
+ <dict>
+     <key>CFBundleIdentifier</key>
+-    <string>com.deepseek.harness.computer-use</string>
++    <string>com.megavector.menta.computer-use</string>
+     <key>CFBundleExecutable</key>
+     <string>dsh-cua-native</string>
+     <key>CFBundleName</key>
+-    <string>DSH Computer Use</string>
++    <string>Menta Computer Use</string>
+     <key>CFBundleDisplayName</key>
+-    <string>DSH Computer Use</string>
++    <string>Menta Computer Use</string>
+     <key>CFBundleIconFile</key>
+-    <string>DSHComputerUse.icns</string>
++    <string>MentaComputerUse.icns</string>
+     <key>CFBundlePackageType</key>
+     <string>APPL</string>
+     <key>CFBundleVersion</key>

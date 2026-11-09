@@ -27,7 +27,7 @@ describe('GitHub package verification', () => {
     )
   })
 
-  it('verifies package identity, stable version, and DSH bundle metadata', async () => {
+  it('verifies package identity, stable version, and Menta bundle metadata', async () => {
     const url = githubPackageManifestUrl(source)
     const http = {
       getJson: vi.fn(async () => ({

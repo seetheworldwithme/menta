@@ -41,27 +41,27 @@ function mockSpawnSuccess() {
 }
 
 it('rejects Stable installers and an unexpected release even when the archive is valid', () => {
-  expect(() => assertNextMacBundle('com.megavector.openmemfit.desktop.next', { name: 'dsh-desktop-next', version: '2.0.14-next' }, '2.0.14-next')).not.toThrow()
+  expect(() => assertNextMacBundle('com.megavector.menta.desktop.next', { name: 'dsh-desktop-next', version: '2.0.14-next' }, '2.0.14-next')).not.toThrow()
   expect(() => assertNextMacBundle('ai.deepseek.dsh.desktop', { name: 'dsh-desktop-next', version: '2.0.14-next' }, '2.0.14-next')).toThrow()
-  expect(() => assertNextMacBundle('com.megavector.openmemfit.desktop.next', { name: 'dsh-desktop-next', version: '2.0.13-next' }, '2.0.14-next')).toThrow()
-  expect(() => assertNextWindowsInstaller({ ProductName: 'OpenMemfit Next', ProductVersion: '2.0.14-next' }, '2.0.14-next')).not.toThrow()
-  expect(() => assertNextWindowsInstaller({ ProductName: 'DSH Desktop', ProductVersion: '2.0.14-next' }, '2.0.14-next')).toThrow()
+  expect(() => assertNextMacBundle('com.megavector.menta.desktop.next', { name: 'dsh-desktop-next', version: '2.0.13-next' }, '2.0.14-next')).toThrow()
+  expect(() => assertNextWindowsInstaller({ ProductName: 'Menta Next', ProductVersion: '2.0.14-next' }, '2.0.14-next')).not.toThrow()
+  expect(() => assertNextWindowsInstaller({ ProductName: 'Menta', ProductVersion: '2.0.14-next' }, '2.0.14-next')).toThrow()
 })
 
 it('launches the Windows NSIS installer visibly without /S so progress is shown before auto-restarting', async () => {
   const root = await mkdtemp(join(tmpdir(), 'next-win-update-')); roots.push(root)
-  const exe = join(root, 'OpenMemfit-Next-Setup-2.0.18-next.1.exe')
+  const exe = join(root, 'Menta-Next-Setup-2.0.18-next.1.exe')
   await writeFile(exe, 'installer')
   execFileMock.mockImplementation((_file: string, _args: string[], _opts: unknown, callback: (err: Error | null, stdout: string, stderr: string) => void) => {
     callback(null, JSON.stringify({
-      ProductName: 'OpenMemfit Next',
+      ProductName: 'Menta Next',
       ProductVersion: '2.0.18-next.1',
     }), '')
   })
   mockSpawnSuccess()
   const installer = new NextUpdateInstaller({
     platform: 'win32',
-    executable: 'C:\\Users\\user\\AppData\\Local\\Programs\\OpenMemfit Next\\OpenMemfit Next.exe',
+    executable: 'C:\\Users\\user\\AppData\\Local\\Programs\\Menta Next\\Menta Next.exe',
     log: vi.fn(),
   })
   await installer.prepare(exe, '2.0.18-next.1', root, new AbortController().signal)
@@ -78,19 +78,19 @@ it('launches the Windows NSIS installer visibly without /S so progress is shown 
 it('stages the verified macOS app bundle and launches the detached progress updater script', async () => {
   const root = await mkdtemp(join(tmpdir(), 'next-mac-update-')); roots.push(root)
   const applications = join(root, 'Applications')
-  const installedBundle = join(applications, 'OpenMemfit Next.app')
-  const installedExecutable = join(installedBundle, 'Contents', 'MacOS', 'OpenMemfit Next')
+  const installedBundle = join(applications, 'Menta Next.app')
+  const installedExecutable = join(installedBundle, 'Contents', 'MacOS', 'Menta Next')
   await mkdir(join(installedBundle, 'Contents', 'MacOS'), { recursive: true })
   await writeFile(installedExecutable, 'binary')
   const staging = join(root, 'staging')
   await mkdir(staging, { recursive: true })
-  const dmg = join(staging, 'OpenMemfit-Next-2.0.18-next.1.dmg')
+  const dmg = join(staging, 'Menta-Next-2.0.18-next.1.dmg')
   await writeFile(dmg, 'dmg')
 
   execFileMock.mockImplementation((file: string, args: string[], _opts: unknown, callback: (err: Error | null, stdout: string, stderr: string) => void) => {
     if (file === '/usr/bin/hdiutil' && args[0] === 'attach') {
       const mountPoint = args[args.indexOf('-mountpoint') + 1]!
-      const mountedBundle = join(mountPoint, 'OpenMemfit Next.app')
+      const mountedBundle = join(mountPoint, 'Menta Next.app')
       mkdir(join(mountedBundle, 'Contents', 'Resources', 'app'), { recursive: true })
         .then(() => writeFile(join(mountedBundle, 'Contents', 'Resources', 'app', 'package.json'), JSON.stringify({
           name: 'dsh-desktop-next',
@@ -100,7 +100,7 @@ it('stages the verified macOS app bundle and launches the detached progress upda
       return
     }
     if (file === '/usr/libexec/PlistBuddy') {
-      callback(null, 'com.megavector.openmemfit.desktop.next\n', '')
+      callback(null, 'com.megavector.menta.desktop.next\n', '')
       return
     }
     if (file === '/usr/bin/codesign' && args[0] === '--verify') {
@@ -139,7 +139,7 @@ it('stages the verified macOS app bundle and launches the detached progress upda
   expect(command).toBe('/bin/sh')
   expect(args[0]).toBe('-c')
   expect(spawnOptions.detached).toBe(true)
-  expect(spawnOptions.env.DSH_UPDATE_STAGED).toBe(join(staging, 'OpenMemfit Next.app'))
+  expect(spawnOptions.env.DSH_UPDATE_STAGED).toBe(join(staging, 'Menta Next.app'))
   expect(spawnOptions.env.DSH_UPDATE_INSTALLED).toBe(installedBundle)
   expect(spawnOptions.env.DSH_UPDATE_MESSAGE).toContain('2.0.18-next.1')
 })

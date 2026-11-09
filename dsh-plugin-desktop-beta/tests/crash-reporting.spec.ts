@@ -9,11 +9,11 @@ afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: 
 
 it('starts Crashpad locally only, annotating the Desktop and dsh versions', () => {
   const start = vi.fn()
-  startCrashReporting({ start }, { productName: 'OpenMemfit Beta', version: '2.0.21-beta.1', dsh: '0.2.2-rc.1' })
-  startCrashReporting({ start }, { productName: 'OpenMemfit Beta', version: '2.0.21-beta.1', dsh: undefined })
+  startCrashReporting({ start }, { productName: 'Menta Beta', version: '2.0.21-beta.1', dsh: '0.2.2-rc.1' })
+  startCrashReporting({ start }, { productName: 'Menta Beta', version: '2.0.21-beta.1', dsh: undefined })
   expect(start.mock.calls).toEqual([
-    [{ productName: 'OpenMemfit Beta', uploadToServer: false, globalExtra: { appVersion: '2.0.21-beta.1', dshVersion: '0.2.2-rc.1' } }],
-    [{ productName: 'OpenMemfit Beta', uploadToServer: false, globalExtra: { appVersion: '2.0.21-beta.1' } }],
+    [{ productName: 'Menta Beta', uploadToServer: false, globalExtra: { appVersion: '2.0.21-beta.1', dshVersion: '0.2.2-rc.1' } }],
+    [{ productName: 'Menta Beta', uploadToServer: false, globalExtra: { appVersion: '2.0.21-beta.1' } }],
   ])
 })
 

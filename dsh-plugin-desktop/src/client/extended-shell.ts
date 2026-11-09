@@ -51,12 +51,12 @@ export function applyFramedShell(
   _settingsControl?: DesktopSettingsClientControl,
 ): void {
   if (environment.mode !== 'compatibility' && environment.mode !== 'extended') {
-    throw new Error(`dsh-plugin-desktop: framed shell received mode ${JSON.stringify(environment.mode)}`)
+    throw new Error(`Menta: framed shell received mode ${JSON.stringify(environment.mode)}`)
   }
   ctx.effect(() => {
     const contentViewport = document.getElementById('root')
     if (contentViewport === null) {
-      throw new Error('dsh-plugin-desktop: framed shell requires the upstream root')
+      throw new Error('Menta: framed shell requires the upstream root')
     }
     document.body.dataset.dshDesktopMode = environment.mode
     document.body.dataset.dshDesktopPlatform = environment.platform
@@ -80,7 +80,7 @@ export function applyExtendedShell(
   settingsControl?: DesktopSettingsClientControl,
 ): void {
   if (environment.mode !== 'extended') {
-    throw new Error(`dsh-plugin-desktop: extended shell received mode ${JSON.stringify(environment.mode)}`)
+    throw new Error(`Menta: extended shell received mode ${JSON.stringify(environment.mode)}`)
   }
   applyExtendedOwnedShell(ctx, environment)
   applyFramedShell(ctx, environment, settingsControl)

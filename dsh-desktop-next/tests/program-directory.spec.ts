@@ -8,7 +8,7 @@ import {
   type ProgramDirectoryPurpose,
 } from '../src/program-directory.ts'
 
-const PROGRAM = 'C:\\Users\\Zhou\\AppData\\Local\\Programs\\OpenMemfit Next'
+const PROGRAM = 'C:\\Users\\Zhou\\AppData\\Local\\Programs\\Menta Next'
 const PROGRAMS = 'C:\\Users\\Zhou\\AppData\\Local\\Programs'
 const asGiven = (path: string): string => path
 
@@ -18,10 +18,10 @@ afterEach(() => folders.splice(0).forEach(path => rmSync(path, { recursive: true
 
 describe('programDirectory', () => {
   it('names the folder an update replaces', () => {
-    expect(programDirectory('win32', `${PROGRAM}\\OpenMemfit Next.exe`)).toBe(PROGRAM)
-    expect(programDirectory('darwin', '/Applications/OpenMemfit Next.app/Contents/MacOS/OpenMemfit Next')).toBe('/Applications/OpenMemfit Next.app')
+    expect(programDirectory('win32', `${PROGRAM}\\Menta Next.exe`)).toBe(PROGRAM)
+    expect(programDirectory('darwin', '/Applications/Menta Next.app/Contents/MacOS/Menta Next')).toBe('/Applications/Menta Next.app')
     expect(programDirectory('darwin', '/usr/local/lib/electron/electron')).toBe('/usr/local/lib/electron')
-    expect(programDirectory('linux', '/opt/OpenMemfit Next/app')).toBe('/opt/OpenMemfit Next')
+    expect(programDirectory('linux', '/opt/Menta Next/app')).toBe('/opt/Menta Next')
   })
 })
 
@@ -67,7 +67,7 @@ describe('refusedProgramDirectoryOverlap', () => {
     expect(refused('data', PROGRAM)).toBe('same')
     expect(refused('data', `${PROGRAM}\\data`)).toBe('inside')
     expect(refused('data', PROGRAMS)).toBeUndefined()
-    const bundle = '/Applications/OpenMemfit Next.app'
+    const bundle = '/Applications/Menta Next.app'
     expect(refusedProgramDirectoryOverlap('data', `${bundle}/Contents/Resources/data`, bundle, 'darwin', asGiven)).toBe('inside')
     expect(refusedProgramDirectoryOverlap('data', '/Users/zhou/DSH data', bundle, 'darwin', asGiven)).toBeUndefined()
   })
@@ -97,15 +97,15 @@ describe('pickOutsideProgramDirectory', () => {
 describe('programDirectoryRefusal', () => {
   it('names the overlap, the reason for the purpose and the installation folder', () => {
     const workspace = programDirectoryRefusal('workspace', 'contains', PROGRAM, 'zh')
-    expect(workspace.title).toBe('OpenMemfit Next')
+    expect(workspace.title).toBe('Menta Next')
     expect(workspace.message).toBe('不能用这个文件夹作为工作区')
-    expect(workspace.detail).toContain('所选文件夹包含 OpenMemfit Next 的安装目录。')
+    expect(workspace.detail).toContain('所选文件夹包含 Menta Next 的安装目录。')
     expect(workspace.detail).toContain('低完整性（Low）标签')
     expect(workspace.detail).toContain(`安装目录：${PROGRAM}`)
     expect(workspace.buttons).toEqual(['重新选择', '取消'])
     const data = programDirectoryRefusal('data', 'inside', PROGRAM, 'en')
     expect(data.message).toBe('This folder cannot be the data directory')
-    expect(data.detail).toContain('The selected folder is inside the OpenMemfit Next installation folder.')
+    expect(data.detail).toContain('The selected folder is inside the Menta Next installation folder.')
     expect(data.detail).toContain('uninstalling removes it')
     expect(data.detail).toContain(`Installation folder: ${PROGRAM}`)
     expect(data.buttons).toEqual(['Choose another folder', 'Cancel'])

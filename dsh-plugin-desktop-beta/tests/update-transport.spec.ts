@@ -50,7 +50,7 @@ vi.mock('electron', () => ({
 const { createArtifactRequest } = await import('../src/update-transport.ts')
 
 const endpoint = 'https://www.dshdesktop.cn/api/downloads/mac'
-const storage = 'https://www.dshdesktop.cn/downloads/dsh/2.0.17-beta.1/mac/OpenMemfit-Beta-2.0.17-beta.1-universal.dmg'
+const storage = 'https://www.dshdesktop.cn/downloads/dsh/2.0.17-beta.1/mac/Menta-Beta-2.0.17-beta.1-universal.dmg'
 
 beforeEach(() => { harness.requests.length = 0; harness.partitions.length = 0 })
 

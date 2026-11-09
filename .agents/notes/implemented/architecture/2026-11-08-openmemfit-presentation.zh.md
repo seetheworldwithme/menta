@@ -1,4 +1,4 @@
-# Agent Note：OpenMemfit 界面与内置功能
+# Agent Note：Menta 界面与内置功能
 
 状态：已实现，Beta.7 预览
 
@@ -6,15 +6,15 @@
 
 ## 产品边界
 
-Beta 是第一个 OpenMemfit 预览版，显示名称为 **OpenMemfit Beta**，应用标识为
-`com.megavector.openmemfit.desktop.beta`；Next 同步共享实现，名称为 OpenMemfit Next。
-两者分别使用独立的默认数据目录，保留现有 DSH Profile 和其他 OpenMemfit 应用。
+Beta 是第一个 Menta 预览版，显示名称为 **Menta Beta**，应用标识为
+`com.megavector.openmemfit.desktop.beta`；Next 同步共享实现，名称为 Menta Next。
+两者分别使用独立的默认数据目录，保留现有 DSH Profile 和其他 Menta 应用。
 Stable 的兼容模式继续使用未修改的官方客户端。固定的 `deepseek-harness` 子模块不变。
 原生验收发现的状态问题以 2.0.22-beta.2 交付，便于与首版预览区分。
 
 ## 已提供的界面
 
-- 中性浅色与深色界面、OpenMemfit 品牌槽位和原生应用图标。首页使用紧凑的 OpenMemfit
+- 中性浅色与深色界面、Menta 品牌槽位和原生应用图标。首页使用紧凑的 Menta
   标识和不限定模型供应商的任务提示，以明确的槽位优先级覆盖内置扩展的大图标。
 - 新建任务入口、常驻自动化与插件市场，以及固定版本 Codex UI 扩展提供的项目、
   会话导航和底部设置入口。
@@ -31,19 +31,19 @@ Stable 的兼容模式继续使用未修改的官方客户端。固定的 `deeps
 
 ## 产物归属
 
-`vendor/openmemfit/codex-ui.provenance.json` 记录源代码提交、原始源码归档、产品补丁、
-打包版本、归档校验和及每个发布文件的哈希。`yarn openmemfit:ui:check` 校验这些内容
+`vendor/menta/codex-ui.provenance.json` 记录源代码提交、原始源码归档、产品补丁、
+打包版本、归档校验和及每个发布文件的哈希。`yarn menta:ui:check` 校验这些内容
 以及三个 Desktop 的依赖固定值。源码归档独立保存了 `MichengAI/dsh-codex-ui` 的
 `54c9b676a45718b63f0aa6d1b62bd230bd07b2bb` 提交；安装包保留原 Apache-2.0 许可及声明。
 
-修订时，在仓库外解压源码归档，应用 `patches/openmemfit-codex-ui.patch`，按该源码的
+修订时，在仓库外解压源码归档，应用 `patches/menta-codex-ui.patch`，按该源码的
 锁文件安装 pnpm 依赖并执行其 `build` 脚本。仅打包其 `files` 声明及 package.json，
-设置新的 OpenMemfit 产物版本，将产物、来源记录、各 Desktop 依赖固定值和
+设置新的 Menta 产物版本，将产物、来源记录、各 Desktop 依赖固定值和
 `yarn.lock` 一起更新。不得改为引用用户 Profile 中可变的文件。构建使用已提交的产物；
 目前发布门禁尚不验证从源码重建后的字节完全一致。
 
 预览版明确禁用自动更新，不查询或安装 DSH 上游发行版。启用自动更新前，需要先配置
-OpenMemfit 自己的发行服务。
+Menta 自己的发行服务。
 
 ## 验证和后续工作
 
@@ -60,7 +60,7 @@ Skills 清单和归档管理；核对版本及上游更新禁用状态；确认�
 本批不代表已经覆盖 ZCode 的全部功能。Git 分支/Worktree 操作、SSH/WSL/Docker 远程
 环境、跨设备同步，以及更多 IM 集成仍需专项设计和功能验证。
 现有 DSH 能力继续保留；未实现的功能不放置暗示可用的占位设置。后续按这些工作流分批
-实现，只纳入已审查并固定版本的插件，最终通过干净安装验证后再发布签名 OpenMemfit。
+实现，只纳入已审查并固定版本的插件，最终通过干净安装验证后再发布签名 Menta。
 
 ## Beta.3：账号入口和五项能力
 
@@ -102,9 +102,9 @@ MCP 提供 stdio/SSE/HTTP 配置、连接测试、工具清单和启停，服务
 
 ## Beta.3 交付记录
 
-macOS arm64 预览安装包：`dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta3/OpenMemfit-Beta-2.0.22-beta.3-arm64.dmg`。
+macOS arm64 预览安装包：`dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta3/Menta-Beta-2.0.22-beta.3-arm64.dmg`。
 大小 931795314 字节，SHA-256：`81222158a85626b8d63defa82345d03def5598ece1a3e9be376e7b65944f0588`。同目录保留
-`OpenMemfit-preview-verification.json`；`mac-arm64/OpenMemfit Beta.app` 可直接运行，无需
+`Menta-preview-verification.json`；`mac-arm64/Menta Beta.app` 可直接运行，无需
 覆盖安装。预览未签名、未公证。
 
 完整根门禁已通过。Beta 和 Next 的单测记录均为 1245 通过、9 跳过，Stable 共享测试
@@ -133,7 +133,7 @@ Host 中七个默认 Bundle 和官方 macOS CUA 提供者均激活。Python、No
 完整根门禁、366 文件变体一致性、能力冒烟及打包验证均通过。随后正常退出旧 Beta.3，
 直接启动 Beta.4，在原数据目录的实际深色窗口确认两处修复，账号与原会话保留。
 
-产物：`dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta4/OpenMemfit-Beta-2.0.22-beta.4-arm64.dmg`，
+产物：`dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta4/Menta-Beta-2.0.22-beta.4-arm64.dmg`，
 931825524 字节，SHA-256：`2f56d8764b1c151d09959e25c31101075353cf68b3bda61aa0918954cce41805`。
 同目录保存验证记录；可直接运行其中的 `.app`，无需覆盖安装。预览仍未签名、未公证。
 
@@ -141,7 +141,7 @@ Host 中七个默认 Bundle 和官方 macOS CUA 提供者均激活。Python、No
 ## Beta.5：带名称的项目创建
 
 添加项目时先打开参照图中的“创建项目”表单，再按需打开原生文件夹选择器。表单包含项目名称、
-当前支持的“此电脑”、虚线源文件夹选择区，以及取消、创建项目按钮。产品文案保留 OpenMemfit。
+当前支持的“此电脑”、虚线源文件夹选择区，以及取消、创建项目按钮。产品文案保留 Menta。
 选中的目录可查看和更换；名称为空时用目录名填入。确认创建要求名称和目录齐全，并通过公开
 Workspace API 保存。此表单尚未实现远程设备和多个源文件夹。
 
@@ -154,7 +154,7 @@ Workspace API 保存。此表单尚未实现远程设备和多个源文件夹。
 和系统选择器能够打开；未将原生取消后的异步完成状态记为验证通过。Beta 和 Next 分别通过
 1249 项单测、跳过 9 项，完整根目录检查通过。
 
-Beta.5 安装包：`dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta5/OpenMemfit-Beta-2.0.22-beta.5-arm64.dmg`。
+Beta.5 安装包：`dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta5/Menta-Beta-2.0.22-beta.5-arm64.dmg`。
 大小 931884256 字节，SHA-256：`7c6a4a908c4f62c41dcd6c9d3a36e5c0ebebd653da6867a0bc8f72889f86d10b`。
 验证回执与可直接启动的应用保留在同一输出目录。
 
@@ -175,7 +175,7 @@ macOS 原生检查在正常退出 Beta.5 后，直接用原数据目录启动 Be
 视图，并显示新增的“关闭详情”按钮。点击后回到同一任务的会话消息和输入区，轨迹工具栏及
 产品关闭按钮消失。账号和项目列表保留。未发送用户消息或模型请求。Beta.6 目前留在会话页。
 
-Beta.6 安装包：`dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta6/OpenMemfit-Beta-2.0.22-beta.6-arm64.dmg`。
+Beta.6 安装包：`dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta6/Menta-Beta-2.0.22-beta.6-arm64.dmg`。
 大小 931853437 字节，SHA-256：`9dd7aa63da85d20afd1460caebf5021652132af6d6ba1baf0c28fef2e089271f`。
 应用归档、打包后的 Host、七个默认插件、原生 CUA 驱动、主运行时和挂载后的 DMG 验证通过。
 验证回执位于安装包旁。此预览版未签名、未公证。
@@ -211,7 +211,7 @@ Beta/Next 不再准备或复制外置 Chromium。明确指定 arm64 的测试包
 网站兼容性认证。界面验证使用现有应用目录，测试会话保留。最终测试版直接启动，无需安装。
 
 最终 arm64 安装包：
-`dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta7-verified/OpenMemfit-Beta-2.0.22-beta.7-arm64.dmg`。
+`dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta7-verified/Menta-Beta-2.0.22-beta.7-arm64.dmg`。
 大小 434239198 字节，SHA-256：
 `14ba322854ffa3e8d3b720662cc39fb2374532e297143bf2ee312d6ba758ae96`。
 应用文件逻辑大小 1229725620 字节、分配空间 1292234752 字节；Beta.6 分别为

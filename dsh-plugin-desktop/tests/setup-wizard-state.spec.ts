@@ -181,7 +181,7 @@ describe('Desktop Setup Wizard state', () => {
     })
   })
 
-  it('does not repeat Setup for Desktop, DSH, or Wizard revision changes', async () => {
+  it('does not repeat Setup for Desktop, Menta, or Wizard revision changes', async () => {
     const userData = temporaryDirectory('dsh-setup-state-user-')
     const profile = temporaryDirectory('dsh-setup-state-profile-')
     await recordSetup(userData, profile, 'completed')

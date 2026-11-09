@@ -64,12 +64,12 @@ describe('editing context menu', () => {
 
   it('offers Copy alone for selected read-only text and nothing otherwise', () => {
     expect(editingContextMenuTemplate(
-      { isEditable: false, selectionText: 'DSH', editFlags },
+      { isEditable: false, selectionText: 'Menta', editFlags },
       'win32',
       editingContextMenuLabels('en'),
     )).toEqual([{ role: 'copy', enabled: true, label: 'Copy', accelerator: '' }])
     expect(editingContextMenuTemplate(
-      { isEditable: false, selectionText: 'DSH', editFlags: { ...editFlags, canCopy: false } },
+      { isEditable: false, selectionText: 'Menta', editFlags: { ...editFlags, canCopy: false } },
       'darwin',
       editingContextMenuLabels('en'),
     )).toEqual([{ role: 'copy', enabled: false, accelerator: '' }])
@@ -101,7 +101,7 @@ describe('editing context menu', () => {
     const listener = listeners.get('context-menu')
     expect(listener).toEqual(expect.any(Function))
 
-    listener?.({}, { isEditable: false, selectionText: 'DSH', editFlags })
+    listener?.({}, { isEditable: false, selectionText: 'Menta', editFlags })
     expect(labels).toHaveBeenCalledOnce()
     expect(menu.buildFromTemplate).toHaveBeenCalledWith([
       { role: 'copy', enabled: true, label: '复制', accelerator: '' },

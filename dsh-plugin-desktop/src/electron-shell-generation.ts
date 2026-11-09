@@ -60,7 +60,7 @@ function pairedWebSocketOrigin(origin: string): string {
   const url = new URL(origin)
   if (url.protocol === 'http:') url.protocol = 'ws:'
   else if (url.protocol === 'https:') url.protocol = 'wss:'
-  else throw new Error(`dsh-plugin-desktop: unsupported renderer origin protocol ${url.protocol}`)
+  else throw new Error(`Menta: unsupported renderer origin protocol ${url.protocol}`)
   return url.origin
 }
 
@@ -87,7 +87,7 @@ async function authenticateRendererSession(
   }))
   if (authenticated.status !== 200) {
     throw new Error(
-      `dsh-plugin-desktop: browser authentication failed with HTTP ${String(authenticated.status)}`,
+      `Menta: browser authentication failed with HTTP ${String(authenticated.status)}`,
     )
   }
   await traceRendererBootStage('authentication-body-release', async () => { await authenticated.body?.cancel() })
@@ -268,7 +268,7 @@ export class ElectronShellGeneration {
         this.reloadRenderer()
       },
       exhausted: () => { void this.offerRendererRecovery() },
-      log: message => { this.options.logError(`dsh-plugin-desktop: ${message}`) },
+      log: message => { this.options.logError(`Menta: ${message}`) },
       requireSurface: () => this.window !== undefined && this.window.isVisible() && !this.window.isMinimized(),
     })
     this.surfaceWatchdog = new RendererSurfaceWatchdog({
@@ -284,7 +284,7 @@ export class ElectronShellGeneration {
       healthy: () => { this.rendererRecovery.confirmSurface() },
       hidden: () => { this.rendererRecovery.surfaceBecameHidden() },
       failed: (detail, unresponsive) => {
-        this.options.logError(`dsh-plugin-desktop: ${detail}`)
+        this.options.logError(`Menta: ${detail}`)
         this.unresponsiveRenderer = unresponsive
         this.rendererRecovery.fail(detail)
       },
@@ -293,13 +293,13 @@ export class ElectronShellGeneration {
 
   async mount(beforeInteractive?: () => void): Promise<void> {
     if (this.mounted || this.window !== undefined) {
-      throw new Error('dsh-plugin-desktop: native shell generation is already mounted')
+      throw new Error('Menta: native shell generation is already mounted')
     }
 
     const { platform, spec } = this.options
     const icon = nativeImage.createFromPath(spec.iconPath)
     if (icon.isEmpty()) {
-      throw new Error(`dsh-plugin-desktop: failed to load application icon ${spec.iconPath}`)
+      throw new Error(`Menta: failed to load application icon ${spec.iconPath}`)
     }
     platform.configureApplication(icon, spec.productName, this.options.buildApplicationMenuItems())
     const origin = new URL(spec.url).origin
@@ -316,7 +316,7 @@ export class ElectronShellGeneration {
         })
       }
     } catch (cause) {
-      this.options.logError(`dsh-plugin-desktop: failed to restore main-window state: ${cause instanceof Error ? cause.message : String(cause)}`)
+      this.options.logError(`Menta: failed to restore main-window state: ${cause instanceof Error ? cause.message : String(cause)}`)
     }
     const isolated = spec.mode !== 'advanced' && platform.platform !== 'linux'
     const windowOptions = desktopWindowOptions(spec, icon, platform.platform, this.options.preloadPath)
@@ -360,7 +360,7 @@ export class ElectronShellGeneration {
       if (this.released || event.sender !== renderer
         || event.senderFrame === null || event.senderFrame !== renderer.mainFrame
         || !sameOriginFrame(event.senderFrame.url, origin)) {
-        throw new Error('dsh-plugin-desktop: untrusted Desktop action sender')
+        throw new Error('Menta: untrusted Desktop action sender')
       }
       await dispatchRendererAction(action)
     })
@@ -370,7 +370,7 @@ export class ElectronShellGeneration {
         if (this.released || event.sender !== renderer
           || event.senderFrame === null || event.senderFrame !== renderer.mainFrame
           || !sameOriginFrame(event.senderFrame.url, origin)) {
-          throw new Error('dsh-plugin-desktop: untrusted directory picker sender')
+          throw new Error('Menta: untrusted directory picker sender')
         }
         return await this.options.pickDirectory()
       })
@@ -408,7 +408,7 @@ export class ElectronShellGeneration {
         this.options.mainWindowState.write(bounds)
         persistedBounds = { ...bounds }
       } catch (cause) {
-        this.options.logError(`dsh-plugin-desktop: failed to save main-window state: ${cause instanceof Error ? cause.message : String(cause)}`)
+        this.options.logError(`Menta: failed to save main-window state: ${cause instanceof Error ? cause.message : String(cause)}`)
       }
     }
     const scheduleWindowStateWrite = (): void => {
@@ -545,7 +545,7 @@ export class ElectronShellGeneration {
         return
       }
       const detail = `renderer process gone (reason: ${details.reason}, exitCode: ${formatDesktopExitCode(details.exitCode)})`
-      this.options.logError(`dsh-plugin-desktop: ${detail}`)
+      this.options.logError(`Menta: ${detail}`)
       this.options.failRendererBoot(detail)
       if (details.reason !== 'clean-exit' && details.reason !== 'killed'
         && this.options.canRecoverRenderer()) {
@@ -559,7 +559,7 @@ export class ElectronShellGeneration {
       _validatedUrl: string,
       isMainFrame: boolean,
     ): void => {
-      this.options.logError(`dsh-plugin-desktop: renderer failed to load (${errorCode}: ${errorDescription})`)
+      this.options.logError(`Menta: renderer failed to load (${errorCode}: ${errorDescription})`)
       if (isMainFrame === true && errorCode !== -3) {
         this.options.failRendererBoot(
           `renderer main frame failed to load (${String(errorCode)}: ${errorDescription})`,
@@ -617,7 +617,7 @@ export class ElectronShellGeneration {
         const target = new URL(url)
         if (target.protocol === 'https:' || target.protocol === 'http:' || target.protocol === 'mailto:') {
           void shell.openExternal(target.href).catch((cause: unknown) => {
-            this.options.logError(`dsh-plugin-desktop: failed to open external link: ${cause instanceof Error ? cause.message : String(cause)}`)
+            this.options.logError(`Menta: failed to open external link: ${cause instanceof Error ? cause.message : String(cause)}`)
           })
         }
       } catch {
@@ -754,7 +754,7 @@ export class ElectronShellGeneration {
         || this.window !== window || window.isDestroyed()) return
       this.rendererRecovery.retry()
     } catch (cause) {
-      this.options.logError(`dsh-plugin-desktop: renderer recovery failed: ${cause instanceof Error ? cause.message : String(cause)}`)
+      this.options.logError(`Menta: renderer recovery failed: ${cause instanceof Error ? cause.message : String(cause)}`)
     } finally {
       this.rendererRecoveryPending = false
     }
@@ -765,7 +765,7 @@ export class ElectronShellGeneration {
     this.surfaceWatchdog.reset()
     const window = this.window
     if (window === undefined || window.isDestroyed()) {
-      throw new Error('dsh-plugin-desktop: renderer reload requires a mounted window')
+      throw new Error('Menta: renderer reload requires a mounted window')
     }
     if (this.unresponsiveRenderer) {
       this.unresponsiveRenderer = false
@@ -806,14 +806,14 @@ export class ElectronShellGeneration {
     this.clearReplacementExit()
     this.replacementExit = setTimeout(() => {
       this.replacementExit = undefined
-      this.options.logError('dsh-plugin-desktop: forced renderer termination reported no exit within the deadline; reloading anyway')
+      this.options.logError('Menta: forced renderer termination reported no exit within the deadline; reloading anyway')
       this.renderer?.reloadIgnoringCache()
     }, REPLACEMENT_EXIT_TIMEOUT_MS)
     this.replacementExit.unref()
     // Name the deliberate termination in the log. Windows writes a crash dump
     // for the hung process, and an unattributed dump cannot be told apart from
     // a spontaneous renderer crash when the collected evidence is triaged.
-    this.options.logError('dsh-plugin-desktop: terminating unresponsive renderer; the crash dump it produces is deliberate')
+    this.options.logError('Menta: terminating unresponsive renderer; the crash dump it produces is deliberate')
     renderer.forcefullyCrashRenderer()
     return true
   }
@@ -822,7 +822,7 @@ export class ElectronShellGeneration {
   private finishRendererReplacement(details: Electron.RenderProcessGoneDetails): void {
     this.clearReplacementExit()
     this.options.logError(
-      `dsh-plugin-desktop: unresponsive renderer replaced (reason: ${details.reason}, exitCode: ${formatDesktopExitCode(details.exitCode)})`,
+      `Menta: unresponsive renderer replaced (reason: ${details.reason}, exitCode: ${formatDesktopExitCode(details.exitCode)})`,
     )
     this.renderer?.reloadIgnoringCache()
   }
@@ -837,7 +837,7 @@ export class ElectronShellGeneration {
   toggleDeveloperTools(): void {
     const window = this.window
     if (window === undefined || window.isDestroyed()) {
-      throw new Error('dsh-plugin-desktop: Developer Tools require a mounted window')
+      throw new Error('Menta: Developer Tools require a mounted window')
     }
     const renderer = this.renderer
     if (renderer === undefined || renderer.isDestroyed()) return

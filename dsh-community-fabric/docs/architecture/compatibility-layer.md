@@ -2,7 +2,7 @@
 
 English | [中文](compatibility-layer.zh.md)
 
-Status: Design Draft. This document defines the central product boundary of DSH Community Fabric: how plugins perform real work through stable capabilities without importing official DSH source internals or private services.
+Status: Design Draft. This document defines the central product boundary of Menta Community Fabric: how plugins perform real work through stable capabilities without importing official Menta source internals or private services.
 
 ## 1. The real problem
 
@@ -15,16 +15,16 @@ Plugin code
   ↓ depends only on Fabric SDK, DTOs, and capabilities
 Capability Broker
   ↓ negotiation, grants, lifecycle, resource ownership
-Versioned DSH Adapter
+Versioned Menta Adapter
   ↓ maps stable contracts to official services, events, slots, and profile composition
-Official DSH / Cordis runtime
+Official Menta / Cordis runtime
 ```
 
-Plugins do not know the concrete DSH version. The Adapter is the only layer allowed to absorb upstream changes. When semantics cannot be preserved, it disables the capability with a reason rather than returning an approximate success.
+Plugins do not know the concrete Menta version. The Adapter is the only layer allowed to absorb upstream changes. When semantics cannot be preserved, it disables the capability with a reason rather than returning an approximate success.
 
 ## 2. Five architecture invariants
 
-1. **Fabric entrypoints depend only on Fabric contracts.** A conforming entrypoint has no runtime dependency on DSH, Cordis, Desktop, or Adapter packages. It receives no upstream implementation object and does not inspect private services or monkey patch official functions. Only the Adapter may import the upstream runtime.
+1. **Fabric entrypoints depend only on Fabric contracts.** A conforming entrypoint has no runtime dependency on Menta, Cordis, Desktop, or Adapter packages. It receives no upstream implementation object and does not inspect private services or monkey patch official functions. Only the Adapter may import the upstream runtime.
 2. **Public boundaries carry stable data only.** APIs use versioned plain DTOs, opaque IDs, and typed errors rather than upstream class instances, database rows, or internal event objects.
 3. **Every resource belongs to an activation scope.** Listeners, commands, timers, streams, and background operations are owned and released when that plugin instance deactivates.
 4. **Adapters fail closed.** A missing equivalent upstream behavior is `unsupported`, not an approximation through private patches.
@@ -40,8 +40,8 @@ flowchart TB
   SDK["Fabric SDK\ntypes, definePlugin, generated context"]
   Broker["Capability Broker\nvalidation, negotiation, grants, lifecycle"]
   Services["Versioned capability contracts\nsession, tools, storage, UI..."]
-  Adapter["DSH Adapter\nversion-specific mapping"]
-  Official["Official DSH / Cordis\nservices, events, slots, profile composition"]
+  Adapter["Menta Adapter\nversion-specific mapping"]
+  Official["Official Menta / Cordis\nservices, events, slots, profile composition"]
   TestKit["Schemas + test kit + conformance fixtures"]
 
   Plugin --> SDK --> Broker --> Services --> Adapter --> Official
@@ -71,11 +71,11 @@ The Broker is the framework core. It:
 - converts implementation failures to stable Fabric errors;
 - records compatibility and audit events without sensitive payloads.
 
-It contains no special cases for a particular DSH release.
+It contains no special cases for a particular Menta release.
 
-### 3.4 DSH Adapter
+### 3.4 Menta Adapter
 
-The Adapter is the only upstream translation layer. Each Adapter release declares an explicit DSH runtime range and maps capabilities to official mechanisms.
+The Adapter is the only upstream translation layer. Each Adapter release declares an explicit Menta runtime range and maps capabilities to official mechanisms.
 
 Implementation priority is:
 
@@ -83,7 +83,7 @@ Implementation priority is:
 2. published but unstable contracts, pinned and covered by real integration tests;
 3. private source paths, monkey patches, or modified upstream files never become stable capabilities. A necessary experiment belongs in an explicit vendor extension.
 
-Adapter tests cover both fake contracts and the real pinned DSH runtime. Upstream upgrades pass the Adapter compatibility matrix before its support range changes.
+Adapter tests cover both fake contracts and the real pinned Menta runtime. Upstream upgrades pass the Adapter compatibility matrix before its support range changes.
 
 ### 3.5 Host integration
 
@@ -95,7 +95,7 @@ Fabric should not cover everything at once. It starts with the most common and s
 
 The exact experimental v0.1 surface is deliberately small. `host.info`, `log`, and lifecycle cancellation are baseline context available to every activation. The first negotiated capabilities are `storage.local`, `commands`, and one immutable `messages.observe` event. Everything else in the tables below is a planned candidate, not part of v0.1 until its own contract and fixtures land.
 
-This scope is informed by three source studies rather than an invented API wishlist: [mature plugin framework patterns](../research/mature-plugin-frameworks.md), the detailed [VS Code extension model](../research/vscode-extension-model.md), and [twelve representative DSH plugins](../research/dsh-plugin-needs.md). Those studies also define the seams that v0.1 must preserve for later Host/Client faces, typed renderers, cross-face messaging, interceptors, context contributions, and mediated system access.
+This scope is informed by three source studies rather than an invented API wishlist: [mature plugin framework patterns](../research/mature-plugin-frameworks.md), the detailed [VS Code extension model](../research/vscode-extension-model.md), and [twelve representative Menta plugins](../research/dsh-plugin-needs.md). Those studies also define the seams that v0.1 must preserve for later Host/Client faces, typed renderers, cross-face messaging, interceptors, context contributions, and mediated system access.
 
 [Community Issue #23](https://github.com/omdsh-dev/community/issues/23) supplied concrete counterexamples after this architecture was drafted. The [disposition record](../research/community-issue-23-review.md) explains each decision. Follow-up Drafts now isolate [Runtime/Presentation invocation](../rfcs/0002-runtime-presentation-invocation-transport.md), [service composition](../rfcs/0003-service-providers-and-composition.md), and [provenance plus effect ownership](../rfcs/0004-provenance-validation-and-diagnostics.md) so none of them silently expands the experimental v0.1 contract.
 
@@ -110,9 +110,9 @@ This scope is informed by three source studies rather than an invented API wishl
 | `settings.schema` | Declare settings, read granted values, observe changes. | Host renders UI; no DOM access. |
 | `commands` | Bind handlers to commands declared in the manifest. | IDs belong to the plugin namespace; discoverable metadata has one source of truth. |
 
-`storage.local` is a Broker-owned, plugin-namespaced KV contract backed by a narrow persistence port. A DSH Adapter must not expose an upstream storage hub or database object as its implementation.
+`storage.local` is a Broker-owned, plugin-namespaced KV contract backed by a narrow persistence port. A Menta Adapter must not expose an upstream storage hub or database object as its implementation.
 
-### 4.2 DSH domain capabilities
+### 4.2 Menta domain capabilities
 
 | Capability | Planned operations | Evidence required before stability |
 | --- | --- | --- |
@@ -257,7 +257,7 @@ Every failure has a machine code, developer detail, and localizable user summary
 Host maintainers should not reimplement manifest parsing, SemVer, grant state machines, or lifecycle ownership. Future reference modules may be organized as:
 
 ```text
-schema/        static schemas and validators; no Host or DSH dependency
+schema/        static schemas and validators; no Host or Menta dependency
 contract/      DTOs, errors, capability interfaces, and Adapter SPI
 sdk/           definePlugin and generated plugin-side context
 broker/        negotiation, grants, activation scope, and resource ownership
@@ -266,15 +266,15 @@ testkit/       headless fixtures and shared conformance suites
 cli/           init, validate, generate, test, and pack
 ```
 
-Exact package names and subpaths remain unfrozen. `dsh-community-fabric` may be a lightweight plugin-facing entry, but it must not re-export the Broker or Adapter by default. Dependency direction stays one-way: schemas have no Host dependency; contracts depend only on schemas; the SDK depends on contracts; the Broker depends on schemas and contracts but not DSH; only `dsh-adapter` imports upstream runtime packages. Production Host Descriptors belong to the schema/contract boundary, while authorization is a Broker responsibility rather than a test-kit feature.
+Exact package names and subpaths remain unfrozen. `dsh-community-fabric` may be a lightweight plugin-facing entry, but it must not re-export the Broker or Adapter by default. Dependency direction stays one-way: schemas have no Host dependency; contracts depend only on schemas; the SDK depends on contracts; the Broker depends on schemas and contracts but not Menta; only `dsh-adapter` imports upstream runtime packages. Production Host Descriptors belong to the schema/contract boundary, while authorization is a Broker responsibility rather than a test-kit feature.
 
-Tools generate the Host Descriptor from registered implementations to prevent documentation drift. Each capability implementation runs the shared headless contract suite from `testkit`; real DSH integration tests remain owned by `dsh-adapter`. A complete Host additionally runs lifecycle and cross-capability integration tests.
+Tools generate the Host Descriptor from registered implementations to prevent documentation drift. Each capability implementation runs the shared headless contract suite from `testkit`; real Menta integration tests remain owned by `dsh-adapter`. A complete Host additionally runs lifecycle and cross-capability integration tests.
 
 ## 8. Versions and upstream upgrades
 
 Adapters maintain an explicit matrix:
 
-| Fabric API | Adapter | DSH runtime | Status |
+| Fabric API | Adapter | Menta runtime | Status |
 | --- | --- | --- | --- |
 | 0.1.x | adapter-dsh 0.1.x | explicit range | experimental / tested / unsupported |
 
@@ -286,7 +286,7 @@ Upgrade flow:
 4. remove unsupported capabilities from the Host Descriptor with migration notes;
 5. change the standard contract only through community RFC and compatibility-window rules.
 
-Plugins do not publish one variant per DSH release. Adapters do not manufacture compatibility by swallowing errors.
+Plugins do not publish one variant per Menta release. Adapters do not manufacture compatibility by swallowing errors.
 
 ## 9. Migrating existing plugins
 
@@ -299,7 +299,7 @@ Migration is capability-by-capability, not a flag day:
 5. verify against two Host products/integrations or one Host plus the fake conformance suite;
 6. only then publish a Fabric compatibility result.
 
-Existing `cordis.patch.yml` is official declarative composition rather than a source patch and can remain the Adapter or bundle assembly entry. Existing DSH plugins do not become invalid when Fabric appears.
+Existing `cordis.patch.yml` is official declarative composition rather than a source patch and can remain the Adapter or bundle assembly entry. Existing Menta plugins do not become invalid when Fabric appears.
 
 ## 10. Delivery stages
 
@@ -311,15 +311,15 @@ Existing `cordis.patch.yml` is official declarative composition rather than a so
 - fixtures, lint, and package inspection;
 - documentation and RFC governance.
 
-### Stage B: minimal Broker and trusted DSH Adapter
+### Stage B: minimal Broker and trusted Menta Adapter
 
 - activation scope, AbortSignal, automatic resource ownership;
 - the exact v0.1 baseline and negotiated set: `host.info`, `log`, lifecycle cancellation, `storage.local`, `commands`, and immutable `messages.observe`;
-- real contract tests against a pinned DSH release;
+- real contract tests against a pinned Menta release;
 - explicit `trusted-in-process` labeling.
-- after the full v0.1 surface exists, interoperability evidence from two Host products or integrations, which may share one versioned DSH Adapter.
+- after the full v0.1 surface exists, interoperability evidence from two Host products or integrations, which may share one versioned Menta Adapter.
 
-### Stage C: DSH domain capabilities
+### Stage C: Menta domain capabilities
 
 - canonical session and tool DTOs beyond the v0.1 message event;
 - additional immutable observation events;
@@ -345,7 +345,7 @@ Fabric succeeds when:
 
 - an ordinary plugin performs real work without importing upstream runtime;
 - two Host products statically evaluate and correctly activate or reject the same package;
-- most fixes for a DSH upgrade remain in the Adapter;
+- most fixes for a Menta upgrade remain in the Adapter;
 - plugins receive stable DTOs and errors rather than internal objects;
 - users see clear missing-capability reasons instead of post-install crashes;
 - the reference Broker, Adapter, and plugin run conformance tests in headless CI;
@@ -353,7 +353,7 @@ Fabric succeeds when:
 
 ## 12. Community decisions still needed
 
-1. After v0.1, which DSH domain capability should come next: `sessions.read`, `sessions.actions`, or `tools.register`?
+1. After v0.1, which Menta domain capability should come next: `sessions.read`, `sessions.actions`, or `tools.register`?
 2. How does the manifest generate precise TypeScript context without source drift?
 3. How are Host, Client, and isolated Worker faces split and connected?
 4. Which upstream public contracts may an Adapter use, and where is the experimental-extension boundary?

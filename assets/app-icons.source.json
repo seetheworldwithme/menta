@@ -1,7 +1,7 @@
 {
   "logo": {
-    "source": "https://github.com/deepseek-ai/DeepSeek-LLM/blob/f8b3d77beb4449d77932eccc6abe08826ad3c608/images/logo.svg",
-    "modifications": "Whale path extracted without the wordmark; white fill and desktop icon placement."
+    "source": "dsh-plugin-desktop/build/app-icon.icon/Assets/Menta.svg",
+    "modifications": "Product-owned M monogram shared by Menta, Menta Beta and Menta Next."
   },
   "artwork": {
     "stable": "dsh-plugin-desktop/build/app-icon.icon",

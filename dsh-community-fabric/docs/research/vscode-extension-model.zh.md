@@ -2,11 +2,11 @@
 
 [English](vscode-extension-model.md) | 中文
 
-状态：源码与官方文档调研，2026-08-17。本文是 DSH Community Fabric 的设计输入，不代表已经发布的 Fabric API。
+状态：源码与官方文档调研，2026-08-17。本文是 Menta Community Fabric 的设计输入，不代表已经发布的 Fabric API。
 
 ## 1. 调研范围
 
-VS Code 值得参考，不是因为 DSH 要变成代码编辑器，而是因为 VS Code 已经长期解决了三类与 DSH 很相似的问题：
+VS Code 值得参考，不是因为 Menta 要变成代码编辑器，而是因为 VS Code 已经长期解决了三类与 Menta 很相似的问题：
 
 1. 如何让插件在不修改产品源码和 DOM 的前提下扩展命令、设置、视图和业务能力；
 2. 如何把静态可发现的功能声明与运行时实现分开；
@@ -126,7 +126,7 @@ VS Code 在需要某项功能时才激活扩展。命令、View、语言、文�
 
 扩展获得 workspace/global state、文件目录和 SecretStorage。它需要把注册资源放进 subscriptions，并在 `deactivate` 中处理额外清理。
 
-Fabric 要借鉴资源 ownership，但不能照搬“一次 Extension Host 会话只激活一次”的假设。DSH profile 重组、Provider 更换、HMR 和恢复都要求同一个插件能够重复 activate/dispose。
+Fabric 要借鉴资源 ownership，但不能照搬“一次 Extension Host 会话只激活一次”的假设。Menta profile 重组、Provider 更换、HMR 和恢复都要求同一个插件能够重复 activate/dispose。
 
 ### 2.8 信任和安全事实
 
@@ -171,7 +171,7 @@ Fabric 应保留比 VS Code 更清晰的多轴版本：插件、manifest schema�
 | [File System Provider](https://github.com/microsoft/vscode-extension-samples/tree/3d8442b16c7f353779e266f16295703b2b4a6dcc/fsprovider-sample) | 注册 URI scheme 和受控文件系统 Provider。 | 插件应实现 capability SPI，不应直接把内部存储对象交给其他插件。 |
 | [Task Provider](https://github.com/microsoft/vscode-extension-samples/tree/3d8442b16c7f353779e266f16295703b2b4a6dcc/task-provider-sample) | Manifest 定义 task schema，代码发现和解析 task，操作带取消信号。 | 任务定义、实例发现、执行和取消需要独立 contract。 |
 | [Test Provider](https://github.com/microsoft/vscode-extension-samples/tree/3d8442b16c7f353779e266f16295703b2b4a6dcc/test-provider-sample) | Host 提供 Test UI，插件维护测试树、运行 profile 和结果。 | Provider 可以承载复杂业务，而无需让插件控制整个 UI。 |
-| [Chat 与工具](https://github.com/microsoft/vscode-extension-samples/tree/3d8442b16c7f353779e266f16295703b2b4a6dcc/chat-sample) | Manifest 声明 Chat/Tool 元数据，运行时绑定 handler/tool，并接收取消与确认流程。 | DSH tool、agent、renderer 也应采用静态声明 + typed runtime binding。 |
+| [Chat 与工具](https://github.com/microsoft/vscode-extension-samples/tree/3d8442b16c7f353779e266f16295703b2b4a6dcc/chat-sample) | Manifest 声明 Chat/Tool 元数据，运行时绑定 handler/tool，并接收取消与确认流程。 | Menta tool、agent、renderer 也应采用静态声明 + typed runtime binding。 |
 
 这些样例共同说明：真正可持续的扩展平台不是提供一个可以拿到所有内部对象的 `ctx`，而是不断积累边界清晰的领域 contract。
 
@@ -199,7 +199,7 @@ VS Code 的 Activation Event 只回答“何时加载插件”，并不代表插
 - action：激活后能请求什么；
 - interceptor：激活后能按受控顺序修改什么。
 
-Fabric 明确不在 v0.1 采用按需激活。Host 在组装一次 runtime generation 时激活所有已选中、已授权的插件；已声明的 command、Provider 和 subscription 都不会在首次使用时隐式触发 activation。这样更符合当前 DSH 组合方式，也能避免漏事件、首次调用延迟，以及不同 Host 出现不一致的激活顺序和故障提示。只有后续 RFC 拿出真实启动数据和一致性测试后，才重新讨论按需激活。
+Fabric 明确不在 v0.1 采用按需激活。Host 在组装一次 runtime generation 时激活所有已选中、已授权的插件；已声明的 command、Provider 和 subscription 都不会在首次使用时隐式触发 activation。这样更符合当前 Menta 组合方式，也能避免漏事件、首次调用延迟，以及不同 Host 出现不一致的激活顺序和故障提示。只有后续 RFC 拿出真实启动数据和一致性测试后，才重新讨论按需激活。
 
 ### 4.3 Provider 优先于万能事件和万能 Panel
 
@@ -223,7 +223,7 @@ VS Code 的 local/web/remote 经验说明，运行位置不是简单 platform �
 
 - 每个 entrypoint 的 runtime 类型；
 - capability 在哪个 face 可用；
-- 靠近 UI、workspace/profile、DSH runtime 或隔离计算的位置要求；
+- 靠近 UI、workspace/profile、Menta runtime 或隔离计算的位置要求；
 - 跨 face RPC/stream 的身份、schema、取消、超时、断线和资源限制；
 - 不允许跨 face 或跨插件直接传任意 JavaScript 对象。
 
@@ -272,7 +272,7 @@ Fabric 可采用比 VS Code 更严格的释放顺序：
 | 任意字符串 `when` context | 初期只应提供少量、版本化、Host-owned 的条件键，避免形成另一套无法跨 Host 的表达式语言。 |
 | `extensionDependencies` 只按扩展 ID | Fabric 的服务依赖需要 required/optional、版本范围、Provider 仲裁和动态生命周期。 |
 | Node Extension Host 等同安全隔离 | 它仍拥有文件、网络和进程权限；真正隔离需要受控模块和 IPC。 |
-| 编辑器专属布局与对象模型 | Editor Group、文档 selection、调试协议等不能直接成为 DSH 跨 Host 标准。 |
+| 编辑器专属布局与对象模型 | Editor Group、文档 selection、调试协议等不能直接成为 Menta 跨 Host 标准。 |
 | 所有功能都进入首版 | VS Code 的能力经过多年逐项定义；Fabric v0.1 应继续保持小范围。 |
 
 ## 6. 对 RFC 0001 的建议修改
@@ -306,9 +306,9 @@ VS Code 调研不会把几十个扩展点一次塞进 Fabric v0.1。v0.1 仍只�
 - `commands` 的静态声明和 handler 绑定；
 - `storage.local`；
 - 不可修改的 `messages.observe`；
-- fake Host 与固定 DSH Adapter 的一致性测试。
+- fake Host 与固定 Menta Adapter 的一致性测试。
 
-但 v0.1 的 schema、Broker 和 testkit 必须为上述后续领域 contract 留出正确位置，不能先暴露 DSH、Cordis、DOM 或 Loader 内部对象作为临时公共 API。
+但 v0.1 的 schema、Broker 和 testkit 必须为上述后续领域 contract 留出正确位置，不能先暴露 Menta、Cordis、DOM 或 Loader 内部对象作为临时公共 API。
 
 ## 7. 结论
 

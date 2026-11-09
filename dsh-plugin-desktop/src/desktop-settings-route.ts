@@ -350,7 +350,7 @@ export async function handleDesktopAaSelectRequest(
   }
 }
 
-/** Open the launcher-owned DSH terminal from an exact empty request. */
+/** Open the launcher-owned Menta terminal from an exact empty request. */
 export async function handleDesktopTerminalOpenRequest(
   req: IncomingMessage,
   res: ServerResponse,

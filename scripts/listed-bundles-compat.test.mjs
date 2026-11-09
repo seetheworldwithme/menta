@@ -94,7 +94,7 @@ for (const workspace of ['dsh-plugin-desktop-beta', 'dsh-desktop-next']) {
       // A catalog that does not offer the bundle has nothing to list.
       const entry = entries.find(item => item.packageName === name)
       if (entry === undefined) continue
-      // OpenMemfit ships Computer Use, including its native helper, to make enablement work offline.
+      // Menta ships Computer Use, including its native helper, to make enablement work offline.
       assert.equal(Object.hasOwn(manifest.dependencies, name), true, `${name} must ship in ${workspace}`)
       assert.ok(manifest.dsh.optionalBundles.includes(name), `${name} must remain independently switchable`)
       assert.notEqual(entry.listedByDefault, false, name)

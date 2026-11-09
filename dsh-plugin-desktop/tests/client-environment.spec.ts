@@ -724,7 +724,7 @@ describe('sidebar footer stacking', () => {
     try {
       apply(ctx)
       expect(effect.mock.calls.map(([, label]) => label))
-        .toContain('dsh-plugin-desktop: sidebar footer stacking styles')
+        .toContain('Menta: sidebar footer stacking styles')
     }
     finally {
       vi.unstubAllGlobals()

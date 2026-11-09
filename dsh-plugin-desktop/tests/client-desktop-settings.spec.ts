@@ -65,7 +65,7 @@ const VIEW: DesktopSettingsView = {
     lanState: 'inactive',
     lanError: null,
     lanCaFingerprint: CA_FINGERPRINT,
-    lanCaUrls: ['https://192.168.1.20:43121/.well-known/dsh-desktop-ca.crt'],
+    lanCaUrls: ['https://192.168.1.20:43121/.well-known/menta-ca.crt'],
   },
 }
 
@@ -150,11 +150,11 @@ describe('Desktop settings API', () => {
     expect(parseDesktopSettingsView(ready).web).toEqual(ready.web)
 
     const invalidCaUrls = [
-      'http://192.168.1.20:43121/.well-known/dsh-desktop-ca.crt',
-      `https://192.168.1.20:43121/.well-known/dsh-desktop-ca.crt?token=${BROWSER_AUTH_TOKEN}`,
+      'http://192.168.1.20:43121/.well-known/menta-ca.crt',
+      `https://192.168.1.20:43121/.well-known/menta-ca.crt?token=${BROWSER_AUTH_TOKEN}`,
       'https://192.168.1.20:43121/ca.crt',
-      'https://desktop.local:43121/.well-known/dsh-desktop-ca.crt',
-      'https://127.0.0.1:43121/.well-known/dsh-desktop-ca.crt',
+      'https://desktop.local:43121/.well-known/menta-ca.crt',
+      'https://127.0.0.1:43121/.well-known/menta-ca.crt',
     ]
     for (const lanCaUrl of invalidCaUrls) {
       expect(() => parseDesktopSettingsView({
@@ -522,7 +522,7 @@ describe('Desktop native action presentation', () => {
     }))
 
     expect(markup.match(/dshDesktopTitlebarIconButton/g)).toHaveLength(3)
-    expect(markup).toContain('aria-label="Open DSH Terminal"')
+    expect(markup).toContain('aria-label="Open Menta Terminal"')
     expect(markup).toContain('aria-label="Restart options"')
     expect(markup).toContain('aria-label="Developer options"')
   })
@@ -569,7 +569,7 @@ describe('Desktop native action presentation', () => {
       placement: 'settings',
     }))
 
-    expect(markup).toContain('Open DSH Terminal')
+    expect(markup).toContain('Open Menta Terminal')
     expect(markup).toContain('Export Diagnostics')
     expect(markup).toContain('Restart')
     expect(markup).toContain('aria-haspopup="menu"')

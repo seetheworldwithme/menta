@@ -580,7 +580,7 @@ export class DesktopLifecycleRecorder {
       && typeof cause.code === 'string'
       ? ` (${cause.code})`
       : ''
-    this.options.logger.error(`dsh-plugin-desktop: failed to persist lifecycle evidence${code}`)
+    this.options.logger.error(`Menta: failed to persist lifecycle evidence${code}`)
   }
 }
 

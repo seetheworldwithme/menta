@@ -17,10 +17,10 @@ Installed plugins and their dependency trees run locally with the user's permiss
 - Source-provided versions and verification claims are not installation authority.
 - Market package changes use only `desktopPnpm.run(argv)` and run one at a time.
 - The Renderer submits source/item identities for install or an opaque Desktop `bundleId` for uninstall; it never chooses an arbitrary package name at execution time.
-- Installed inventory comes from current Profile direct dependencies, so packages installed by other markets or the DSH CLI are visible. Removable direct dependencies offer uninstall only; Market exposes no enable or disable operation.
+- Installed inventory comes from current Profile direct dependencies, so packages installed by other markets or the Menta CLI are visible. Removable direct dependencies offer uninstall only; Market exposes no enable or disable operation.
 - Market creates no install receipt, install-specific snapshot, retry, cleanup, or rollback. Recovery is owned by Desktop's unified three-slot healthy-start checkpoints.
 - A successful mutation may issue a short-lived one-shot restart grant. Restart remains an explicit user action.
-- **Open DSH Terminal** carries an empty body and only opens Desktop's terminal; it never pastes or executes a displayed command.
+- **Open Menta Terminal** carries an empty body and only opens Desktop's terminal; it never pastes or executes a displayed command.
 
 These rules constrain authority and identity. They do not make a third-party plugin safe.
 
@@ -30,7 +30,7 @@ Adding or selecting a source is an explicit local action. A remote manifest cann
 
 Production source requests are HTTPS-only and credential-free. They enforce bounded redirects, timeouts, concurrency, decoded response size, item counts, nesting, and string lengths. Redirect and DNS targets are checked against loopback, private, link-local, and cloud-metadata destinations. JSON must satisfy the published schema before normalization.
 
-Exactly one source is selected for browsing. Source failure never silently selects a fallback, changes the active Profile, or blocks DSH Desktop startup.
+Exactly one source is selected for browsing. Source failure never silently selects a fallback, changes the active Profile, or blocks Menta startup.
 
 ## Reporting a vulnerability
 

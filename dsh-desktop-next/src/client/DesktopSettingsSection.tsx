@@ -398,7 +398,7 @@ export function marketBody(option: (typeof MARKET_OPTIONS)[number], t: Translate
   return (
     <>
       {t(option.body)}{' '}
-      <RepositoryLink href={AWESOME_DSH_PLUGIN_URL}>awesome-dsh-plugin</RepositoryLink>
+      <RepositoryLink href={AWESOME_DSH_PLUGIN_URL}>{t('pluginSourceLink')}</RepositoryLink>
     </>
   )
 }

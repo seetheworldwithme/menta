@@ -2,7 +2,7 @@
 
 [中文说明](install-and-uninstall.zh.md)
 
-This guide describes the package-operation boundary used by DSH Community Market.
+This guide describes the package-operation boundary used by Menta Community Market.
 
 ## Views
 
@@ -35,7 +35,7 @@ A catalog entry can reach automatic install preview only when:
 - exactly one valid npm package name is normalized from the entry;
 - the package is not `dsh-plugin-desktop`, `dsh-plugin-desktop-beta`, or `dsh-community-market`;
 - npm `latest` is an exact stable version for that same package; and
-- the npm manifest declares a safe relative DSH bundle patch path.
+- the npm manifest declares a safe relative Menta bundle patch path.
 
 Failure keeps the item browseable and may expose a display-only manual command.
 
@@ -46,14 +46,14 @@ Failure keeps the item browseable and may expose a display-only manual command.
 3. Enable and disable submit the package name and the desired state. The Host rechecks the inventory and calls `setBundleEnabled`, which keeps the dependency installed. The manager judges activation the moment its reload returns, so a row still waiting for a service it injects is reported as a failure even when it activates right after; when the selection was saved, the Host re-reads the rows' live phases for up to five seconds and accepts the change once every row of an enabled bundle is active, or no row of a disabled bundle is live. A row that fails, or one still pending when that period ends, keeps the manager's failure.
 4. Uninstall submits only the package name. The Host rechecks the inventory, returns a one-shot confirmation, rechecks again on execution, and calls `removeBundle`, which deselects and unloads the bundle before pnpm removes it.
 
-This flow applies equally to plugins installed by Community Market, another plugin market, or the DSH CLI.
+This flow applies equally to plugins installed by Community Market, another plugin market, or the Menta CLI.
 
 ## Update
 
-Updates use the official plugin manager's version operations, which DSH 0.2.2 and later provide; on earlier releases the Installed view offers no update.
+Updates use the official plugin manager's version operations, which Menta 0.2.2 and later provide; on earlier releases the Installed view offers no update.
 
 1. A listed bundle offers updates when the manager marks it `updatable` and reports no `readOnlyReason`. The manager updates a third-party dependency saved as a registry spec under its own name, with a semver version and no plugin management; bundles installed from GitHub or a local path are not updatable.
-2. The Installed view checks each updatable bundle once, one bundle at a time, and **Refresh** checks all of them again. The Host calls `listVersions` and offers the version the official Plugins page offers: the newest listed version that declares a bundle, accepts the running DSH version, and is neither deprecated nor a prerelease. A check that finds none says whether the newer versions need a newer DSH, are all deprecated, prereleases, or without a bundle, or could not be read from any registry.
+2. The Installed view checks each updatable bundle once, one bundle at a time, and **Refresh** checks all of them again. The Host calls `listVersions` and offers the version the official Plugins page offers: the newest listed version that declares a bundle, accepts the running Menta version, and is neither deprecated nor a prerelease. A check that finds none says whether the newer versions need a newer Menta, are all deprecated, prereleases, or without a bundle, or could not be read from any registry.
 3. Update submits only the package name. The Host lists the versions again, picks the target, and returns a one-shot confirmation with the installed version, the target, and the registry that listed it. On execution it confirms that the bundle is still updatable at the same installed version, then calls `updateBundle` with the target and that registry.
 4. The manager checks the target on the registry. Where the Host runs HMR, it removes the installed version and installs the target with the same selection; when that installation fails, it installs the removed version again. Without HMR it installs the target over the running version, which takes effect at the next start.
 5. The Market reports how the update ended: updated, refused before any change, stopped because the installed version could not be removed, kept, restored after the target failed, or not installed because the reinstallation failed too. A failed update is written to the Desktop log with the manager's bounded pnpm output, which the dialog also shows.
@@ -62,19 +62,19 @@ The Renderer never sends a version or a registry; the Host takes both from the m
 
 ## Manual fallback
 
-If automatic preview is unavailable, the Host may construct a bounded display-only npm command from normalized identity. **Open DSH Terminal** opens the terminal only; it sends no package command, path, or Profile and performs no mutation.
+If automatic preview is unavailable, the Host may construct a bounded display-only npm command from normalized identity. **Open Menta Terminal** opens the terminal only; it sends no package command, path, or Profile and performs no mutation.
 
 ## Failure behavior
 
 | Failure | Result |
 | --- | --- |
-| npm latest cannot be resolved or is not a stable DSH plugin | No package operation starts |
+| npm latest cannot be resolved or is not a stable Menta plugin | No package operation starts |
 | Profile changes after preview | The one-shot preview is rejected |
 | The manager reports a failed or cancelled change | The error is reported with the manager's bounded pnpm output; the manager has already restored the Profile files it snapshotted |
 | The manager installs a bundle other than the verified package | The error is reported for diagnosis; the installed dependency stays visible in the Installed view |
 | The update target fails to install | The manager installs the removed version again; the dialog says whether it was restored and shows the pnpm output |
 
-For a failed package run, the Host records the manager's bounded pnpm output in the Desktop log and returns it to the local failure dialog. The dialog shows the verified package command and can open DSH Terminal, but never pastes, executes, or silently retries it.
+For a failed package run, the Host records the manager's bounded pnpm output in the Desktop log and returns it to the local failure dialog. The dialog shows the verified package command and can open Menta Terminal, but never pastes, executes, or silently retries it.
 | Renderer closes after confirmation | The Host-owned package operation continues; only the response may be lost |
 
 A successful change applies live where the Host runs HMR. When the manager reports `restart-required`, the completion notice says that the change takes effect after the next restart; the Market never restarts Desktop.

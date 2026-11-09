@@ -76,7 +76,7 @@ export interface MarketPluginManager {
   installBundle(spec: string, options?: InstallBundleOptions): Promise<ChangeResult>
   setBundleEnabled(name: string, enabled: boolean): Promise<ChangeResult>
   removeBundle(name: string): Promise<ChangeResult>
-  /** Offered from DSH 0.2.2 on, with `updateBundle`; without both, the Market offers no updates. */
+  /** Offered from Menta 0.2.2 on, with `updateBundle`; without both, the Market offers no updates. */
   listVersions?(name: string, options?: ListVersionsOptions, signal?: AbortSignal): Promise<PluginVersionList>
   updateBundle?(name: string, version: string, options?: UpdateBundleOptions): Promise<PluginUpdateResult>
 }
@@ -278,7 +278,7 @@ function safeBundlePatch(value: unknown): value is string {
     && path.split('/').every(segment => segment.length > 0 && segment !== '.' && segment !== '..' && !segment.includes(':'))
 }
 
-/** Resolve npm `latest` and confirm only the minimum DSH package shape. */
+/** Resolve npm `latest` and confirm only the minimum Menta package shape. */
 export function createNpmRegistryVerifier(http: CatalogHttpClient): MarketNpmPackageVerifier {
   return {
     async verify(candidate, signal) {
@@ -319,7 +319,7 @@ export function createNpmRegistryVerifier(http: CatalogHttpClient): MarketNpmPac
         ? (bundle as Record<string, unknown>).patch
         : undefined
       if (!safeBundlePatch(patch)) {
-        throw new MarketInstallError('verification-failed', 'The npm package does not declare a valid DSH bundle.')
+        throw new MarketInstallError('verification-failed', 'The npm package does not declare a valid Menta bundle.')
       }
       return { version: manifest.version }
     },
@@ -378,7 +378,7 @@ function marketListedBundle(bundle: BundleInfo): boolean {
  * Project one official bundle onto the Installed view, or nothing for a bundle
  * the Market does not list. Actions follow the manager's flags: a bundle it
  * protects is read-only, and a bundle it cannot read can be switched off but not on.
- * @param updates Whether the manager lists and installs newer versions; DSH releases before 0.2.2 do not.
+ * @param updates Whether the manager lists and installs newer versions; Menta releases before 0.2.2 do not.
  */
 export function marketInstallationView(bundle: BundleInfo, updates = false): MarketInstallationView | undefined {
   if (!marketListedBundle(bundle)) return undefined
@@ -406,7 +406,7 @@ type UnlistedVersions = Extract<MarketInstallationUpdateCheck, { status: 'failed
 
 /**
  * The version an update installs, as the official Plugins page picks it: the newest listed version that declares a
- * bundle, accepts the running DSH version, and is neither deprecated nor a prerelease.
+ * bundle, accepts the running Menta version, and is neither deprecated nor a prerelease.
  */
 function updateCandidate(list: ListedVersions): PluginVersion | undefined {
   return list.versions.find(version => version.bundle
@@ -463,13 +463,13 @@ function managementMessage(error: ManagementError | undefined): string | undefin
     case undefined: return undefined
     case 'incompatible-version': {
       const named = (error.incompatible ?? []).map(plugin => `${plugin.name}@${plugin.version}`).join(', ')
-      return `The plugin is not compatible with the running DSH version${named === '' ? '' : ` (${named})`}.`
+      return `The plugin is not compatible with the running Menta version${named === '' ? '' : ` (${named})`}.`
     }
     case 'already-installed': return 'This plugin is already managed by the active profile.'
-    case 'not-bundle': return 'The package does not declare a DSH plugin bundle.'
+    case 'not-bundle': return 'The package does not declare a Menta plugin bundle.'
     case 'ambiguous-install': return 'The package manager changed more than one dependency, so the installed plugin could not be identified.'
     case 'not-removable': return 'This plugin cannot be removed by the plugin manager.'
-    case 'stop-profile': return 'This plugin started the current process. Stop DSH before removing it.'
+    case 'stop-profile': return 'This plugin started the current process. Stop Menta before removing it.'
     case 'bundle-in-use': return 'This plugin is still running and could not be unloaded.'
     case 'management-required': return 'This plugin is part of the plugin management components and cannot be changed here.'
     case 'unaddressable':
@@ -916,7 +916,7 @@ export class MarketInstallService {
     }
     const manager = this.versionedManager()
     if (manager === undefined) {
-      throw new MarketInstallError('not-available', 'The plugin manager of this DSH release does not update plugins.')
+      throw new MarketInstallError('not-available', 'The plugin manager of this Menta release does not update plugins.')
     }
     const bundle = (await this.listBundles()).find(item => item.name === packageName)
     if (bundle === undefined || marketInstallationView(bundle, true)?.updatable !== true) {

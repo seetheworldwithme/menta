@@ -118,7 +118,7 @@ type PackageRunner = ReturnType<typeof createPackageRunner>
 export function recordPluginCommands(ctx: Context, runner: PackageRunner): PackageRunner {
   const report = (command: PluginCommand): void => {
     ctx.parallel('desktop/plugin-command', command).catch((_error: unknown) => {
-      console.error('dsh-plugin-desktop-beta: plugin command diagnostic delivery failed')
+      console.error('Menta Beta: plugin command diagnostic delivery failed')
     })
   }
   return {

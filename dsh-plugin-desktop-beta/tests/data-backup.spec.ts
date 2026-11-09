@@ -12,7 +12,7 @@ function chmodTree(path: string): void { try { chmodSync(path, 0o700); for (cons
 it('names a backup after the data directory and the local time', () => {
   const at = new Date(2026, 9, 26, 17, 30, 5)
   expect(backupDirectoryName(join('/users', 'me', '.dsh'), at)).toBe('dsh-backup-20261026-173005')
-  expect(backupDirectoryName(join('/data', 'DSH Data'), at)).toBe('DSH Data-backup-20261026-173005')
+  expect(backupDirectoryName(join('/data', 'Menta Data'), at)).toBe('Menta Data-backup-20261026-173005')
 })
 
 it('copies the data without Chromium state or a former choice file, keeping links inside the copy', async () => {

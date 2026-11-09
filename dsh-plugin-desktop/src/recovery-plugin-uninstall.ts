@@ -1,4 +1,4 @@
-/** Run the official DSH plugin-removal flow before the Cordis Host starts. */
+/** Run the official Menta plugin-removal flow before the Cordis Host starts. */
 
 import { execFile } from 'node:child_process'
 import { isAbsolute } from 'node:path'
@@ -104,7 +104,7 @@ export function formatRecoveryPluginRemoveFailure(cause: unknown): string {
     return cause instanceof Error ? cause.stack ?? cause.message : String(cause)
   }
   return [
-    'DSH plugin uninstall failed.',
+    'Menta plugin uninstall failed.',
     `Command: dsh plugin --profile ${cause.result.profileName} remove ${cause.result.packageName}`,
     `Package-manager policy: ${PNPM_IGNORE_MINIMUM_RELEASE_AGE}`,
     `Exit status: ${String(cause.result.exitCode)}`,
@@ -127,7 +127,7 @@ export async function removeRecoveryPlugin(
   }
   for (const [label, value] of [
     ['application executable', options.appExecutable],
-    ['DSH bootstrap', options.dshBootstrapPath],
+    ['Menta bootstrap', options.dshBootstrapPath],
     ['Profile directory', options.profileDir],
     ['Harness home', options.homeDir],
     ['Node command directory', options.nodeBinDir],

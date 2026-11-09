@@ -67,7 +67,7 @@ export function parseDesktopPlatformLoginRequest(value: unknown): DesktopPlatfor
       return { action: 'close', focus: candidate.focus }
     }
   }
-  throw new TypeError('dsh-plugin-desktop: invalid platform sign-in request')
+  throw new TypeError('Menta: invalid platform sign-in request')
 }
 
 /**

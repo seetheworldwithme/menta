@@ -2,16 +2,16 @@
 
 [中文](catalog-provider-contract.zh.md)
 
-Status: **Implemented public v1 contract.** The versioned Schemas, generated types, strict validation, source persistence, constrained network and media boundaries, standard HTTP adapter, reviewed DSH 1024Store and dshfind adapters, complete local indexing, and loadable Host/Client entries are implemented and tested in DSH Desktop. This document and its fixtures are the public interoperability contract for `manifestVersion` and `schemaVersion` `1.x`.
+Status: **Implemented public v1 contract.** The versioned Schemas, generated types, strict validation, source persistence, constrained network and media boundaries, standard HTTP adapter, reviewed Menta 1024Store and dshfind adapters, complete local indexing, and loadable Host/Client entries are implemented and tested in Menta. This document and its fixtures are the public interoperability contract for `manifestVersion` and `schemaVersion` `1.x`.
 
 ## Decision summary
 
-- DSH Community Market has **no default, preferred, or fallback catalog source**.
+- Menta Community Market has **no default, preferred, or fallback catalog source**.
 - Users may save several source registrations, but explicitly select exactly one source for the current browsing session.
 - A user may add any source that implements this contract. Adding a source does not install a plugin and does not grant that source execution access.
 - The catalog ecosystem is open: any person, community, or service may publish a conforming source and any user may register its manifest URL. No Market code change or partnership approval is required for the standard path.
 - Providers with an existing public API that cannot emit the standard page shape may propose a reviewed adapter integration. Cooperation adds local, tested Market code; it never allows a provider to send executable adapter code.
-- DSH 1024Store is one of the catalog providers currently cooperating with this project. A reviewed built-in adapter is included; it does not select or fall back to 1024Store automatically.
+- Menta 1024Store is one of the catalog providers currently cooperating with this project. A reviewed built-in adapter is included; it does not select or fall back to 1024Store automatically.
 - dshfind is another optional cooperating provider. Its reviewed adapter accepts only unambiguous structured npm evidence for structural install candidacy; other entries remain browse-only. It is neither selected by default nor used as a preferred, recommended, or fallback source.
 - A source being bundled as a choice or supported by an adapter does not mean that Anywhere Labs has recommended, audited, or endorsed the source or the plugins it lists.
 - Every provider is converted into one normalized model before data reaches the market UI or installation boundary.
@@ -62,7 +62,7 @@ Source selection is local user state. Every registration receives a Host-generat
 
 No manifest may declare itself selected, trusted, official, recommended, or a fallback. The source schema intentionally rejects `selected`, `enabled`, `order`, `priority`, authentication material, custom headers, scripts, and install commands. A built-in source and a user-added source may claim the same `providerId` without sharing identity, cache, cursor, trust, or presentation. The local adapter registration—not that claim—controls whether a reviewed partner badge is shown.
 
-On first run, the market may present available source choices, including cooperating providers, but it must not preselect them. With no selected source, the UI shows an explicit “choose or add a source” state, sends no catalog requests, and never silently switches to DSH 1024Store or any other provider.
+On first run, the market may present available source choices, including cooperating providers, but it must not preselect them. With no selected source, the UI shows an explicit “choose or add a source” state, sends no catalog requests, and never silently switches to Menta 1024Store or any other provider.
 
 Switching the selected source cancels the old source's in-flight catalog work and starts a fresh browsing session. The visible list, search text, selected categories, discovered category choices, pagination cursor, and current errors are reset before the new source is fetched.
 
@@ -212,9 +212,9 @@ Saved sources remain independent, but the product reads only the selected one:
 
 The canonical item identity is the pair `{ sourceRecordId, itemId }`. Two registrations—even for the same provider—remain distinct and may legitimately describe the same plugin differently. The selected-source UI does not group or merge records across saved sources. Switching sources replaces the browsing session, and no source silently overwrites another source's cache or identity. A name, repository name, or similar description alone is never enough to deduplicate items within the selected source.
 
-## DSH 1024Store cooperation
+## Menta 1024Store cooperation
 
-[DSH 1024Store](https://github.com/imsai-sh/awesome-deepseek-harness-plugins) is one of the providers currently cooperating with DSH Community Market. Its existing registry API does not need to adopt the standard wire shape. The integration uses the public reviewed-adapter path and ships as a built-in provider adapter that:
+[Menta 1024Store](https://github.com/imsai-sh/awesome-deepseek-harness-plugins) is one of the providers currently cooperating with Menta Community Market. Its existing registry API does not need to adopt the standard wire shape. The integration uses the public reviewed-adapter path and ships as a built-in provider adapter that:
 
 - requests the provider's current paginated `/api/v2/plugins` API under the same Host network limits and never uses the frozen 500-item v1 compatibility feed as the directory;
 - maps its complete v2 category facets and paged plugin metadata into the normalized response;
@@ -222,7 +222,7 @@ The canonical item identity is the pair `{ sourceRecordId, itemId }`. Two regist
 - because the current 1024Store dataset has no direct plugin icon, derives a GitHub owner/avatar candidate only as a reviewed fallback, resolves it through the Host media boundary, and labels the result `role: "publisher-avatar"`;
 - sends ordinary discovery, search, sort, and single-category queries to v2 pages; multi-category OR queries merge bounded provider-ranked prefixes behind an opaque Host cursor;
 - filters direct npm targets from each requested v2 page for Installable and carries the opaque provider cursor forward, so neither Host nor Renderer receives the complete directory at once;
-- injects and validates DSH 1024Store provenance and attribution;
+- injects and validates Menta 1024Store provenance and attribution;
 - never treats remote command text or install hints as executable input; the adapter accepts only an exact inert `dsh plugin --profile … add <npm-package>` shape as package-name evidence, discards the command, and lets installation preview resolve npm `latest` independently;
 - reports the selected source as unavailable when the provider fails or returns invalid data, without falling back to another saved source.
 
@@ -234,7 +234,7 @@ This relationship makes 1024Store a supported source choice. It does **not** mak
 
 dshfind documents an anonymous quota of 30 requests per minute with a burst of 10, while its current catalog requires more than 30 pages at 100 items per page. The adapter therefore uses a fixed sequential delay below the published sustained rate and makes the slower first synchronization visible as source loading rather than parallelizing around the provider limit. A rate-limit response rejects the whole scan and the ordinary source Retry action may start it again. A completed local index remains subject to the ordinary bounded cache; explicit refresh starts a new consistent full scan.
 
-The dshfind response may contain `install.cmd`, other installation claims, and `install.methods`. Command text and ordinary claims are not execution authority: the adapter discards `install.cmd` before normalization, never displays or executes it, and never parses package identity from it. The adapter may emit a structured npm package identity and an informational provider version, but automatic install preview ignores that provider version and resolves the official npm `latest` manifest. Preview requires matching npm identity, an exact stable latest version, a valid DSH bundle declaration, and active-Profile availability.
+The dshfind response may contain `install.cmd`, other installation claims, and `install.methods`. Command text and ordinary claims are not execution authority: the adapter discards `install.cmd` before normalization, never displays or executes it, and never parses package identity from it. The adapter may emit a structured npm package identity and an informational provider version, but automatic install preview ignores that provider version and resolves the official npm `latest` manifest. Preview requires matching npm identity, an exact stable latest version, a valid Menta bundle declaration, and active-Profile availability.
 
 The adapter may normalize bounded plain-text identity, description, tags/category, update time, and a canonical credential-free `https://github.com/owner/repository` link. The current API exposes no plugin icon or README field. Any owner-avatar fallback must be labelled `publisher-avatar` and resolved through the Host media boundary; the adapter does not fetch or render remote README content. dshfind scores, grades, `official`/featured labels, risk labels, and installation conclusions remain provider-owned operational claims and never become an Anywhere Labs security review, recommendation, or verification signal.
 
@@ -244,10 +244,10 @@ This cooperation makes dshfind visible as an optional partner choice only. It do
 
 Catalog browsing and plugin installation are separate operations:
 
-- Fetching a manifest or snapshot is read-only and never invokes pnpm, DSH, a shell, or a lifecycle script.
+- Fetching a manifest or snapshot is read-only and never invokes pnpm, Menta, a shell, or a lifecycle script.
 - Remote data cannot supply an install command, custom package-manager arguments, environment variables, or a working directory.
 - A browse record is not yet an install target. The current path requires one unambiguous valid npm package identity.
-- Preview resolves npm `latest` and requires matching identity, an exact stable version, a valid DSH bundle declaration, and active-Profile availability.
+- Preview resolves npm `latest` and requires matching identity, an exact stable version, a valid Menta bundle declaration, and active-Profile availability.
 - Execution consumes a one-shot preview and rejects changed catalog or Profile identity.
 - The final confirmation shows the exact source record, pinned npm package and version, active profile, and local-code warning.
 - Installation begins only after that explicit user gesture and uses the existing managed active-profile service.
@@ -271,7 +271,7 @@ The public v1 runtime budgets are part of the provider contract, not implementat
 | Boundary | Body and redirect budget | Deadlines | Additional rules |
 | --- | --- | --- | --- |
 | Standard source manifest and provider page | At most 2 MiB per JSON response and at most 3 redirects | 8 s connect, 12 s first-byte, 30 s total | These limits apply independently to the manifest request and each catalog request. |
-| DSH 1024Store built-in adapter | At most 2 MiB per v2 JSON page and at most 3 redirects | 8 s connect, 12 s first-byte, 30 s total | Discovery and Installable both retain the remote page boundary; the complete registry is not returned to the Client. |
+| Menta 1024Store built-in adapter | At most 2 MiB per v2 JSON page and at most 3 redirects | 8 s connect, 12 s first-byte, 30 s total | Discovery and Installable both retain the remote page boundary; the complete registry is not returned to the Client. |
 | Icon asset service | At most 2 MiB per image response and at most 2 redirects | 8 s connect, 12 s first-byte, 30 s total | Input must be a single-frame PNG, JPEG, or WebP image with at most `16 * 1024 * 1024` decoded pixels. The Host emits a metadata-free 128 × 128 PNG. |
 
 The Host performs catalog I/O only for the selected source. The icon asset service performs at most two network-and-decode jobs at once. Its limit is global to one Market plugin generation.
@@ -308,7 +308,7 @@ Implementations must compile these schemas with Draft 2020-12 format assertion e
 
 Provider and adapter authors can run compatibility tests from the matching [minimal source manifest](examples/catalog-source.example.json), [minimal query](examples/catalog-query.example.json), [minimal provider page](examples/catalog-provider-page.minimal.example.json), richer [provider page with optional media](examples/catalog-provider-page.example.json), and [normalized snapshot](examples/catalog-snapshot.example.json) fixtures. They are examples only: the source fixture is not a bundled or selected provider, and none of these files is runtime configuration.
 
-`manifestVersion` and response `schemaVersion` version this contract, not the DSH, Desktop, Market package, provider, or plugin version. The published `1.x` Schemas are the implemented compatibility surface. Additive compatible evolution requires review, fixtures, generated types, and contract tests; incompatible changes require a new major version.
+`manifestVersion` and response `schemaVersion` version this contract, not the Menta, Desktop, Market package, provider, or plugin version. The published `1.x` Schemas are the implemented compatibility surface. Additive compatible evolution requires review, fixtures, generated types, and contract tests; incompatible changes require a new major version.
 
 An implementation must reject an unsupported major version. Any contract change follows review together with schema fixtures and compatibility tests; loosening validation ad hoc inside one provider adapter is not allowed.
 
@@ -321,7 +321,7 @@ An implementation must reject an unsupported major version. Any contract change 
 5. Forward supported search, category, and sort parameters to the provider and expose only opaque Host cursors. Adapters without reviewed remote query support may still use a bounded local index.
 6. Filter fail-closed **Installable** structural candidates from each visible page; perform authoritative official-registry verification only when the user previews one candidate, then revalidate mutable evidence before execution. Keep source and item provenance visible throughout.
 7. Reuse bounded HTTP and local-index caches where applicable; an explicit refresh bypasses the relevant catalog HTTP cache.
-8. Cancel owned requests and reset the session when the selected source changes, the selection is cleared, the plugin generation is disposed, or DSH shuts down.
+8. Cancel owned requests and reset the session when the selected source changes, the selection is cleared, the plugin generation is disposed, or Menta shuts down.
 
 ## Implemented v1 checklist
 
@@ -332,7 +332,7 @@ The current package implements and tests every capability below.
 - [x] Publish the four v1 Schemas together and generate matching TypeScript types.
 - [x] Maintain positive and negative JSON fixtures for every Schema.
 - [x] Enforce cross-field semantics that JSON Schema alone cannot express, including endpoint, identity, provenance, query-limit, repository, and cursor rules.
-- [x] Keep adapter types local while the standard, DSH 1024Store, and dshfind paths share the same normalized contract.
+- [x] Keep adapter types local while the standard, Menta 1024Store, and dshfind paths share the same normalized contract.
 
 ### Source registry and UI
 
@@ -346,7 +346,7 @@ The current package implements and tests every capability below.
 
 - [x] Share one constrained HTTP client across standard and reviewed provider adapters.
 - [x] Implement standard GET `/v1/plugins`, exact query serialization, bounded complete indexing where required, and reviewed remote pagination where available.
-- [x] Ship reviewed optional DSH 1024Store and dshfind adapters with fail-closed structural install evidence.
+- [x] Ship reviewed optional Menta 1024Store and dshfind adapters with fail-closed structural install evidence.
 - [x] Enforce abort, deadlines, bounded caches, force refresh, Schema-bounded network pages, and Client pages of at most 50.
 - [x] Validate untrusted wire data before normalization and validate every normalized snapshot again.
 - [x] Preserve provenance through remote or local pagination, filtering, cache, details, and installation confirmation.
@@ -354,7 +354,7 @@ The current package implements and tests every capability below.
 ### Installation handoff
 
 - [x] Derive candidates only from normalized identity and reviewed provider verification; never consume remote commands.
-- [x] Admit only exact stable npm candidates, then independently revalidate registry identity, repository, integrity, runtime, lifecycle scripts, and DSH bundle evidence during preview and execution.
+- [x] Admit only exact stable npm candidates, then independently revalidate registry identity, repository, integrity, runtime, lifecycle scripts, and Menta bundle evidence during preview and execution.
 - [x] Bind each candidate to the source record currently selected and visible to the user.
 - [x] Revalidate the chosen record, mutable package evidence, and active profile immediately before managed installation.
 - [x] Keep browsing fully usable when installation capability is absent or an item remains browse-only.
@@ -376,7 +376,7 @@ The current automated contract, adapter, Host, Client, media, and installation s
 | Selection | User saves two sources and selects one | Only the selected source is requested; the other remains saved and idle |
 | Selection | User switches from source A to source B | A's request is cancelled; list, search, categories, and cursor reset before B is fetched |
 | Selection | Remote manifest contains `selected`, `enabled`, `priority`, auth, header, script, or install fields | Manifest rejected by the strict schema |
-| Selection | DSH 1024Store adapter is available on first run | It is visible as a choice but remains unselected until the user chooses it |
+| Selection | Menta 1024Store adapter is available on first run | It is visible as a choice but remains unselected until the user chooses it |
 | Query | All supported parameters are populated | Correct URL encoding; repeated `category`/`capability`; other fields appear once |
 | Query | A parameter is valid but absent from `query.supported` | Host omits it for that source |
 | Query | `limit` is zero, above 200, non-integer, or above provider maximum | Invalid values are rejected; a valid value above `maxLimit` is reduced before network I/O |

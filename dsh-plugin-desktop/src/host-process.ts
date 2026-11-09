@@ -1,4 +1,4 @@
-/** Electron owns the child lifetime; the child owns the unchanged DSH Web server. */
+/** Electron owns the child lifetime; the child owns the unchanged Menta Web server. */
 import { createProcessOutputLogging } from './process-output-logging.ts'
 import { serializeHostEnvironment } from './host-launch-environment.ts'
 import { utilityProcess } from 'electron'
@@ -41,13 +41,13 @@ export const HOST_STDERR_TAIL_CHARS = 16 * 1024
 /** The Desktop log entry for an unexpected Host exit: the reason, then what the Host said last. */
 export function formatUnexpectedHostExit(error: Error, exit: IsolatedHostExit): string {
   const tail = exit.stderrTail.trimEnd()
-  return tail === '' ? error.message : `${error.message}\nLast DSH Host stderr:\n${tail}`
+  return tail === '' ? error.message : `${error.message}\nLast Menta Host stderr:\n${tail}`
 }
 
 export async function startIsolatedDesktopHost(options: IsolatedHostOptions): Promise<void> {
   const forkedAt = performance.now()
   const child = utilityProcess.fork(fileURLToPath(new URL('./host-process-entry.js', import.meta.url)), [], {
-    serviceName: 'DSH Host', stdio: 'pipe', cwd: process.cwd(), env: { ...process.env },
+    serviceName: 'Menta Host', stdio: 'pipe', cwd: process.cwd(), env: { ...process.env },
   })
   // Keep normal Host logs in its own files; stderr includes bootstrap failures.
   const stdoutLog = createProcessOutputLogging('stdout', () => child.pid)
@@ -77,11 +77,11 @@ export async function startIsolatedDesktopHost(options: IsolatedHostOptions): Pr
   child.once('exit', (code) => {
     stdoutLog.end(); stderrLog.end()
     exited = true
-    rpc.close(`DSH Host exited (${code})`)
+    rpc.close(`Menta Host exited (${code})`)
     resolveExit()
     if (!stopping && booted) {
       options.onFailure(
-        new Error(`DSH Host exited (${code}); restart the application to reconnect`),
+        new Error(`Menta Host exited (${code}); restart the application to reconnect`),
         { exitCode: code, uptimeMs: Math.max(0, performance.now() - forkedAt), stderrTail },
       )
     }
@@ -96,7 +96,7 @@ export async function startIsolatedDesktopHost(options: IsolatedHostOptions): Pr
       finally { clearTimeout(timeout) }
       if (!exited) child.kill()
       const timeoutExit = new Promise<never>((_resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error('DSH Host termination was not confirmed')), 1_000)
+        const timer = setTimeout(() => reject(new Error('Menta Host termination was not confirmed')), 1_000)
         void exit.then(() => clearTimeout(timer))
       })
       await Promise.race([exit, timeoutExit])

@@ -37,13 +37,13 @@ export function parseDesktopClientEnvironment(search: string): DesktopClientEnvi
   const version = params.get('dsh-desktop-version')
   if (mode === null && platform === null) return undefined
   if (!MODES.has(mode as DesktopClientMode)) {
-    throw new Error(`dsh-plugin-desktop: invalid or missing dsh-desktop-mode ${JSON.stringify(mode)}`)
+    throw new Error(`Menta: invalid or missing dsh-desktop-mode ${JSON.stringify(mode)}`)
   }
   if (!PLATFORMS.has(platform as DesktopClientPlatform)) {
-    throw new Error(`dsh-plugin-desktop: invalid or missing dsh-desktop-platform ${JSON.stringify(platform)}`)
+    throw new Error(`Menta: invalid or missing dsh-desktop-platform ${JSON.stringify(platform)}`)
   }
   if (!MATERIAL_MARKERS.has(materialMarker ?? '')) {
-    throw new Error(`dsh-plugin-desktop: invalid or missing dsh-desktop-material ${JSON.stringify(materialMarker)}`)
+    throw new Error(`Menta: invalid or missing dsh-desktop-material ${JSON.stringify(materialMarker)}`)
   }
   // Accept old Host markers without reintroducing Acrylic or Mica as an
   // effective client capability. They are rendered as the safe opaque material,
@@ -52,13 +52,13 @@ export function parseDesktopClientEnvironment(search: string): DesktopClientEnvi
     ? 'off'
     : materialMarker as DesktopClientMaterial
   if (version === null || version.length > 64 || !VERSION_PATTERN.test(version)) {
-    throw new Error(`dsh-plugin-desktop: invalid or missing dsh-desktop-version ${JSON.stringify(version)}`)
+    throw new Error(`Menta: invalid or missing dsh-desktop-version ${JSON.stringify(version)}`)
   }
   if ((platform === 'darwin' && materialMarker !== 'off' && materialMarker !== 'transparent')
     || (platform === 'win32' && materialMarker === 'transparent')
     // Only Windows Hosts ever emitted Mica, so it stays malformed on Linux.
     || (platform === 'linux' && (material !== 'off' || materialMarker === 'mica'))) {
-    throw new Error('dsh-plugin-desktop: renderer material is incompatible with its mode or platform')
+    throw new Error('Menta: renderer material is incompatible with its mode or platform')
   }
   return {
     version,

@@ -13,7 +13,7 @@ import { NextUpdateSettings } from './updates.tsx'
 export function desktopTranslate(language: string): (key: string) => string {
   const copy = language.startsWith('zh') ? zh : en
   return key => {
-    if (key === 'title') return language.startsWith('zh') ? 'OpenMemfit Next 设置' : 'OpenMemfit Next settings'
+    if (key === 'title') return language.startsWith('zh') ? 'Menta Next 设置' : 'Menta Next settings'
     if (key === 'presentationTitle') return language.startsWith('zh') ? '窗口外观' : 'Window appearance'
     if (key === 'windowMaterialBody') return language.startsWith('zh') ? '设置窗口背景效果，更改后立即生效。' : 'Set the window background effect. Changes apply immediately.'
     if (key === 'sidebarFooterCompat') return language.startsWith('zh') ? '侧边栏底部图标横向排列' : 'Arrange sidebar footer icons in a row'
@@ -71,20 +71,20 @@ function NextBrowserActions({ adapter, state, language }: { adapter: NextSetting
 
 /**
  * The data directory in use and how it was chosen: a choice made in the app wins over
- * `DSH_DESKTOP_NEXT_HOME`, which wins over `~/.dsh`. Changing or backing up never moves data.
+ * `MENTA_NEXT_HOME`, which wins over `~/.dsh`. Changing or backing up never moves data.
  */
 function NextDataDirectory({ state, language, unavailable, run }: { state: DesktopState; language: string; unavailable: boolean; run(command: DesktopCommand): void }) {
   const t = (cn: string, en: string): string => language.startsWith('zh') ? cn : en
   const source = state.dataDirectory?.source
   const environmentHome = state.dataDirectory?.environmentHome ?? null
-  const label = source === 'desktop' ? t('应用内选择', 'Chosen in app') : source === 'environment' ? 'DSH_DESKTOP_NEXT_HOME' : source === 'default' ? t('默认', 'Default') : undefined
+  const label = source === 'desktop' ? t('应用内选择', 'Chosen in app') : source === 'environment' ? 'MENTA_NEXT_HOME' : source === 'default' ? t('默认', 'Default') : undefined
   const overridden = source === 'desktop' && environmentHome !== null
   return <div className="dshDesktopSettingsUpdateRow" data-next-data-directory="">
     <span className="dshDesktopSettingsToggleCopy">
-      <span className="dshDesktopSettingsToggleLabel">{t('数据目录', 'Data directory')}{label && <span className="dshDesktopSettingsBadge" title={t('优先级：应用内选择 > DSH_DESKTOP_NEXT_HOME > 默认目录', 'Precedence: chosen in app > DSH_DESKTOP_NEXT_HOME > default')}>{label}</span>}</span>
+      <span className="dshDesktopSettingsToggleLabel">{t('数据目录', 'Data directory')}{label && <span className="dshDesktopSettingsBadge" title={t('优先级：应用内选择 > MENTA_NEXT_HOME > 默认目录', 'Precedence: chosen in app > MENTA_NEXT_HOME > default')}>{label}</span>}</span>
       <code className="dshDesktopSettingsDataPath">{state.home}</code>
       <p className="dshDesktopSettingsToggleDescription">
-        {overridden && t('应用内选择优先于 DSH_DESKTOP_NEXT_HOME。', 'The directory chosen in the app takes precedence over DSH_DESKTOP_NEXT_HOME. ')}
+        {overridden && t('应用内选择优先于 MENTA_NEXT_HOME。', 'The directory chosen in the app takes precedence over MENTA_NEXT_HOME. ')}
         {t('如需重置当前数据目录，请先备份，再到恢复助手中操作。', 'To reset this data directory, back it up first, then use the recovery assistant.')}
       </p>
     </span>

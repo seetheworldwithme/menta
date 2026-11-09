@@ -5,7 +5,7 @@ import {
 } from 'node:fs'
 import { basename, dirname, extname, isAbsolute, join } from 'node:path'
 
-const BIN_NAME = 'dsh-plugin-desktop'
+const BIN_NAME = 'Menta'
 
 export const SESSION_PROJCACHE_MAX_BYTES = 128 * 1024 * 1024
 export const SESSION_PROJCACHE_RELATIVE_PATH = ['storages', 'session_projcache.json'] as const
@@ -29,7 +29,7 @@ export type SessionProjectionCacheRecoveryResult =
 
 function assertAbsoluteHome(homeDir: string): void {
   if (!isAbsolute(homeDir) || homeDir.includes('\0')) {
-    throw new Error(`${BIN_NAME}: session projection cache recovery requires an absolute DSH home path`)
+    throw new Error(`${BIN_NAME}: session projection cache recovery requires an absolute Menta home path`)
   }
 }
 

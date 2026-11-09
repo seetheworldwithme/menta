@@ -2,7 +2,7 @@
 
 [English](mature-plugin-frameworks.md) | 中文
 
-状态：研究记录，2026-08-17。本文是 DSH Community Fabric 的设计输入，不是已经发布的 Fabric API。
+状态：研究记录，2026-08-17。本文是 Menta Community Fabric 的设计输入，不是已经发布的 Fabric API。
 
 ## 1. 问题与方法
 
@@ -14,7 +14,7 @@ Fabric 不能只有一份 manifest。它还要长期解决生命周期所有权�
 - [Chrome 扩展权限声明](https://developer.chrome.com/docs/extensions/develop/concepts/declare-permissions)、[运行时可选授权](https://developer.chrome.com/docs/extensions/reference/api/permissions)、[消息通信](https://developer.chrome.com/docs/extensions/develop/concepts/messaging)、[Service Worker 生命周期](https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle)和[扩展 UI](https://developer.chrome.com/docs/extensions/develop/ui)；
 - [VS Code 扩展结构](https://code.visualstudio.com/api/get-started/extension-anatomy)、[Contribution Points](https://code.visualstudio.com/api/references/contribution-points)、[扩展能力](https://code.visualstudio.com/api/extension-capabilities/overview)、[Web 扩展](https://code.visualstudio.com/api/extension-guides/web-extensions)和[Webview](https://code.visualstudio.com/api/extension-guides/webview)。
 
-它们解决的问题并不相同。我们的目标不是照抄某一个框架，而是找出对 DSH GUI、Web UI、TUI、启动器和未来隔离运行时都成立的模式。
+它们解决的问题并不相同。我们的目标不是照抄某一个框架，而是找出对 Menta GUI、Web UI、TUI、启动器和未来隔离运行时都成立的模式。
 
 ## 2. 每个框架最值得借鉴的部分
 
@@ -46,7 +46,7 @@ Fabric 不应直接暴露：
 - 把 TypeScript declaration merging 当成公开兼容 contract；
 - 把同进程服务访问描述成安全权限。
 
-Fabric 应根据 manifest 生成最小的强类型上下文。Broker 内部可以使用 Cordis，但插件面对的 contract 必须独立于 Cordis 和 DSH 版本。
+Fabric 应根据 manifest 生成最小的强类型上下文。Broker 内部可以使用 Cordis，但插件面对的 contract 必须独立于 Cordis 和 Menta 版本。
 
 ### 2.2 Chrome：静态意图、运行环境分离、受控通信
 
@@ -74,7 +74,7 @@ Fabric 必须说明：
 
 - capability 声明只是请求，宿主支持、用户授权和技术强制执行是三个额外事实；
 - Chrome 的安全性来自浏览器进程与 Origin 隔离。只复制 manifest 字段，不会让同进程 Node 插件得到相同保护；
-- Fabric 需要的是 session、workspace、工具执行、模型和 profile 等 DSH scope，而不是网址匹配规则。
+- Fabric 需要的是 session、workspace、工具执行、模型和 profile 等 Menta scope，而不是网址匹配规则。
 
 ### 2.3 VS Code：先声明贡献，再绑定实现
 
@@ -185,11 +185,11 @@ manifest：声明身份、face、依赖、权限、订阅和贡献
 代码：    为声明过的 ID 绑定 handler 和 provider
 SDK：     只以强类型 API 暴露已协商 capability
 Broker：  管理清理、跨 face 消息、授权、错误和审计
-Adapter： 把稳定 contract 翻译到固定版本的 DSH runtime
+Adapter： 把稳定 contract 翻译到固定版本的 Menta runtime
 testkit： 校验 manifest，并运行和宿主相同的生命周期/capability fixture
 ```
 
-对于常见功能，开发者不应再导入 DSH 源码、猜 Cordis 服务名、编辑 patch 文件、创建私有 HTTP 路由或修改产品 DOM。标准流程应该是：创建脚手架 → 声明 → 实现 → 在 fake Host 测试 → 用开发 Adapter 联调 → 打包。
+对于常见功能，开发者不应再导入 Menta 源码、猜 Cordis 服务名、编辑 patch 文件、创建私有 HTTP 路由或修改产品 DOM。标准流程应该是：创建脚手架 → 声明 → 实现 → 在 fake Host 测试 → 用开发 Adapter 联调 → 打包。
 
 ## 7. 这次调研会改变什么
 
@@ -201,6 +201,6 @@ Fabric 仍应保持 v0.1 很小，但架构必须预留正确接缝：
 4. 把业务行为拆成观察、动作、拦截器、上下文贡献和任务协议；
 5. 权限使用支持/请求/授权/强制执行四阶段模型；
 6. 激活范围和自动清理是不可让步的基础；
-7. 永远不把上游 Cordis Context 或 DSH 内部对象作为兼容 API 暴露。
+7. 永远不把上游 Cordis Context 或 Menta 内部对象作为兼容 API 暴露。
 
-独立的 [VS Code 扩展模型调研](vscode-extension-model.zh.md)会根据官方文档与样例，进一步展开 contribution、Provider、UI、运行位置、生命周期和仲裁模式；[DSH 插件需求调研](dsh-plugin-needs.zh.md)再用真实社区插件检验汇总后的结论。
+独立的 [VS Code 扩展模型调研](vscode-extension-model.zh.md)会根据官方文档与样例，进一步展开 contribution、Provider、UI、运行位置、生命周期和仲裁模式；[Menta 插件需求调研](dsh-plugin-needs.zh.md)再用真实社区插件检验汇总后的结论。

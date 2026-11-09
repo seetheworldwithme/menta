@@ -3,16 +3,16 @@ export const DESKTOP_RELEASE_IDENTITIES = Object.freeze({
   stable: Object.freeze({
     releaseChannel: 'stable' as const,
     packageName: 'dsh-plugin-desktop',
-    productName: 'DSH Desktop',
-    appId: 'ai.deepseek.dsh.desktop',
-    homeDirectoryName: '.dsh',
+    productName: 'Menta',
+    appId: 'com.megavector.menta.desktop',
+    homeDirectoryName: '.menta',
   }),
   beta: Object.freeze({
     releaseChannel: 'beta' as const,
     packageName: 'dsh-plugin-desktop-beta',
-    productName: 'DSH Desktop Beta',
-    appId: 'ai.deepseek.dsh.desktop.beta',
-    homeDirectoryName: '.dsh-beta',
+    productName: 'Menta Beta',
+    appId: 'com.megavector.menta.desktop.beta',
+    homeDirectoryName: '.menta-desktop-beta',
   }),
 })
 

@@ -2,8 +2,8 @@
   "name": "dsh-plugin-desktop-beta",
   "version": "2.0.22-beta.7",
   "private": true,
-  "description": "Desktop Beta integration for the DeepSeek Harness",
-  "desktopName": "dsh-desktop-beta.desktop",
+  "description": "Menta desktop application (Beta)",
+  "desktopName": "menta-beta.desktop",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -16,7 +16,7 @@
     "node": "^22.19.0 || >=24.0.0"
   },
   "scripts": {
-    "build": "node ../scripts/run-parallel.mjs \"tsdown\" \"vite build --config vite.client.config.ts\" \"vite build --config vite.native-ui.config.ts\"",
+    "build": "yarn workspace menta-plugin-exploration build && node ../scripts/run-parallel.mjs \"tsdown\" \"vite build --config vite.client.config.ts\" \"vite build --config vite.native-ui.config.ts\"",
     "typecheck": "node ../scripts/run-parallel.mjs \"tsc --noEmit\" \"tsc -p tsconfig.packaging.json --noEmit\"",
     "test": "vitest run",
     "verify:host": "node scripts/verify-host.mjs",
@@ -241,7 +241,7 @@
     "@fooxe/dsh-memory": "0.13.10",
     "@guowenzhang/dsh-mcp-manager": "1.7.1",
     "@michengai/dsh-archive-manager": "1.2.8",
-    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.4.tgz",
+    "@michengai/dsh-codex-ui": "file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.6.tgz",
     "@michengai/dsh-skills-manager": "1.2.35",
     "dsh-browser-playwright-codex": "0.7.7",
     "dsh-community-market": "0.1.0-dev.0",
@@ -251,6 +251,7 @@
     "mdast-util-from-markdown": "^2.0.3",
     "mdast-util-gfm": "^3.1.0",
     "mdast-util-to-string": "^4.0.0",
+    "menta-plugin-exploration": "0.1.0-dev.0",
     "micromark-extension-gfm": "^3.0.0",
     "pnpm": "11.28.5",
     "react": "18.3.1",
@@ -322,7 +323,8 @@
       "default": "./lib/permissions.js"
     },
     "./package.json": "./package.json",
-    "./webserver": "./lib/webserver.js"
+    "./webserver": "./lib/webserver.js",
+    "./locale/*.json": "./locale/*.json"
   },
   "dsh": {
     "client": {
@@ -348,7 +350,8 @@
       "@fooxe/dsh-memory",
       "@guowenzhang/dsh-mcp-manager",
       "dsh-usage-guard",
-      "@deepseek-ai/dsh-cua-bundle"
+      "@deepseek-ai/dsh-cua-bundle",
+      "menta-plugin-exploration"
     ],
     "exclusiveBundles": [
       [
@@ -358,8 +361,8 @@
     ]
   },
   "build": {
-    "appId": "com.megavector.openmemfit.desktop.beta",
-    "productName": "OpenMemfit Beta",
+    "appId": "com.megavector.menta.desktop.beta",
+    "productName": "Menta Beta",
     "asar": true,
     "beforeBuild": "./scripts/before-build.ts",
     "beforePack": "./scripts/prepare-pack.ts",
@@ -395,7 +398,7 @@
       }
     ],
     "mac": {
-      "artifactName": "OpenMemfit-Beta-${version}-${arch}.${ext}",
+      "artifactName": "Menta-Beta-${version}-${arch}.${ext}",
       "target": [
         "dir"
       ],
@@ -407,9 +410,9 @@
           "en",
           "zh_CN"
         ],
-        "NSMicrophoneUsageDescription": "OpenMemfit Beta uses the microphone when you enable a feature that records audio.",
-        "NSAudioCaptureUsageDescription": "OpenMemfit Beta captures screen audio when you request it.",
-        "NSLocalNetworkUsageDescription": "OpenMemfit Beta connects to devices on your local network when you enable network access.",
+        "NSMicrophoneUsageDescription": "Menta Beta uses the microphone when you enable a feature that records audio.",
+        "NSAudioCaptureUsageDescription": "Menta Beta captures screen audio when you request it.",
+        "NSLocalNetworkUsageDescription": "Menta Beta connects to devices on your local network when you enable network access.",
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
         }
@@ -446,7 +449,7 @@
           ]
         }
       ],
-      "artifactName": "OpenMemfit-Beta-${version}-${arch}-Portable.${ext}",
+      "artifactName": "Menta-Beta-${version}-${arch}-Portable.${ext}",
       "icon": "build/app-icon.ico",
       "extraResources": [
         {
@@ -463,9 +466,9 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "differentialPackage": false,
-      "shortcutName": "OpenMemfit Beta",
+      "shortcutName": "Menta Beta",
       "useZip": false,
-      "artifactName": "OpenMemfit-Beta-${version}-${arch}-Setup.${ext}",
+      "artifactName": "Menta-Beta-${version}-${arch}-Setup.${ext}",
       "installerIcon": "build/app-icon.ico",
       "uninstallerIcon": "build/app-icon.ico",
       "include": "../dsh-plugin-desktop/build/installer.nsh"
@@ -475,11 +478,11 @@
         "dir"
       ],
       "icon": "build/icons",
-      "artifactName": "OpenMemfit-Beta-${version}-${arch}.${ext}",
+      "artifactName": "Menta-Beta-${version}-${arch}.${ext}",
       "category": "Development",
-      "synopsis": "Agentic coding desktop for the DeepSeek Harness (Beta)",
-      "maintainer": "DeepSeek <dsh-desktop@deepseek.com>",
-      "executableName": "dsh-desktop-beta",
+      "synopsis": "Menta AI workspace (Beta)",
+      "maintainer": "MegaVector",
+      "executableName": "menta-beta",
       "syncDesktopName": true,
       "extraResources": [
         {
@@ -489,7 +492,7 @@
       ]
     },
     "deb": {
-      "packageName": "dsh-desktop-beta",
+      "packageName": "menta-beta",
       "packageCategory": "devel",
       "priority": "optional",
       "depends": [

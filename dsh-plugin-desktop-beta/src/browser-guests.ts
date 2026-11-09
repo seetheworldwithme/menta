@@ -22,7 +22,7 @@ export class DesktopBrowserGuests {
   private readonly partitions = new Map<string, string>()
   private readonly leases = new Map<DesktopBrowserLeaseId, GuestLease>()
 
-  /** @param hostOrigins - current authenticated DSH Host origins, which guests cannot request. */
+  /** @param hostOrigins - current authenticated Menta Host origins, which guests cannot request. */
   constructor(private readonly hostOrigins: () => readonly string[], private readonly developmentTools = !app.isPackaged) {}
   private readonly networkPolicies = new Map<string, (url: URL) => boolean>()
   restrictWorkspace(workspace: string, permitted: (url: URL) => boolean): void { this.networkPolicies.set(workspace, permitted) }

@@ -88,7 +88,7 @@ function hostLogEntries(hostLogsDir: string | undefined): LogEntry[] {
     throw cause
   }
   if (rootStats.isSymbolicLink() || !rootStats.isDirectory()) {
-    throw new Error('dsh-plugin-desktop: refusing linked Host log directory')
+    throw new Error('Menta: refusing linked Host log directory')
   }
   return readdirSync(hostLogsDir).flatMap((name) => {
     const entry = regularLogEntry(hostLogsDir, name)
@@ -132,7 +132,7 @@ function crashDumpEntries(crashDumpsDir: string | undefined): LogEntry[] {
     throw cause
   }
   if (rootStats.isSymbolicLink() || !rootStats.isDirectory()) {
-    throw new Error('dsh-plugin-desktop: refusing linked crash dump directory')
+    throw new Error('Menta: refusing linked crash dump directory')
   }
   const entries: LogEntry[] = []
   const pending = [{ path: crashDumpsDir, relativePath: '' }]
@@ -196,13 +196,13 @@ function regularArchive(path: string): { path: string, modifiedAt: number } | un
 async function createDiagnosticsArchive(data: DiagnosticExportWorkerData): Promise<string> {
   const logsStats = lstatSync(data.logsDir)
   if (logsStats.isSymbolicLink() || !logsStats.isDirectory()) {
-    throw new Error('dsh-plugin-desktop: refusing linked log directory')
+    throw new Error('Menta: refusing linked log directory')
   }
   const outDir = join(data.userDataDir, 'diagnostics')
   mkdirSync(outDir, { recursive: true })
   const outputStats = lstatSync(outDir)
   if (outputStats.isSymbolicLink() || !outputStats.isDirectory()) {
-    throw new Error('dsh-plugin-desktop: refusing linked diagnostics directory')
+    throw new Error('Menta: refusing linked diagnostics directory')
   }
 
   const candidates = [

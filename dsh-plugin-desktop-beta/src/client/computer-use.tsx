@@ -42,7 +42,7 @@ export function ComputerUseSettings({ context, zh, mode = 'overview', product = 
   const [commandBusy, setCommandBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  // The official Computer Use bundle of a newer DSH release gets a row beside Computer Use (Next) (src/client/upstream-family.ts).
+  // The official Computer Use bundle of a newer Menta release gets a row beside Computer Use (Next) (src/client/upstream-family.ts).
   const official = useOfficialComputerUse?.({ context, t, page: mode === 'page', revision, onError: setError, onNotice: setNotice,
     onChanged: () => { refresh(value => value + 1) } })
   useEffect(() => {
@@ -201,7 +201,7 @@ export function ComputerUseSettings({ context, zh, mode = 'overview', product = 
         </ul>
       </section>
       {window.desktopNext?.permissions ? <PermissionDetails service={window.desktopNext.permissions} language={zh ? 'zh' : 'en'} />
-        : <p>{t('请在运行 DSH 的桌面应用中管理系统权限。', 'Manage system permissions in the desktop app running DSH.')}</p>}
+        : <p>{t('请在运行 Menta 的桌面应用中管理系统权限。', 'Manage system permissions in the desktop app running Menta.')}</p>}
     </>}
     {notice && <Toast text={notice} onDone={() => { setNotice('') }} />}
     {error && <Toast text={error} onDone={() => { setError('') }} />}

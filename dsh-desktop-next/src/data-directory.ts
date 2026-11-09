@@ -1,6 +1,6 @@
 /**
- * Resolve the Next data directory: a directory chosen in the app wins, `DSH_DESKTOP_NEXT_HOME`
- * applies only without one, and `~/.dsh` is the default. The choice and the record of the last
+ * Resolve the Next data directory: a directory chosen in the app wins, `MENTA_NEXT_HOME`
+ * applies only without one, and `~/.menta-desktop-next` is the default. The choice and the record of the last
  * launch live in one fixed directory, outside every data directory and independent of the
  * environment, so neither moves when the variable is added, changed or lost.
  */
@@ -9,7 +9,7 @@ import { homedir } from 'node:os'
 import { isAbsolute, join, relative, resolve } from 'node:path'
 import { atomicJson, privateDirectory, readPrivateFile } from './private-files.ts'
 
-export const DATA_DIRECTORY_VARIABLE = 'DSH_DESKTOP_NEXT_HOME'
+export const DATA_DIRECTORY_VARIABLE = 'MENTA_NEXT_HOME'
 const LOCATION_FILE = 'desktop-next-location.json'
 const LAST_HOME_FILE = 'desktop-next-last-home.json'
 
@@ -23,10 +23,10 @@ export interface DataDirectoryLocation {
   error?: string
 }
 
-export function defaultDataDirectory(userHome = homedir()): string { return join(userHome, '.openmemfit-desktop-next') }
+export function defaultDataDirectory(userHome = homedir()): string { return join(userHome, '.menta-desktop-next') }
 
 export function dataDirectoryLocationRoot(packaged: boolean, appData: () => string, packageRoot: string): string {
-  return packaged ? join(appData(), 'OpenMemfit Next', 'home') : join(packageRoot, '.desktop-next', 'home')
+  return packaged ? join(appData(), 'Menta Next', 'home') : join(packageRoot, '.menta', 'home')
 }
 
 export function dataDirectoryLocationFile(locationRoot: string): string { return join(locationRoot, LOCATION_FILE) }

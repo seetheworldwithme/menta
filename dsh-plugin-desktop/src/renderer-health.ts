@@ -37,10 +37,10 @@ export class DesktopRendererHealthGate {
   /** Begin the one-shot generation deadline and return its terminal result. */
   begin(timeoutMs: number): Promise<RendererHealthVerdict> {
     if (!Number.isSafeInteger(timeoutMs) || timeoutMs <= 0) {
-      throw new Error('dsh-plugin-desktop: renderer boot timeout must be a positive integer')
+      throw new Error('Menta: renderer boot timeout must be a positive integer')
     }
     if (this.phase !== 'idle') {
-      throw new Error('dsh-plugin-desktop: renderer boot monitoring already started')
+      throw new Error('Menta: renderer boot monitoring already started')
     }
 
     this.phase = 'monitoring'
@@ -84,7 +84,7 @@ export class DesktopRendererHealthGate {
   }
 
   /** Stop a pending generation and reject its waiter instead of leaving it suspended. */
-  stop(cause: unknown = new Error('dsh-plugin-desktop: renderer health monitoring stopped')): void {
+  stop(cause: unknown = new Error('Menta: renderer health monitoring stopped')): void {
     if (this.phase !== 'monitoring') return
     this.phase = 'stopped'
     this.clearTimer()

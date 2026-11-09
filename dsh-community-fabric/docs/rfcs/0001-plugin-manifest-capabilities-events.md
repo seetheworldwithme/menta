@@ -1,4 +1,4 @@
-# RFC 0001: A Unified DSH Plugin Contract — Manifest, Capabilities, and Events
+# RFC 0001: A Unified Menta Plugin Contract — Manifest, Capabilities, and Events
 
 English | [中文](0001-plugin-manifest-capabilities-events.zh.md)
 
@@ -7,20 +7,20 @@ English | [中文](0001-plugin-manifest-capabilities-events.zh.md)
 | Status | Draft / request for comments |
 | Target | Experimental v0.1 |
 | Scope | Interoperability contract between plugins and Hosts |
-| Reference implementation | DSH Community Fabric (not implemented) |
+| Reference implementation | Menta Community Fabric (not implemented) |
 | Discussion | [Community Issue #23](https://github.com/omdsh-dev/community/issues/23), related discussions, and pull requests editing this document |
 
 ## 0. Summary
 
-Define a community-governed, statically analyzable interoperability standard for DSH plugins. A plugin declares its identity and capability requirements in a manifest; a Host publishes a machine-readable descriptor and uses negotiation plus a common lifecycle to decide whether and how to activate it.
+Define a community-governed, statically analyzable interoperability standard for Menta plugins. A plugin declares its identity and capability requirements in a manifest; a Host publishes a machine-readable descriptor and uses negotiation plus a common lifecycle to decide whether and how to activate it.
 
-The proposal borrows the manifest-and-capability idea from browser extensions and the stable lifecycle-hook idea from Forge/Fabric. It does not claim to provide browser-grade isolation, and it must not create a second plugin-loading ecosystem beside DSH and Cordis.
+The proposal borrows the manifest-and-capability idea from browser extensions and the stable lifecycle-hook idea from Forge/Fabric. It does not claim to provide browser-grade isolation, and it must not create a second plugin-loading ecosystem beside Menta and Cordis.
 
 ## 1. Draft boundary
 
-This is a community discussion draft, not an official DeepSeek or DSH standard and not an API developers can use today.
+This is a community discussion draft, not an official DeepSeek or Menta standard and not an API developers can use today.
 
-Existing DSH plugins continue to use current package metadata, Cordis services, slots, and patches. Fabric begins as an interoperability layer assembled by Host integrations over a versioned DSH Adapter. It neither requires immediate upstream changes nor requires a Host to remove built-in or legacy extensions.
+Existing Menta plugins continue to use current package metadata, Cordis services, slots, and patches. Fabric begins as an interoperability layer assembled by Host integrations over a versioned Menta Adapter. It neither requires immediate upstream changes nor requires a Host to remove built-in or legacy extensions.
 
 The words MUST, SHOULD, and MAY describe the strength of proposals. They do not create a stable compatibility promise until the RFC is accepted, schemas are published, and conformance tests exist.
 
@@ -36,7 +36,7 @@ The community now has GUI, Web UI, TUI, launcher, modpack, and distribution proj
 - multiple plugins can alter one behavior without declaration, ordering, or conflict rules;
 - markets and launchers lack static compatibility metadata and fall back to hand-tested locked combinations.
 
-This proposal concentrates upstream-specific change in the versioned DSH Adapter while Host integrations own product policy and UX. Governance and the plugin-facing contract are not versioned with one DSH release. When upstream behavior changes, an Adapter and Host must adapt, explicitly downgrade, or stop advertising a capability rather than pretending its old semantics still hold.
+This proposal concentrates upstream-specific change in the versioned Menta Adapter while Host integrations own product policy and UX. Governance and the plugin-facing contract are not versioned with one Menta release. When upstream behavior changes, an Adapter and Host must adapt, explicitly downgrade, or stop advertising a capability rather than pretending its old semantics still hold.
 
 This is not absolute independence from upstream. If upstream no longer exposes the observation or operation required for a capability, that capability cannot honestly be implemented.
 
@@ -45,13 +45,13 @@ This is not absolute independence from upstream. If upstream no longer exposes t
 1. **Static declaration:** inspect identity, version, entrypoints, capability requirements, and declarative contributions without executing code.
 2. **Compatibility negotiation:** reject missing required capabilities clearly and allow deterministic degradation for missing optional capabilities.
 3. **One community contract:** one normative API and behavior model for each operation covered by the standard.
-4. **Adapt existing ecosystems:** implement the contract on DSH, Cordis, or another native Host mechanism rather than creating a parallel loader.
+4. **Adapt existing ecosystems:** implement the contract on Menta, Cordis, or another native Host mechanism rather than creating a parallel loader.
 5. **Verifiability:** publish schemas, fixtures, and headless conformance tests for manifests, Host Descriptors, negotiation, and lifecycle behavior.
 6. **Lower user friction:** let markets and launchers distinguish compatible, incompatible, awaiting authorization, tested, and unknown combinations before installation.
 
 ## 4. Non-goals
 
-- Requiring immediate adoption by DSH upstream.
+- Requiring immediate adoption by Menta upstream.
 - Standardizing the internal rendering technology of GUI, Web UI, or TUI Hosts.
 - Building a package manager, market backend, ranking system, or account service in this RFC.
 - Treating valid static metadata as a source-code security review.
@@ -188,7 +188,7 @@ Following the VS Code Contribution Point pattern, `contributes` describes metada
 
 The standard does not mandate a particular loader or source transformer. A Host locates entrypoints from the manifest and activates them through its native mechanism following the standard lifecycle. Fabric-managed plugins use this path; other Host extension paths are labeled non-standard.
 
-A conforming Fabric entrypoint has no runtime dependency on DSH, Cordis, Desktop, or Adapter packages. Package inspection, dependency rules, and conformance fixtures enforce this supported boundary against accidental coupling; trusted in-process mode still cannot turn it into a malicious-code sandbox.
+A conforming Fabric entrypoint has no runtime dependency on Menta, Cordis, Desktop, or Adapter packages. Package inspection, dependency rules, and conformance fixtures enforce this supported boundary against accidental coupling; trusted in-process mode still cannot turn it into a malicious-code sandbox.
 
 ### 7.2 Host Descriptor
 
@@ -346,17 +346,17 @@ A compatible Host should:
 8. assign every standard registration to a plugin and activation, maintain the minimum effect ledger, and attempt bounded cleanup on disposal;
 9. run versioned conformance tests and publish the environment and result.
 
-## 9. Relationship to DSH and Cordis
+## 9. Relationship to Menta and Cordis
 
 Fabric must not answer loader fragmentation by inventing another loader. A reference adapter maps the Fabric contract onto existing DSH/Cordis composition:
 
 - the manifest provides static discovery and negotiation;
-- the Host integration asks the versioned DSH Adapter to map granted capabilities to existing services, slots, routes, or events;
+- the Host integration asks the versioned Menta Adapter to map granted capabilities to existing services, slots, routes, or events;
 - native Cordis lifecycle retains ownership of real resource cleanup;
 - a capability without an equivalent mapping is reported unsupported rather than approximated through private APIs;
 - existing plugins may gain manifests through migration tools but do not become invalid merely because Fabric exists.
 
-The portable v0.1 contract rejects source modification, monkey patching, and private-function hooks as plugin APIs. Existing `cordis.patch.yml` files are DSH's official declarative profile-composition layers, not source patches; the Fabric Adapter itself may enter a profile through a standard bundle patch. A separately labelled, version-pinned Adapter experiment may study a reviewed private compatibility bridge, but it cannot expose patch targets to ordinary plugins, advertise them as portable capabilities, or pass portable conformance on that basis.
+The portable v0.1 contract rejects source modification, monkey patching, and private-function hooks as plugin APIs. Existing `cordis.patch.yml` files are Menta's official declarative profile-composition layers, not source patches; the Fabric Adapter itself may enter a profile through a standard bundle patch. A separately labelled, version-pinned Adapter experiment may study a reviewed private compatibility bridge, but it cannot expose patch targets to ordinary plugins, advertise them as portable capabilities, or pass portable conformance on that basis.
 
 The current `desktopProfiles` and `desktopPnpm` services in this repository are Desktop-specific Host contracts, not automatic cross-Host standards. Standardizing one of their use cases requires a separate capability RFC and evidence from multiple Hosts.
 
@@ -398,7 +398,7 @@ Its exact runtime surface is: baseline `host.info`, `log`, and lifecycle cancell
 - `commands` as flat action leaves with same-ID runtime binding, without command trees or interactive presentation;
 - activation-scoped Disposable / AsyncDisposable, bounded drain, and repeated activation;
 - failure, duplicate-ID, undeclared/unbound contribution, timeout, cancellation, and shutdown fixtures.
-- after the complete v0.1 surface exists, interoperability evidence from at least two different Host products or integrations; they may share the same versioned DSH Adapter.
+- after the complete v0.1 surface exists, interoperability evidence from at least two different Host products or integrations; they may share the same versioned Menta Adapter.
 
 ### Separate later RFCs
 
@@ -426,7 +426,7 @@ Experimental v0.1 separates evidence into four classes:
 1. **Schema validation:** public `dsh-plugin.json` and Host Descriptor Schemas, required recognized `$schema`, complete SemVer rules, registries, and valid/invalid fixtures.
 2. **Host conformance:** required/optional negotiation, unknown versions, denied grants, activation order, best-effort shutdown, standard callback errors, truthful Runtime/trust descriptions, and plugin/activation effect ownership.
 3. **Plugin validation:** manifest/entrypoint consistency, declared-capability use, matching contribution declarations/bindings without ID conflicts, optional degradation, releasable synchronous/asynchronous resources after repeated activation, and understandable errors.
-4. **Interop evidence:** two independent Host products or integrations and three example plugins complete the same scenarios as the standard-graduation evidence for v0.1. The Hosts may share a DSH Adapter, but their integration and descriptor evidence remain independent.
+4. **Interop evidence:** two independent Host products or integrations and three example plugins complete the same scenarios as the standard-graduation evidence for v0.1. The Hosts may share a Menta Adapter, but their integration and descriptor evidence remain independent.
 
 Because Events are in both the RFC title and v0.1 scope, at least one immutable observation event has the minimum versioned envelope, a payload schema, privacy redaction, ordering within its scope, backpressure/timeout, error handling, shutdown semantics, and headless contract tests.
 

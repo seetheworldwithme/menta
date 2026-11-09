@@ -12,7 +12,7 @@ node_modules/
 dsh-plugin-desktop/dist/
 dsh-plugin-desktop/lib/
 dsh-community-market/lib/
-dsh-plugin-artex/lib/
+menta-plugin-exploration/lib/
 
 .env.yarn
 dsh-desktop-next/lib/
@@ -27,3 +27,6 @@ output/playwright/
 
 # Local video tooling state
 .video_agent/
+
+# Menta development data-directory selection and local state.
+**/.menta/

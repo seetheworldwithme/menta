@@ -75,7 +75,7 @@ export class CompatibilityShell {
       if (this.disposed || event.sender !== this.chrome
         || event.senderFrame !== this.chrome.mainFrame
         || event.senderFrame.url !== pathToFileURL(this.documentPath).href) {
-        throw new Error('dsh-plugin-desktop: untrusted chrome sender')
+        throw new Error('Menta: untrusted chrome sender')
       }
       return this.command(command)
     })
@@ -186,7 +186,7 @@ export class CompatibilityShell {
       case 'restart-recovery': return this.actions.restartToRecovery()
       case 'reload': this.actions.reload(); return
       case 'developer': this.actions.developerTools(); return
-      default: throw new Error('dsh-plugin-desktop: unsupported chrome command')
+      default: throw new Error('Menta: unsupported chrome command')
     }
   }
 

@@ -8,7 +8,7 @@ English | [中文](0002-runtime-presentation-invocation-transport.zh.md)
 | Target | Post-v0.1 protocol exploration |
 | Scope | Interaction between plugin Runtimes and user-facing Presentations |
 | Depends on | [RFC 0001](0001-plugin-manifest-capabilities-events.md) |
-| Reference implementation | DSH Community Fabric (not implemented) |
+| Reference implementation | Menta Community Fabric (not implemented) |
 | Discussion | [Community Issue #23](https://github.com/omdsh-dev/community/issues/23) and pull requests editing this document |
 
 ## 0. Summary

@@ -18,7 +18,7 @@ export interface DesktopLocalWindowOptions extends Omit<BrowserWindowConstructor
 export function createDesktopLocalWindow(options: DesktopLocalWindowOptions): BrowserWindow {
   const { partition, preferredSizeMode, locale, ...windowOptions } = options
   if (!/^dsh-[a-z0-9-]+$/u.test(partition)) {
-    throw new TypeError('dsh-plugin-desktop: local window partition must be a dedicated in-memory dsh-* partition')
+    throw new TypeError('Menta: local window partition must be a dedicated in-memory dsh-* partition')
   }
   const window = new BrowserWindow({
     ...windowOptions,

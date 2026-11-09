@@ -117,7 +117,7 @@ it('materializes, cleans and seals the payload the archive is later checked agai
   const log: string[] = []
   const descriptor = await preparePayload({ desktopRoot: desktop, output, target, electronVersion: '44.0.0',
     extraMetadata: { version: '2.0.1-next' }, log: message => log.push(message) })
-  expect(readdirSync(output).sort()).toEqual(['assets', 'build', 'cordis.patch.yml', DESKTOP_RUNTIME_FILE, 'host.cordis.patch.yml', 'lib', 'node_modules', 'package.json', 'scripts'])
+  expect(readdirSync(output).sort()).toEqual(['assets', 'build', 'cordis.patch.yml', DESKTOP_RUNTIME_FILE, 'host.cordis.patch.yml', 'lib', 'locale', 'node_modules', 'package.json', 'scripts'])
   for (const absent of ['src', 'tests', 'README.md', '.desktop-next', 'build/app-icon.icns', 'lib/main.js.map', 'lib/main.d.ts', 'assets/.DS_Store',
     'node_modules/dev-only', 'node_modules/.yarn-state.yml', 'node_modules/conflict/.DS_Store',
     'node_modules/@deepseek-ai/dsh/index.js.map', 'node_modules/@deepseek-ai/dsh/index.d.ts',
@@ -154,7 +154,7 @@ it('materializes, cleans and seals the payload the archive is later checked agai
   expect(() => verifyNextPayload(physicalPayload(output))).not.toThrow()
   expect(log).toEqual([expect.stringMatching(/^Materialized \d+ packages for /u),
     ...(target.platform === 'win32' ? [expect.stringMatching(/^Discovered \d+ Windows PE files while hashing the payload$/u)] : []),
-    expect.stringMatching(new RegExp(`^Sealed the prepared payload: \\d+ files; OpenMemfit Next 2\\.0\\.1-next, dsh 1\\.0\\.0, Electron 44\\.0\\.0, pnpm ${FIXTURE_RELEASE.pnpmVersion.replaceAll('.', '\\.')}$`, 'u'))])
+    expect.stringMatching(new RegExp(`^Sealed the prepared payload: \\d+ files; Menta Next 2\\.0\\.1-next, dsh 1\\.0\\.0, Electron 44\\.0\\.0, pnpm ${FIXTURE_RELEASE.pnpmVersion.replaceAll('.', '\\.')}$`, 'u'))])
   // Preparing again starts from an empty directory and, without a drill version, keeps the manifest version.
   writeFileSync(join(output, 'stale'), '')
   await preparePayload({ desktopRoot: desktop, output, target, electronVersion: '44.0.0' })

@@ -105,5 +105,5 @@ export function electronPlatformStrategy(platform: NodeJS.Platform = process.pla
   if (platform === 'win32') return new WindowsPlatformStrategy()
   if (platform === 'darwin') return new MacPlatformStrategy()
   if (platform === 'linux') return new LinuxPlatformStrategy()
-  throw new Error(`dsh-plugin-desktop: unsupported Electron platform ${platform}`)
+  throw new Error(`Menta: unsupported Electron platform ${platform}`)
 }

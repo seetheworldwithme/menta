@@ -19,7 +19,7 @@ const nextDesktop = readJson('dsh-desktop-next/package.json')
 const nextReference = readJson('dsh-desktop-next/upstream-reference.json')
 const fabric = readJson('dsh-community-fabric/package.json')
 const market = readJson('dsh-community-market/package.json')
-const artex = readJson('dsh-plugin-artex/package.json')
+const exploration = readJson('menta-plugin-exploration/package.json')
 const upstreamPackage = readJson('deepseek-harness/package.json')
 
 if (stablePlugin.name !== 'dsh-plugin-desktop') fail('the stable Desktop workspace must retain dsh-plugin-desktop')
@@ -37,9 +37,9 @@ if (JSON.stringify(workspace.workspaces) !== JSON.stringify([
   'dsh-desktop-next',
   'dsh-community-fabric',
   'dsh-community-market',
-  'dsh-plugin-artex',
+  'menta-plugin-exploration',
 ])) {
-  fail('the root Yarn workspace must contain the desktop, community-fabric, community-market, and native ARTEX packages')
+  fail('the root Yarn workspace must contain the desktop, community-fabric, community-market, and native exploration packages')
 }
 for (const [name, manifest] of [
   ['dsh-plugin-desktop', stablePlugin],
@@ -47,7 +47,7 @@ for (const [name, manifest] of [
   ['dsh-desktop-next', nextDesktop],
   ['dsh-community-fabric', fabric],
   ['dsh-community-market', market],
-  ['dsh-plugin-artex', artex],
+  ['menta-plugin-exploration', exploration],
 ]) {
   if (manifest.packageManager !== undefined) fail(`${name} must inherit the root Yarn release`)
 }
@@ -76,8 +76,8 @@ for (const legacyFile of [
   'dsh-community-fabric/pnpm-workspace.yaml',
   'dsh-community-market/pnpm-lock.yaml',
   'dsh-community-market/pnpm-workspace.yaml',
-  'dsh-plugin-artex/pnpm-lock.yaml',
-  'dsh-plugin-artex/pnpm-workspace.yaml',
+  'menta-plugin-exploration/pnpm-lock.yaml',
+  'menta-plugin-exploration/pnpm-workspace.yaml',
 ]) {
   if (existsSync(resolve(root, legacyFile))) fail(`${legacyFile} must not exist`)
 }
@@ -98,14 +98,14 @@ for (const [owner, manifest] of [
   ['next desktop', nextDesktop],
   ['fabric', fabric],
   ['market', market],
-  ['artex', artex],
+  ['exploration', exploration],
 ]) {
   for (const field of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies', 'resolutions']) {
     for (const [name, range] of Object.entries(manifest[field] ?? {})) {
       if (typeof range !== 'string') continue
       if (/^(?:workspace|portal|link):/u.test(range)
         || (range.startsWith('file:') && range.includes('deepseek-harness'))) {
-        fail(`${owner} ${field}.${name} bypasses the published DSH package boundary`)
+        fail(`${owner} ${field}.${name} bypasses the published Menta package boundary`)
       }
     }
   }
@@ -133,7 +133,7 @@ for (const [channel, plugin] of [['stable', stablePlugin], ['beta', betaPlugin],
   if (metadata?.package !== plugin.name) fail(`${channel} upstream metadata points at the wrong package`)
   for (const name of Object.keys(plugin.dependencies).filter(name => name === '@deepseek-ai/dsh' || name.startsWith('@deepseek-ai/dsh-'))) {
     if (plugin.dependencies[name] !== metadata.runtimePackageVersion) {
-      fail(`${plugin.name} ${name} must use the recorded ${channel} DSH runtime package family`)
+      fail(`${plugin.name} ${name} must use the recorded ${channel} Menta runtime package family`)
     }
   }
 }

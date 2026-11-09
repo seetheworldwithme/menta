@@ -70,7 +70,7 @@ export async function main(): Promise<void> {
   // runProfile installs the outbound proxy policy from this environment before any plugin mounts.
   const { environment, resolution: proxy } = withSystemProxy(loadLayeredEnv('dsh-plugin-desktop-beta'), systemProxy, trustedHosts as string[])
   // One line on every start, direct included: a connectivity report cannot be answered without it.
-  for (const line of [proxy.summary, ...proxy.diagnostics]) process.stderr.write(`dsh-plugin-desktop-beta: ${maskSecrets(line)}\n`)
+  for (const line of [proxy.summary, ...proxy.diagnostics]) process.stderr.write(`Menta Beta: ${maskSecrets(line)}\n`)
   const send = (value: object): Promise<void> => new Promise((resolveSend, reject) => {
     if (!process.connected || !process.send) return resolveSend()
     process.send(value, error => error ? reject(error) : resolveSend())
@@ -85,7 +85,7 @@ export async function main(): Promise<void> {
     patchFiles: [join(runtimeDir, 'host.cordis.patch.yml'), join(projectDir, 'desktop-next.cordis.patch.json'), runtimePatch], args: ['--no-open', '--port', String(preferences.port)],
     packageManager,
   })
-  // Native file drags borrow only the workspace files this Host authorizes, where the followed DSH release drags
+  // Native file drags borrow only the workspace files this Host authorizes, where the followed Menta release drags
   // files natively; the requests may arrive while the profile still starts.
   const dragResources = installHostFileDragResources?.(application, send)
   // Memory evidence for the Desktop's incident snapshots. Pushed rather than requested, so a Host too

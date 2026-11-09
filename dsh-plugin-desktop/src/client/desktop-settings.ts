@@ -85,15 +85,15 @@ export function applyDesktopSettings(
 
   ctx.effect(
     () => ctx.locale.register(DESKTOP_SETTINGS_LOCALE_NAMESPACE, { zh, en }),
-    'dsh-plugin-desktop: settings dictionaries',
+    'Menta: settings dictionaries',
   )
   ctx.effect(
     () => installDesktopSettingsStyles(),
-    'dsh-plugin-desktop: settings styles',
+    'Menta: settings styles',
   )
   ctx.effect(
     () => installPluginControlsStyles(),
-    'dsh-plugin-desktop: plugin controls styles',
+    'Menta: plugin controls styles',
   )
   ctx.slots.inject('settings.section', () => ctx.slots.register({
     name: 'settings.section',

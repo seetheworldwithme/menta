@@ -1,4 +1,4 @@
-/** Cordis Host plugin for scheduled and interactive DSH Desktop updates. */
+/** Cordis Host plugin for scheduled and interactive Menta updates. */
 
 import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
@@ -68,7 +68,7 @@ export function apply(ctx: Context, config: Config): void {
           () => lifecycle.checkNow(),
           (operation, cause) => {
             ctx.logger.error(
-              `dsh-plugin-desktop: failed to ${operation}: ${cause instanceof Error ? cause.message : String(cause)}`,
+              `Menta: failed to ${operation}: ${cause instanceof Error ? cause.message : String(cause)}`,
             )
           },
         )
@@ -78,5 +78,5 @@ export function apply(ctx: Context, config: Config): void {
       unregister()
       await lifecycle.dispose()
     }
-  }, 'dsh-plugin-desktop: update polling, confirmation, and installer handoff')
+  }, 'Menta: update polling, confirmation, and installer handoff')
 }

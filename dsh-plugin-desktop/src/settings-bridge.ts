@@ -271,7 +271,7 @@ export function createDesktopSettingsPort(
   ctx.inject(['settings'], (child) => {
     child.effect(
       () => child.settings.configure({ auto: false }, ctx.fiber),
-      'dsh-plugin-desktop: desktop settings page policy',
+      'Menta: desktop settings page policy',
     )
   })
   return {
@@ -304,10 +304,10 @@ function readCandidate(raw: unknown): DesktopSettings {
 /** Refuse preference combinations the native shell cannot present. */
 function assertDesktopSettings(value: DesktopSettings, platform: NodeJS.Platform): void {
   if (!desktopBrowserAccessAvailable(value.mode) && value.openBrowser) {
-    throw new Error('dsh-plugin-desktop: browser access requires compatibility mode')
+    throw new Error('Menta: browser access requires compatibility mode')
   }
   if (value.mode !== 'compatibility' && platform === 'linux') {
-    throw new Error('dsh-plugin-desktop: custom desktop shell modes are supported on macOS and Windows')
+    throw new Error('Menta: custom desktop shell modes are supported on macOS and Windows')
   }
 }
 
@@ -398,7 +398,7 @@ export function bindDesktopNotificationSettings(
   ctx.inject(['settings'], (child) => {
     child.effect(
       () => child.settings.configure({ auto: false }, ctx.fiber),
-      'dsh-plugin-desktop: native notification settings page policy',
+      'Menta: native notification settings page policy',
     )
   })
   listener(read())
@@ -434,7 +434,7 @@ export function readUiLocalePreference(ctx: Context): string | undefined {
 export function readUiThemeSource(ctx: Context): ThemeSettings['preference'] {
   const theme = readEntryValue<ThemeSettings>(ctx, UI_THEME_SETTINGS_ENTRY_ID)
   if (theme === undefined) {
-    throw new Error('dsh-plugin-desktop: custom shell requires the ui-theme settings namespace')
+    throw new Error('Menta: custom shell requires the ui-theme settings namespace')
   }
   return theme.preference
 }

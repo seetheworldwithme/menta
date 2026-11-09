@@ -28,8 +28,8 @@
     {
       "layers": [
         {
-          "image-name": "OpenMemfit.svg",
-          "name": "OpenMemfit",
+          "image-name": "Menta.svg",
+          "name": "Menta",
           "position": {
             "scale": 1,
             "translation-in-points": [
@@ -39,7 +39,7 @@
           }
         }
       ],
-      "name": "OpenMemfit",
+      "name": "Menta",
       "shadow": {
         "kind": "neutral",
         "opacity": 0.5

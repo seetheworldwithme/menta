@@ -49,7 +49,7 @@ export type DesktopProfileChannelAdmission =
 
 function absolute(label: string, value: string): string {
   if (typeof value !== 'string' || value.length === 0 || value.includes('\0') || !isAbsolute(value)) {
-    throw new TypeError(`dsh-plugin-desktop: ${label} must be an absolute path without NUL`)
+    throw new TypeError(`Menta: ${label} must be an absolute path without NUL`)
   }
   return resolve(value)
 }

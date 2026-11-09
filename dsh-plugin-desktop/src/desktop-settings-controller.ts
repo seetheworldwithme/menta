@@ -40,7 +40,7 @@ export interface DesktopSettingsControllerBootstrap {
   scheduleRestart(): void
   /** Queue an orderly restart into the pre-Host recovery assistant. */
   scheduleRecoveryRestart(): void
-  /** Open the launcher-owned DSH terminal. */
+  /** Open the launcher-owned Menta terminal. */
   openTerminal(): void
   /** Reload the mounted renderer after its HTTP acknowledgement is delivered. */
   reloadRenderer(): void
@@ -128,7 +128,7 @@ export class DesktopSettingsController {
   /** Delete one inactive user profile and return the fresh settings state. */
   async deleteProfile(name: string): Promise<DesktopProfileDeleteResponse> {
     if (this.bootstrap.profiles.delete === undefined) {
-      throw new Error('dsh-plugin-desktop: profile deletion is unavailable')
+      throw new Error('Menta: profile deletion is unavailable')
     }
     await this.bootstrap.profiles.delete(name)
     return this.read()

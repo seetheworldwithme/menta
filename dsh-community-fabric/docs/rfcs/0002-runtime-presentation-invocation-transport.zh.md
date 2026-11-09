@@ -8,7 +8,7 @@
 | 目标 | v0.1 之后的协议探索 |
 | 范围 | 插件 Runtime 与用户侧 Presentation 之间的交互 |
 | 依赖 | [RFC 0001](0001-plugin-manifest-capabilities-events.zh.md) |
-| 参考实现 | DSH Community Fabric（尚未实现） |
+| 参考实现 | Menta Community Fabric（尚未实现） |
 | 讨论方式 | [社区 Issue #23](https://github.com/omdsh-dev/community/issues/23) 或修改本文档的 PR |
 
 ## 0. 一句话摘要

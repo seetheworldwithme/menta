@@ -54,7 +54,7 @@ async function postRendererBootReport(
     body: JSON.stringify(report),
   })
   if (!response.ok) {
-    throw new Error(`dsh-plugin-desktop: renderer boot report failed with HTTP ${String(response.status)}`)
+    throw new Error(`Menta: renderer boot report failed with HTTP ${String(response.status)}`)
   }
 }
 
@@ -70,7 +70,7 @@ export function startRendererBootReporter(
         if (active) await postRendererBootReport(report, request)
       })
       .catch((cause: unknown) => {
-        console.error('dsh-plugin-desktop: failed to report renderer boot health', cause)
+        console.error('Menta: failed to report renderer boot health', cause)
       })
   }, 0)
   return () => {

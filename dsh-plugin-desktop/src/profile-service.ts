@@ -96,7 +96,7 @@ export class DesktopProfileService extends Service implements DesktopProfiles {
     this.fixedCurrent = Object.freeze({ ...bootstrap.current })
     ctx.effect(
       () => () => { this.disposed = true },
-      'dsh-plugin-desktop: profile service lifetime',
+      'Menta: profile service lifetime',
     )
   }
 
@@ -110,7 +110,7 @@ export class DesktopProfileService extends Service implements DesktopProfiles {
   create(name: string): DesktopProfileSummary {
     this.assertActive()
     if (this.bootstrap.create === undefined) {
-      throw new Error('dsh-plugin-desktop: profile creation is unavailable')
+      throw new Error('Menta: profile creation is unavailable')
     }
     return this.bootstrap.create(name)
   }
@@ -144,7 +144,7 @@ export class DesktopProfileService extends Service implements DesktopProfiles {
       if (this.committedName !== undefined) {
         if (name !== this.committedName) return Promise.reject(this.committedSelectionError(name))
         if (this.committedSelection === undefined) {
-          return Promise.reject(new Error('dsh-plugin-desktop: committed Profile selection is unavailable'))
+          return Promise.reject(new Error('Menta: committed Profile selection is unavailable'))
         }
         return Promise.resolve(this.committedSelection)
       }
@@ -194,10 +194,10 @@ export class DesktopProfileService extends Service implements DesktopProfiles {
   async delete(name: string): Promise<void> {
     this.assertActive()
     if (this.isSelectionTarget(name)) {
-      throw new Error(`dsh-plugin-desktop: selected profile ${JSON.stringify(name)} cannot be deleted`)
+      throw new Error(`Menta: selected profile ${JSON.stringify(name)} cannot be deleted`)
     }
     if (this.bootstrap.delete === undefined) {
-      throw new Error('dsh-plugin-desktop: profile deletion is unavailable')
+      throw new Error('Menta: profile deletion is unavailable')
     }
     await this.bootstrap.delete(name)
     this.assertActive()
@@ -247,14 +247,14 @@ export class DesktopProfileService extends Service implements DesktopProfiles {
   /** Reject a target that would overwrite the Profile already selected for restart. */
   private committedSelectionError(name: string): Error {
     return new Error(
-      `dsh-plugin-desktop: profile ${JSON.stringify(this.committedName)} is already selected for restart; `
+      `Menta: profile ${JSON.stringify(this.committedName)} is already selected for restart; `
       + `cannot select ${JSON.stringify(name)} before restart`,
     )
   }
 
   /** Reject calls through a retained reference after the owning fiber unloads. */
   private assertActive(): void {
-    if (this.disposed) throw new Error('dsh-plugin-desktop: desktopProfiles service disposed')
+    if (this.disposed) throw new Error('Menta: desktopProfiles service disposed')
   }
 }
 

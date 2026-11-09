@@ -654,7 +654,7 @@ function saveOnDemand(dir: string, saved: Record<string, string>, installed: Rec
   }
 }
 
-it('removes official on-demand bundles installed for another DSH release before resolving the Profile', () => {
+it('removes official on-demand bundles installed for another Menta release before resolving the Profile', () => {
   const manager = profiles()
   const dir = manager.ensure('desktop')
   const release = getDshRuntimeVersion()
@@ -678,7 +678,7 @@ it('removes official on-demand bundles installed for another DSH release before 
   } finally { stderr.mockRestore() }
 })
 
-it('leaves on-demand bundles of this DSH release alone and runs no pnpm', () => {
+it('leaves on-demand bundles of this Menta release alone and runs no pnpm', () => {
   const manager = profiles()
   const dir = manager.ensure('desktop')
   const release = getDshRuntimeVersion()
@@ -692,7 +692,7 @@ it('leaves on-demand bundles of this DSH release alone and runs no pnpm', () => 
   expect(readFileSync(join(dir, 'package.json'), 'utf8')).toBe(before)
 })
 
-it('still loads the Profile when pnpm cannot remove on-demand bundles of another DSH release', () => {
+it('still loads the Profile when pnpm cannot remove on-demand bundles of another Menta release', () => {
   const manager = profiles()
   const dir = manager.ensure('desktop')
   const [, codex] = ON_DEMAND_BUNDLES as [string, string]
@@ -704,7 +704,7 @@ it('still loads the Profile when pnpm cannot remove on-demand bundles of another
     expect(loadNextProfile(dir, manager.home, NEXT_PACKAGE, pnpm.invocation).layers.map(layer => layer.packageName)).toContain('dsh-desktop-next')
     expect(pnpm.calls()).toHaveLength(1)
     expect(readFileSync(join(dir, 'package.json'), 'utf8')).toBe(before)
-    expect(stderr).toHaveBeenCalledWith(expect.stringMatching(/could not remove on-demand bundles of another DSH release from Profile desktop: .*ERR_PNPM_FAKE/u))
+    expect(stderr).toHaveBeenCalledWith(expect.stringMatching(/could not remove on-demand bundles of another Menta release from Profile desktop: .*ERR_PNPM_FAKE/u))
   } finally { stderr.mockRestore() }
 })
 

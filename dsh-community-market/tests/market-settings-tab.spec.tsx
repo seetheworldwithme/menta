@@ -410,7 +410,7 @@ describe('MarketSettingsTab', () => {
     expect(plugin.querySelector('[aria-hidden="true"]')).not.toBeNull()
   })
 
-  it('falls back in the same dialog to a Host-derived manual command and opens DSH Terminal', async () => {
+  it('falls back in the same dialog to a Host-derived manual command and opens Menta Terminal', async () => {
     const item = makeItem(firstSource, 'manual-github-plugin', 'Manual GitHub Plugin', ['tools'])
     const manualCatalog: MarketCatalogResponse = {
       ...catalogForSource(firstSource, [item]),
@@ -873,7 +873,7 @@ describe('MarketSettingsTab', () => {
       await openInstalled()
 
       expect(await screen.findByText(en.updateBlocked)).toBeTruthy()
-      expect(screen.getByText('2.0.0 needs @deepseek-ai/dsh >=0.3.0; this DSH is 0.2.2-alpha.2')).toBeTruthy()
+      expect(screen.getByText('2.0.0 needs @deepseek-ai/dsh >=0.3.0; this Menta is 0.2.2-alpha.2')).toBeTruthy()
       expect(await screen.findByText(en.updateNoneInstallable)).toBeTruthy()
       expect((await screen.findByText(en.updateCheckNetwork)).getAttribute('title')).toBe('ETIMEDOUT registry.npmmirror.com')
       expect(screen.queryByRole('button', { name: new RegExp(`^${en.update}: `, 'u') })).toBeNull()

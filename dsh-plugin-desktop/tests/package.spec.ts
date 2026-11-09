@@ -84,15 +84,16 @@ const dshResolution = (name: string): unknown =>
   workspaceManifest.resolutions?.[`${name}@npm:${runtimeVersion}`]
 
 describe('published package surface', () => {
-  it('registers both npm launcher names', () => {
+  it('registers the Menta launcher and npm entry names', () => {
     expect(manifest.name).toBe('dsh-plugin-desktop')
     expect(manifest.bin).toEqual({
+      menta: 'lib/bin.js',
       'dsh-plugin-desktop': 'lib/bin.js',
       'dsh-desktop': 'lib/bin.js',
     })
   })
 
-  it('keeps Safe Mode out of the normal DSH home and Desktop state', () => {
+  it('keeps Safe Mode out of the normal Menta home and Desktop state', () => {
     expect(main).toContain('const profileUserDataDir = safeModePaths?.userDataDir ?? desktopUserDataDir')
     expect(main).toContain('if (safeModePaths !== undefined) {\n      homeDir = safeModePaths.homeDir')
     expect(main).toContain('process.env.DSH_HOME = homeDir')
@@ -494,8 +495,8 @@ describe('published package surface', () => {
     expect(pnpmBootstrap).toBeGreaterThan(reprepare)
     expect(boot).toBeGreaterThan(prepare)
     expect(boot).toBeGreaterThan(installDsh)
-    expect(main).toContain("'dsh-plugin-desktop: packaged pnpm runtime PATH'")
-    expect(main).toContain("'dsh-plugin-desktop: packaged dsh runtime PATH'")
+    expect(main).toContain("'Menta: packaged pnpm runtime PATH'")
+    expect(main).toContain("'Menta: packaged dsh runtime PATH'")
     expect(main).toContain('hostCtx.loader.internal = undefined')
     expect(main).toContain('pnpmBinDir: pnpmRuntime.pathDir')
     expect(main).not.toContain("'--host'")
@@ -678,7 +679,7 @@ describe('published package surface', () => {
     const retryMaterialMigration = main.indexOf('migrateDesktopWindowMaterialSettings(', mirrorSettings)
     const mirrorMarket = main.indexOf('selectDesktopMarketProvider(marketUserDataDir, profilePreferences.market)', retryMaterialMigration)
     const runtimeQueue = main.indexOf('const enqueueProfilePreferencesWrite = (')
-    const flushEffect = main.indexOf("'dsh-plugin-desktop: flush Profile preference writes'", runtimeQueue)
+    const flushEffect = main.indexOf("'Menta: flush Profile preference writes'", runtimeQueue)
     const marketController = main.indexOf('selectMarket: async provider => {', flushEffect)
     const marketStateWrite = main.indexOf('await enqueueProfilePreferencesWrite(', marketController)
     const marketLegacyMirror = main.indexOf('await selectDesktopMarketProvider(marketUserDataDir, provider)', marketStateWrite)
@@ -828,8 +829,8 @@ describe('published package surface', () => {
   it('fixes the installed application identity', () => {
     expect(workspaceManifest.version).toBeUndefined()
     expect(manifest.version).toBe('2.0.18')
-    expect(manifest.build?.productName).toBe('DSH Desktop')
-    expect(manifest.build?.appId).toBe('ai.deepseek.dsh.desktop')
+    expect(manifest.build?.productName).toBe('Menta')
+    expect(manifest.build?.appId).toBe('com.megavector.menta.desktop')
     expect(manifest.build?.asar).toBe(false)
     expect(manifest.build).not.toHaveProperty('asarUnpack')
     for (const platform of ['mac', 'win', 'linux'] as const) {
@@ -872,7 +873,7 @@ describe('published package surface', () => {
       target: 'nsis',
       arch: ['x64'],
     }])
-    expect(manifest.build?.win?.artifactName).toBe('DSH-Desktop-${version}-${arch}-Portable.${ext}')
+    expect(manifest.build?.win?.artifactName).toBe('Menta-${version}-${arch}-Portable.${ext}')
     expect(manifest.build?.nsis).toEqual({
       include: 'installer.nsh',
       installerIcon: 'build/app-icon.ico',
@@ -884,22 +885,22 @@ describe('published package surface', () => {
       createDesktopShortcut: true,
       createStartMenuShortcut: true,
       differentialPackage: false,
-      shortcutName: 'DSH Desktop',
+      shortcutName: 'Menta',
       uninstallerIcon: 'build/app-icon.ico',
       useZip: false,
-      artifactName: 'DSH-Desktop-${version}-${arch}-Setup.${ext}',
+      artifactName: 'Menta-${version}-${arch}-Setup.${ext}',
     })
     expect(manifest.build?.linux?.icon).toBe('build/icons')
-    expect(manifest.build?.linux?.synopsis).toBe('Agentic coding desktop for the DeepSeek Harness')
+    expect(manifest.build?.linux?.synopsis).toBe('Menta AI workspace')
     // Electron derives the window's WM_CLASS from the root desktopName, and
     // syncDesktopName names the installed entry after it. Without the pair,
     // WM_CLASS falls back to the npm package name while the entry advertises
     // productName, nothing binds the running window to the installed entry,
     // and the dock, taskbar, and alt-tab ring all lose their icon.
-    expect(manifest.desktopName).toBe('dsh-desktop.desktop')
+    expect(manifest.desktopName).toBe('menta.desktop')
     expect(manifest.build?.linux?.syncDesktopName).toBe(true)
     expect(manifest.build?.deb).toEqual({
-      packageName: 'dsh-desktop',
+      packageName: 'menta',
       packageCategory: 'devel',
       priority: 'optional',
     })
@@ -967,7 +968,7 @@ describe('published package surface', () => {
       extendInfo: {
         CFBundleAllowMixedLocalizations: true,
         CFBundleDevelopmentRegion: 'en',
-        NSMicrophoneUsageDescription: 'DSH Desktop uses the microphone for voice input.',
+        NSMicrophoneUsageDescription: 'Menta uses the microphone for voice input.',
         CFBundleLocalizations: ['en', 'zh_CN'],
       },
       hardenedRuntime: true,
@@ -1168,9 +1169,8 @@ describe('published package surface', () => {
       '@earendil-works/pi-ai@npm:^1.1.0': patchResolution,
       '@earendil-works/pi-telemetry@npm:^1.1.0': '1.1.0',
     })
-    // The only npm resolution is the source the patch applies to, so no range escapes it.
-    expect([...lockfile.matchAll(/resolution: "@earendil-works\/pi-ai@npm:([^"]+)"/gu)].map(match => match[1]))
-      .toEqual(['1.1.0'])
+    // Stable's range must resolve through its patch; other runtime families can own newer releases.
+    expect(lockfile).toContain('resolution: "@earendil-works/pi-ai@npm:1.1.0"')
     expect(lockfile).toContain(`"@earendil-works/pi-ai@${patchResolution}::`)
     expect(lockfile).toContain('resolution: "@earendil-works/pi-telemetry@npm:1.1.0"')
     expect(installedPiAi.version).toBe('1.1.0')

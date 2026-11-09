@@ -13,7 +13,7 @@ const FORBIDDEN_REQUEST_HEADER = DESKTOP_RENDERER_ACCESS_HEADER.toLowerCase()
 export type LanHttpsIngressState = 'inactive' | 'starting' | 'ready' | 'failed'
 
 export interface LanHttpsIngressOptions {
-  /** Loopback HTTP port owned by the upstream DSH WebServer. */
+  /** Loopback HTTP port owned by the upstream Menta WebServer. */
   readonly targetPort: number
   /** Public HTTPS port, or zero to let the operating system choose one. */
   readonly requestedPort: number
@@ -36,18 +36,18 @@ export interface LanHttpsIngressSnapshot {
 function exactPort(value: number, allowZero: boolean, label: string): number {
   const minimum = allowZero ? 0 : 1
   if (!Number.isSafeInteger(value) || value < minimum || value > 65_535) {
-    throw new TypeError(`dsh-plugin-desktop: ${label} must be an integer from ${String(minimum)} through 65535`)
+    throw new TypeError(`Menta: ${label} must be an integer from ${String(minimum)} through 65535`)
   }
   return value
 }
 
 function canonicalIpv4(value: string): string {
   if (!isIPv4(value)) {
-    throw new TypeError(`dsh-plugin-desktop: invalid LAN HTTPS IPv4 address ${JSON.stringify(value)}`)
+    throw new TypeError(`Menta: invalid LAN HTTPS IPv4 address ${JSON.stringify(value)}`)
   }
   const canonical = value.split('.').map(part => String(Number(part))).join('.')
   if (canonical !== value) {
-    throw new TypeError(`dsh-plugin-desktop: LAN HTTPS IPv4 address must be canonical: ${JSON.stringify(value)}`)
+    throw new TypeError(`Menta: LAN HTTPS IPv4 address must be canonical: ${JSON.stringify(value)}`)
   }
   return canonical
 }
@@ -58,7 +58,7 @@ function normalizeAddresses(values: readonly string[]): readonly string[] {
 
 function copyTlsValue(value: string | Buffer, label: string): string | Buffer {
   if ((typeof value === 'string' && value.length === 0) || (Buffer.isBuffer(value) && value.length === 0)) {
-    throw new TypeError(`dsh-plugin-desktop: LAN HTTPS ${label} must not be empty`)
+    throw new TypeError(`Menta: LAN HTTPS ${label} must not be empty`)
   }
   return Buffer.isBuffer(value) ? Buffer.from(value) : value
 }
@@ -173,7 +173,7 @@ function frozenSnapshot(
 }
 
 /**
- * HTTPS/WSS ingress that can be enabled and disabled without rebuilding the DSH
+ * HTTPS/WSS ingress that can be enabled and disabled without rebuilding the Menta
  * Host generation. The HTTP target is deliberately fixed to loopback.
  */
 export class LanHttpsIngress {
@@ -195,7 +195,7 @@ export class LanHttpsIngress {
     this.key = copyTlsValue(options.key, 'private key')
     this.cert = copyTlsValue(options.cert, 'certificate')
     const fingerprint = options.caFingerprint.trim()
-    if (fingerprint.length === 0) throw new TypeError('dsh-plugin-desktop: LAN HTTPS CA fingerprint must not be empty')
+    if (fingerprint.length === 0) throw new TypeError('Menta: LAN HTTPS CA fingerprint must not be empty')
     this.caFingerprint = fingerprint
     this.addresses = normalizeAddresses(options.allowedAddresses)
     this.allowedAddresses = new Set(this.addresses)

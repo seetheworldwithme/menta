@@ -1,4 +1,4 @@
-/** Durable size, position and maximized state for the one OpenMemfit Next main window. */
+/** Durable size, position and maximized state for the one Menta Next main window. */
 import { join } from 'node:path'
 import { atomicJson, readPrivateFile } from './private-files.ts'
 

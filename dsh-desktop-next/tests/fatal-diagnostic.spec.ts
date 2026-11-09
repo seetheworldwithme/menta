@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 import { formatFatalDiagnostic, MAX_FATAL_DIAGNOSTIC_CHARS } from '../src/host/fatal-diagnostic.ts'
 import { startupCompositionDiagnostic } from '../src/upstream-family.ts'
 
-function startupError(message = 'dsh-desktop-next: startup failed: 1 required plugin did not activate'): StartupError {
+function startupError(message = 'Menta Next: startup failed: 1 required plugin did not activate'): StartupError {
   const error = new StartupError(message, [
     { id: 'agent', module: '@deepseek-ai/dsh-agent', required: true, fiberState: undefined, outcome: { kind: 'pending', missing: ['llm'] } },
   ])
@@ -44,7 +44,7 @@ it.runIf(startupCompositionDiagnostic)('lists a recorded composition with its pl
   expect(formatFatalDiagnostic(startupError())).toContain('Startup composition diagnostic unavailable.')
 })
 
-it.skipIf(startupCompositionDiagnostic)('adds no composition section where the followed DSH release records none', () => {
+it.skipIf(startupCompositionDiagnostic)('adds no composition section where the followed Menta release records none', () => {
   const error = startupError()
   expect(formatFatalDiagnostic(error)).toBe(formatFatalDiagnostic(error, () => []))
 })

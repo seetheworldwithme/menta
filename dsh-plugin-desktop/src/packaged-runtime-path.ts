@@ -59,7 +59,7 @@ export function packagedDependencyPath(moduleUrl: string, dependencyEntry: strin
     || dependencyEntry.includes('\\')
     || segments.some(segment => segment.length === 0 || segment === '.' || segment === '..')
     || (segments[0]?.startsWith('@') === true && segments.length < 2)) {
-    throw new Error('dsh-plugin-desktop: packaged dependency entry must be a relative POSIX path')
+    throw new Error('Menta: packaged dependency entry must be a relative POSIX path')
   }
   const packageSegments = segments[0]?.startsWith('@') === true ? 2 : 1
   const packageName = segments.slice(0, packageSegments).join('/')

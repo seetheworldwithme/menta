@@ -1,4 +1,4 @@
-# Agent Note: OpenMemfit presentation and bundled capabilities
+# Agent Note: Menta presentation and bundled capabilities
 
 Status: implemented, Beta.7 preview
 
@@ -6,10 +6,10 @@ English | [中文](2026-11-08-openmemfit-presentation.zh.md)
 
 ## Product boundary
 
-Beta is the first OpenMemfit preview. Its display name is **OpenMemfit Beta**,
+Beta is the first Menta preview. Its display name is **Menta Beta**,
 with application ID `com.megavector.openmemfit.desktop.beta`; Next mirrors the
-shared implementation as OpenMemfit Next. Each uses an independent default
-home, leaving existing DSH Profiles and other OpenMemfit applications alone.
+shared implementation as Menta Next. Each uses an independent default
+home, leaving existing DSH Profiles and other Menta applications alone.
 Stable compatibility mode continues to use the official client unchanged.
 The native-QA fix is delivered as Beta 2.0.22-beta.2 so it is distinguishable from
 the first preview.
@@ -17,8 +17,8 @@ The pinned `deepseek-harness` submodule is unchanged.
 
 ## Shipped presentation
 
-- Neutral light/dark surfaces, OpenMemfit brand slots and native icons. The
-  homepage uses a compact OpenMemfit mark and a provider-neutral task prompt.
+- Neutral light/dark surfaces, Menta brand slots and native icons. The
+  homepage uses a compact Menta mark and a provider-neutral task prompt.
   Its explicit slot priority shadows the bundled extension's own hero mark.
 - New-task navigation, pinned automation and plugin marketplace, project/chat
   navigation and footer settings from the pinned Codex UI extension.
@@ -40,23 +40,23 @@ frontend, rather than replacing its built assets.
 
 ## Artifact ownership
 
-`vendor/openmemfit/codex-ui.provenance.json` records the source commit, original
+`vendor/menta/codex-ui.provenance.json` records the source commit, original
 source archive, product patch, packaged version, archive checksum and hashes of
-every published file. `yarn openmemfit:ui:check` checks those bytes and all three
+every published file. `yarn menta:ui:check` checks those bytes and all three
 Desktop dependency pins. The source archive is an independent snapshot of
 `MichengAI/dsh-codex-ui` commit `54c9b676a45718b63f0aa6d1b62bd230bd07b2bb`;
 the original Apache-2.0 license and notices remain in the shipped package.
 
 To revise it, extract the source archive outside the repository, apply
-`patches/openmemfit-codex-ui.patch`, install that source's locked pnpm dependencies
+`patches/menta-codex-ui.patch`, install that source's locked pnpm dependencies
 and run its `build` script. Package only its declared `files` plus package.json,
-set a new OpenMemfit artifact version, and regenerate the artifact and provenance
+set a new Menta artifact version, and regenerate the artifact and provenance
 together with all Desktop dependency pins and `yarn.lock`. Do not replace the
 artifact with mutable files from a user's Profile. Builds consume the committed
 artifact; source-rebuild byte equivalence is not a release gate yet.
 
 The preview updater is explicitly disabled. It neither polls nor installs DSH
-vendor releases. A future OpenMemfit release service must be configured before
+vendor releases. A future Menta release service must be configured before
 automatic updates are enabled.
 
 ## Verification and remaining work
@@ -83,7 +83,7 @@ design and functional validation. Existing DSH capabilities remain available;
 unimplemented capabilities must not receive placeholder settings that imply they
 work. The next batches should implement those workflows, add only reviewed and
 version-pinned plugins, then exercise a clean installed application before a
-signed OpenMemfit release.
+signed Menta release.
 
 ## Beta.3: account launcher and five capabilities
 
@@ -133,9 +133,9 @@ Beta.2 native acceptance applies only to that version.
 
 ## Beta.3 delivery evidence
 
-macOS arm64 preview: `dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta3/OpenMemfit-Beta-2.0.22-beta.3-arm64.dmg`.
+macOS arm64 preview: `dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta3/Menta-Beta-2.0.22-beta.3-arm64.dmg`.
 Size: 931795314 bytes. SHA-256: `81222158a85626b8d63defa82345d03def5598ece1a3e9be376e7b65944f0588`.
-`OpenMemfit-preview-verification.json` is beside it. `mac-arm64/OpenMemfit Beta.app` runs directly
+`Menta-preview-verification.json` is beside it. `mac-arm64/Menta Beta.app` runs directly
 without replacing an installed application. This preview is unsigned and unnotarized.
 
 The complete root gate passed. Beta and Next unit records each show 1245 passed and 9 skipped;
@@ -171,7 +171,7 @@ capability smoke and package verification passed. Beta.3 was then exited normall
 launched directly against the existing home. Both fixes were visually confirmed in the native
 dark window, retaining the account and previous conversation.
 
-Artifact: `dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta4/OpenMemfit-Beta-2.0.22-beta.4-arm64.dmg`.
+Artifact: `dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta4/Menta-Beta-2.0.22-beta.4-arm64.dmg`.
 Size: 931825524 bytes; SHA-256: `2f56d8764b1c151d09959e25c31101075353cf68b3bda61aa0918954cce41805`.
 The verification receipt is beside it. Its `.app` runs without replacing an installed app.
 This preview remains unsigned and unnotarized.
@@ -181,7 +181,7 @@ This preview remains unsigned and unnotarized.
 
 Project adoption now opens the reference-style Create Project form before invoking the native
 folder chooser: project name, the supported local device, a dashed source-folder card, Cancel
-and Create Project. The product name remains OpenMemfit. A selected folder is shown and can
+and Create Project. The product name remains Menta. A selected folder is shown and can
 be changed; its basename fills an otherwise blank name. Creation requires both fields and
 persists the name and directory through the public Workspace APIs. Remote devices and multiple
 source folders are not implemented by this form.
@@ -197,7 +197,7 @@ The chooser bridge is mocked in that isolated smoke. Native macOS confirmed the 
 native chooser opening; native cancellation settlement was not accepted as verification evidence.
 Beta and Next each passed 1249 unit cases with 9 skipped, and the complete root gate passed.
 
-Beta.5 artifact: `dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta5/OpenMemfit-Beta-2.0.22-beta.5-arm64.dmg`.
+Beta.5 artifact: `dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta5/Menta-Beta-2.0.22-beta.5-arm64.dmg`.
 Size: 931884256 bytes; SHA-256: `7c6a4a908c4f62c41dcd6c9d3a36e5c0ebebd653da6867a0bc8f72889f86d10b`.
 Its verification receipt and directly runnable application remain alongside it.
 
@@ -222,7 +222,7 @@ button. Clicking it returned to that same task's Chat messages and resident comp
 Trajectory toolbar and product close action disappeared. Existing account and project rows
 remained. No user message or model request was sent. The running Beta.6 app is left in Chat.
 
-Beta.6 artifact: `dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta6/OpenMemfit-Beta-2.0.22-beta.6-arm64.dmg`.
+Beta.6 artifact: `dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta6/Menta-Beta-2.0.22-beta.6-arm64.dmg`.
 Size: 931853437 bytes; SHA-256: `9dd7aa63da85d20afd1460caebf5021652132af6d6ba1baf0c28fef2e089271f`.
 The archive, packaged Host, seven default bundles, native CUA driver, primary runtime and mounted
 DMG passed verification. The receipt is beside the installer. The preview is unsigned and unnotarized.
@@ -267,7 +267,7 @@ fixtures do not establish arbitrary-site compatibility. UI checks use the existi
 home; test conversations are retained. The final preview is launched directly, without installation.
 
 Final arm64 artifact:
-`dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta7-verified/OpenMemfit-Beta-2.0.22-beta.7-arm64.dmg`.
+`dsh-plugin-desktop-beta/dist/mac-smoke-openmemfit-beta7-verified/Menta-Beta-2.0.22-beta.7-arm64.dmg`.
 Size: 434239198 bytes; SHA-256:
 `14ba322854ffa3e8d3b720662cc39fb2374532e297143bf2ee312d6ba758ae96`.
 The application has 1229725620 logical file bytes (1292234752 allocated), versus Beta.6's

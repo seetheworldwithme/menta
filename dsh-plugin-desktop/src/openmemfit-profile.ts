@@ -25,7 +25,7 @@ export function openmemfitLayers(installAnchor: string, selected: readonly strin
     const manifestPath = require.resolve(`${packageName}/package.json`)
     const packageDir = dirname(manifestPath)
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { dsh?: { bundle?: { patch: string | string[] } } }
-    if (!manifest.dsh?.bundle) throw new Error(`OpenMemfit bundle has no declaration: ${packageName}`)
+    if (!manifest.dsh?.bundle) throw new Error(`Menta bundle has no declaration: ${packageName}`)
     const patchPaths = bundlePatchPaths(packageDir, manifest.dsh.bundle)
     return { packageName, packageDir, patchPaths,
       patches: patchPaths.flatMap(path => loadOverlayPatches(packageName, path)) }

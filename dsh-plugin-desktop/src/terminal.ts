@@ -1,4 +1,4 @@
-/** Cordis Host plugin contributing the packaged DSH terminal to the native tray. */
+/** Cordis Host plugin contributing the packaged Menta terminal to the native tray. */
 
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from './runtime.ts'
@@ -16,7 +16,7 @@ export const inject = ['desktopRuntime']
  */
 export function apply(ctx: Context): void {
   if (ctx.desktopRuntime.platform === 'linux') {
-    throw new Error('dsh-plugin-desktop: the packaged terminal is supported on macOS and Windows')
+    throw new Error('Menta: the packaged terminal is supported on macOS and Windows')
   }
   ctx.effect(() => {
     const registration = ctx.desktopRuntime.registerTrayItem({
@@ -26,5 +26,5 @@ export function apply(ctx: Context): void {
       invoke: () => { ctx.desktopRuntime.openTerminal() },
     })
     return () => { registration.dispose() }
-  }, 'dsh-plugin-desktop: packaged terminal tray command')
+  }, 'Menta: packaged terminal tray command')
 }

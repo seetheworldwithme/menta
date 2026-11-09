@@ -1,40 +1,40 @@
-# DSH Desktop FAQ
+# Menta FAQ
 
 [中文](faq.md)
 
 This page answers common questions about installation, supported platforms, the bundled runtime, and plugins in the current stable release. The [latest GitHub Release](https://github.com/anywhere-labs/deepseek-harness-desktop/releases/latest) and [user guide](user-guide.en.md) define the shipped product scope.
 
-## What is DSH Desktop?
+## What is Menta?
 
-DSH Desktop is an open-source DeepSeek Harness desktop client for Windows, macOS, and Linux. It packages the official Harness local Web UI, Host service, and plugin system into a native desktop application with a window, system tray, terminal, updates, and profile management.
+Menta is an open-source DeepSeek Harness desktop client for Windows, macOS, and Linux. It packages the official Harness local Web UI, Host service, and plugin system into a native desktop application with a window, system tray, terminal, updates, and profile management.
 
 ## Is this an official DeepSeek product?
 
-No. DSH Desktop is an independent, community-maintained open-source project. It is not affiliated with or endorsed by DeepSeek. The name only describes its technical relationship with the official [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness).
+No. Menta is an independent, community-maintained open-source project. It is not affiliated with or endorsed by DeepSeek. The name only describes its technical relationship with the official [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness).
 
 ## Which operating systems are supported?
 
 Current release installers support Windows x64, universal macOS (Intel and Apple Silicon), and Linux (x64 and arm64). Linux comes as deb, AppImage, and tar.gz packages published only on [GitHub Releases](https://github.com/anywhere-labs/dsh-desktop/releases/latest); see [Linux installation in the README](../README.en.md#linux) for which to pick and how to install it.
 
-## Do I need to install Node.js, pnpm, or DSH?
+## Do I need to install Node.js, pnpm, or Menta?
 
-No. The installer includes Electron, Node.js, pnpm, and pinned DSH dependencies. Ordinary users can install and launch directly, and Desktop does not modify the global system PATH or user shell configuration.
+No. The installer includes Electron, Node.js, pnpm, and pinned Menta dependencies. Ordinary users can install and launch directly, and Desktop does not modify the global system PATH or user shell configuration.
 
 ## Does the first launch download a runtime?
 
 No separate Node.js or Harness core download is required. The installer is larger because it contains the runtime and pinned dependencies, trading download size for a more deterministic first launch and dependency set. Cloud models, update checks, and new-version downloads still require network access.
 
-## Does DSH Desktop modify official Harness?
+## Does Menta modify official Harness?
 
 No. The repository pins an unmodified official Harness checkout. Compatibility mode runs the upstream default Web client below an independent overlay frame. Extended and enhanced modes each install their own Desktop-owned root registration through the plugin/profile composition boundary while retaining the official slot occupants. None of these modes edits upstream source.
 
 ## Is data stored locally?
 
-The Desktop Host, profiles, and DSH home live on the local machine. Whether content is sent to an external service depends on the model or tool providers the user configures; requests to cloud models still go to those providers.
+The Desktop Host, profiles, and Menta home live on the local machine. Whether content is sent to an external service depends on the model or tool providers the user configures; requests to cloud models still go to those providers.
 
-## Can I install DSH plugins?
+## Can I install Menta plugins?
 
-Yes. DSH Desktop uses the official Harness plugin system. Open DSH Terminal from the tray and run `dsh plugin add`, `dsh plugin remove`, or `dsh plugin update`. These commands default to the active profile, and Desktop must be restarted after plugin changes.
+Yes. Menta uses the official Harness plugin system. Open Menta Terminal from the tray and run `dsh plugin add`, `dsh plugin remove`, or `dsh plugin update`. These commands default to the active profile, and Desktop must be restarted after plugin changes.
 
 ## Does the Desktop profile automatically sync with an existing web profile?
 

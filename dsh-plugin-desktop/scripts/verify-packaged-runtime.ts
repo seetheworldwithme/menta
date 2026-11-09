@@ -50,7 +50,7 @@ export function resolveRuntimePackageRoot(
       // Continue toward the filesystem root until the owning manifest is found.
     }
     if (directory === root) {
-      throw new Error(`dsh-plugin-desktop: cannot locate package root for ${packageName}`, {
+      throw new Error(`Menta: cannot locate package root for ${packageName}`, {
         cause: manifestCause,
       })
     }
@@ -101,7 +101,7 @@ export const ALLOWED_SMART_UNPACK_PACKAGE_PREFIXES = [
   'node_modules/node-addon-require-builtin-',
 ] as const
 
-/** Every generated JavaScript file shipped by the installed DSH CLI package. */
+/** Every generated JavaScript file shipped by the installed Menta CLI package. */
 export const REQUIRED_DSH_CLI_RUNTIME_ENTRIES = Object.freeze(
   readdirSync(join(DSH_PACKAGE_ROOT, 'lib'), { withFileTypes: true })
     .filter(entry => entry.isFile() && entry.name.endsWith('.js'))
@@ -287,7 +287,7 @@ export function resolvePackagedExecutablePath(context: PackagedRuntimeContext): 
     return join(context.appOutDir, context.packager.executableName ?? filename)
   }
   throw new Error(
-    `dsh-plugin-desktop: unsupported Electron afterPack platform ${JSON.stringify(context.electronPlatformName)}`,
+    `Menta: unsupported Electron afterPack platform ${JSON.stringify(context.electronPlatformName)}`,
   )
 }
 
@@ -324,7 +324,7 @@ function packagedRuntimeRunnable(context: PackagedRuntimeContext): boolean {
 
 /**
  * Execute the real packaged runtime through Electron's supported RunAsNode
- * path. This proves DSH and pnpm can load from the packaged application root,
+ * path. This proves Menta and pnpm can load from the packaged application root,
  * the upstream Profile proxy selects Electron, and native dependencies resolve.
  */
 export function smokePackagedElectronRuntime(
@@ -345,7 +345,7 @@ export function smokePackagedElectronRuntime(
   }
   const checks = [
     {
-      label: 'DSH CLI',
+      label: 'Menta CLI',
       entry: join(runtimeRoot, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js'),
       args: ['--version'],
       accepts: (stdout: string) => stdout.trim() === DSH_RUNTIME_VERSION,
@@ -369,7 +369,7 @@ export function smokePackagedElectronRuntime(
       accepts: (stdout: string) => stdout.includes('# == ') && stdout.includes('name:'),
     },
     {
-      // This is deliberately the Desktop wrapper rather than DSH's bin.js:
+      // This is deliberately the Desktop wrapper rather than Menta's bin.js:
       // a child RunAsNode process cannot inherit main's resolver hook.
       label: 'Desktop CLI Loader boot',
       entry: join(runtimeRoot, 'lib', 'desktop-cli.js'),
@@ -381,13 +381,13 @@ export function smokePackagedElectronRuntime(
     for (const check of checks) {
       const result = run(executable, ['--expose-internals', check.entry, ...check.args], environment)
       if (result.error !== undefined) {
-        throw new Error(`dsh-plugin-desktop: packaged ${check.label} smoke could not start`, {
+        throw new Error(`Menta: packaged ${check.label} smoke could not start`, {
           cause: result.error,
         })
       }
       if (result.status !== 0 || !check.accepts(result.stdout)) {
         throw new Error(
-          `dsh-plugin-desktop: packaged ${check.label} smoke failed with status ${String(result.status)}; `
+          `Menta: packaged ${check.label} smoke failed with status ${String(result.status)}; `
           + `signal=${String(result.signal ?? null)}; `
           + `stdout=${JSON.stringify(result.stdout.trim())}; stderr=${JSON.stringify(result.stderr.trim())}`,
         )
@@ -397,7 +397,7 @@ export function smokePackagedElectronRuntime(
     if (usesAsarLayout(context)
       && existsSync(obsoleteFallback) && readdirSync(obsoleteFallback).length > 0) {
       throw new Error(
-        `dsh-plugin-desktop: packaged Desktop CLI recreated the obsolete shared Profile fallback at ${obsoleteFallback}`,
+        `Menta: packaged Desktop CLI recreated the obsolete shared Profile fallback at ${obsoleteFallback}`,
       )
     }
   } finally {
@@ -424,7 +424,7 @@ export function resolvePackagedAsarPath(context: PackagedRuntimeContext): string
     return join(context.appOutDir, 'resources', 'app.asar')
   }
   throw new Error(
-    `dsh-plugin-desktop: unsupported Electron afterPack platform ${JSON.stringify(context.electronPlatformName)}`,
+    `Menta: unsupported Electron afterPack platform ${JSON.stringify(context.electronPlatformName)}`,
   )
 }
 
@@ -452,7 +452,7 @@ export function resolvePackagedApplicationRoot(context: PackagedRuntimeContext):
     return join(context.appOutDir, 'resources', 'app')
   }
   throw new Error(
-    `dsh-plugin-desktop: unsupported Electron afterPack platform ${JSON.stringify(context.electronPlatformName)}`,
+    `Menta: unsupported Electron afterPack platform ${JSON.stringify(context.electronPlatformName)}`,
   )
 }
 
@@ -475,7 +475,7 @@ function normalizeArchiveEntry(entry: string): string {
     .split('/')
     .filter(segment => segment.length > 0 && segment !== '.')
   if (segments.length === 0 || segments.includes('..')) {
-    throw new Error(`dsh-plugin-desktop: invalid packaged runtime path ${JSON.stringify(entry)}`)
+    throw new Error(`Menta: invalid packaged runtime path ${JSON.stringify(entry)}`)
   }
   return segments.join('/')
 }
@@ -514,15 +514,15 @@ export function indexPackagedAsarHeader(header: unknown): PackagedAsarIndex {
     parentUnpacked: boolean,
   ): void => {
     if (!record(value)) {
-      throw new Error(`dsh-plugin-desktop: malformed ASAR header entry at ${path ?? '(root)'}`)
+      throw new Error(`Menta: malformed ASAR header entry at ${path ?? '(root)'}`)
     }
     if ('unpacked' in value && typeof value.unpacked !== 'boolean') {
-      throw new Error(`dsh-plugin-desktop: malformed ASAR unpacked flag at ${path ?? '(root)'}`)
+      throw new Error(`Menta: malformed ASAR unpacked flag at ${path ?? '(root)'}`)
     }
     const unpacked = parentUnpacked || value.unpacked === true
     if ('files' in value) {
       if (!record(value.files) || 'link' in value || 'size' in value) {
-        throw new Error(`dsh-plugin-desktop: malformed ASAR directory entry at ${path ?? '(root)'}`)
+        throw new Error(`Menta: malformed ASAR directory entry at ${path ?? '(root)'}`)
       }
       for (const [name, child] of Object.entries(value.files)) {
         const childPath = normalizeArchiveEntry(path === undefined ? name : `${path}/${name}`)
@@ -531,10 +531,10 @@ export function indexPackagedAsarHeader(header: unknown): PackagedAsarIndex {
       return
     }
     if (path === undefined || (!('size' in value) && !('link' in value))) {
-      throw new Error(`dsh-plugin-desktop: malformed ASAR leaf entry at ${path ?? '(root)'}`)
+      throw new Error(`Menta: malformed ASAR leaf entry at ${path ?? '(root)'}`)
     }
     if (files.has(path)) {
-      throw new Error(`dsh-plugin-desktop: duplicate normalized ASAR header entry ${path}`)
+      throw new Error(`Menta: duplicate normalized ASAR header entry ${path}`)
     }
     files.add(path)
     if (unpacked) unpackedFiles.add(path)
@@ -560,7 +560,7 @@ export function verifyPackagedAsar(
     rawHeader = readHeader(archivePath)
   } catch (cause) {
     throw new Error(
-      `dsh-plugin-desktop: failed to inspect packaged runtime at ${archivePath}`,
+      `Menta: failed to inspect packaged runtime at ${archivePath}`,
       { cause },
     )
   }
@@ -571,7 +571,7 @@ export function verifyPackagedAsar(
     .filter(entry => !index.files.has(entry))
   if (missing.length > 0) {
     throw new Error(
-      `dsh-plugin-desktop: packaged runtime at ${archivePath} is missing required ASAR entries: ${missing.join(', ')}`,
+      `Menta: packaged runtime at ${archivePath} is missing required ASAR entries: ${missing.join(', ')}`,
     )
   }
   return index
@@ -621,7 +621,7 @@ export function summarizeUnpackedRuntime(
   for (const file of files) {
     if (!Number.isSafeInteger(file.bytes) || file.bytes < 0) {
       throw new Error(
-        `dsh-plugin-desktop: unpacked runtime entry ${JSON.stringify(file.path)} has invalid byte size ${String(file.bytes)}`,
+        `Menta: unpacked runtime entry ${JSON.stringify(file.path)} has invalid byte size ${String(file.bytes)}`,
       )
     }
     bytes += file.bytes
@@ -671,7 +671,7 @@ export function verifySelectiveUnpackedRuntime(
   }
   if (duplicates.size > 0) {
     throw new Error(
-      `dsh-plugin-desktop: unpacked runtime at ${unpackedRoot} contains duplicate normalized physical entries: ${[...duplicates].sort().join(', ')}`,
+      `Menta: unpacked runtime at ${unpackedRoot} contains duplicate normalized physical entries: ${[...duplicates].sort().join(', ')}`,
     )
   }
   const summary = summarizeUnpackedRuntime(normalizedFiles)
@@ -700,7 +700,7 @@ export function verifySelectiveUnpackedRuntime(
   ]
   if (mismatches.length > 0) {
     throw new Error(
-      `dsh-plugin-desktop: unpacked runtime at ${unpackedRoot} does not exactly match ASAR unpacked flags: ${mismatches.join('; ')}; inventory: ${inventory}`,
+      `Menta: unpacked runtime at ${unpackedRoot} does not exactly match ASAR unpacked flags: ${mismatches.join('; ')}; inventory: ${inventory}`,
     )
   }
   const desktopCode = normalizedFiles
@@ -708,14 +708,14 @@ export function verifySelectiveUnpackedRuntime(
     .filter(entry => /^lib\/.+\.(?:cjs|html|js|json|mjs)$/u.test(entry))
   if (desktopCode.length > 0) {
     throw new Error(
-      `dsh-plugin-desktop: unpacked runtime at ${unpackedRoot} contains desktop code/data that must stay in app.asar: ${desktopCode.join(', ')}; inventory: ${inventory}`,
+      `Menta: unpacked runtime at ${unpackedRoot} contains desktop code/data that must stay in app.asar: ${desktopCode.join(', ')}; inventory: ${inventory}`,
     )
   }
   const forbidden = FORBIDDEN_UNPACKED_RUNTIME_ENTRIES
     .filter(entry => seen.has(entry))
   if (forbidden.length > 0) {
     throw new Error(
-      `dsh-plugin-desktop: unpacked runtime at ${unpackedRoot} mirrors ordinary archived modules: ${forbidden.join(', ')}; inventory: ${inventory}`,
+      `Menta: unpacked runtime at ${unpackedRoot} mirrors ordinary archived modules: ${forbidden.join(', ')}; inventory: ${inventory}`,
     )
   }
   const allowedDesktop = new Set(allowedDesktopEntries.map(normalizeArchiveEntry))
@@ -725,7 +725,7 @@ export function verifySelectiveUnpackedRuntime(
     .sort()
   if (unexpectedDesktopEntries.length > 0) {
     throw new Error(
-      `dsh-plugin-desktop: unpacked runtime at ${unpackedRoot} contains non-allowlisted desktop entries: ${unexpectedDesktopEntries.join(', ')}; inventory: ${inventory}`,
+      `Menta: unpacked runtime at ${unpackedRoot} contains non-allowlisted desktop entries: ${unexpectedDesktopEntries.join(', ')}; inventory: ${inventory}`,
     )
   }
   const unexpectedPackageRoots = [...new Set(normalizedFiles.flatMap((file) => {
@@ -735,26 +735,26 @@ export function verifySelectiveUnpackedRuntime(
   }))].sort()
   if (unexpectedPackageRoots.length > 0) {
     throw new Error(
-      `dsh-plugin-desktop: unpacked runtime at ${unpackedRoot} contains non-allowlisted package roots: ${unexpectedPackageRoots.join(', ')}; inventory: ${inventory}`,
+      `Menta: unpacked runtime at ${unpackedRoot} contains non-allowlisted package roots: ${unexpectedPackageRoots.join(', ')}; inventory: ${inventory}`,
     )
   }
   const pnpm = summary.groups.find(group => group.root === 'node_modules/pnpm')
   if (pnpm !== undefined
     && (pnpm.files > MAX_PNPM_SMART_UNPACK_FILES || pnpm.bytes > MAX_PNPM_SMART_UNPACK_BYTES)) {
     throw new Error(
-      `dsh-plugin-desktop: unpacked runtime at ${unpackedRoot} exceeds pnpm smart-unpack budget `
+      `Menta: unpacked runtime at ${unpackedRoot} exceeds pnpm smart-unpack budget `
       + `${String(MAX_PNPM_SMART_UNPACK_FILES)} files/${String(MAX_PNPM_SMART_UNPACK_BYTES)} bytes; `
       + `inventory: ${inventory}`,
     )
   }
   if (summary.files > MAX_UNPACKED_RUNTIME_FILES) {
     throw new Error(
-      `dsh-plugin-desktop: unpacked runtime at ${unpackedRoot} exceeds selective ASAR file budget ${String(MAX_UNPACKED_RUNTIME_FILES)}; inventory: ${inventory}`,
+      `Menta: unpacked runtime at ${unpackedRoot} exceeds selective ASAR file budget ${String(MAX_UNPACKED_RUNTIME_FILES)}; inventory: ${inventory}`,
     )
   }
   if (summary.bytes > MAX_UNPACKED_RUNTIME_BYTES) {
     throw new Error(
-      `dsh-plugin-desktop: unpacked runtime at ${unpackedRoot} exceeds selective ASAR byte budget ${String(MAX_UNPACKED_RUNTIME_BYTES)}; inventory: ${inventory}`,
+      `Menta: unpacked runtime at ${unpackedRoot} exceeds selective ASAR byte budget ${String(MAX_UNPACKED_RUNTIME_BYTES)}; inventory: ${inventory}`,
     )
   }
   return summary
@@ -782,7 +782,7 @@ export function verifyPackagedRuntime(
     desktopRuntimeEntries = listDesktop(libRoot)
   } catch (cause) {
     throw new Error(
-      `dsh-plugin-desktop: failed to inventory desktop build output at ${libRoot}`,
+      `Menta: failed to inventory desktop build output at ${libRoot}`,
       { cause },
     )
   }
@@ -792,7 +792,7 @@ export function verifyPackagedRuntime(
   }
   if (context.electronPlatformName === 'win32' && context.arch !== undefined && context.arch !== 1) {
     throw new Error(
-      `dsh-plugin-desktop: unsupported Windows package architecture ${String(context.arch)}; only x64 is configured`,
+      `Menta: unsupported Windows package architecture ${String(context.arch)}; only x64 is configured`,
     )
   }
   const desktopPhysicalEntries = context.electronPlatformName === 'darwin'
@@ -827,7 +827,7 @@ export function verifyPackagedRuntime(
   const missing = requiredEntries.filter(entry => !exists(join(runtimeRoot, entry)))
   if (missing.length > 0) {
     throw new Error(
-      `dsh-plugin-desktop: packaged runtime at ${runtimeRoot} is missing required physical entries: ${missing.join(', ')}`,
+      `Menta: packaged runtime at ${runtimeRoot} is missing required physical entries: ${missing.join(', ')}`,
     )
   }
   if (context.electronPlatformName === 'darwin' && context.arch === 4) {
@@ -835,7 +835,7 @@ export function verifyPackagedRuntime(
       .filter(entry => exists(join(runtimeRoot, entry)))
     if (forbidden.length > 0) {
       throw new Error(
-        `dsh-plugin-desktop: universal macOS runtime at ${runtimeRoot} contains host-architecture build output: ${forbidden.join(', ')}`,
+        `Menta: universal macOS runtime at ${runtimeRoot} contains host-architecture build output: ${forbidden.join(', ')}`,
       )
     }
   }
@@ -851,7 +851,7 @@ export function verifyPackagedRuntime(
 
 /** Emit one compact package-root inventory after the static ASAR check passes. */
 export function reportUnpackedRuntime(summary: UnpackedRuntimeSummary): void {
-  process.stdout.write(`dsh-plugin-desktop: packaged runtime inventory: ${formatUnpackedRuntimeSummary(summary)}\n`)
+  process.stdout.write(`Menta: packaged runtime inventory: ${formatUnpackedRuntimeSummary(summary)}\n`)
 }
 
 /** Verify the AA version and built entry sealed into the actual installation payload. */

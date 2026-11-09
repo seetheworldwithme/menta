@@ -42,7 +42,7 @@ describe('ElectronStderrLogger', () => {
     })
 
     expect(logger.error).toHaveBeenCalledWith(
-      'dsh-plugin-desktop: child process gone (type: Utility, name: Network Service, service: network.mojom.NetworkService, reason: crashed, exitCode: -1073741819 / 0xc0000005)',
+      'Menta: child process gone (type: Utility, name: Network Service, service: network.mojom.NetworkService, reason: crashed, exitCode: -1073741819 / 0xc0000005)',
     )
     remove()
     expect(app.listenerCount('child-process-gone')).toBe(0)
@@ -101,7 +101,7 @@ describe('ElectronStderrLogger', () => {
     expect(stderrSpy).toHaveBeenCalled()
     stderrSpy.mockRestore()
     const day = todaySuffix()
-    expect(readFileSync(join(dir, `dsh-${day}.log`), 'utf8')).toContain('boom')
+    expect(readFileSync(join(dir, `menta-${day}.log`), 'utf8')).toContain('boom')
   })
 
   it('writes an informational line to the full log without the error log', () => {
@@ -114,7 +114,7 @@ describe('ElectronStderrLogger', () => {
     expect(stderrSpy).toHaveBeenCalled()
     stderrSpy.mockRestore()
     const day = todaySuffix()
-    expect(readFileSync(join(dir, `dsh-${day}.log`), 'utf8')).toContain('outbound proxy = none')
+    expect(readFileSync(join(dir, `menta-${day}.log`), 'utf8')).toContain('outbound proxy = none')
     // A startup fact is not a fault. Routing it to the error log would make every healthy start
     // look like it had one, and the error log is where triage looks first.
     expect(existsSync(join(dir, `dsh-error-${day}.log`))).toBe(false)
@@ -128,7 +128,7 @@ describe('ElectronStderrLogger', () => {
     logger.info('outbound proxy = http://alice:hunter2@proxy.corp:8080 (source: environment HTTPS_PROXY)')
 
     stderrSpy.mockRestore()
-    const text = readFileSync(join(dir, `dsh-${todaySuffix()}.log`), 'utf8')
+    const text = readFileSync(join(dir, `menta-${todaySuffix()}.log`), 'utf8')
     expect(text).not.toContain('hunter2')
     expect(text).toContain('proxy.corp:8080')
   })
@@ -144,7 +144,7 @@ describe('ElectronStderrLogger', () => {
     const logger = new ElectronStderrLogger(s)
     logger.errorCause(new Error('crash here'))
     const day = todaySuffix()
-    expect(readFileSync(join(dir, `dsh-${day}.log`), 'utf8')).toContain('crash here')
+    expect(readFileSync(join(dir, `menta-${day}.log`), 'utf8')).toContain('crash here')
   })
 
   it('masks secrets in the file and stderr outputs', () => {
@@ -155,7 +155,7 @@ describe('ElectronStderrLogger', () => {
     logger.error('request failed with Bearer abc.def.secret')
 
     const day = todaySuffix()
-    const text = readFileSync(join(dir, `dsh-${day}.log`), 'utf8')
+    const text = readFileSync(join(dir, `menta-${day}.log`), 'utf8')
     expect(text).toContain('Bearer ****')
     expect(text).not.toContain('abc.def.secret')
     expect(stderrSpy).toHaveBeenCalledWith('request failed with Bearer ****\n')
@@ -167,13 +167,13 @@ describe('ElectronStderrLogger', () => {
     const stderrSpy = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
     const logger = new ElectronStderrLogger(s)
 
-    logger.write('dsh-plugin-desktop: fatal load failure: Bearer abc.def.secret\n')
+    logger.write('Menta: fatal load failure: Bearer abc.def.secret\n')
 
     const day = todaySuffix()
-    const text = readFileSync(join(dir, `dsh-${day}.log`), 'utf8')
+    const text = readFileSync(join(dir, `menta-${day}.log`), 'utf8')
     expect(text).toContain('fatal load failure: Bearer ****\n')
     expect(text).not.toContain('abc.def.secret')
-    expect(stderrSpy).toHaveBeenCalledWith('dsh-plugin-desktop: fatal load failure: Bearer ****\n')
+    expect(stderrSpy).toHaveBeenCalledWith('Menta: fatal load failure: Bearer ****\n')
     stderrSpy.mockRestore()
   })
 
@@ -189,7 +189,7 @@ describe('ElectronStderrLogger', () => {
     proc.emit('uncaughtException', new Error('second failure'))
 
     const day = todaySuffix()
-    const text = readFileSync(join(dir, `dsh-${day}.log`), 'utf8')
+    const text = readFileSync(join(dir, `menta-${day}.log`), 'utf8')
     expect(text).toContain('fatal Bearer ****')
     expect(text).not.toContain('abc.def.secret')
     expect(text).not.toContain('second failure')
@@ -221,7 +221,7 @@ describe('ElectronStderrLogger', () => {
     proc.emit('uncaughtException', new Error('follow-up crash'))
 
     const day = todaySuffix()
-    const text = readFileSync(join(dir, `dsh-${day}.log`), 'utf8')
+    const text = readFileSync(join(dir, `menta-${day}.log`), 'utf8')
     expect(text.match(/single crash/gu)).toHaveLength(1)
     expect(text).not.toContain('follow-up crash')
     expect(requestQuit.mock.calls.length + exit.mock.calls.length).toBe(1)
@@ -266,7 +266,7 @@ describe('ElectronStderrLogger', () => {
     const wrapped = new Error('DeepSeek request extension preparation failed', { cause: root })
     logger.errorCause(wrapped)
     const day = todaySuffix()
-    const text = readFileSync(join(dir, `dsh-${day}.log`), 'utf8')
+    const text = readFileSync(join(dir, `menta-${day}.log`), 'utf8')
     expect(text).toContain('DeepSeek request extension preparation failed')
     expect(text).toContain('cause=')
     expect(text).toContain('cannot resolve active package')

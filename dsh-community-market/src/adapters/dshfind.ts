@@ -136,7 +136,7 @@ function keywords(value: unknown, languageValue: unknown): readonly string[] | u
 
 /**
  * Convert only one provider-reviewed npm target into non-executable catalog
- * identity. The Host still resolves npm latest and validates the DSH bundle
+ * identity. The Host still resolves npm latest and validates the Menta bundle
  * before installation, so provider versions and commands are never authority.
  */
 function reviewedNpmTarget(

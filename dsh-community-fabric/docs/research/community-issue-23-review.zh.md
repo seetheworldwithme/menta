@@ -32,7 +32,7 @@ Fabric 文档现在通过强化后的 [RFC 0001](../rfcs/0001-plugin-manifest-ca
 | 已采纳 | 当前 Fabric Draft 已包含这项要求。 |
 | 限定采纳 | 接受真实需求，但缩小了不安全或过宽的实现范围。 |
 | 独立 RFC | 方向有价值，但在成为可移植 API 前需要独立 contract、证据和审查。 |
-| Adapter 实验 | 固定版本的实现可以在 DSH Adapter 边界内探索；插件不能把它当成稳定 Fabric API。 |
+| Adapter 实验 | 固定版本的实现可以在 Menta Adapter 边界内探索；插件不能把它当成稳定 Fabric API。 |
 | 不属于可移植核心 | 它可以属于某个产品或 UI，但不是跨 Host 的 Fabric 必选要求。 |
 | 已记录 | 为了可追踪性保留输入链接，但它本身不会产生规范变化。 |
 
@@ -47,7 +47,7 @@ Fabric 文档现在通过强化后的 [RFC 0001](../rfcs/0001-plugin-manifest-ca
 | [Patch/版本震荡与可信验证需求](https://github.com/omdsh-dev/community/issues/23#issuecomment-5305638423) | 已采纳 | RFC 0004 区分收录、声明、实测、签名证明和强制隔离。格式检查通过绝不能展示成“安全”。 |
 | [多 Panel Web UI 的 URL query state](https://github.com/omdsh-dev/community/issues/23#issuecomment-5305642357) | 不属于可移植核心 | Deep link 与 URL state 规范属于 Web Presentation capability，不能要求 TUI、原生 GUI 或 headless Runtime 实现。 |
 | [安装前影响预览与运行时溯源](https://github.com/omdsh-dev/community/issues/23#issuecomment-5305656025) | 已采纳 | RFC 0004 定义安装影响报告、验证报告、activation ownership，以及带清理诊断的 Host 观测 effect ledger。 |
-| [dsh-forge / dsh-neoforge 运行时 mixin PoC](https://github.com/omdsh-dev/community/issues/23#issuecomment-5305908558) | Adapter 实验 | 当前的 [dsh-neoforge 概念验证](https://github.com/r05En1cU/dsh-neoforge) 为显式冲突检测、可恢复 ownership 和 lifecycle cleanup 提供了有价值的证据。运行时方法替换仍然只是固定版本的实验性 DSH Adapter 技术；manifest 不能携带可执行 mixin 指令，插件也不能把私有 target 当作可移植 API。 |
+| [dsh-forge / dsh-neoforge 运行时 mixin PoC](https://github.com/omdsh-dev/community/issues/23#issuecomment-5305908558) | Adapter 实验 | 当前的 [dsh-neoforge 概念验证](https://github.com/r05En1cU/dsh-neoforge) 为显式冲突检测、可恢复 ownership 和 lifecycle cleanup 提供了有价值的证据。运行时方法替换仍然只是固定版本的实验性 Menta Adapter 技术；manifest 不能携带可执行 mixin 指令，插件也不能把私有 target 当作可移植 API。 |
 | [静态验证、Schema/API 分版、capability registry、contribution ID、迁移信息和验证报告](https://github.com/omdsh-dev/community/issues/23#issuecomment-5306132230) | 限定采纳 | RFC 0001 要求静态 JSON、明确 Schema 选择、权威机器可读 registry 与确定性 contribution identity。RFC 0004 定义报告证据和只读 `legacyEffects` 诊断段；声明 legacy effect 永远不会授权执行。 |
 | [dsh-TUI 作为早期一致性实现](https://github.com/omdsh-dev/community/issues/23#issuecomment-5306241618) | 限定采纳 | 欢迎真实 TUI 证据，并要求 headless conformance；但任何实现都不能因为主动认领就自行认证。可修改的 `before-*` 拦截仍不进入 v0.1，直到顺序、timeout、取消、隐私和审计语义被定义。 |
 | [Remote SSH 反例、command tree、invocation capability 与 ephemeral presentation](https://github.com/omdsh-dev/community/issues/23#issuecomment-5306386927) | 独立 RFC | RFC 0002 拆分 Runtime、Presentation、Control、Transport 和 Invocation。Presentation capability 随每次 invocation 传递；command tree 和非持久 presentation message 是 Draft 的一等 contract，而不是 TUI 私有 metadata。 |
@@ -72,11 +72,11 @@ Fabric v0.1 在协商后执行 generation-scoped eager activation。按需激活
 
 ### 3.4 Legacy 兼容由 Adapter 负责
 
-Fabric 管理的插件使用公共 contract。经过审查的 DSH Adapter 可以临时把稳定 contract 映射到固定版本的私有 seam，但不能把 seam 暴露给插件作者。上游发生变化时，Adapter 必须适配、降级或拒绝激活，不能要求每个插件重新 patch 新 target。
+Fabric 管理的插件使用公共 contract。经过审查的 Menta Adapter 可以临时把稳定 contract 映射到固定版本的私有 seam，但不能把 seam 暴露给插件作者。上游发生变化时，Adapter 必须适配、降级或拒绝激活，不能要求每个插件重新 patch 新 target。
 
 ### 3.5 产品可以在迁移期保留旧加载方式
 
-Fabric 可以禁止 Fabric-managed plugin 绕过标准加载，但不能声称所有 DSH 产品立刻删除现有 Cordis/plugin/profile 路径。兼容模式和非 Fabric 插件在迁移期仍然是明确的产品边界。
+Fabric 可以禁止 Fabric-managed plugin 绕过标准加载，但不能声称所有 Menta 产品立刻删除现有 Cordis/plugin/profile 路径。兼容模式和非 Fabric 插件在迁移期仍然是明确的产品边界。
 
 ## 4. 下一步应该实现什么
 
@@ -85,9 +85,9 @@ Fabric 可以禁止 Fabric-managed plugin 绕过标准加载，但不能声称�
 ### 4.1 实验性 v0.1 关键路径
 
 1. 冻结 Draft manifest Schema、Host Descriptor Schema、capability registry 和 event envelope；
-2. 实现不依赖 DSH 的纯 manifest/Host-capability negotiator；
+2. 实现不依赖 Menta 的纯 manifest/Host-capability negotiator；
 3. 实现拥有 registration、activation lifetime 和最小 transition ledger 的 Broker 原型；
-4. 实现一个固定版本的 DSH Adapter，并把它观测的 effect 与真实 DSH registration 对比；
+4. 实现一个固定版本的 Menta Adapter，并把它观测的 effect 与真实 Menta registration 对比；
 5. 发布 supported、degraded、conflicting、cancelled 和 incomplete-cleanup 的 headless fixture；
 6. 从至少两个 Host integration 收集 v0.1 结果，但不把任何一个实现当成标准本身。
 

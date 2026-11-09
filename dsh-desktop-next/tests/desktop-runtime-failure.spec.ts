@@ -52,11 +52,11 @@ it('reports a Host that dies after readiness as a running Plugin Host failure, a
   // What the child's close handler does: observe the exit, then report the failure to the backend.
   const internals = host as unknown as { observer: DesktopHostObserver; onFailure(error: Error): void }
   internals.observer.exited!({ code: 3221225477, signal: null, expected: false }, 4242)
-  internals.onFailure(new DesktopHostExitError(3221225477, null, 'dsh-desktop-next: outbound proxy = none'))
+  internals.onFailure(new DesktopHostExitError(3221225477, null, 'Menta Next: outbound proxy = none'))
   expect(onFailure).toHaveBeenCalledOnce()
   expect(snapshotOnDisk).toBe(true)
   const state = runtime.state()
-  expect(state).toMatchObject({ failureStage: 'host-runtime', failureExit: { code: 3221225477, signal: null, output: 'dsh-desktop-next: outbound proxy = none' } })
+  expect(state).toMatchObject({ failureStage: 'host-runtime', failureExit: { code: 3221225477, signal: null, output: 'Menta Next: outbound proxy = none' } })
   expect(state.failure).toContain('exited with 0xC0000005 (3221225477, STATUS_ACCESS_VIOLATION)')
   expect(history().find(record => record.event === 'runtime.failed')?.fields).toEqual({ stage: 'host-runtime' })
   expect(history().find(record => record.event === 'memory.snapshot')?.fields).toMatchObject({ triggers: 'host unexpected 0xC0000005', samples: 1 })
@@ -128,18 +128,18 @@ it('passes the fatal line a Host exit carries to recovery, masked like its stder
 
 it('saves a masked report of the failure that opened recovery, with the Host diagnostic', async () => {
   vi.spyOn(DesktopHostProcess.prototype, 'stop').mockResolvedValue()
-  vi.spyOn(DesktopHostProcess.prototype, 'start').mockRejectedValueOnce(new DesktopHostFatalError('dsh-desktop-next: startup failed',
-    'StartupError: dsh-desktop-next: startup failed\nConfiguration file: /profiles/desktop/cordis.yml\nAuthorization: Bearer abcdef'))
+  vi.spyOn(DesktopHostProcess.prototype, 'start').mockRejectedValueOnce(new DesktopHostFatalError('Menta Next: startup failed',
+    'StartupError: Menta Next: startup failed\nConfiguration file: /profiles/desktop/cordis.yml\nAuthorization: Bearer abcdef'))
   const { runtime, onFailure } = await fixture()
   runtime.diagnostics.begin({ version: '2.0.21-next', platform: 'darwin' })
   await expect(runtime.start()).rejects.toThrow('startup failed')
   await vi.waitFor(() => expect(onFailure).toHaveBeenCalledOnce())
   const file = await runtime.failureReportFile()
-  expect(file).toMatch(/[\\/]logs[\\/]dsh-desktop-next-failure-[^\\/]+-host-boot\.log$/u)
+  expect(file).toMatch(/[\\/]logs[\\/]menta-next-failure-[^\\/]+-host-boot\.log$/u)
   expect(runtime.state().failureReport).toEqual({ status: 'saved', file })
   const text = readFileSync(file!, 'utf8')
   expect(text).toContain(`stage: host-boot\nrun: ${runtime.diagnostics.runId}\nversion: 2.0.21-next\nplatform: darwin\narch: ${process.arch}\nprofile: desktop\n`)
-  expect(text).toContain('--- failure (as shown in the recovery assistant) ---\ndsh-desktop-next: startup failed\n')
+  expect(text).toContain('--- failure (as shown in the recovery assistant) ---\nMenta Next: startup failed\n')
   expect(text).toContain('Configuration file: /profiles/desktop/cordis.yml\nAuthorization: Bearer ****\n')
   expect(text).not.toContain('--- error details ---')
 })

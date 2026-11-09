@@ -394,8 +394,8 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
         <div className="dshNextMarketSourceNoticeCopy">
           <IconWarningOutlineRegular size={14} aria-hidden="true" />
           <span>{t(
-            `“快速配置”会自动开启官方的“${OFFICIAL_PLUGIN_INDEX.title.zh}”插件，配置下方各插件市场的默认源，并选中当前所用插件市场对应的源；未开启插件市场或其没有对应源时，选中 dsh-market 默认源。`,
-            `"Quick configuration" automatically enables the official "${OFFICIAL_PLUGIN_INDEX.title.en}" plugin, configures the default source of each plugin market below, and selects the source of the plugin market you use; when no plugin market is enabled or it has no adapted source, the dsh-market default source is selected.`,
+            `“快速配置”会自动开启官方的“${OFFICIAL_PLUGIN_INDEX.title.zh}”插件，配置下方各插件市场的默认源，并选中当前所用插件市场对应的源；未开启插件市场或其没有对应源时，选中 社区插件市场默认源。`,
+            `"Quick configuration" automatically enables the official "${OFFICIAL_PLUGIN_INDEX.title.en}" plugin, configures the default source of each plugin market below, and selects the source of the plugin market you use; when no plugin market is enabled or it has no adapted source, the community plugin market default source is selected.`,
           )}</span>
         </div>
         <Button variant="primary" size="sm" disabled={busy('all')} onClick={() => { handleImport() }}>
@@ -463,7 +463,7 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
               <div className="dshNextMarketSourceHeaderMain">
                 <div className="dshNextMarketSourceTitle">
                   <strong>{zh ? marketDef.title.zh : marketDef.title.en}</strong>
-                  <Tag>{marketDef.bundle === COMMUNITY ? t('社区插件市场', 'Community Market') : t('dsh-market', 'dsh-market')}</Tag>
+                  <Tag>{marketDef.bundle === COMMUNITY ? t('社区插件市场', 'Community Market') : t('社区插件市场', 'Community Plugin Market')}</Tag>
                   {marketDef.bundle === COMMUNITY && <Tag>Beta</Tag>}
                   {isCurrentMarket && <Tag tone="info">{t('当前使用', 'In use')}</Tag>}
                   {isMarketConfigured && <Tag tone="success">{t('已配置', 'Configured')}</Tag>}

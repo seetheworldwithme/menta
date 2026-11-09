@@ -1,4 +1,4 @@
-/** Private RunAsNode bootstrap for the packaged DeepSeek Harness CLI. */
+/** Private RunAsNode bootstrap for the packaged Menta CLI. */
 
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { dirname, join } from 'node:path'
@@ -33,7 +33,7 @@ function takeDefaultProfile(environment: NodeJS.ProcessEnv): string | undefined 
     if (key.toUpperCase() !== DEFAULT_PROFILE) continue
     const value = environment[key]
     if (value !== undefined && profileName !== undefined && value !== profileName) {
-      throw new Error('dsh-plugin-desktop-beta: conflicting default profile environment values')
+      throw new Error('Menta Beta: conflicting default profile environment values')
     }
     profileName ??= value
     delete environment[key]
@@ -41,7 +41,7 @@ function takeDefaultProfile(environment: NodeJS.ProcessEnv): string | undefined 
   return profileName
 }
 
-/** Return the Profile selected by one normalized DSH invocation. */
+/** Return the Profile selected by one normalized Menta invocation. */
 export function selectedDesktopCliProfile(argv: readonly string[]): string | undefined {
   if (argv[0] === 'web') return 'web'
   for (let index = 0; index < argv.length; index += 1) {
@@ -70,7 +70,7 @@ export function desktopCliProfileManifestUrl(
   // check at the Desktop process boundary so an upstream contract regression
   // cannot turn a CLI flag into an arbitrary module-resolution anchor.
   if (dirname(profileDirectory) !== profileRoot) {
-    throw new Error(`dsh-plugin-desktop-beta: unsafe CLI profile path for ${JSON.stringify(profileName)}`)
+    throw new Error(`Menta Beta: unsafe CLI profile path for ${JSON.stringify(profileName)}`)
   }
   return pathToFileURL(join(profileDirectory, 'package.json')).href
 }
@@ -89,7 +89,7 @@ export function desktopCliPackageManager(electronVersion: string | undefined = p
 }
 
 /**
- * Enter the packaged DSH CLI without any plugin-install transaction wrapper.
+ * Enter the packaged Menta CLI without any plugin-install transaction wrapper.
  * Manual plugin commands and Market operations rely on unified checkpoints.
  */
 export async function runDesktopDshCli(
@@ -117,7 +117,7 @@ function isDirectExecution(): boolean {
 
 if (isDirectExecution()) {
   void runDesktopDshCli().catch((cause: unknown) => {
-    process.stderr.write(`dsh-plugin-desktop-beta: failed to start packaged dsh: ${cause instanceof Error ? cause.stack ?? cause.message : String(cause)}\n`)
+    process.stderr.write(`Menta Beta: failed to start packaged dsh: ${cause instanceof Error ? cause.stack ?? cause.message : String(cause)}\n`)
     process.exitCode = 1
   })
 }

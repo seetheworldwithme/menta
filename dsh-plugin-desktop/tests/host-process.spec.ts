@@ -49,7 +49,7 @@ it('carries the exit code and how long the Host lived, so a code 0 is not read a
   await startIsolatedDesktopHost(f.options)
   f.child.emit('exit', 0)
   const [error, exit] = f.onFailure.mock.calls[0] as [Error, { exitCode: number; uptimeMs: number }]
-  expect(error.message).toContain('DSH Host exited (0)')
+  expect(error.message).toContain('Menta Host exited (0)')
   expect(exit.exitCode).toBe(0)
   expect(exit.uptimeMs).toBeGreaterThanOrEqual(0)
   expect(Number.isFinite(exit.uptimeMs)).toBe(true)
@@ -76,9 +76,9 @@ it('keeps what a fatal Host said last, since its stderr is otherwise never persi
   expect(exit.stderrTail).toHaveLength(HOST_STDERR_TAIL_CHARS)
   expect(exit.stderrTail.endsWith('dsh: fatal load failure: boom €')).toBe(true)
   expect(formatUnexpectedHostExit(error, exit))
-    .toBe(`DSH Host exited (1); restart the application to reconnect\nLast DSH Host stderr:\n${exit.stderrTail}`)
+    .toBe(`Menta Host exited (1); restart the application to reconnect\nLast Menta Host stderr:\n${exit.stderrTail}`)
 })
 it('logs only the exit reason when the Host wrote nothing', () => {
-  const error = new Error('DSH Host exited (0); restart the application to reconnect')
+  const error = new Error('Menta Host exited (0); restart the application to reconnect')
   expect(formatUnexpectedHostExit(error, { exitCode: 0, uptimeMs: 1, stderrTail: '\n' })).toBe(error.message)
 })

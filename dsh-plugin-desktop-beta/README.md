@@ -1,10 +1,10 @@
-# OpenMemfit Beta
+# Menta Beta
 
 This package owns the Beta desktop product in the outer Yarn workspace. Its
 product version is declared in `package.json`; `upstream.json` selects its
-published DSH runtime family independently from Stable and Next.
+published Menta runtime family independently from Stable and Next.
 
-The application composes the official DSH Web frontend with the OpenMemfit
+The application composes the official Menta Web frontend with the Menta
 presentation, bundled Codex UI, native desktop controls and Profile-managed
 capabilities. It uses the standard Host/Client plugin graph. Desktop behavior
 stays outside the pinned, unmodified `deepseek-harness/` submodule.
@@ -27,9 +27,9 @@ corepack yarn check:desktop-variants
 and Loader smokes must not open a window. Root development and release commands
 apply the recorded Market and Agents Anywhere preparation policy.
 
-Beta uses `~/.openmemfit-desktop-beta` by default, with Profiles, sessions and
+Beta uses `~/.menta-desktop-beta` by default, with Profiles, sessions and
 credentials owned by that data directory. The in-app data-directory selection
-and `DSH_DESKTOP_NEXT_HOME` can choose a different location. Recovery and safe
+and `MENTA_BETA_HOME` can choose a different location. Recovery and safe
 mode preserve the original Profile and remain reachable independently of its
 plugin graph.
 
@@ -37,7 +37,7 @@ plugin graph.
 
 - [Shared desktop shell](../dsh-desktop-next/README.md): Host transport, Profiles,
   recovery, native settings, package layout and release verification.
-- [OpenMemfit implementation and validation](../.agents/notes/implemented/architecture/2026-11-08-openmemfit-presentation.md):
+- [Menta implementation and validation](../.agents/notes/implemented/architecture/2026-11-08-openmemfit-presentation.md):
   the presentation, browser integration, project creation and measured package changes.
 - [Native exploration plugin](../dsh-plugin-artex/README.md): task planning,
   bounded Workers, evidence, approvals and the ZCode-style workbench.

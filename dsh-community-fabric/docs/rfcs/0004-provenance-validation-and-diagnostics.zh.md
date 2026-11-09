@@ -216,7 +216,7 @@ artifact → manifest → negotiation/grant → activation
 - 不把 private seam 升级成 Fabric capability；
 - 不允许普通插件在 manifest 中提供可执行 patch 指令。
 
-实验性、固定版本的 DSH Adapter 可以使用经过审查的兼容桥。这类 effect 必须标记 experimental，在被公开、可测试 capability 替代之前不能通过 portable conformance。
+实验性、固定版本的 Menta Adapter 可以使用经过审查的兼容桥。这类 effect 必须标记 experimental，在被公开、可测试 capability 替代之前不能通过 portable conformance。
 
 ## 12. 隐私与保留
 
@@ -244,15 +244,15 @@ artifact → manifest → negotiation/grant → activation
 - 声明 legacy effect 绝不能授权执行；
 - 来自不同 Host descriptor、platform、suite 或 artifact 的报告明确显示不匹配。
 
-测试必须能在 headless 环境运行。至少一个真实 Adapter integration test 应把 ledger 观测与实际 DSH registration/teardown 对比。
+测试必须能在 headless 环境运行。至少一个真实 Adapter integration test 应把 ledger 观测与实际 Menta registration/teardown 对比。
 
 ## 14. 与其他工作的关系
 
 - [RFC 0001](0001-plugin-manifest-capabilities-events.zh.md) 管理 manifest、协商、生命周期和基础 activation ownership。
 - [RFC 0003](0003-service-providers-and-composition.zh.md)管理 service-provider 冲突与替换策略；本 RFC 只把最终 runtime transition 记录为 observed effect，decision 仍留在 Composition Plan。
 - [RFC 0002](0002-runtime-presentation-invocation-transport.zh.md)管理 invocation 与 Runtime/Presentation identity；本 RFC 记录不透明 identity 和脱敏结果。
-- [DSH 插件需求调研](../research/dsh-plugin-needs.zh.md)包含 private route、UI 注册、process、package operation 和 monkey patch 等需要 ownership 的真实例子。
-- [DSH Community Market](../../../dsh-community-market/README.zh.md)可以展示报告，但不能自行创建或提升其 trust class。
+- [Menta 插件需求调研](../research/dsh-plugin-needs.zh.md)包含 private route、UI 注册、process、package operation 和 monkey patch 等需要 ownership 的真实例子。
+- [Menta Community Market](../../../dsh-community-market/README.zh.md)可以展示报告，但不能自行创建或提升其 trust class。
 
 ## 15. 开放问题
 

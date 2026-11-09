@@ -11,7 +11,7 @@ export interface NextUpdateState {
 
 export function updateLabel(state: NextUpdateState, language: string): string {
   const t = (zh: string, en: string) => language.toLowerCase().startsWith('zh') ? zh : en
-  if (state.configured === false) return t('此预览版请通过新的 OpenMemfit 安装包更新。', 'Update this preview using a new OpenMemfit installer.')
+  if (state.configured === false) return t('此预览版请通过新的 Menta 安装包更新。', 'Update this preview using a new Menta installer.')
   switch (state.phase) {
     case 'checking': return t('正在检查更新…', 'Checking for updates…')
     case 'current': return t('已是最新版本', 'Up to date')

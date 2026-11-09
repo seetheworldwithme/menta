@@ -2,7 +2,7 @@
 
 import { randomUUID } from 'node:crypto'
 
-const BIN_NAME = 'dsh-plugin-desktop'
+const BIN_NAME = 'Menta'
 const DEFAULT_QUIESCE_TIMEOUT_MS = 5_000
 
 /** Minimal Host lifetime consumed by the startup generation. */

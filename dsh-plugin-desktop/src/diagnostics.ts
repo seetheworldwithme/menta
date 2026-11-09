@@ -20,5 +20,5 @@ export function apply(ctx: Context): void {
       invoke: () => ctx.desktopRuntime.exportDiagnostics(),
     })
     return () => { registration.dispose() }
-  }, 'dsh-plugin-desktop: diagnostic export tray command')
+  }, 'Menta: diagnostic export tray command')
 }

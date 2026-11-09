@@ -2,16 +2,16 @@
 
 [English](catalog-provider-contract.md)
 
-状态：**已实现的公开 v1 契约。** 带版本的 Schema、生成类型、严格校验、来源持久化、受限网络与媒体边界、标准 HTTP adapter、经过审核的 DSH 1024Store 与 dshfind adapter、完整本地索引，以及可加载的 Host/Client 入口均已在 DSH Desktop 中实现并通过测试。本文档和 fixture 是 `manifestVersion` 与 `schemaVersion` `1.x` 的公开互操作契约。
+状态：**已实现的公开 v1 契约。** 带版本的 Schema、生成类型、严格校验、来源持久化、受限网络与媒体边界、标准 HTTP adapter、经过审核的 Menta 1024Store 与 dshfind adapter、完整本地索引，以及可加载的 Host/Client 入口均已在 Menta 中实现并通过测试。本文档和 fixture 是 `manifestVersion` 与 `schemaVersion` `1.x` 的公开互操作契约。
 
 ## 决策摘要
 
-- DSH Community Market **没有默认、优先或兜底目录来源**。
+- Menta Community Market **没有默认、优先或兜底目录来源**。
 - 用户可以保存多个来源注册，但当前浏览会话必须明确且最多只选择一个来源。
 - 用户可以添加任何符合本契约的来源。添加来源不会安装插件，也不会给该来源任何执行能力。
 - 目录生态是开放的：任何个人、社区或服务都可以发布符合规范的来源，任何用户都可以登记其 manifest URL。标准接入不需要修改 Market 代码，也不需要先获得合作批准。
 - 已有公开 API 无法直接输出标准 page 结构的 provider，可以提出经过审核的 adapter 合作接入。合作只会增加本地、经过测试的 Market 代码，绝不允许 provider 下发可执行 adapter 代码。
-- DSH 1024Store 是当前与本项目合作的目录提供方之一。市场已包含经过审核的内置 adapter；这个 adapter 不会自动选择 1024Store，也不会在当前来源失败时用它兜底。
+- Menta 1024Store 是当前与本项目合作的目录提供方之一。市场已包含经过审核的内置 adapter；这个 adapter 不会自动选择 1024Store，也不会在当前来源失败时用它兜底。
 - dshfind 是另一个可选合作提供方。它经过审查的 adapter 只接受无歧义的结构化 npm 证据作为结构安装候选；其他条目仍然只能浏览。它不会被默认选择、优先排序、推荐或用作兜底。
 - 某个来源出现在内置选项中或受到 adapter 支持，不代表 Anywhere Labs 推荐、审核或背书该来源及其收录的插件。
 - 所有 provider 必须先转换成同一个标准化模型，数据才能到达市场界面或安装边界。
@@ -62,7 +62,7 @@
 
 Manifest 不能把自己声明成已选择、可信、官方、推荐或兜底来源。来源 schema 会有意拒绝 `selected`、`enabled`、`order`、`priority`、鉴权材料、自定义 header、script 和 install command。内置来源与用户来源可以声称同一 `providerId`，但不会共享身份、cache、cursor、信任或展示权重。是否显示经审查的合作方 badge，由本地 adapter 注册决定，不由 provider 声称决定。
 
-首次运行时，市场可以展示可选来源，包括合作提供方，但不能预选它们。没有选择来源时，UI 显示明确的“选择或添加来源”状态，不发送目录请求，也绝不静默切换到 DSH 1024Store 或任何其他 provider。
+首次运行时，市场可以展示可选来源，包括合作提供方，但不能预选它们。没有选择来源时，UI 显示明确的“选择或添加来源”状态，不发送目录请求，也绝不静默切换到 Menta 1024Store 或任何其他 provider。
 
 切换已选来源时，必须取消旧来源正在进行的目录工作并开始全新浏览会话。读取新来源前，要重置当前列表、搜索文本、已选分类、已发现分类选项、分页 cursor 和当前错误。
 
@@ -207,14 +207,14 @@ Provider cursor 只属于一个已选来源和一个有效 wire query。Host 绝
 - 1024Store adapter 远程请求 v2 page，转发受支持的查询参数，只标准化当前请求的 page，并为下一页提供 Host 不透明 cursor。
 - 可选目录 metadata 只适用于构建有界完整索引的 adapter，并报告扫描完成时间（`scannedAt`）、cache 截止时间（`expiresAt`）、可选且整次扫描一致的来源 revision（`providerRevision`），以及索引是新扫描还是复用（`cacheStatus`）。
 - 失败只归属于已选来源，并提供重试；Host 绝不退回或暗中请求另一个已保存来源。
-- 明确刷新会绕过相关目录 HTTP cache，并使适用的本地索引失效。切换或删除已选来源会取消 in-flight 工作并清空浏览会话，不需要重启 DSH。
+- 明确刷新会绕过相关目录 HTTP cache，并使适用的本地索引失效。切换或删除已选来源会取消 in-flight 工作并清空浏览会话，不需要重启 Menta。
 - 每个 card、详情、搜索结果和安装确认都保留当前已选来源的可见声明。
 
 条目的规范身份是 `{ sourceRecordId, itemId }`。即使属于同一 provider，两条注册也保持独立，并且完全可以对同一个插件给出不同描述。当前单一来源 UI 不会跨已保存来源分组或合并记录。切换来源会替换整个浏览会话，任何来源都不能静默覆盖另一个来源的 cache 或身份。仅名称、repository 名称或描述相似绝不足以在当前来源内去重。
 
-## 与 DSH 1024Store 的合作
+## 与 Menta 1024Store 的合作
 
-[DSH 1024Store](https://github.com/imsai-sh/awesome-deepseek-harness-plugins) 是当前与 DSH Community Market 合作的提供方之一。它现有的 registry API 不需要改成标准 wire 结构，而是通过公开的受审 adapter 路径接入，并随 Market 提供一份内置 provider adapter。它会：
+[Menta 1024Store](https://github.com/imsai-sh/awesome-deepseek-harness-plugins) 是当前与 Menta Community Market 合作的提供方之一。它现有的 registry API 不需要改成标准 wire 结构，而是通过公开的受审 adapter 路径接入，并随 Market 提供一份内置 provider adapter。它会：
 
 - 在相同 Host 网络限制下请求 provider 当前分页的 `/api/v2/plugins` API，绝不再把冻结在 500 条的 v1 兼容 feed 当作目录；
 - 把 v2 的完整分类 facet 和分页插件元数据映射成标准化 response；
@@ -222,7 +222,7 @@ Provider cursor 只属于一个已选来源和一个有效 wire query。Host 绝
 - 由于当前 1024Store 数据集没有直接插件图标，仅把 GitHub owner/avatar 候选作为经过审核的 fallback，通过 Host 媒体边界解析，并将结果标为 `role: "publisher-avatar"`；
 - 普通发现、搜索、排序和单分类查询直接使用 v2 page；多分类 OR 查询会合并有界的 provider 排序前缀，并隐藏在 Host 不透明 cursor 后；
 - 从每个请求到的 v2 page 中筛选直接 npm 目标用于“可安装”，并继续携带不透明 provider cursor，使 Host 和 Renderer 都不会一次收到完整目录；
-- 注入并校验 DSH 1024Store 的 provenance 和来源声明；
+- 注入并校验 Menta 1024Store 的 provenance 和来源声明；
 - 永远不把远程 command 文本或安装提示当作可执行输入；adapter 只接受严格的惰性 `dsh plugin --profile … add <npm-package>` 形状作为 package name 证据，随即丢弃命令，并由安装 preview 独立解析 npm `latest`；
 - Provider 不可用或数据非法时，把当前已选来源报告为不可用，绝不退回另一个已保存来源。
 
@@ -234,7 +234,7 @@ Provider cursor 只属于一个已选来源和一个有效 wire query。Host 绝
 
 dshfind 文档说明匿名配额为每分钟 30 次、突发 10 次，而当前目录以每页 100 条读取时需要超过 30 个 page。因此 adapter 会使用低于已公布持续速率的固定串行间隔，并把较慢的首次同步表现为来源加载状态，不能通过并发绕过 provider 限制。限流 response 会使整轮扫描失败，用户可以通过普通来源“重试”重新开始。完成的本地索引仍遵循普通有界 cache；明确刷新会启动一轮新的、一致的完整扫描。
 
-dshfind response 可能包含 `install.cmd`、其他安装 claim 和 `install.methods`。命令文本与普通 claim 都不是执行权限：adapter 会在标准化前丢弃 `install.cmd`，不展示、不执行，也绝不从中解析 package 身份。Adapter 可以输出结构化 npm package 身份和只作信息展示的 provider 版本，但自动安装 preview 会忽略该版本并解析 npm 官方 `latest` manifest。Preview 要求 npm identity 一致、latest 是精确稳定版本、DSH bundle 声明合法，并且当前 Profile 可以安装。
+dshfind response 可能包含 `install.cmd`、其他安装 claim 和 `install.methods`。命令文本与普通 claim 都不是执行权限：adapter 会在标准化前丢弃 `install.cmd`，不展示、不执行，也绝不从中解析 package 身份。Adapter 可以输出结构化 npm package 身份和只作信息展示的 provider 版本，但自动安装 preview 会忽略该版本并解析 npm 官方 `latest` manifest。Preview 要求 npm identity 一致、latest 是精确稳定版本、Menta bundle 声明合法，并且当前 Profile 可以安装。
 
 Adapter 可以标准化有界纯文本身份、描述、标签/分类、更新时间，以及规范、无凭据的 `https://github.com/owner/repository` 链接。当前 API 没有插件图标或 README 字段。任何 owner 头像 fallback 都必须标记为 `publisher-avatar` 并通过 Host 媒体边界解析；adapter 不获取或渲染远程 README 内容。dshfind 的分数、等级、`official`/精选标记、风险标记和安装结论仍是 provider 自有运营声明，绝不会成为 Anywhere Labs 的安全审核、推荐或验证信号。
 
@@ -244,10 +244,10 @@ Adapter 可以标准化有界纯文本身份、描述、标签/分类、更新�
 
 目录浏览与插件安装是两个独立操作：
 
-- 获取 manifest 或 snapshot 是只读操作，绝不会调用 pnpm、DSH、shell 或 lifecycle script。
+- 获取 manifest 或 snapshot 是只读操作，绝不会调用 pnpm、Menta、shell 或 lifecycle script。
 - 远程数据不能提供 install command、自定义包管理器参数、环境变量或工作目录。
 - 浏览记录还不是安装目标。当前路径要求一个明确且合法的 npm package 身份。
-- Preview 解析 npm `latest`，并要求 identity 一致、版本精确稳定、DSH bundle 声明合法且当前 Profile 可以安装。
+- Preview 解析 npm `latest`，并要求 identity 一致、版本精确稳定、Menta bundle 声明合法且当前 Profile 可以安装。
 - 执行阶段消费一次性 preview，并拒绝目录或 Profile 身份已经变化的操作。
 - 最终确认展示精确来源记录、锁定的 npm package 与版本、当前 profile 和本地代码风险提示。
 - 只有用户明确操作后才开始安装，并使用现有的受管当前 profile 服务。
@@ -271,7 +271,7 @@ Adapter 可以标准化有界纯文本身份、描述、标签/分类、更新�
 | 边界 | Body 与 redirect 预算 | Deadline | 其他规则 |
 | --- | --- | --- | --- |
 | 标准来源 manifest 与 provider page | 每个 JSON response 最大 2 MiB，最多 3 次 redirect | connect 8 秒、first-byte 12 秒、total 30 秒 | Manifest request 与每次目录 request 分别应用这些限制。 |
-| DSH 1024Store 内置 adapter | 每个 v2 JSON page 最大 2 MiB，最多 3 次 redirect | connect 8 秒、first-byte 12 秒、total 30 秒 | 发现页和“可安装”都保留远程分页边界，不会把完整目录返回给 Client。 |
+| Menta 1024Store 内置 adapter | 每个 v2 JSON page 最大 2 MiB，最多 3 次 redirect | connect 8 秒、first-byte 12 秒、total 30 秒 | 发现页和“可安装”都保留远程分页边界，不会把完整目录返回给 Client。 |
 | 图标 asset service | 每个图片 response 最大 2 MiB，最多 2 次 redirect | connect 8 秒、first-byte 12 秒、total 30 秒 | 输入必须是单帧 PNG、JPEG 或 WebP，解码后最多 `16 * 1024 * 1024` 像素；Host 输出移除 metadata 的 128 × 128 PNG。 |
 
 Host 只为当前已选来源执行目录 I/O。图标 asset service 同时最多执行两个网络请求与解码任务；这个上限作用于单个 Market plugin generation 的全局范围。
@@ -308,7 +308,7 @@ Host 只为当前已选来源执行目录 I/O。图标 asset service 同时最�
 
 Provider 与 adapter 作者可以直接使用对应的[最小来源 manifest](examples/catalog-source.example.json)、[最小 query](examples/catalog-query.example.json)、[最小 provider page](examples/catalog-provider-page.minimal.example.json)、带可选媒体的完整 [provider page](examples/catalog-provider-page.example.json) 和[标准化 snapshot](examples/catalog-snapshot.example.json) fixture 编写兼容性测试。它们只是示例：来源 fixture 不是内置或已选择的 provider，这些文件也都不是 runtime configuration。
 
-`manifestVersion` 和 response `schemaVersion` 对本契约进行版本管理，不代表 DSH、Desktop、Market package、provider 或插件版本。已发布的 `1.x` Schema 是当前已实现的兼容性边界。兼容性的新增必须同时经过评审、fixture、生成类型和契约测试；不兼容变更必须使用新的 major version。
+`manifestVersion` 和 response `schemaVersion` 对本契约进行版本管理，不代表 Menta、Desktop、Market package、provider 或插件版本。已发布的 `1.x` Schema 是当前已实现的兼容性边界。兼容性的新增必须同时经过评审、fixture、生成类型和契约测试；不兼容变更必须使用新的 major version。
 
 实现必须拒绝不支持的 major version。所有契约修改都需要连同 schema fixture 和兼容性测试一起评审；不允许在某个 provider adapter 中临时放宽校验。
 
@@ -321,7 +321,7 @@ Provider 与 adapter 作者可以直接使用对应的[最小来源 manifest](ex
 5. 把受支持的搜索、分类和排序参数转发给 provider，并只暴露 Host 不透明 cursor。没有已评审远程查询能力的 adapter 仍可使用有界本地索引。
 6. 从每个可见 page 中筛选 fail-closed 的**可安装**结构候选；只有用户预览某个候选时才执行官方 registry 权威复核，并在执行前重新检查可变证据。在整个流程中保持来源与条目 provenance 可见。
 7. 在适用时复用有界 HTTP cache 和本地索引 cache；明确刷新会绕过相关目录 HTTP cache。
-8. 已选来源变化、清空选择、plugin generation 被 dispose 或 DSH 关闭时，取消自己拥有的请求并重置会话。
+8. 已选来源变化、清空选择、plugin generation 被 dispose 或 Menta 关闭时，取消自己拥有的请求并重置会话。
 
 ## 已实现的 v1 清单
 
@@ -332,7 +332,7 @@ Provider 与 adapter 作者可以直接使用对应的[最小来源 manifest](ex
 - [x] 同时发布四份 v1 Schema，并生成对应 TypeScript 类型。
 - [x] 为每份 Schema 维护正向与反向 JSON fixture。
 - [x] 执行 JSON Schema 无法单独表达的 endpoint、identity、provenance、query limit、repository 和 cursor 跨字段语义校验。
-- [x] Adapter 类型保持本地使用，标准来源、DSH 1024Store 与 dshfind 通过同一标准化契约。
+- [x] Adapter 类型保持本地使用，标准来源、Menta 1024Store 与 dshfind 通过同一标准化契约。
 
 ### 来源 registry 与 UI
 
@@ -346,7 +346,7 @@ Provider 与 adapter 作者可以直接使用对应的[最小来源 manifest](ex
 
 - [x] 标准 adapter 与受审 provider adapter 共用一个受限 HTTP client。
 - [x] 实现标准 GET `/v1/plugins`、精确 query 序列化、必要时使用的有界完整索引，以及可用时采用的已评审远程分页。
-- [x] 提供经过审核的可选 DSH 1024Store 与 dshfind adapter，并对结构安装证据 fail closed。
+- [x] 提供经过审核的可选 Menta 1024Store 与 dshfind adapter，并对结构安装证据 fail closed。
 - [x] 实施取消、deadline、有界 cache、强制刷新、Schema 有界网络分页和每页最多 50 条的 Client 分页。
 - [x] 在标准化前校验不可信 wire 数据，并再次校验每份标准化 snapshot。
 - [x] 在远程或本地分页、筛选、cache、详情和安装确认中始终保留 provenance。
@@ -354,7 +354,7 @@ Provider 与 adapter 作者可以直接使用对应的[最小来源 manifest](ex
 ### 安装交接
 
 - [x] 只从标准化 identity 与经过审核的 provider 验证推导候选，永不消费远程 command。
-- [x] 只接纳精确稳定的 npm 候选，并在 preview 与执行时独立复核 registry identity、repository、integrity、runtime、lifecycle script 和 DSH bundle 证据。
+- [x] 只接纳精确稳定的 npm 候选，并在 preview 与执行时独立复核 registry identity、repository、integrity、runtime、lifecycle script 和 Menta bundle 证据。
 - [x] 把每个候选绑定到用户当前看见并选择的来源记录。
 - [x] 调用受管安装服务前重新校验所选记录、可变 package 证据和当前 profile。
 - [x] 缺少安装能力或条目只能浏览时，目录浏览仍然完整可用。
@@ -376,7 +376,7 @@ Provider 与 adapter 作者可以直接使用对应的[最小来源 manifest](ex
 | 选择 | 用户保存两个来源并选择其中一个 | 只请求已选来源；另一个来源保持已保存且不活动 |
 | 选择 | 用户从来源 A 切换到来源 B | 取消 A 的请求；重置列表、搜索、分类和 cursor 后再请求 B |
 | 选择 | 远程 manifest 包含 `selected`、`enabled`、`priority`、auth、header、script 或 install 字段 | Strict schema 拒绝该 manifest |
-| 选择 | 首次运行时存在 DSH 1024Store adapter | 它作为选项可见，但在用户选择前保持未选择 |
+| 选择 | 首次运行时存在 Menta 1024Store adapter | 它作为选项可见，但在用户选择前保持未选择 |
 | Query | 填充全部受支持参数 | URL encode 正确；`category`/`capability` 重复出现；其他字段只出现一次 |
 | Query | 参数合法但不在 `query.supported` 中 | Host 针对该来源省略参数 |
 | Query | `limit` 为 0、大于 200、非整数或超过 provider maximum | 拒绝非法值；合法但超过 `maxLimit` 的值在网络请求前收窄 |

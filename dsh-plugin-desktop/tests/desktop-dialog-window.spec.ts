@@ -82,7 +82,7 @@ describe('DesktopDialogWindow', () => {
     const parent = new electron.BrowserWindow({})
     const dialog = new DesktopDialogWindow({
       type: 'question',
-      title: 'Restart DSH Desktop',
+      title: 'Restart Menta',
       message: 'Restart now?',
       detail: 'Running operations may be interrupted.',
       buttons: ['Restart', 'Cancel'],
@@ -219,9 +219,9 @@ describe('DesktopDialogWindow', () => {
     const result = new DesktopDialogWindow({
       type: 'warning',
       title: 'Profile compatibility warning',
-      message: 'Current Profile “work” was used by DSH Desktop Beta.',
-      detail: 'Previous DSH: 0.1.2-alpha.5\nCurrent DSH: 0.1.1-rc.2',
-      advisory: 'Warning: DSH version differences may make plugins unavailable.',
+      message: 'Current Profile “work” was used by Menta Beta.',
+      detail: 'Previous Menta: 0.1.2-alpha.5\nCurrent Menta: 0.1.1-rc.2',
+      advisory: 'Warning: Menta version differences may make plugins unavailable.',
       presentation: 'profile-compatibility',
       buttons: ['Switch Profile', 'Use Anyway', 'Quit'],
       defaultId: 0,
@@ -236,7 +236,7 @@ describe('DesktopDialogWindow', () => {
     const state = JSON.parse(Buffer.from(loadCalls?.[0]?.[1].query.state ?? '', 'base64url').toString('utf8')) as Record<string, unknown>
     expect(state).toMatchObject({
       presentation: 'profile-compatibility',
-      advisory: 'Warning: DSH version differences may make plugins unavailable.',
+      advisory: 'Warning: Menta version differences may make plugins unavailable.',
     })
     window?.webListeners.get('preferred-size-changed')?.({}, { width: 480, height: 320 })
     window?.webListeners.get('did-finish-load')?.()

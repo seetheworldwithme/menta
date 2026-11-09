@@ -298,7 +298,7 @@ describe('FileExporter', () => {
     e.export({ sn: 0, ts: Date.now(), name: 'test', type: 'info', level: 1, args: ['hello'] })
     e.close()
     const day = todaySuffix()
-    const text = readFileSync(join(dir, `dsh-${day}.log`), 'utf8')
+    const text = readFileSync(join(dir, `menta-${day}.log`), 'utf8')
     expect(text).toContain('[I] [test] hello')
   })
 

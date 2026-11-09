@@ -51,7 +51,7 @@ function bootstrap(root = '/desktop runtime'): DesktopPnpmBootstrap {
     activeProfileName: 'work',
     activeProfileDir: join(root, 'profiles', 'work'),
     homeDir: join(root, 'harness home'),
-    appExecutable: join(root, 'DSH Desktop'),
+    appExecutable: join(root, 'Menta'),
     pnpmBinPath: join(root, 'node_modules', 'pnpm', 'bin', 'pnpm.mjs'),
     electronVersion: '43.4.0',
     nodeBinDir: join(root, 'private', 'node-bin'),
@@ -194,7 +194,7 @@ describe('desktop pnpm execution service', () => {
     await target.dispose()
   })
 
-  it('runs plugin argv through the packaged DSH CLI from the caller directory', async () => {
+  it('runs plugin argv through the packaged Menta CLI from the caller directory', async () => {
     const process = child()
     const target = await harness([process])
     const operation = target.service.runPlugin(

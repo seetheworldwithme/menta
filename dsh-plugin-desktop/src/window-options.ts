@@ -52,7 +52,7 @@ export function compatibilityWindowOptions(
   preload: string,
 ): BrowserWindowConstructorOptions {
   if (spec.mode !== 'compatibility') {
-    throw new Error(`dsh-plugin-desktop: unsupported compatibility window mode ${spec.mode}`)
+    throw new Error(`Menta: unsupported compatibility window mode ${spec.mode}`)
   }
   if (platform === 'darwin' || platform === 'win32') {
     return customChromeWindowOptions(spec, icon, platform, preload, {
@@ -62,7 +62,7 @@ export function compatibilityWindowOptions(
   }
   const options = baseWindowOptions(spec, icon, platform, preload)
   if (platform === 'linux') return options
-  throw new Error('dsh-plugin-desktop: compatibility mode is unsupported on this platform')
+  throw new Error('Menta: compatibility mode is unsupported on this platform')
 }
 
 /**
@@ -79,7 +79,7 @@ export function advancedWindowOptions(
   preload: string,
 ): BrowserWindowConstructorOptions {
   if (spec.mode !== 'advanced') {
-    throw new Error(`dsh-plugin-desktop: unsupported enhanced window mode ${spec.mode}`)
+    throw new Error(`Menta: unsupported enhanced window mode ${spec.mode}`)
   }
   return customChromeWindowOptions(spec, icon, platform, preload, {
     titlebarHeight: ADVANCED_WINDOWS_TITLEBAR_HEIGHT,
@@ -95,7 +95,7 @@ export function extendedWindowOptions(
   preload: string,
 ): BrowserWindowConstructorOptions {
   if (spec.mode !== 'extended') {
-    throw new Error(`dsh-plugin-desktop: unsupported extended window mode ${spec.mode}`)
+    throw new Error(`Menta: unsupported extended window mode ${spec.mode}`)
   }
   return customChromeWindowOptions(spec, icon, platform, preload, {
     titlebarHeight: DESKTOP_FRAME_HEIGHT,
@@ -147,7 +147,7 @@ function customChromeWindowOptions(
       thickFrame: true,
     }
   }
-  throw new Error('dsh-plugin-desktop: custom desktop shell modes are supported on macOS and Windows')
+  throw new Error('Menta: custom desktop shell modes are supported on macOS and Windows')
 }
 
 /**

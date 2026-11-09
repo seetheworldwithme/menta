@@ -13,7 +13,7 @@ const home = mkdtempSync(join(tmpdir(), 'dsh-command-smoke-'))
 try {
   const env = { ...process.env, HOME: home, XDG_CONFIG_HOME: join(home, '.config') }
   delete env.ELECTRON_RUN_AS_NODE
-  delete env.DSH_DESKTOP_NEXT_HOME
+  delete env.MENTA_BETA_HOME
   // The application starts in Chromium mode and replaces itself with the CLI.
   const result = spawnSync(process.execPath, ['--no-sandbox', 'dsh', '--version'], { env, encoding: 'utf8', timeout: 60_000 })
   if (result.error) throw result.error

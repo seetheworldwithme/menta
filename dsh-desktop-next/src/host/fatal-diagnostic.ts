@@ -2,7 +2,7 @@
  * Bounded Host failure details sent to the shell with `fatal`. Follows upstream Desktop's
  * `apps/desktop-host/src/fatal-diagnostic.ts` (added in dsh 0.2.2): a StartupError keeps its
  * configuration path and startup entries in non-enumerable fields that `util.inspect` omits, so
- * they are rendered here explicitly, followed by the startup composition where the DSH release
+ * they are rendered here explicitly, followed by the startup composition where the Menta release
  * this Desktop follows records one.
  */
 
@@ -23,7 +23,7 @@ const MAX_STARTUP_ENTRY_CHARS = 8 * 1024
  * Render the original error and explicitly selected startup metadata.
  * Selected metadata excludes configuration values and arbitrary startup logger arguments.
  * @param error - Failure received by the Host entry point.
- * @param composition - Renders the composition a StartupError recorded; absent where the DSH release records none.
+ * @param composition - Renders the composition a StartupError recorded; absent where the Menta release records none.
  * @returns Bounded text with an explicit notice when the report is shortened.
  */
 export function formatFatalDiagnostic(

@@ -89,7 +89,7 @@ describe('Desktop startup generation ownership', () => {
     await vi.advanceTimersByTimeAsync(25)
     await expect(quiesce).resolves.toBe(false)
     expect(target.logger.error).toHaveBeenCalledWith(
-      'dsh-plugin-desktop: plugin Host did not stop in time; mutating recovery actions are unavailable',
+      'Menta: plugin Host did not stop in time; mutating recovery actions are unavailable',
     )
 
     const release = target.value.release()
@@ -111,7 +111,7 @@ describe('Desktop startup generation ownership', () => {
 
     await expect(target.value.quiesceForRecovery()).resolves.toBe(false)
     expect(target.logger.error).toHaveBeenCalledWith(
-      'dsh-plugin-desktop: failed to stop the plugin Host before recovery: Host stop failed',
+      'Menta: failed to stop the plugin Host before recovery: Host stop failed',
     )
     await expect(target.value.release()).resolves.toBeUndefined()
     expect(host.fiber.dispose).toHaveBeenCalledTimes(2)

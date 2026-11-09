@@ -80,7 +80,7 @@ export interface DesktopState {
   /** Initial saved choice for setup; live state belongs to pluginManager. */
   onboardingComputerUse?: boolean
   home: string
-  /** How `home` was chosen: in the app (wins), by `DSH_DESKTOP_NEXT_HOME`, or by default. */
+  /** How `home` was chosen: in the app (wins), by `MENTA_NEXT_HOME`, or by default. */
   dataDirectory?: { source: 'desktop' | 'environment' | 'default'; environmentHome: string | null }
   platform: string
   version: string

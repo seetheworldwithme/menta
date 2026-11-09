@@ -141,7 +141,7 @@ try {
   assert.ok(JSON.stringify(await persisted('/dsh-memory/api/v1/list')).includes('测试记忆'))
   assert.equal((await persisted('/api/desktop-next/computer-use')).commandMode, true)
   assert.deepEqual(errors, [])
-  console.log('OpenMemfit: real signed-out login, independent settings launcher, five bundled capability pages and browser runtime passed.')
+  console.log('Menta: real signed-out login, independent settings launcher, five bundled capability pages and browser runtime passed.')
 } catch (error) {
   if (page) {
     console.error((await page.locator('body').innerText()).slice(0, 12_000))

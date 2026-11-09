@@ -155,10 +155,10 @@ export class DesktopSetupWizardWindow {
   }
 
   async run(): Promise<DesktopSetupWizardResult> {
-    if (this.started) throw new Error('dsh-plugin-desktop: Setup Wizard can only run once')
+    if (this.started) throw new Error('Menta: Setup Wizard can only run once')
     this.started = true
     if (!isDesktopSetupWizardInput(this.options.input)) {
-      throw new TypeError('dsh-plugin-desktop: invalid Setup Wizard input')
+      throw new TypeError('Menta: invalid Setup Wizard input')
     }
     const { input } = this.options
     const copy = desktopSetupWizardCopy(this.options.locale)

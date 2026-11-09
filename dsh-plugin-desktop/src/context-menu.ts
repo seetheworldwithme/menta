@@ -17,7 +17,7 @@ const LABELS: Readonly<Record<'en' | 'zh', EditingContextMenuLabels>> = {
   zh: { undo: '撤销', redo: '重做', cut: '剪切', copy: '复制', paste: '粘贴', selectAll: '全选' },
 }
 
-/** Resolve the Windows labels from a DSH locale (`zh`, `en`) or a language tag such as `zh-CN`. */
+/** Resolve the Windows labels from a Menta locale (`zh`, `en`) or a language tag such as `zh-CN`. */
 export function editingContextMenuLabels(language: string): EditingContextMenuLabels {
   return /^zh(?:[-_]|$)/iu.test(language) ? LABELS.zh : LABELS.en
 }

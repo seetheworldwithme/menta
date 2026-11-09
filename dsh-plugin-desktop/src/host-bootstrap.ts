@@ -142,14 +142,14 @@ export async function bootDesktopHost(options: DesktopHostOptions, runtime: Desk
         // profile-overlay resolver used by packaged Electron.
         hostCtx.loader.internal = undefined
         bindHost(hostCtx)
-        hostCtx.effect(() => () => logSink.close(), 'dsh-plugin-desktop: Host log sink')
+        hostCtx.effect(() => () => logSink.close(), 'Menta: Host log sink')
         hostCtx.effect(
           () => async () => { await flushProfilePreferencesWrites() },
-          'dsh-plugin-desktop: flush Profile preference writes',
+          'Menta: flush Profile preference writes',
         )
         hostCtx.effect(
           () => releasePackageResolver,
-          'dsh-plugin-desktop: profile package resolution',
+          'Menta: profile package resolution',
         )
         // Official plugin metadata and package lookups read the packages this resolver loads.
         await hostCtx.plugin(DesktopPluginPackages)
@@ -231,7 +231,7 @@ export async function bootDesktopHost(options: DesktopHostOptions, runtime: Desk
         hostCtx.effect(() => () => {
           if (pendingSettingsRestart !== undefined) clearImmediate(pendingSettingsRestart)
           pendingSettingsRestart = undefined
-        }, 'dsh-plugin-desktop: pending Desktop settings restart')
+        }, 'Menta: pending Desktop settings restart')
         const readMarket = () => desktopMarketSnapshotWithEffective(
           desktopProfileMarketSnapshot(readProfilePreferences().market),
           effectiveMarket,
@@ -251,7 +251,7 @@ export async function bootDesktopHost(options: DesktopHostOptions, runtime: Desk
           readWeb: () => {
             const port = hostCtx.webServer.port
             if (port === undefined) {
-              throw new Error('dsh-plugin-desktop: the WebServer has not bound a port')
+              throw new Error('Menta: the WebServer has not bound a port')
             }
             const lan = lanHttps.snapshot()
             const lanOrigins = lan.state === 'ready' && lan.actualPort !== null

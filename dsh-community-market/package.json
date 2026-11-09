@@ -2,7 +2,7 @@
   "name": "dsh-community-market",
   "version": "0.1.0-dev.0",
   "private": true,
-  "description": "Community plugin discovery and managed package operations for DeepSeek Harness Desktop",
+  "description": "Community plugin discovery and managed package operations for Menta",
   "license": "MIT",
   "publishConfig": {
     "access": "public",
@@ -34,7 +34,8 @@
       "default": "./lib/contracts/index.js"
     },
     "./package.json": "./package.json",
-    "./cordis.patch.yml": "./cordis.patch.yml"
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json"
   },
   "dsh": {
     "client": {
@@ -61,7 +62,8 @@
     "README.i18n.yaml",
     "SECURITY.md",
     "SECURITY.zh.md",
-    "SECURITY.i18n.yaml"
+    "SECURITY.i18n.yaml",
+    "locale"
   ],
   "engines": {
     "node": "^22.19.0 || >=24.0.0"

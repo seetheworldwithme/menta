@@ -1,4 +1,4 @@
-/** Strict Desktop-owned preferences isolated to one DSH Profile. */
+/** Strict Desktop-owned preferences isolated to one Menta Profile. */
 
 import { createHash } from 'node:crypto'
 import {
@@ -20,7 +20,7 @@ import type { DesktopNetworkExposure } from './desktop-network.ts'
 import type { DesktopNotificationSettings } from './notifications.ts'
 import type { DesktopShellMode } from './runtime.ts'
 
-const BIN_NAME = 'dsh-plugin-desktop'
+const BIN_NAME = 'Menta'
 const STATE_VERSION = 1
 const STATE_ROOT_DIRECTORY = 'profile-preferences'
 const STATE_FILENAME = 'state.json'

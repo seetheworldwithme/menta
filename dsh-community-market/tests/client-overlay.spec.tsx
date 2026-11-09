@@ -112,7 +112,7 @@ const source: MarketSourceView = {
   builtInProviderKey: 'dsh-1024store',
   enabled: true,
   order: 0,
-  name: 'DSH 1024Store',
+  name: 'Menta 1024Store',
   endpoint: 'https://api.deepseek1024.com/v1/plugins/search',
   partnership: true,
 }
@@ -243,7 +243,7 @@ describe('community market overlay', () => {
     renderOpenOverlay()
 
     expect(await screen.findByRole('heading', { name: 'catalogError' })).toBeTruthy()
-    expect(screen.getByText('catalogFailureSource: DSH 1024Store. catalogFailureUnavailable')).toBeTruthy()
+    expect(screen.getByText('catalogFailureSource: Menta 1024Store. catalogFailureUnavailable')).toBeTruthy()
     expect(screen.queryByText('market offline')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'retry' }))
 

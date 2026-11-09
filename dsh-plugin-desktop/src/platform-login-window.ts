@@ -71,7 +71,7 @@ export async function forwardPlatformLoginCallback(
   const source = new URL(callback)
   const target = new URL(host.origin)
   if (source.origin !== target.origin || source.pathname !== CALLBACK_PATH) {
-    throw new Error('dsh-plugin-desktop: not a Host sign-in callback')
+    throw new Error('Menta: not a Host sign-in callback')
   }
   target.pathname = source.pathname
   target.search = source.search
@@ -170,7 +170,7 @@ export class PlatformLoginWindow {
       if (!window.isDestroyed()) await window.loadURL(url)
     }).catch((error: unknown) => {
       // ERR_ABORTED (-3) is a cancelled navigation, including the intercepted callback.
-      if (!String(error).includes('ERR_ABORTED')) this.options.warn(`dsh-plugin-desktop: platform sign-in page failed: ${String(error)}`)
+      if (!String(error).includes('ERR_ABORTED')) this.options.warn(`Menta: platform sign-in page failed: ${String(error)}`)
     })
   }
 
@@ -203,9 +203,9 @@ export class PlatformLoginWindow {
       if (host === undefined) throw new Error('the Desktop shell is not mounted')
       const status = await forwardPlatformLoginCallback(callback, host)
       // The account watcher closes the window once the attempt ends; only an unexpected answer is worth a note.
-      if (status !== 204 && status !== 302) this.options.warn(`dsh-plugin-desktop: platform sign-in callback returned HTTP ${String(status)}`)
+      if (status !== 204 && status !== 302) this.options.warn(`Menta: platform sign-in callback returned HTTP ${String(status)}`)
     }).catch((error: unknown) => {
-      this.options.warn(`dsh-plugin-desktop: platform sign-in callback failed: ${error instanceof Error ? error.message : String(error)}`)
+      this.options.warn(`Menta: platform sign-in callback failed: ${error instanceof Error ? error.message : String(error)}`)
     })
   }
 
@@ -229,7 +229,7 @@ export class PlatformLoginWindow {
   private clear(loginSession: Session): void {
     this.clearing = this.clearing
       .then(() => loginSession.clearStorageData())
-      .catch((error: unknown) => { this.options.warn(`dsh-plugin-desktop: failed to clear platform sign-in data: ${String(error)}`) })
+      .catch((error: unknown) => { this.options.warn(`Menta: failed to clear platform sign-in data: ${String(error)}`) })
   }
 }
 

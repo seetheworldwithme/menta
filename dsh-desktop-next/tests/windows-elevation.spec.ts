@@ -8,7 +8,7 @@ import {
   type LowIntegrityOptions, type StartupElevationOptions, type WindowsElevation,
 } from '../src/windows-elevation.ts'
 
-const EXECUTABLE = 'C:\\Program Files\\OpenMemfit Next\\OpenMemfit Next.exe'
+const EXECUTABLE = 'C:\\Program Files\\Menta Next\\Menta Next.exe'
 const FULL: WindowsElevation = { elevated: true, type: 'full' }
 
 function startup(overrides: Partial<StartupElevationOptions> = {}) {
@@ -182,8 +182,8 @@ describe('integrity labels', () => {
 })
 
 describe('lowIntegrityAtStartup', () => {
-  const FOLDER = 'C:\\Users\\Zhou\\AppData\\Local\\Programs\\OpenMemfit Next'
-  const FILE = `${FOLDER}\\OpenMemfit Next.exe`
+  const FOLDER = 'C:\\Users\\Zhou\\AppData\\Local\\Programs\\Menta Next'
+  const FILE = `${FOLDER}\\Menta Next.exe`
   const low = (...paths: string[]) => (path: string): number | undefined => paths.includes(path) ? 0x1000 : undefined
   const check = (overrides: Partial<LowIntegrityOptions> = {}) =>
     lowIntegrityAtStartup({ platform: 'win32', argv: [FILE], executable: FILE, integrity: () => 0x1000, fileIntegrity: low(), ...overrides })
@@ -207,8 +207,8 @@ describe('lowIntegrityAtStartup', () => {
     expect(check({ fileIntegrity: low(FILE, FOLDER, programs) })).toEqual({ executable: FILE, labeled: programs })
     // A label on the file alone is cleared from its own folder.
     expect(check({ fileIntegrity: low(FILE) })).toEqual({ executable: FILE, labeled: FOLDER })
-    const drive = 'D:\\DSH\\OpenMemfit Next.exe'
-    expect(check({ executable: drive, argv: [drive], fileIntegrity: low(drive, 'D:\\DSH', 'D:\\') })).toEqual({ executable: drive, labeled: 'D:\\' })
+    const drive = 'D:\\Menta\\Menta Next.exe'
+    expect(check({ executable: drive, argv: [drive], fileIntegrity: low(drive, 'D:\\Menta', 'D:\\') })).toEqual({ executable: drive, labeled: 'D:\\' })
   })
 
   it('blames the starting process when the executable carries no label or it cannot be read', () => {

@@ -19,7 +19,7 @@ export interface MarketSourceEndpoint {
   readonly url: string
   readonly label: BilingualText
   readonly tags: readonly BilingualText[]
-  /** Whether this endpoint serves an official DSH format-1 index document. */
+  /** Whether this endpoint serves an official Menta format-1 index document. */
   readonly format1?: boolean
   /** Region this endpoint is tailored for when the market has regional mirrors. */
   readonly region?: 'global' | 'china'
@@ -42,7 +42,7 @@ export const BUILT_IN_MARKET_SOURCES: readonly BuiltInMarketDefinition[] = [
     key: 'dsh-1024store',
     bundle: COMMUNITY_MARKET,
     providerId: 'com.deepseek1024.catalog',
-    title: { zh: 'DSH 1024Store（社区插件市场）', en: 'DSH 1024Store (Community Market)' },
+    title: { zh: 'Menta 1024Store（社区插件市场）', en: 'Menta 1024Store (Community Market)' },
     description: {
       zh: '社区插件市场内置源，提供经过策展的插件目录与版本索引。',
       en: 'Built-in Community Market provider with curated plugin listings and version metadata.',
@@ -105,7 +105,7 @@ export const BUILT_IN_MARKET_SOURCES: readonly BuiltInMarketDefinition[] = [
       },
       {
         url: 'https://api.dshfind.com/market/dsh-index.json',
-        label: { zh: 'dshfind 索引源（DSH 插件目录）', en: 'dshfind index source (DSH Plugin Directory)' },
+        label: { zh: 'dshfind 索引源（Menta 插件目录）', en: 'dshfind index source (Menta Plugin Directory)' },
         tags: [
           { zh: '全量索引', en: 'Full index' },
           { zh: 'format 1', en: 'format 1' },
@@ -117,7 +117,7 @@ export const BUILT_IN_MARKET_SOURCES: readonly BuiltInMarketDefinition[] = [
   {
     key: 'dshmarket',
     bundle: DSH_MARKET,
-    title: { zh: 'dsh-market（Awesome DSH Plugin）', en: 'dsh-market (Awesome DSH Plugin)' },
+    title: { zh: 'dsh-market（Awesome Menta Plugin）', en: 'dsh-market (Awesome Menta Plugin)' },
     description: {
       zh: `第三方插件市场，提供已适配“${OFFICIAL_PLUGIN_INDEX.title.zh}”格式（format 1）的国内 CDN 与 GitHub Pages 索引源。`,
       en: `Third-party plugin market with China CDN and GitHub Pages index sources adapted for the "${OFFICIAL_PLUGIN_INDEX.title.en}" format (format 1).`,
@@ -127,7 +127,7 @@ export const BUILT_IN_MARKET_SOURCES: readonly BuiltInMarketDefinition[] = [
     sources: [
       {
         url: 'https://cdn.jsdelivr.net/gh/realguan/dsh-plugin-market@dist/dsh-index.json',
-        label: { zh: 'dsh-market 索引源（jsDelivr CDN 国内加速）', en: 'dsh-market index source (jsDelivr CDN China mirror)' },
+        label: { zh: '社区插件索引源（jsDelivr CDN 国内加速）', en: 'community plugin index source (jsDelivr CDN China mirror)' },
         tags: [
           { zh: '国内推荐', en: 'China CDN' },
           { zh: 'format 1', en: 'format 1' },
@@ -137,7 +137,7 @@ export const BUILT_IN_MARKET_SOURCES: readonly BuiltInMarketDefinition[] = [
       },
       {
         url: 'https://realguan.github.io/dsh-plugin-market/dsh-index.json',
-        label: { zh: 'dsh-market 索引源（GitHub Pages 国际源）', en: 'dsh-market index source (GitHub Pages Global)' },
+        label: { zh: '社区插件索引源（GitHub Pages 国际源）', en: 'community plugin index source (GitHub Pages Global)' },
         tags: [
           { zh: '国际源 Global', en: 'Global' },
           { zh: 'format 1', en: 'format 1' },

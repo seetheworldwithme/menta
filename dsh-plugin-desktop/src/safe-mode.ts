@@ -1,4 +1,4 @@
-/** Disposable, launcher-owned DSH environment used by Desktop Safe Mode. */
+/** Disposable, launcher-owned Menta environment used by Desktop Safe Mode. */
 
 import {
   chmodSync,
@@ -12,7 +12,7 @@ import { cleanupDisposableTree } from './disposable-tree.ts'
 import type { DesktopMarketProvider } from './desktop-market.ts'
 import type { DesktopSetupWizardSettings } from './setup-wizard-settings.ts'
 
-const BIN_NAME = 'dsh-plugin-desktop'
+const BIN_NAME = 'Menta'
 const SAFE_MODE_DIRECTORY = 'safe-mode'
 const SAFE_MODE_MARKER = 'environment.json'
 const SAFE_MODE_VERSION = 1
@@ -20,7 +20,7 @@ const DIRECTORY_MODE = 0o700
 const FILE_MODE = 0o600
 const MAX_MARKER_BYTES = 4 * 1024
 
-/** Visible Profile identity used throughout the temporary DSH environment. */
+/** Visible Profile identity used throughout the temporary Menta environment. */
 export const DESKTOP_SAFE_MODE_PROFILE_NAME = 'desktop-safe-mode'
 
 /** Fixed, disposable preferences used without showing first-run Setup. */
@@ -52,7 +52,7 @@ export const DESKTOP_SAFE_MODE_DEFAULTS: Readonly<{
 export interface DesktopSafeModePaths {
   /** Root removed during Safe Mode shutdown and retried on the next normal launch. */
   readonly rootDir: string
-  /** Isolated Harness home; Safe Mode never reads the normal DSH data directory. */
+  /** Isolated Harness home; Safe Mode never reads the normal Menta data directory. */
   readonly homeDir: string
   /** Isolated Desktop state for selection, setup, checkpoints, and preferences. */
   readonly userDataDir: string

@@ -17,7 +17,7 @@ let desktopVersion
 let artifactName
 const peerPackages = ['@deepseek-ai/dsh-typert-protocol', '@deepseek-ai/dsh-llm', '@deepseek-ai/dsh-session']
 // The official AA source does not publish its local yarn.lock. Its devDependencies
-// target one DSH release, but caret dependencies inside that release can float to
+// target one Menta release, but caret dependencies inside that release can float to
 // a later rc and make ambient declarations from two releases conflict at build.
 const transitiveBuildPackages = [
   'dsh-chunked-list', 'dsh-credentials', 'dsh-deque',
@@ -87,7 +87,7 @@ function patchManifest(packagePath, peerRanges, releaseVersion = desktopVersion)
   manifest.peerDependencies = { ...manifest.peerDependencies, ...peerRanges }
   const dev = manifest.devDependencies ?? {}
   const buildVersion = dev['@deepseek-ai/dsh-session']
-  if (!/^\d+\.\d+\.\d+-[\w.-]+$/u.test(buildVersion ?? '')) throw new Error('AA source must declare an exact DSH build version')
+  if (!/^\d+\.\d+\.\d+-[\w.-]+$/u.test(buildVersion ?? '')) throw new Error('AA source must declare an exact Menta build version')
   const schemaVersion = dev['@deepseek-ai/schemastery']
   const cosmokitForSchema = { '3.18.2': '1.8.3', '3.18.4': '1.8.5', '3.18.5': '1.8.6', '3.19.0': '1.9.0' }
   const cosmokitVersion = cosmokitForSchema[schemaVersion]
@@ -100,7 +100,7 @@ function patchManifest(packagePath, peerRanges, releaseVersion = desktopVersion)
     ...manifest.resolutions,
     ...Object.fromEntries([...buildPackages].map(name => [name, buildVersion])),
     '@deepseek-ai/schemastery': schemaVersion,
-    // Keep cosmokit aligned with the source DSH line's schemastery/cordis.
+    // Keep cosmokit aligned with the source Menta line's schemastery/cordis.
     '@deepseek-ai/cosmokit': cosmokitVersion,
   }
   writeFileSync(join(packagePath, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`)
@@ -236,7 +236,7 @@ function prepare() {
       manifestChanges: [
         `version set to ${desktopVersion}`,
         'release staging removes prepack/postpack hooks; build, typecheck and check:build run explicitly',
-        'release staging pins the AA build-time DSH type graph to the source devDependencies',
+        'release staging pins the AA build-time Menta type graph to the source devDependencies',
         ...peerPackages.map(name => `${name} peer accepts ${peerRanges[name]}`),
       ],
       sourceChanges: [],

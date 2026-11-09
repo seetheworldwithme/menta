@@ -19,7 +19,7 @@ const source: LocalSourceRecord = {
 
 const baseItem = {
   id: 'omdsh-dev/DSH-better-sidebar',
-  name: 'DSH Better Sidebar',
+  name: 'Menta Better Sidebar',
   owner: 'omdsh-dev',
   url: 'https://github.com/omdsh-dev/DSH-better-sidebar',
   category: 'ui',

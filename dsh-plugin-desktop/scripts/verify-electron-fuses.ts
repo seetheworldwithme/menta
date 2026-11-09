@@ -92,7 +92,7 @@ export async function verifyElectronExecutableFuses(
   try {
     wire = await read(executable)
   } catch (cause) {
-    throw new Error(`dsh-plugin-desktop: failed to inspect Electron fuses at ${executable}`, {
+    throw new Error(`Menta: failed to inspect Electron fuses at ${executable}`, {
       cause,
     })
   }
@@ -105,7 +105,7 @@ export async function verifyElectronExecutableFuses(
   })
   if (invalid.length > 0) {
     throw new Error(
-      `dsh-plugin-desktop: final Electron executable at ${executable} has invalid required fuses: ${invalid.join(', ')}`,
+      `Menta: final Electron executable at ${executable} has invalid required fuses: ${invalid.join(', ')}`,
     )
   }
 }
@@ -115,7 +115,7 @@ function architectureNumber(name: string, description: string): Arch {
     return archFromString(name)
   } catch (cause) {
     throw new Error(
-      `dsh-plugin-desktop: unsupported Electron ${description} architecture ${JSON.stringify(name)}`,
+      `Menta: unsupported Electron ${description} architecture ${JSON.stringify(name)}`,
       { cause },
     )
   }
@@ -125,7 +125,7 @@ function architectureName(arch: number, description: string): string {
   const name = Arch[arch]
   if (name === undefined) {
     throw new Error(
-      `dsh-plugin-desktop: unsupported Electron ${description} architecture ${String(arch)}`,
+      `Menta: unsupported Electron ${description} architecture ${String(arch)}`,
     )
   }
   return name
@@ -255,7 +255,7 @@ function requestedArchitectures(
 
   if (!(targets instanceof Map)) {
     throw new Error(
-      `dsh-plugin-desktop: cannot determine requested Electron architecture(s) for ${key}`,
+      `Menta: cannot determine requested Electron architecture(s) for ${key}`,
     )
   }
   const targetNames = new Set(
@@ -283,7 +283,7 @@ function requestedArchitectures(
   }
 
   throw new Error(
-    `dsh-plugin-desktop: cannot determine requested Electron architecture(s) for ${key}`,
+    `Menta: cannot determine requested Electron architecture(s) for ${key}`,
   )
 }
 
@@ -330,7 +330,7 @@ export function resolveFinalPackagedRuntimeContexts(
     const key = platform.buildConfigurationKey as ElectronBuildConfigurationKey
     if (key !== 'linux' && key !== 'mac' && key !== 'win') {
       throw new Error(
-        `dsh-plugin-desktop: unsupported Electron build platform ${JSON.stringify(platform.buildConfigurationKey)}`,
+        `Menta: unsupported Electron build platform ${JSON.stringify(platform.buildConfigurationKey)}`,
       )
     }
     return requestedArchitectures(result, platform, targets, argv).map((arch) => {
@@ -365,7 +365,7 @@ export function resolveFinalPackagedRuntimeContexts(
   })
   if (missing.length > 0) {
     throw new Error(
-      `dsh-plugin-desktop: cannot locate final Electron executable(s) for ${missing.sort().join(', ')}`,
+      `Menta: cannot locate final Electron executable(s) for ${missing.sort().join(', ')}`,
     )
   }
   return contexts.sort((left, right) => left.appOutDir.localeCompare(right.appOutDir, 'en'))

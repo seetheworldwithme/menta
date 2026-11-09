@@ -1,4 +1,4 @@
-# Research: What DSH Plugin Developers Actually Need
+# Research: What Menta Plugin Developers Actually Need
 
 English | [中文](dsh-plugin-needs.zh.md)
 
@@ -8,7 +8,7 @@ Status: Source study, 2026-08-17. This describes observed needs and design impli
 
 We used two evidence sets:
 
-1. the public [DSH 1024Store / awesome DeepSeek Harness plugin catalog](https://github.com/imsai-sh/awesome-deepseek-harness-plugins) at commit [`415a2d0`](https://github.com/imsai-sh/awesome-deepseek-harness-plugins/tree/415a2d0a78c93b3671dc2718721e52f39f06fb96), whose generated README listed 3,809 repositories on 2026-08-17;
+1. the public [Menta 1024Store / awesome DeepSeek Harness plugin catalog](https://github.com/imsai-sh/awesome-deepseek-harness-plugins) at commit [`415a2d0`](https://github.com/imsai-sh/awesome-deepseek-harness-plugins/tree/415a2d0a78c93b3671dc2718721e52f39f06fb96), whose generated README listed 3,809 repositories on 2026-08-17;
 2. static source inspection of twelve open-source plugins selected to cover UI, tools, sessions, memory, models, files, external integrations, package management, and terminal behavior.
 
 We cloned repositories and read manifests, patches, Host and Client entrypoints, tests, and documentation. We did not install dependencies or execute third-party plugin code. The sample is intentionally functional rather than statistically random. It tells us which contracts are needed; it does not measure popularity or code quality.
@@ -19,7 +19,7 @@ The catalog itself is evidence for a better manifest. Its current generated cate
 
 | Plugin | User-facing function | Current implementation | Compatibility-layer need |
 | --- | --- | --- | --- |
-| [DSH Better Sidebar](https://github.com/omdsh-dev/DSH-better-sidebar/tree/a673f2399f14c5cec8e1673511049721512e28ad) | A full file/editor/terminal/Git/sidebar workbench and a registry for third-party tabs and file viewers. | Dual Host/Client plugin; private HTTP/WS routes, UI slots, client service registry, structural probes, and native PTY. | Versioned sidebar/tab/file-viewer contribution, cross-face bridge, scoped files, process/PTY, and conflict rules. |
+| [Menta Better Sidebar](https://github.com/omdsh-dev/DSH-better-sidebar/tree/a673f2399f14c5cec8e1673511049721512e28ad) | A full file/editor/terminal/Git/sidebar workbench and a registry for third-party tabs and file viewers. | Dual Host/Client plugin; private HTTP/WS routes, UI slots, client service registry, structural probes, and native PTY. | Versioned sidebar/tab/file-viewer contribution, cross-face bridge, scoped files, process/PTY, and conflict rules. |
 | [dsh-stylevault](https://github.com/GptsApp/dsh-stylevault/tree/b627f3a40c86cee9016d3749368479c08b5443b9) | Theme catalog and live appearance editing. | Client theme APIs plus settings UI and localStorage; DOM observation and generated-class patching when semantic tokens are insufficient. | Theme/token contribution, declarative settings, durable client storage, and an explicit Host-specific escape hatch instead of DOM patching. |
 | [dsh-session-export](https://github.com/bwndlct/dsh-session-export/tree/eb18389192e36934718877fd7c6eb397f5cf1cd4) | Export a session through a model tool or slash command. | Reads internal session events and writes directly to the workspace with Node filesystem APIs. | Canonical transcript projection, commands/tools, mediated artifact export, workspace scopes, and user-visible file outcomes. |
 | [dsh-memento](https://github.com/PerryLink/dsh-memento/tree/724ad2ec2853f136d9730858295d4d397f4711fc) | Long-term memory, tools, prompt injection, approvals, and a management panel. | Dual face; storage and tool services plus internal event vocabulary, structural service probing, and raw UI. | Plugin-private storage, context-contribution pipeline, tool/interceptor contracts, transcript read, and typed management UI. |
@@ -32,7 +32,7 @@ The catalog itself is evidence for a better manifest. Its current generated cate
 | [dsh-files](https://github.com/taxueseek/dsh-files/tree/2c453ab3f74659f91a84a35f71ff270eea77e674) | File upload cards and a document-reading tool. | Dual face; custom upload route, direct workspace writes, tool registration, conversation slots, DOM drag/drop, custom CSS, TTL and deduplication. | File picker/upload/artifact APIs, attachment contribution, quotas, session/workspace scope, tools, and composer contribution. |
 | [dsh-sidechain](https://github.com/omdsh-dev/dsh-sidechain/tree/ee6fadd9bae9efb36477ec17c58e1409eeabaf88) | Side conversations and sub-session panels. | Host agents/subagents plus Client conversation UI; patches Agent methods to change settlement and message delivery. | Session actions, child-session identity, delivery/interceptor contract, durable relationships, and typed conversation contributions. |
 
-Across this sample, two plugins were Host-only, one was effectively Client-only, and nine needed both faces. Cross-face behavior is not an edge case; it is the normal shape of substantial DSH plugins.
+Across this sample, two plugins were Host-only, one was effectively Client-only, and nine needed both faces. Cross-face behavior is not an edge case; it is the normal shape of substantial Menta plugins.
 
 ## 3. The capabilities developers repeatedly need
 
@@ -165,17 +165,17 @@ The exact package and method names are not frozen. The intended experience is:
 - generated types expose only negotiated APIs;
 - registrations are automatically removed with the activation;
 - a fake Host exercises the same schemas, cancellation, lifecycle and error behavior as a real Host;
-- the DSH Adapter translates to official services and slots;
+- the Menta Adapter translates to official services and slots;
 - missing semantics produce `unsupported` with a human explanation, never a silent private workaround.
 
 Advanced plugins may have a Host entry and an isolated Client view, but they use a generated bridge instead of importing each other's implementation or inventing HTTP routes.
 
 ## 6. Product conclusion
 
-Koishi and Chrome are strong references, but real DSH plugins show where a theoretical standard would fail. A useful Fabric compatibility layer must cover the ways plugins extend the agent, not only how modules are loaded.
+Koishi and Chrome are strong references, but real Menta plugins show where a theoretical standard would fail. A useful Fabric compatibility layer must cover the ways plugins extend the agent, not only how modules are loaded.
 
 The decisive product boundary is:
 
-> Plugins describe and implement their intent against Fabric contracts. The Host owns placement, authorization, lifecycle, transport, and policy. The DSH Adapter alone touches version-specific upstream mechanisms.
+> Plugins describe and implement their intent against Fabric contracts. The Host owns placement, authorization, lifecycle, transport, and policy. The Menta Adapter alone touches version-specific upstream mechanisms.
 
 That boundary lets the ecosystem evolve without promising impossible cross-Host UI parity or pretending that a trusted JavaScript plugin is sandboxed.

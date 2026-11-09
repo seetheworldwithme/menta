@@ -20,6 +20,7 @@ const SYNCED_FILES = [
 
 const SYNCED_DIRECTORIES = [
   'assets',
+  'locale',
   'scripts',
   'src',
   'tests',
@@ -126,25 +127,25 @@ function isBinaryPath(relativePath) {
 const FILE_SPECIFIC_PAIRS = {
   'package.json': [
     [
-      '"description": "Experimental upstream-inspired DSH Desktop with Profiles, recovery, remote control and Community Market"',
-      '"description": "Desktop Beta integration for the DeepSeek Harness"',
+      '"description": "Menta desktop application (Next)"',
+      '"description": "Menta desktop application (Beta)"',
     ],
     ['--channel next', '--channel beta'],
     [
-      'Agentic coding desktop for the DeepSeek Harness (Next)',
-      'Agentic coding desktop for the DeepSeek Harness (Beta)',
+      'Menta AI workspace (Next)',
+      'Menta AI workspace (Beta)',
     ],
-    ['"desktopName": "dsh-desktop-next.desktop"', '"desktopName": "dsh-desktop-beta.desktop"'],
-    ['"executableName": "dsh-desktop-next"', '"executableName": "dsh-desktop-beta"'],
-    ['"packageName": "dsh-desktop-next"', '"packageName": "dsh-desktop-beta"'],
+    ['"desktopName": "menta-next.desktop"', '"desktopName": "menta-beta.desktop"'],
+    ['"executableName": "menta-next"', '"executableName": "menta-beta"'],
+    ['"packageName": "menta-next"', '"packageName": "menta-beta"'],
   ],
   'src/data-directory.ts': [
     ["join(userHome, '.dsh')", "join(userHome, '.dsh-beta')"],
-    ["join(userHome, '.openmemfit-desktop-next')", "join(userHome, '.openmemfit-desktop-beta')"],
+    ["join(userHome, '.menta-desktop-next')", "join(userHome, '.menta-desktop-beta')"],
   ],
   'tests/data-directory.spec.ts': [
     ["join(user, '.dsh')", "join(user, '.dsh-beta')"],
-    ["join(user, '.openmemfit-desktop-next')", "join(user, '.openmemfit-desktop-beta')"],
+    ["join(user, '.menta-desktop-next')", "join(user, '.menta-desktop-beta')"],
   ],
   'src/native-ui/onboarding.tsx': [
     ['<span>NEXT</span>', '<span>BETA</span>'],
@@ -152,17 +153,20 @@ const FILE_SPECIFIC_PAIRS = {
 }
 
 const GLOBAL_PAIRS = [
-  ['com.megavector.openmemfit.desktop.next', 'com.megavector.openmemfit.desktop.beta'],
-  ['OpenMemfit Next', 'OpenMemfit Beta'],
-  ['OpenMemfit-Next', 'OpenMemfit-Beta'],
+  ['~/.menta-desktop-next', '~/.menta-desktop-beta'],
+  ['MENTA_NEXT_HOME', 'MENTA_BETA_HOME'],
+  ['menta-next', 'menta-beta'],
+  ['com.megavector.menta.desktop.next', 'com.megavector.menta.desktop.beta'],
+  ['Menta Next', 'Menta Beta'],
+  ['Menta-Next', 'Menta-Beta'],
   ['linux-unpacked/dsh-desktop-next', 'linux-unpacked/dsh-desktop-beta'],
   ['linux-arm64-unpacked/dsh-desktop-next', 'linux-arm64-unpacked/dsh-desktop-beta'],
   ["'linux-unpacked', 'dsh-desktop-next'", "'linux-unpacked', 'dsh-desktop-beta'"],
   ['ai.deepseek.dsh.desktop.next', 'ai.deepseek.dsh.desktop.beta'],
   ['dsh-desktop-next', 'dsh-plugin-desktop-beta'],
-  ['DSH NEXT', 'DSH Desktop Beta'],
-  ['DSH-NEXT-', 'DSH-Desktop-Beta-'],
-  ["sanitizedName: 'DSH-NEXT'", "sanitizedName: 'DSH-Desktop-Beta'"],
+  ['Menta Next', 'Menta Beta'],
+  ['Menta-Next-', 'Menta-Beta-'],
+  ["sanitizedName: 'Menta-Next'", "sanitizedName: 'Menta-Beta'"],
   ['DSH_NEXT_BUILD_VERSION', 'DSH_BETA_BUILD_VERSION'],
   ['-next(?:\\.[0-9]+)?', '-beta(?:\\.[0-9]+)?'],
   ['x.y.z-next or x.y.z-next.N', 'x.y.z-beta or x.y.z-beta.N'],
@@ -175,7 +179,7 @@ const GLOBAL_PAIRS = [
   ],
 ]
 
-// Next and Beta may follow different upstream DSH runtimes. While they do, the runtime version is a
+// Next and Beta may follow different upstream Menta runtimes. While they do, the runtime version is a
 // declared difference, the upstream family above may differ, and lines between `// next-lead:start`
 // and `// next-lead:end` exist only in Next. Once both follow one runtime, remove the markers so those
 // lines become shared; the upstream-family files must then mirror as well.

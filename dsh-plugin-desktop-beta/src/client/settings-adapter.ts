@@ -21,7 +21,7 @@ export function projectSettings(state: DesktopState, links: DesktopBrowserLinks 
     aa: { requested: state.features.remoteControl, effective: enabled && state.features.remoteControl },
     market: { requested: market, effective: enabled ? market : 'disabled', legacyDefaulted: false },
     web: { localUrl: links.localUrl ?? '', lanUrls, lanState: lan?.state ?? 'inactive', lanError: lan?.errorCode ?? null, lanCaFingerprint: lan?.caFingerprint ?? null,
-      lanCaUrls: lanUrls.map(value => new URL('/.well-known/dsh-desktop-ca.crt', value).href) },
+      lanCaUrls: lanUrls.map(value => new URL('/.well-known/menta-ca.crt', value).href) },
   }
 }
 

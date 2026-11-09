@@ -24,7 +24,7 @@ const MAX_PROFILE_NAME_LENGTH = 255
 const MAX_LAN_URLS = 32
 const MAX_LAN_ERROR_LENGTH = 128
 const BROWSER_AUTH_TOKEN_QUERY = /^\?token=[A-Za-z0-9_-]{43}$/u
-const LAN_CA_PATH = '/.well-known/dsh-desktop-ca.crt'
+const LAN_CA_PATH = '/.well-known/menta-ca.crt'
 const LAN_ERROR_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/u
 const SHA256_FINGERPRINT_PATTERN = /^[a-f0-9]{64}$/u
 
@@ -134,7 +134,7 @@ function parseProfile(value: unknown): DesktopProfileView {
     || typeof value.webCapable !== 'boolean'
     || typeof value.selectable !== 'boolean'
     || typeof value.deletable !== 'boolean') {
-    throw new Error('dsh-plugin-desktop: invalid profile settings response')
+    throw new Error('Menta: invalid profile settings response')
   }
   return Object.freeze({
     name: value.name,
@@ -147,44 +147,44 @@ function parseProfile(value: unknown): DesktopProfileView {
 
 function parseBrowserUrl(value: unknown, loopback: boolean): string {
   if (typeof value !== 'string' || value.length > 2_048) {
-    throw new Error('dsh-plugin-desktop: invalid browser URL in settings response')
+    throw new Error('Menta: invalid browser URL in settings response')
   }
   let url: URL
   try {
     url = new URL(value)
   } catch {
-    throw new Error('dsh-plugin-desktop: invalid browser URL in settings response')
+    throw new Error('Menta: invalid browser URL in settings response')
   }
   if (url.protocol !== (loopback ? 'http:' : 'https:')
     || url.username !== '' || url.password !== ''
     || url.pathname !== '/' || !BROWSER_AUTH_TOKEN_QUERY.test(url.search)
     || url.hash !== '' || url.port === '' || url.href !== value) {
-    throw new Error('dsh-plugin-desktop: invalid browser URL in settings response')
+    throw new Error('Menta: invalid browser URL in settings response')
   }
   if (loopback
     ? url.hostname !== '127.0.0.1'
     : !isCanonicalIpv4(url.hostname) || url.hostname.startsWith('127.') || url.hostname === '0.0.0.0') {
-    throw new Error('dsh-plugin-desktop: invalid browser URL in settings response')
+    throw new Error('Menta: invalid browser URL in settings response')
   }
   return url.href
 }
 
 function parseLanCaUrl(value: unknown): string {
   if (typeof value !== 'string' || value.length > 2_048) {
-    throw new Error('dsh-plugin-desktop: invalid LAN CA URL in settings response')
+    throw new Error('Menta: invalid LAN CA URL in settings response')
   }
   let url: URL
   try {
     url = new URL(value)
   } catch {
-    throw new Error('dsh-plugin-desktop: invalid LAN CA URL in settings response')
+    throw new Error('Menta: invalid LAN CA URL in settings response')
   }
   if (url.protocol !== 'https:'
     || url.username !== '' || url.password !== ''
     || !isCanonicalIpv4(url.hostname) || url.hostname.startsWith('127.') || url.hostname === '0.0.0.0'
     || url.port === '' || url.pathname !== LAN_CA_PATH
     || url.search !== '' || url.hash !== '' || url.href !== value) {
-    throw new Error('dsh-plugin-desktop: invalid LAN CA URL in settings response')
+    throw new Error('Menta: invalid LAN CA URL in settings response')
   }
   return url.href
 }
@@ -193,7 +193,7 @@ function parseLanError(value: unknown): string | null {
   if (value === null) return null
   if (typeof value !== 'string' || value.length === 0 || value.length > MAX_LAN_ERROR_LENGTH
     || !LAN_ERROR_PATTERN.test(value)) {
-    throw new Error('dsh-plugin-desktop: invalid LAN HTTPS error in settings response')
+    throw new Error('Menta: invalid LAN HTTPS error in settings response')
   }
   return value
 }
@@ -201,7 +201,7 @@ function parseLanError(value: unknown): string | null {
 function parseLanCaFingerprint(value: unknown): string | null {
   if (value === null) return null
   if (typeof value !== 'string' || !SHA256_FINGERPRINT_PATTERN.test(value)) {
-    throw new Error('dsh-plugin-desktop: invalid LAN CA fingerprint in settings response')
+    throw new Error('Menta: invalid LAN CA fingerprint in settings response')
   }
   return value
 }
@@ -233,7 +233,7 @@ export function parseDesktopSettingsView(value: unknown): DesktopSettingsView {
     || !Array.isArray(value.web.lanCaUrls)
     || value.web.lanCaUrls.length > MAX_LAN_URLS
     || !isLanState(value.web.lanState)) {
-    throw new Error('dsh-plugin-desktop: invalid Desktop settings response')
+    throw new Error('Menta: invalid Desktop settings response')
   }
   const profiles = value.profiles.map(parseProfile)
   const localUrl = parseBrowserUrl(value.web.localUrl, true)
@@ -242,16 +242,16 @@ export function parseDesktopSettingsView(value: unknown): DesktopSettingsView {
   const lanError = parseLanError(value.web.lanError)
   const lanCaFingerprint = parseLanCaFingerprint(value.web.lanCaFingerprint)
   if (new Set(profiles.map(profile => profile.name)).size !== profiles.length) {
-    throw new Error('dsh-plugin-desktop: duplicate profile in settings response')
+    throw new Error('Menta: duplicate profile in settings response')
   }
   if (new Set(lanUrls).size !== lanUrls.length || new Set(lanCaUrls).size !== lanCaUrls.length) {
-    throw new Error('dsh-plugin-desktop: duplicate LAN URL in settings response')
+    throw new Error('Menta: duplicate LAN URL in settings response')
   }
   if ((value.web.lanState === 'ready') !== (lanUrls.length > 0)) {
-    throw new Error('dsh-plugin-desktop: inconsistent LAN HTTPS state in settings response')
+    throw new Error('Menta: inconsistent LAN HTTPS state in settings response')
   }
   if (value.web.lanState !== 'failed' && lanError !== null) {
-    throw new Error('dsh-plugin-desktop: inconsistent LAN HTTPS error in settings response')
+    throw new Error('Menta: inconsistent LAN HTTPS error in settings response')
   }
   return Object.freeze({
     current: value.current,
@@ -276,7 +276,7 @@ export function parseDesktopSettingsView(value: unknown): DesktopSettingsView {
 /** Validate restart acknowledgement returned before the Host generation exits. */
 export function parseDesktopRestartAcceptance(value: unknown): DesktopRestartAcceptance {
   if (!isObject(value) || value.accepted !== true || typeof value.restartRequired !== 'boolean') {
-    throw new Error('dsh-plugin-desktop: invalid Desktop restart response')
+    throw new Error('Menta: invalid Desktop restart response')
   }
   return Object.freeze({ accepted: true, restartRequired: value.restartRequired })
 }
@@ -286,18 +286,18 @@ export function parseDesktopActionAcceptance(value: unknown): void {
   if (!isObject(value)
     || Object.keys(value).length !== 1
     || value.accepted !== true) {
-    throw new Error('dsh-plugin-desktop: invalid Desktop action response')
+    throw new Error('Menta: invalid Desktop action response')
   }
 }
 
 async function readResponse(response: Response): Promise<unknown> {
   if (!response.ok) {
-    throw new Error(`dsh-plugin-desktop: Desktop settings request failed (${String(response.status)})`)
+    throw new Error(`Menta: Desktop settings request failed (${String(response.status)})`)
   }
   try {
     return await response.json() as unknown
   } catch {
-    throw new Error('dsh-plugin-desktop: Desktop settings response was not JSON')
+    throw new Error('Menta: Desktop settings response was not JSON')
   }
 }
 

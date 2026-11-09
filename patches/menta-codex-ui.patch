@@ -1,0 +1,1400 @@
+--- a/README.en.md
++++ b/README.en.md
+@@ -1,198 +1,3 @@
+-<p align="center">
+-  <img src="assets/branding/dsh-banner.png" alt="DSH Codex UI" width="100%">
+-</p>
++# Menta UI
+ 
+-<div align="center">
+-
+-  # DSH Codex UI v2.0
+-
+-  **Modern Interface Suite for DeepSeek Harness: Rapid Input Recall, Full-Screen Settings Skin, Native Physical Glass Themes, and Modular Sidebar**
+-
+-  [简体中文](README.md) · [Changelog](CHANGELOG.md) · [Apache-2.0](LICENSE)
+-
+-  [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+-  [![npm package](https://img.shields.io/npm/v/%40michengai%2Fdsh-codex-ui.svg?label=npm%20package)](https://www.npmjs.com/package/@michengai/dsh-codex-ui)
+-  [![npm downloads](https://img.shields.io/npm/dt/%40michengai%2Fdsh-codex-ui.svg?label=npm%20downloads&v=2)](https://www.npmjs.com/package/@michengai/dsh-codex-ui)
+-  [![DSH Web Plugin](https://img.shields.io/badge/DSH%20Web-Plugin-0f766e.svg)](https://github.com/MichengAI/dsh-codex-ui)
+-  [![Node.js 22 or later](https://img.shields.io/badge/Node.js-22%20or%20later-339933.svg?logo=node.js&logoColor=white)](https://nodejs.org/)
+-
+-</div>
+-
+-> **Notice**: DSH Codex UI is a community-maintained interface enhancement suite for DeepSeek Harness (DSH), not an official DeepSeek AI product.
+-
+----
+-
+-## Why Codex UI 2.0?
+-
+-When working across complex projects in DeepSeek Harness, users often encounter cramped settings modals, plain monocolor palettes, unstructured sidebars, and lost prompt history. **Codex UI 2.0 rearchitects the entire frontend experience through seven decoupled sub-plugins**, delivering a high-performance, non-intrusive, native-grade modern design:
+-
+-* 🚀 **Instant Prompt Recall & Smart Prediction**: Intelligent inline input prediction (`Tab` to accept, `Alt+Down/Up` to cycle), terminal-style input history (`↑` / `↓` quick recall) with isolated workspace memory and adaptive width sizing;
+-* 🪟 **Full-Screen Dual-Island Settings**: Replaces cramped dialogs with Ambient Ground diffuse lighting canvas and dual floating island cards;
+-* 🎨 **Native Physical Glass Themes**: 7 built-in high-quality color schemes (featuring Codex Dark & Paper Light), dual layout modes (Stock Flat vs. Mica Floating), 3-tier material presets, and ground glow switch;
+-* 🧭 **Modular Dynamic Sidebar**: In-place smooth accordion drawer and fluid drag-and-drop reordering; **100% aligned with host official 56px native rail** when collapsed, keeping all icons crisp and New Session permanently visible;
+-* 🧠 **Intelligent Session Titles**: Semantic understanding of initial user prompts, supporting 4096-token reasoning model contexts;
+-* 🖥️ **Desktop Native Menus**: Injects a clean Help menu into the official desktop app titlebar, supporting native page reload and reliable cross-platform app/Host restart;
+-* 📦 **Ecosystem Companion Hub**: Centralized inspection, version checking, and 1-click batch upgrades for all official and third-party companion plugins.
+-
+----
+-
+-## Architectural Evolution: Why a Ground-Up Rewrite?
+-
+-### 1. The Legacy 1.x Dilemma: Technical Debt of Forceful Component Overrides
+-In the early days of the DeepSeek Harness (DSH) plugin ecosystem, host frontend extension infrastructure was still nascent: fine-grained Slots registries were absent, official headless primitive libraries were unavailable, and plugin lifecycle hooks were sparse. To deliver a sleek, Codex-style immersive experience rapidly, **legacy 1.x had to rely heavily on invasive component overriding**: forcefully hijacking host DOM elements, injecting high-specificity CSS stylesheets, and hardcoding global CSS variables.
+-
+-**The Inevitable Maintenance Bottleneck**: As official DSH iterated rapidly (introducing `profile` multi-environment isolation, `shortcuts` service gating, standard Slots registries, and the official primitive suite `@deepseek-ai/dsh-client-ui-primitives`), the technical debt of "forceful overrides" escalated dramatically:
+-* 💥 **Extremely Brittle Compatibility**: Any subtle DOM change or build-hash class update in upstream DSH would instantly break CSS overrides or cause full-page rendering crashes, stalling updates;
+-* 🎨 **Style Bleed & Half-Degradation Trap**: Injected global CSS tokens lacked clean lifecycle boundaries. Toggling off a theme failed to purge root attributes, resulting in awkward "half-degraded" states where glass effects vanished but hardcoded dark backgrounds lingered;
+-* 🧩 **Broken Lifecycles & Zombie Settings**: When a sub-feature was disabled, overridden views could not cleanly fall back to host native interfaces, leaving inert, non-functional configuration controls stuck in the settings modal.
+-
+-### 2. The 2.0.0 Rearchitecture Decision: Fully Embracing Host Natives
+-Faced with these compounding challenges, we made the decisive choice in v2.0.0 to **completely scrap all 1.x component override code** and establish a new baseline: **zero-intrusion, micro-kernel decoupling, and native-first engineering**:
+-* 🏛️ **Strict Adoption of Official Primitives & Slots**: Prohibited custom hand-drawn CSS widgets; strictly leveraged official `Switch`, `SegmentedControl`, and `Button` primitives. When collapsed, the sidebar strictly aligns with the official 56px native icon rail;
+-* 🧩 **Seven Decoupled Micro-Kernel Sub-Plugins**: Broken down into 7 self-contained, high-cohesion sub-plugins with explicit boundaries, enabling independent lifecycle management and streamlined code audits;
+-* 🛡️ **Fail-Closed Circuit Breaker & Adaptive UI**: Implemented strict fail-closed safety contracts. When a sub-plugin is disabled or unreachable, the runtime physically cleanses all injected tokens/root attributes, while the settings UI **completely hides the defunct card (0 DOM nodes)**, reverting instantly to pristine host defaults without visual clutter;
+-* 🔒 **Authoritative Profile Isolation & Self-Healing**: Unambiguous Profile directory resolution eliminates cross-profile contamination, backed by window-focus self-healing probes for resilient network handling;
+-* 🎨 **Authentic Codex Tech Aesthetic**: Purged legacy green color pollution, strictly adhering to `#339cff` tech-blue, minimalist paper, and charcoal dark tones with dual layout modes and ambient ground reflection glows.
+-
+----
+-
+-## Architecture: 7 Core Sub-Plugins
+-
+-| Sub-Plugin ID | Name | Capabilities |
+-| :--- | :--- | :--- |
+-| `composer` | **Composer Enhancement** | Smart inline input prediction (`Tab` to accept, `Alt+Down/Up` to cycle), terminal-style input history (`↑`/`↓`), workspace-isolated storage, dual drag-resize handles, and contextual prompt hints. |
+-| `settings-skin` | **Native Settings Skin** | Full-screen workbench layout, dual floating island system, Ambient Ground lighting canvas, and native search. |
+-| `theme` | **Theme & Glassmorphism** | 7 built-in themes with Appearance Cubes, Stock Flat vs. Mica Floating modes, 3 material presets, and ground glow switch. |
+-| `sidebar` | **Modular Sidebar** | In-place accordion expansion, smooth drag-and-drop reordering, and right-click “mark as unread / read” for sessions; collapses cleanly into host native 56px icon rail. |
+-| `session-title` | **Intelligent Session Title** | Generates standardized session titles from initial prompt semantics, handling reasoning model outputs up to 4096 tokens. |
+-| `desktop-menu` | **Desktop Native Menus** | Official desktop app titlebar menu integration with instant view reload and reliable cross-platform app/Host restart. |
+-| `dependencies` | **Companion Management** | Centralized dashboard for official/third-party DSH companion plugins with live npm download counts and 1-click updates. |
+-
+----
+-
+-## Live Screenshots
+-
+-> *All screenshots are captured directly from live DeepSeek Harness Web runtime environments using `ego-browser`.*
+-
+-### 1. Immersive Workspace & Composer (Dark Mode)
+-Codex Dark palette with centered hero actions, prompt cards, and bottom composer with adaptive resize handles and `↑↓` history hints.
+-
+-![Dark Mode Conversation & Composer](assets/screenshots/conversation.png)
+-
+----
+-
+-### 2. Paper Minimalist Workspace (Light Mode)
+-Codex Light palette powered by Ambient Ground diffuse lighting gradient, delivering organic warmth and eye comfort.
+-
+-![Light Mode Ambient Ground Workspace](assets/screenshots/conversation-light.png)
+-
+----
+-
+-### 3. Full-Screen Dual-Island Settings (Modular Card System)
+-Spacious settings workbench organized into a modular card system (Feature Overview, Theme & Glassmorphism, and Companion Plugins), dynamically adapting based on active sub-components.
+-
+-![Full-Screen Settings Workbench](assets/screenshots/settings-about.png)
+-
+----
+-
+-### 4. Theme Customization & Glassmorphism
+-7 Appearance Cube color cards (Stock, classic Codex tech-blue/monochrome, Mocha, Macchiato, Frappé, Latte), Segmented Controls for layout modes and material blur, plus ground reflection toggle.
+-
+----
+-
+-### 5. Modular Sidebar Navigation (Expanded)
+-Reorderable navigation entries, in-place accordion drawer for tools (IM Assistant, Cron, Archive, Experts), and quick-action pinned rows.
+-
+-![Modular Expanded Sidebar](assets/screenshots/sidebar.png)
+-
+----
+-
+-### 6. Official Native 56px Rail (Collapsed)
+-Collapses seamlessly into the host official 56px compact activity rail. All plugin icons remain centered and accessible, with New Session prominently highlighted.
+-
+-![Official Native 56px Collapsed Rail](assets/screenshots/sidebar-collapsed.png)
+-
+----
+-
+-### 7. Enhanced Session Menu
+-Quick actions directly on session rows: Pin, Rename, Unread marker, Archive, Fork, and Safe Deletion.
+-
+-![Enhanced Session Menu](assets/screenshots/session-menu.png)
+-
+----
+-
+-## Host Compatibility
+-
+-* **Supported Generations**: Full DeepSeek Harness `0.2.x` line (`>=0.2.0-rc.1 <0.3.0-0`);
+-* **Verified Builds**: Supports every `0.2.x` RC (`0.2.0-rc.1`, `0.2.0-rc.2`, `0.2.1-rc.1`–`0.2.1-rc.5`, and `0.2.2-rc.1`); intermediate alphas are not part of the support matrix;
+-* **Runtime Requirements**: Node.js `^22.19.0 || >=24.0.0`, pnpm `^11.0.0`.
+-
+-> ⚠️ **Notice**: Do not enable Codex UI and `ds-bot` concurrently. Both redesign sidebar and session slots with overlapping layout mechanics. Disable or uninstall one before enabling the other.
+-
+----
+-
+-## Installation & Getting Started
+-
+-### Option A: Agent-Assisted Installation (Recommended)
+-
+-Copy and send this prompt to any agent capable of executing terminal commands (replace `web` with your target profile):
+-
+-```text
+-Please install the DSH plugin @michengai/dsh-codex-ui into my local web profile by running:
+-dsh plugin --profile web add @michengai/dsh-codex-ui@latest --registry=https://registry.npmjs.org/
+-Then run dsh --profile web --dump-config to verify codex-ui is active and remind me to refresh my browser.
+-```
+-
+-### Option B: Manual Installation
+-
+-Execute in PowerShell or MSYS Bash:
+-
+-```powershell
+-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+-$OutputEncoding = [System.Text.Encoding]::UTF8
+-dsh plugin --profile web add @michengai/dsh-codex-ui@latest --registry=https://registry.npmjs.org/
+-dsh --profile web --dump-config
+-```
+-
+-Once installed, restart your DSH Web instance and hard-refresh your browser (`Ctrl + Shift + R` or `Cmd + Shift + R`).
+-
+----
+-
+-## Quick Reference
+-
+-| Feature | How to Use |
+-| :--- | :--- |
+-| **Accept Input Prediction** | Press `Tab` when predictive ghost text appears behind the caret; press `Alt + Down` / `Alt + Up` to cycle recommendations, or `Escape` to dismiss. |
+-| **Toggle Predictions** | Go to **Settings → Codex UI** and toggle the switch in the "Composer Enhancements" card. Can also be locked off wholesale across a profile by setting `config.prediction: false` in `cordis.patch.yml`. |
+-| **Recall Input History** | Press `↑` / `↓` in an empty composer to cycle through past inputs submitted in the current workspace (up to 200 items). |
+-| **Resize Composer Width** | Hover over either lateral border of the composer and drag the blue handles. |
+-| **Switch Themes & Blur** | Navigate to **Settings → Codex UI**, choose from 7 palettes, and toggle Stock/Mica or blur presets. |
+-| **Reorder Sidebar Items** | Drag any item vertically; blue indicators guide drop positions into or out of the More drawer. |
+-| **Collapse Sidebar** | Click the collapse button on top of the sidebar to switch to the official 56px native icon rail. |
+-| **Batch Upgrade Plugins** | In **Settings → Codex UI**, click **Update All** on the Companion Plugins card. |
+-
+----
+-
+-## Ecosystem Matrix
+-
+-Pair Codex UI with the first-party companion plugins for an integrated development workflow:
+-
+-| Plugin | Purpose |
+-| :--- | :--- |
+-| [Codex UI](https://github.com/MichengAI/dsh-codex-ui) | **UI Core**: Rapid recall, settings skin, physical glass, and modular sidebar |
+-| [Agency Agents](https://github.com/MichengAI/dsh-agency-agents) | **Specialist Matrix**: Summon and dispatch specialized agent profiles |
+-| [Skills Manager](https://github.com/MichengAI/dsh-skills-manager) | **Skills Hub**: Discover, import, enable, and configure local agent skills |
+-| [Archive Manager](https://github.com/MichengAI/dsh-archive-manager) | **Archive Vault**: Deep search, restore, and prune historical sessions |
+-| [IM Connect](https://github.com/MichengAI/dsh-im-connect) | **Bridge**: Connect WeChat, DingTalk, Feishu, and QQBot |
+-| [Automation](https://github.com/MichengAI/dsh-automation) | **Scheduler**: Cron-based workflows and run evidence auditing |
+-| [Code Review](https://github.com/MichengAI/dsh-code-review) | **Reviewer**: `/review` dispatches subagents to audit code in-thread |
+-| [Simplify](https://github.com/MichengAI/dsh-simplify) | **Refactor**: `/simplify` concurrent 4-agent code cleanup |
+-| [PUA](https://github.com/MichengAI/dsh-pua) | **Resilience**: Failure recovery, hypothesis switching, and evidence verification |
+-| [BTW](https://github.com/MichengAI/dsh-btw) | **Side-Questions**: Ephemeral context inquiries without disrupting main tasks |
+-| [Codex Pet](https://github.com/MichengAI/dsh-codex-pet) | **Companion**: Desktop interactive pet for approvals and notifications |
+-
+----
+-
+-## License
+-
+-Distributed and licensed under the [Apache License 2.0](LICENSE).\n+Desktop presentation for Menta, based on [MichengAI/dsh-codex-ui](https://github.com/MichengAI/dsh-codex-ui), commit 54c9b676a45718b63f0aa6d1b62bd230bd07b2bb. Licensed under Apache-2.0. Product modifications and checksums are recorded in the accompanying provenance and source patch.
+--- a/README.md
++++ b/README.md
+@@ -1,198 +1,3 @@
+-<p align="center">
+-  <img src="assets/branding/dsh-banner.png" alt="DSH Codex UI" width="100%">
+-</p>
++# Menta UI
+ 
+-<div align="center">
+-
+-  # DSH Codex UI v2.0
+-
+-  **现代化 DeepSeek Harness 全方位界面增强套件：极速历史召回、全屏设置皮肤、原生物理毛玻璃换肤与模块化侧栏**
+-
+-  [English](README.en.md) · [更新日志](CHANGELOG.zh-CN.md) · [Apache-2.0](LICENSE)
+-
+-  [![许可证：Apache-2.0](https://img.shields.io/badge/许可证-Apache--2.0-blue.svg)](LICENSE)
+-  [![npm package](https://img.shields.io/npm/v/%40michengai%2Fdsh-codex-ui.svg?label=npm%20package)](https://www.npmjs.com/package/@michengai/dsh-codex-ui)
+-  [![npm 下载量](https://img.shields.io/npm/dt/%40michengai%2Fdsh-codex-ui.svg?label=npm%20%E4%B8%8B%E8%BD%BD%E9%87%8F&v=2)](https://www.npmjs.com/package/@michengai/dsh-codex-ui)
+-  [![DSH Web Plugin](https://img.shields.io/badge/DSH%20Web-Plugin-0f766e.svg)](https://github.com/MichengAI/dsh-codex-ui)
+-  [![Node.js 22 or later](https://img.shields.io/badge/Node.js-22%20or%20later-339933.svg?logo=node.js&logoColor=white)](https://nodejs.org/)
+-
+-</div>
+-
+-> **声明**：DSH Codex UI 是社区维护的 DeepSeek Harness（DSH）现代化界面增强插件，并非 DeepSeek AI 官方产品。
+-
+----
+-
+-## 为什么选择 Codex UI 2.0？
+-
+-在日常使用 DeepSeek Harness 时，原生界面可能存在设置窗口狭小局促、主题配色单一、侧栏长插件列表不易整理、输入历史丢失等痛点。**Codex UI 2.0 经历了从底层架构到视觉体系的全面重塑**，以**七大独立子插件**构建起一套高性能、低侵入、官方原生的现代化界面增强体系：
+-
+-* 🚀 **极速输入召回与智能预测**：智能行内意图预测与续写（`Tab` 一键采纳，`Alt+↓/↑` 切换候选项），终端风格输入框历史（`↑` / `↓` 快捷召回），支持自适应宽度微调；
+-* 🪟 **全屏悬浮双岛设置**：告别局促模态框，接入 Ambient Ground 漫反射画布与双岛卡片工作台；
+-* 🎨 **物理级毛玻璃换肤**：内置 7 款高品质主题配色（含 Codex 炭黑与极简纸白），支持原版平铺玻璃与云母悬浮双排版模态、三档材质预设与独立地面光斑；
+-* 🧭 **模块化侧边栏**：展开态支持原位平滑折叠抽屉与自由拖拽排序；收缩折叠态 **100% 对齐宿主官方 56px 原生导轨**，所有图标整齐排列、新会话常驻高对比度；
+-* 🧠 **智能会话标题**：首条消息语义解析，自动提炼精炼标题，完美适配推理大模型长上下文；
+-* 🖥️ **桌面原生窗口菜单**：在官方桌面端系统标题栏无缝注入帮助菜单，提供原生视图刷新与跨端可靠的应用与 Host 重启能力；
+-* 📦 **生态配套管理**：官方与第三方生态插件集中看护、版本检测与一键批量升级。
+-
+----
+-
+-## 为什么选择彻底重构？（历史演变与技术决策）
+-
+-### 1. 早期 1.x 时代的无奈选择：“暴力覆盖组件”的技术负债
+-在 DeepSeek Harness（DSH）生态起步阶段，官方宿主的客户端扩展能力与基础设施尚不完善：不仅缺少细粒度的标准 Slots 插槽机制，亦未开放官方原语控件库，插件生命周期钩子也相对稀少。为了能在短时间内为开发者打造出接近 OpenAI / Codex 质感的沉浸式体验，**早期 1.x 版本不得不采用了大量激进的“覆盖组件”策略**：直接拦截并强行替换宿主 DOM 树、使用高权重 CSS 暴力覆盖原生视图、全量硬编码注入自定义 CSS 变量。
+-
+-**随之而来的维护困局**：随着 DSH 官方宿主的快速迭代演进（先后引入 `profile` 多环境隔离体系、`shortcuts` 服务门控、标准 Slots 插槽注册契约以及官方原生原语库 `@deepseek-ai/dsh-client-ui-primitives` 等），早期“强行覆盖”的技术负债开始集中爆发，日常维护愈发举步维艰：
+-* 💥 **版本兼容极度脆弱**：宿主上游稍有 DOM 结构微调或 CSS 类名 hash 变动，就会导致覆盖式选择器失效甚至整页渲染崩溃，难以平滑跟进官方新特性；
+-* 🎨 **样式污染与半降级顽疾**：暴力注入的全局样式难以做到干净的生命周期销毁。当用户切换或关闭自定义主题时，残存的根属性与色彩变量导致原生暗色模式被严重污染，甚至出现“毛玻璃材质关闭了、但深色背景被卡死无法复原”的半降级尴尬；
+-* 🧩 **状态脱节与“僵尸配置”**：在插件或子特性被停用时，覆盖式组件无法干净退回到宿主原生外观，依然在设置面板中渲染无法生效的失效配置项，破坏了系统的整洁度与用户心智。
+-
+-### 2. 2.0.0 的彻底重构决策：全面拥抱官方原生体系
+-面对维护困局，我们在 2.0.0 版本痛定思痛，**彻底推翻了 1.x 的全部“组件覆盖”代码**，确立了**“零侵入、微内核解耦、全面拥抱官方原生”**的全新技术路线：
+-* 🏛️ **严格复用官方原生原语与标准 Slots**：坚决禁止用 CSS 自行手绘宿主已有控件，全面接入官方 `Switch`、`SegmentedControl`、`Button` 原生原语库；侧栏收起时 100% 严丝合缝退回官方原生 56px 导轨规范，真正做到与宿主体系同生共荣；
+-* 🧩 **七大微内核子插件物理解耦**：将臃肿的单体代码彻底拆解为 7 个高内聚、自闭环的独立子插件，彼此边界分明、支持按需独立启停，极大提升了工程可维护性与审计透明度；
+-* 🛡️ **严格的 Fail-Closed 熔断与动态隐匿 UI**：建立标准的高可用防御契约。一旦探测到子插件在当前 Profile 被停用或服务端不可达，底层不仅物理熔断 Token 注入并彻底清空根属性，前台设置面板更会**直接整体隐匿对应卡片（0 DOM 节点）**，绝不残留任何置灰死项，瞬间 100% 干净回退至官方原生；
+-* 🔒 **严格 Profile 隔离与无缝自愈机制**：统一权威的 Profile 路径解析，彻底杜绝跨环境串读与配置污染；同时接入 `focus` 窗口重获焦点自愈探活，兼顾极致安全与网络抖动下的高可用性；
+-* 🎨 **纯正 Codex 科技蓝黑美学**：彻底清洗历史残留的绿色硬编码，精准还原官方 `#339cff` 科技蓝、极简纸白与沉浸炭黑质感，辅以双排版模态与地面柔光反射光斑。
+-
+----
+-
+-## 七大核心子插件架构
+-
+-| 子插件 ID | 模块名称 | 核心能力说明 |
+-| :--- | :--- | :--- |
+-| `composer` | **输入框增强** | 智能输入预测与行内续写（`Tab` 采纳、`Alt+↓/↑` 候选循环）、终端风格历史记录（`↑`/`↓`）快捷召回、工作区隔离存储、自适应宽度拖拽手柄与快捷提示。 |
+-| `settings-skin` | **原生设置皮肤** | 全屏设置工作台美化、悬浮双岛架构、Ambient Ground 自然光漫反射底板、分类导航与原生输入框搜索。 |
+-| `theme` | **主题与界面换肤** | 内置 7 款主题配色（含 Appearance Cube 色彩方块）、原版平铺/云母悬浮双排版、三档材质预设与地面光斑开关。 |
+-| `sidebar` | **模块化侧栏导航** | 模块化侧边栏导航、手风琴原位平滑折叠抽屉、自由拖拽排序、会话右键「标记为未读 / 标记为已读」；折叠态 100% 对齐宿主官方 56px 原生导轨。 |
+-| `session-title` | **会话智能标题** | 基于首条消息语义提取并生成规范的会话标题，支持推理模型 4096 tokens 上下文，防止乱码截断。 |
+-| `desktop-menu` | **桌面窗口菜单** | 官方桌面端系统原生标题栏菜单无缝增强，提供视图快速重载与跨端高可靠的应用与 Host 优雅重启。 |
+-| `dependencies` | **配套生态管理** | 深度集成 DSH 官方与第三方生态插件集中管理，实时显示 npm 下载量、安装状态与一键批量升级。 |
+-
+----
+-
+-## 真机界面预览
+-
+-> *以下界面均使用 `ego-browser` 在真实的 DeepSeek Harness Web 运行环境中捕获。*
+-
+-### 1. 沉浸主界面与输入增强（深色模式）
+-沉浸炭黑（Codex Dark）配色，居中展示品牌标语与快捷动作引导卡片，底部输入框提供「↑↓ 翻历史」快捷召回与自适应宽度手柄。
+-
+-![深色主界面与输入框增强](assets/screenshots/conversation.png)
+-
+----
+-
+-### 2. 极简纸白主界面（浅色模式）
+-极简纸白（Codex Light）配色，接入 Ambient Ground 自然光漫反射渐变底板，温润通透，视觉流平滑舒缓。
+-
+-![浅色主界面与漫反射底板](assets/screenshots/conversation-light.png)
+-
+----
+-
+-### 3. 全屏悬浮双岛设置中心（模块化卡片体系）
+-告别局促的弹窗，重塑为模块化卡片工作台（功能与内置子插件、界面外观与换肤、配套管理插件），层次严谨秩序井然，支持根据子组件启用状态动态自适应呈现。
+-
+-![全屏悬浮双岛设置中心](assets/screenshots/settings-about.png)
+-
+----
+-
+-### 4. 界面外观换肤与毛玻璃配置
+-内置 7 款主题色盘（官方默认、Codex 经典科技蓝黑白、Mocha、Macchiato、Frappé、Latte），支持原版平铺玻璃与云母悬浮双模态，清透/标准/磨砂三档材质直选与地面反射光斑开关。
+-
+----
+-
+-### 5. 模块化侧边栏导航（展开态）
+-支持插件、技能、常用工具（IM 助理、定时任务、归档会话、代码审查等）自由拖拽排序与「更多」手风琴平滑折叠收纳。
+-
+-![展开态模块化侧边栏](assets/screenshots/sidebar.png)
+-
+----
+-
+-### 6. 官方原生 56px 折叠导轨（收缩态）
+-侧栏收起后自动对齐官方原生紧凑 56px 导轨规范，无缝完整显示全部功能图标，新会话常驻高亮显示，无需鼠标悬停试探。
+-
+-![折叠态官方原生 56px 导轨](assets/screenshots/sidebar-collapsed.png)
+-
+----
+-
+-### 7. 增强会话菜单
+-支持在会话项上快速执行置顶、重命名、未读标记、归档、派生新会话与安全清理。
+-
+-![增强会话操作菜单](assets/screenshots/session-menu.png)
+-
+----
+-
+-## 宿主兼容性
+-
+-* **支持范围**：DeepSeek Harness `0.2.x` 全系列（`>=0.2.0-rc.1 <0.3.0-0`）；
+-* **实测验证**：支持矩阵为全部 `0.2.x` RC（`0.2.0-rc.1`、`0.2.0-rc.2`、`0.2.1-rc.1`～`0.2.1-rc.5`、`0.2.2-rc.1`）；中间版本阿尔法不在支持范围内；
+-* **环境要求**：Node.js `^22.19.0 || >=24.0.0`，pnpm `^11.0.0`。
+-
+-> ⚠️ **互斥提示**：请勿同时启用 Codex UI 与 `ds-bot`。两者均重塑侧栏与主会话插槽，功能重叠。启用前请先停用或卸载另一个。
+-
+----
+-
+-## 安装与快速上手
+-
+-### 方式 A：让 Agent 帮您安装（推荐）
+-
+-复制以下指令发送给任意具备终端执行权限的 Agent（将 `web` 替换为您实际使用的 profile 名称）：
+-
+-```text
+-请将 DSH 插件 @michengai/dsh-codex-ui 安装到本机 web profile，执行：
+-dsh plugin --profile web add @michengai/dsh-codex-ui@latest --registry=https://registry.npmjs.org/
+-安装后执行 dsh --profile web --dump-config 确认包含 codex-ui，并提示我刷新浏览器。
+-```
+-
+-### 方式 B：终端手动安装
+-
+-在终端（Windows PowerShell 或 MSYS Bash）中执行：
+-
+-```powershell
+-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+-$OutputEncoding = [System.Text.Encoding]::UTF8
+-dsh plugin --profile web add @michengai/dsh-codex-ui@latest --registry=https://registry.npmjs.org/
+-dsh --profile web --dump-config
+-```
+-
+-安装完成后，重启 DSH Web 实例并硬刷新浏览器页面（`Ctrl + Shift + R` 或 `Cmd + Shift + R`）即可进入全新 2.0 体验！
+-
+----
+-
+-## 常用操作速查
+-
+-| 场景 | 操作方式 |
+-| :--- | :--- |
+-| **采纳输入预测续写** | 打字停顿弹出高亮候选项时，按 `Tab` 键一键采纳补全；按 `Alt + ↓` / `Alt + ↑` 循环切换多条候选，按 `Esc` 退出。 |
+-| **启闭输入预测功能** | 打开「设置 → Codex UI」，在「输入框增强」卡片切换「智能输入预测与行内续写」开关；支持在 Profile 的 `cordis.patch.yml` 中配置 `config.prediction: false` 实现站点级统一锁定。 |
+-| **找回历史输入** | 输入框为空时按键盘 `↑` / `↓` 方向键，即时召回在当前工作区提交过的历史文本（按工作区隔离存储 200 条）。 |
+-| **调节输入框宽度** | 悬停至输入框左右边缘，拖拽蓝色手柄即可自定义最舒适的编写宽度。 |
+-| **切换主题与质感** | 打开「设置 → Codex UI」，在「界面外观与换肤」卡片单选 7 款主题，直选原版/云母模式与材质预设。 |
+-| **调整侧栏图标顺序** | 鼠标按住展开侧栏中的任意插件条目拖拽上下移动，蓝线指示放置位置，支持拖入/拖出「更多」手风琴。 |
+-| **折叠/收起侧边栏** | 点击侧栏顶部折叠按钮；收缩后自动切换为 56px 原生导轨，单手盲点所有功能图标。 |
+-| **生态插件批量更新** | 在「设置 → Codex UI」底部「配套管理插件」卡片，点击「全部更新」自动安装最新配套依赖。 |
+-
+----
+-
+-## DSH 现代化生态矩阵
+-
+-如需搭配完整的开发运维闭环，可按需在配套管理卡片中一键启用以下生态插件：
+-
+-| 插件名称 | 核心用途 |
+-| :--- | :--- |
+-| [Codex UI](https://github.com/MichengAI/dsh-codex-ui) | **界面总控**：极速输入召回、全屏设置皮肤、毛玻璃换肤与模块化侧栏 |
+-| [Agency Agents](https://github.com/MichengAI/dsh-agency-agents) | **专家调度**：任务精准画像，一键召唤行业专家角色矩阵 |
+-| [Skills Manager](https://github.com/MichengAI/dsh-skills-manager) | **技能枢纽**：本地技能统一发现、导入、启停与智能配置 |
+-| [Archive Manager](https://github.com/MichengAI/dsh-archive-manager) | **归档管理**：历史会话深度检索、恢复与安全物理归档清理 |
+-| [IM Connect](https://github.com/MichengAI/dsh-im-connect) | **消息串联**：连接微信、钉钉、飞书、QQBot 双向派发与接收任务 |
+-| [Automation](https://github.com/MichengAI/dsh-automation) | **定时管家**：Cron 定时流水线看护与运行证据追踪 |
+-| [Code Review](https://github.com/MichengAI/dsh-code-review) | **代码审查**：`/review` 独立审查子代理并直接向当前会话投递严谨评审报告 |
+-| [Simplify](https://github.com/MichengAI/dsh-simplify) | **代码精简**：`/simplify` 4-agent 并发精简与坏味道消除 |
+-| [PUA](https://github.com/MichengAI/dsh-pua) | **韧性强化**：失败自动归因重试，完工证据多维校验守门员 |
+-| [BTW](https://github.com/MichengAI/dsh-btw) | **临时旁问**：长任务进行中轻量旁问，不破坏主线程上下文 |
+-| [Codex Pet](https://github.com/MichengAI/dsh-codex-pet) | **桌面宠物**：任务状态动态浮窗交互、工具审批与拟人化提醒 |
+-
+----
+-
+-## 许可证
+-
+-本项目基于 [Apache License 2.0](LICENSE) 开源协议分发与维护。
++Desktop presentation for Menta, based on [MichengAI/dsh-codex-ui](https://github.com/MichengAI/dsh-codex-ui), commit 54c9b676a45718b63f0aa6d1b62bd230bd07b2bb. Licensed under Apache-2.0. Product modifications and checksums are recorded in the accompanying provenance and source patch.
+--- a/README.zh-CN.md
++++ b/README.zh-CN.md
+@@ -1,198 +1,3 @@
+-<p align="center">
+-  <img src="assets/branding/dsh-banner.png" alt="DSH Codex UI" width="100%">
+-</p>
++# Menta UI
+ 
+-<div align="center">
+-
+-  # DSH Codex UI v2.0
+-
+-  **现代化 DeepSeek Harness 全方位界面增强套件：极速历史召回、全屏设置皮肤、原生物理毛玻璃换肤与模块化侧栏**
+-
+-  [English](README.en.md) · [更新日志](CHANGELOG.zh-CN.md) · [Apache-2.0](LICENSE)
+-
+-  [![许可证：Apache-2.0](https://img.shields.io/badge/许可证-Apache--2.0-blue.svg)](LICENSE)
+-  [![npm package](https://img.shields.io/npm/v/%40michengai%2Fdsh-codex-ui.svg?label=npm%20package)](https://www.npmjs.com/package/@michengai/dsh-codex-ui)
+-  [![npm 下载量](https://img.shields.io/npm/dt/%40michengai%2Fdsh-codex-ui.svg?label=npm%20%E4%B8%8B%E8%BD%BD%E9%87%8F&v=2)](https://www.npmjs.com/package/@michengai/dsh-codex-ui)
+-  [![DSH Web Plugin](https://img.shields.io/badge/DSH%20Web-Plugin-0f766e.svg)](https://github.com/MichengAI/dsh-codex-ui)
+-  [![Node.js 22 or later](https://img.shields.io/badge/Node.js-22%20or%20later-339933.svg?logo=node.js&logoColor=white)](https://nodejs.org/)
+-
+-</div>
+-
+-> **声明**：DSH Codex UI 是社区维护的 DeepSeek Harness（DSH）现代化界面增强插件，并非 DeepSeek AI 官方产品。
+-
+----
+-
+-## 为什么选择 Codex UI 2.0？
+-
+-在日常使用 DeepSeek Harness 时，原生界面可能存在设置窗口狭小局促、主题配色单一、侧栏长插件列表不易整理、输入历史丢失等痛点。**Codex UI 2.0 经历了从底层架构到视觉体系的全面重塑**，以**七大独立子插件**构建起一套高性能、低侵入、官方原生的现代化界面增强体系：
+-
+-* 🚀 **极速输入召回与智能预测**：智能行内意图预测与续写（`Tab` 一键采纳，`Alt+↓/↑` 切换候选项），终端风格输入框历史（`↑` / `↓` 快捷召回），支持自适应宽度微调；
+-* 🪟 **全屏悬浮双岛设置**：告别局促模态框，接入 Ambient Ground 漫反射画布与双岛卡片工作台；
+-* 🎨 **物理级毛玻璃换肤**：内置 7 款高品质主题配色（含 Codex 炭黑与极简纸白），支持原版平铺玻璃与云母悬浮双排版模态、三档材质预设与独立地面光斑；
+-* 🧭 **模块化侧边栏**：展开态支持原位平滑折叠抽屉与自由拖拽排序；收缩折叠态 **100% 对齐宿主官方 56px 原生导轨**，所有图标整齐排列、新会话常驻高对比度；
+-* 🧠 **智能会话标题**：首条消息语义解析，自动提炼精炼标题，完美适配推理大模型长上下文；
+-* 🖥️ **桌面原生窗口菜单**：在官方桌面端系统标题栏无缝注入帮助菜单，提供原生视图刷新与跨端可靠的应用与 Host 重启能力；
+-* 📦 **生态配套管理**：官方与第三方生态插件集中看护、版本检测与一键批量升级。
+-
+----
+-
+-## 为什么选择彻底重构？（历史演变与技术决策）
+-
+-### 1. 早期 1.x 时代的无奈选择：“暴力覆盖组件”的技术负债
+-在 DeepSeek Harness（DSH）生态起步阶段，官方宿主的客户端扩展能力与基础设施尚不完善：不仅缺少细粒度的标准 Slots 插槽机制，亦未开放官方原语控件库，插件生命周期钩子也相对稀少。为了能在短时间内为开发者打造出接近 OpenAI / Codex 质感的沉浸式体验，**早期 1.x 版本不得不采用了大量激进的“覆盖组件”策略**：直接拦截并强行替换宿主 DOM 树、使用高权重 CSS 暴力覆盖原生视图、全量硬编码注入自定义 CSS 变量。
+-
+-**随之而来的维护困局**：随着 DSH 官方宿主的快速迭代演进（先后引入 `profile` 多环境隔离体系、`shortcuts` 服务门控、标准 Slots 插槽注册契约以及官方原生原语库 `@deepseek-ai/dsh-client-ui-primitives` 等），早期“强行覆盖”的技术负债开始集中爆发，日常维护愈发举步维艰：
+-* 💥 **版本兼容极度脆弱**：宿主上游稍有 DOM 结构微调或 CSS 类名 hash 变动，就会导致覆盖式选择器失效甚至整页渲染崩溃，难以平滑跟进官方新特性；
+-* 🎨 **样式污染与半降级顽疾**：暴力注入的全局样式难以做到干净的生命周期销毁。当用户切换或关闭自定义主题时，残存的根属性与色彩变量导致原生暗色模式被严重污染，甚至出现“毛玻璃材质关闭了、但深色背景被卡死无法复原”的半降级尴尬；
+-* 🧩 **状态脱节与“僵尸配置”**：在插件或子特性被停用时，覆盖式组件无法干净退回到宿主原生外观，依然在设置面板中渲染无法生效的失效配置项，破坏了系统的整洁度与用户心智。
+-
+-### 2. 2.0.0 的彻底重构决策：全面拥抱官方原生体系
+-面对维护困局，我们在 2.0.0 版本痛定思痛，**彻底推翻了 1.x 的全部“组件覆盖”代码**，确立了**“零侵入、微内核解耦、全面拥抱官方原生”**的全新技术路线：
+-* 🏛️ **严格复用官方原生原语与标准 Slots**：坚决禁止用 CSS 自行手绘宿主已有控件，全面接入官方 `Switch`、`SegmentedControl`、`Button` 原生原语库；侧栏收起时 100% 严丝合缝退回官方原生 56px 导轨规范，真正做到与宿主体系同生共荣；
+-* 🧩 **七大微内核子插件物理解耦**：将臃肿的单体代码彻底拆解为 7 个高内聚、自闭环的独立子插件，彼此边界分明、支持按需独立启停，极大提升了工程可维护性与审计透明度；
+-* 🛡️ **严格的 Fail-Closed 熔断与动态隐匿 UI**：建立标准的高可用防御契约。一旦探测到子插件在当前 Profile 被停用或服务端不可达，底层不仅物理熔断 Token 注入并彻底清空根属性，前台设置面板更会**直接整体隐匿对应卡片（0 DOM 节点）**，绝不残留任何置灰死项，瞬间 100% 干净回退至官方原生；
+-* 🔒 **严格 Profile 隔离与无缝自愈机制**：统一权威的 Profile 路径解析，彻底杜绝跨环境串读与配置污染；同时接入 `focus` 窗口重获焦点自愈探活，兼顾极致安全与网络抖动下的高可用性；
+-* 🎨 **纯正 Codex 科技蓝黑美学**：彻底清洗历史残留的绿色硬编码，精准还原官方 `#339cff` 科技蓝、极简纸白与沉浸炭黑质感，辅以双排版模态与地面柔光反射光斑。
+-
+----
+-
+-## 七大核心子插件架构
+-
+-| 子插件 ID | 模块名称 | 核心能力说明 |
+-| :--- | :--- | :--- |
+-| `composer` | **输入框增强** | 智能输入预测与行内续写（`Tab` 采纳、`Alt+↓/↑` 候选循环）、终端风格历史记录（`↑`/`↓`）快捷召回、工作区隔离存储、自适应宽度拖拽手柄与快捷提示。 |
+-| `settings-skin` | **原生设置皮肤** | 全屏设置工作台美化、悬浮双岛架构、Ambient Ground 自然光漫反射底板、分类导航与原生输入框搜索。 |
+-| `theme` | **主题与界面换肤** | 内置 7 款主题配色（含 Appearance Cube 色彩方块）、原版平铺/云母悬浮双排版、三档材质预设与地面光斑开关。 |
+-| `sidebar` | **模块化侧栏导航** | 模块化侧边栏导航、手风琴原位平滑折叠抽屉、自由拖拽排序、会话右键「标记为未读 / 标记为已读」；折叠态 100% 对齐宿主官方 56px 原生导轨。 |
+-| `session-title` | **会话智能标题** | 基于首条消息语义提取并生成规范的会话标题，支持推理模型 4096 tokens 上下文，防止乱码截断。 |
+-| `desktop-menu` | **桌面窗口菜单** | 官方桌面端系统原生标题栏菜单无缝增强，提供视图快速重载与跨端高可靠的应用与 Host 优雅重启。 |
+-| `dependencies` | **配套生态管理** | 深度集成 DSH 官方与第三方生态插件集中管理，实时显示 npm 下载量、安装状态与一键批量升级。 |
+-
+----
+-
+-## 真机界面预览
+-
+-> *以下界面均使用 `ego-browser` 在真实的 DeepSeek Harness Web 运行环境中捕获。*
+-
+-### 1. 沉浸主界面与输入增强（深色模式）
+-沉浸炭黑（Codex Dark）配色，居中展示品牌标语与快捷动作引导卡片，底部输入框提供「↑↓ 翻历史」快捷召回与自适应宽度手柄。
+-
+-![深色主界面与输入框增强](assets/screenshots/conversation.png)
+-
+----
+-
+-### 2. 极简纸白主界面（浅色模式）
+-极简纸白（Codex Light）配色，接入 Ambient Ground 自然光漫反射渐变底板，温润通透，视觉流平滑舒缓。
+-
+-![浅色主界面与漫反射底板](assets/screenshots/conversation-light.png)
+-
+----
+-
+-### 3. 全屏悬浮双岛设置中心（模块化卡片体系）
+-告别局促的弹窗，重塑为模块化卡片工作台（功能与内置子插件、界面外观与换肤、配套管理插件），层次严谨秩序井然，支持根据子组件启用状态动态自适应呈现。
+-
+-![全屏悬浮双岛设置中心](assets/screenshots/settings-about.png)
+-
+----
+-
+-### 4. 界面外观换肤与毛玻璃配置
+-内置 7 款主题色盘（官方默认、Codex 经典科技蓝黑白、Mocha、Macchiato、Frappé、Latte），支持原版平铺玻璃与云母悬浮双模态，清透/标准/磨砂三档材质直选与地面反射光斑开关。
+-
+----
+-
+-### 5. 模块化侧边栏导航（展开态）
+-支持插件、技能、常用工具（IM 助理、定时任务、归档会话、代码审查等）自由拖拽排序与「更多」手风琴平滑折叠收纳。
+-
+-![展开态模块化侧边栏](assets/screenshots/sidebar.png)
+-
+----
+-
+-### 6. 官方原生 56px 折叠导轨（收缩态）
+-侧栏收起后自动对齐官方原生紧凑 56px 导轨规范，无缝完整显示全部功能图标，新会话常驻高亮显示，无需鼠标悬停试探。
+-
+-![折叠态官方原生 56px 导轨](assets/screenshots/sidebar-collapsed.png)
+-
+----
+-
+-### 7. 增强会话菜单
+-支持在会话项上快速执行置顶、重命名、未读标记、归档、派生新会话与安全清理。
+-
+-![增强会话操作菜单](assets/screenshots/session-menu.png)
+-
+----
+-
+-## 宿主兼容性
+-
+-* **支持范围**：DeepSeek Harness `0.2.x` 全系列（`>=0.2.0-rc.1 <0.3.0-0`）；
+-* **实测验证**：支持矩阵为全部 `0.2.x` RC（`0.2.0-rc.1`、`0.2.0-rc.2`、`0.2.1-rc.1`～`0.2.1-rc.5`、`0.2.2-rc.1`）；中间版本阿尔法不在支持范围内；
+-* **环境要求**：Node.js `^22.19.0 || >=24.0.0`，pnpm `^11.0.0`。
+-
+-> ⚠️ **互斥提示**：请勿同时启用 Codex UI 与 `ds-bot`。两者均重塑侧栏与主会话插槽，功能重叠。启用前请先停用或卸载另一个。
+-
+----
+-
+-## 安装与快速上手
+-
+-### 方式 A：让 Agent 帮您安装（推荐）
+-
+-复制以下指令发送给任意具备终端执行权限的 Agent（将 `web` 替换为您实际使用的 profile 名称）：
+-
+-```text
+-请将 DSH 插件 @michengai/dsh-codex-ui 安装到本机 web profile，执行：
+-dsh plugin --profile web add @michengai/dsh-codex-ui@latest --registry=https://registry.npmjs.org/
+-安装后执行 dsh --profile web --dump-config 确认包含 codex-ui，并提示我刷新浏览器。
+-```
+-
+-### 方式 B：终端手动安装
+-
+-在终端（Windows PowerShell 或 MSYS Bash）中执行：
+-
+-```powershell
+-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+-$OutputEncoding = [System.Text.Encoding]::UTF8
+-dsh plugin --profile web add @michengai/dsh-codex-ui@latest --registry=https://registry.npmjs.org/
+-dsh --profile web --dump-config
+-```
+-
+-安装完成后，重启 DSH Web 实例并硬刷新浏览器页面（`Ctrl + Shift + R` 或 `Cmd + Shift + R`）即可进入全新 2.0 体验！
+-
+----
+-
+-## 常用操作速查
+-
+-| 场景 | 操作方式 |
+-| :--- | :--- |
+-| **采纳输入预测续写** | 打字停顿弹出高亮候选项时，按 `Tab` 键一键采纳补全；按 `Alt + ↓` / `Alt + ↑` 循环切换多条候选，按 `Esc` 退出。 |
+-| **启闭输入预测功能** | 打开「设置 → Codex UI」，在「输入框增强」卡片切换「智能输入预测与行内续写」开关；支持在 Profile 的 `cordis.patch.yml` 中配置 `config.prediction: false` 实现站点级统一锁定。 |
+-| **找回历史输入** | 输入框为空时按键盘 `↑` / `↓` 方向键，即时召回在当前工作区提交过的历史文本（按工作区隔离存储 200 条）。 |
+-| **调节输入框宽度** | 悬停至输入框左右边缘，拖拽蓝色手柄即可自定义最舒适的编写宽度。 |
+-| **切换主题与质感** | 打开「设置 → Codex UI」，在「界面外观与换肤」卡片单选 7 款主题，直选原版/云母模式与材质预设。 |
+-| **调整侧栏图标顺序** | 鼠标按住展开侧栏中的任意插件条目拖拽上下移动，蓝线指示放置位置，支持拖入/拖出「更多」手风琴。 |
+-| **折叠/收起侧边栏** | 点击侧栏顶部折叠按钮；收缩后自动切换为 56px 原生导轨，单手盲点所有功能图标。 |
+-| **生态插件批量更新** | 在「设置 → Codex UI」底部「配套管理插件」卡片，点击「全部更新」自动安装最新配套依赖。 |
+-
+----
+-
+-## DSH 现代化生态矩阵
+-
+-如需搭配完整的开发运维闭环，可按需在配套管理卡片中一键启用以下生态插件：
+-
+-| 插件名称 | 核心用途 |
+-| :--- | :--- |
+-| [Codex UI](https://github.com/MichengAI/dsh-codex-ui) | **界面总控**：极速输入召回、全屏设置皮肤、毛玻璃换肤与模块化侧栏 |
+-| [Agency Agents](https://github.com/MichengAI/dsh-agency-agents) | **专家调度**：任务精准画像，一键召唤行业专家角色矩阵 |
+-| [Skills Manager](https://github.com/MichengAI/dsh-skills-manager) | **技能枢纽**：本地技能统一发现、导入、启停与智能配置 |
+-| [Archive Manager](https://github.com/MichengAI/dsh-archive-manager) | **归档管理**：历史会话深度检索、恢复与安全物理归档清理 |
+-| [IM Connect](https://github.com/MichengAI/dsh-im-connect) | **消息串联**：连接微信、钉钉、飞书、QQBot 双向派发与接收任务 |
+-| [Automation](https://github.com/MichengAI/dsh-automation) | **定时管家**：Cron 定时流水线看护与运行证据追踪 |
+-| [Code Review](https://github.com/MichengAI/dsh-code-review) | **代码审查**：`/review` 独立审查子代理并直接向当前会话投递严谨评审报告 |
+-| [Simplify](https://github.com/MichengAI/dsh-simplify) | **代码精简**：`/simplify` 4-agent 并发精简与坏味道消除 |
+-| [PUA](https://github.com/MichengAI/dsh-pua) | **韧性强化**：失败自动归因重试，完工证据多维校验守门员 |
+-| [BTW](https://github.com/MichengAI/dsh-btw) | **临时旁问**：长任务进行中轻量旁问，不破坏主线程上下文 |
+-| [Codex Pet](https://github.com/MichengAI/dsh-codex-pet) | **桌面宠物**：任务状态动态浮窗交互、工具审批与拟人化提醒 |
+-
+----
+-
+-## 许可证
+-
+-本项目基于 [Apache License 2.0](LICENSE) 开源协议分发与维护。
++Desktop presentation for Menta, based on [MichengAI/dsh-codex-ui](https://github.com/MichengAI/dsh-codex-ui), commit 54c9b676a45718b63f0aa6d1b62bd230bd07b2bb. Licensed under Apache-2.0. Product modifications and checksums are recorded in the accompanying provenance and source patch.
+--- a/assets/icon.svg
++++ b/assets/icon.svg
+@@ -1,25 +1 @@
+-<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+-  <defs>
+-    <linearGradient id="dsh_svg_ui_frame" x1="5" y1="6" x2="31" y2="30" gradientUnits="userSpaceOnUse">
+-      <stop stop-color="#3B82F6"/>
+-      <stop offset="1" stop-color="#1D4ED8"/>
+-    </linearGradient>
+-  </defs>
+-  <!-- Window Outline -->
+-  <rect x="5.5" y="7.5" width="25" height="21" rx="3.5" stroke="url(#dsh_svg_ui_frame)" stroke-width="2.2" fill="#3B82F6" fill-opacity="0.08"/>
+-  <!-- Window Header Line -->
+-  <line x1="5.5" y1="12.5" x2="30.5" y2="12.5" stroke="url(#dsh_svg_ui_frame)" stroke-width="1.5"/>
+-  <!-- Traffic Light Dots -->
+-  <circle cx="9" cy="10" r="1.2" fill="#EF4444"/>
+-  <circle cx="12.5" cy="10" r="1.2" fill="#F59E0B"/>
+-  <circle cx="16" cy="10" r="1.2" fill="#10B981"/>
+-  <!-- Left Sidebar Divider -->
+-  <line x1="13.5" y1="12.5" x2="13.5" y2="28.5" stroke="url(#dsh_svg_ui_frame)" stroke-width="1.5"/>
+-  <!-- Sidebar Tree Nodes -->
+-  <rect x="8" y="15.5" width="3.5" height="2" rx="0.8" fill="#10B981"/>
+-  <rect x="8" y="19.5" width="3.5" height="2" rx="0.8" fill="#94A3B8"/>
+-  <rect x="8" y="23.5" width="3.5" height="2" rx="0.8" fill="#94A3B8"/>
+-  <!-- Editor Main Split Panes -->
+-  <rect x="16" y="15" width="12" height="5" rx="1.2" fill="#3B82F6" fill-opacity="0.25"/>
+-  <rect x="16" y="22" width="12" height="4.5" rx="1.2" fill="url(#dsh_svg_ui_frame)"/>
+-</svg>+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><path d="M280 704V320l232 264 232-264v384" fill="none" stroke="#f5f5f5" stroke-width="78" stroke-linecap="round" stroke-linejoin="round"/></svg>
+--- a/locale/en.json
++++ b/locale/en.json
+@@ -1,6 +1,6 @@
+ {
+   "meta": {
+-    "title": "Codex UI",
++    "title": "Menta UI",
+     "description": "Input enhancements, fullscreen settings workbench skin, desktop titlebar menu, and ecosystem plugin management."
+   }
+ }
+--- a/locale/settings-skin/zh.json
++++ b/locale/settings-skin/zh.json
+@@ -1,6 +1,6 @@
+ {
+   "meta": {
+     "title": "Codex 原生设置皮肤",
+-    "description": "为 DSH 官方通用设置面板提供 1:1 复刻的 Codex 悬浮弹层与版心约束。"
++    "description": "为 Menta 官方通用设置面板提供 1:1 复刻的 Codex 悬浮弹层与版心约束。"
+   }
+ }
+--- a/locale/zh.json
++++ b/locale/zh.json
+@@ -1,6 +1,6 @@
+ {
+   "meta": {
+-    "title": "Codex UI",
++    "title": "Menta UI",
+     "description": "输入框历史与自适应增强、全屏设置工作台美化、桌面窗口菜单与生态插件管理。"
+   }
+ }
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "@michengai/dsh-codex-ui",
+-  "version": "2.0.19",
+-  "description": "DSH Codex UI — 为 DeepSeek Harness 提供极速历史召回、全屏设置皮肤、原生物理毛玻璃换肤、模块化侧栏与桌面原生窗口菜单 · Input enhancement, settings skin, native glass theme, modular sidebar, and desktop titlebar menu for DSH",
++  "version": "2.0.19-menta.54c9b676a457.6",
++  "description": "Menta UI: desktop presentation over the upstream Harness client",
+   "license": "Apache-2.0",
+   "publishConfig": {
+     "access": "public",
+@@ -74,7 +74,8 @@
+     "LICENSE",
+     "README.md",
+     "README.en.md",
+-    "README.zh-CN.md"
++    "README.zh-CN.md",
++    "MENTA.md"
+   ],
+   "dsh": {
+     "bundle": {
+--- a/src/client/composer/index.tsx
++++ b/src/client/composer/index.tsx
+@@ -80,7 +80,7 @@
+  * 2. 输入框宽度初始化与拖拽手柄
+  * 3. 新建会话建议卡片
+  *
+- * 当子插件关闭时，所有增强功能彻底注销并恢复 DSH 官方原生输入区。
++ * 当子插件关闭时，所有增强功能彻底注销并恢复 Menta 官方原生输入区。
+  */
+ export function observeComposerEnhancements(ctx: Context): () => void {
+   let disposed = false
+--- a/src/client/desktop-menu/index.ts
++++ b/src/client/desktop-menu/index.ts
+@@ -10,7 +10,7 @@
+ /** 「重启应用与 Host」的文案：全部来自本插件的词典，不在代码里写死语言。 */
+ function restartCopy(translate: (key: string, fallback?: string) => string): RestartCopy {
+   return {
+-    quitting: translate('desktopMenu.restart.quitting', 'Closing and reopening DeepSeek Harness…'),
++    quitting: translate('desktopMenu.restart.quitting', 'Closing and reopening Menta…'),
+     relaunched: translate('desktopMenu.restart.relaunched', 'Restarted.'),
+     cancelled: translate('desktopMenu.restart.cancelled', 'The app did not exit; this restart was cancelled.'),
+     launchFailed: translate('desktopMenu.restart.launchFailed', 'The app exited but could not be reopened automatically.'),
+@@ -24,7 +24,7 @@
+ /** 不可重启的原因代码 → 本地文案。 */
+ function unsupportedText(translate: (key: string, fallback?: string) => string, reason: string | undefined): string {
+   if (reason === 'desktop-only') return translate('desktopMenu.restart.unsupportedDesktopOnly', 'This is not the desktop app, so it cannot be restarted.')
+-  return translate('desktopMenu.restart.unsupportedMissingApp', 'Cannot locate the DeepSeek Harness executable, so it cannot be restarted.')
++  return translate('desktopMenu.restart.unsupportedMissingApp', 'Cannot locate the Menta executable, so it cannot be restarted.')
+ }
+ 
+ export interface MenuItemDefinition {
+@@ -340,7 +340,7 @@
+           }
+           const confirmMsg = translate(
+             'desktopMenu.help.restartConfirm',
+-            'DeepSeek Harness will close and reopen; running tasks will be interrupted. Continue?',
++            'Menta will close and reopen; running tasks will be interrupted. Continue?',
+           )
+           if (!window.confirm(confirmMsg)) return
+ 
+--- a/src/client/index.ts
++++ b/src/client/index.ts
+@@ -12,7 +12,6 @@
+ import { CodexUiNavIcon, observeSettingsNavIcon } from './settings-nav-icon.ts'
+ import { observeComposerEnhancements } from './composer/index.tsx'
+ import { observeSidebarNav, checkSidebarEnabled } from './sidebar/index.ts'
+-import { observeSidebarFooter } from './sidebar/footer.ts'
+ import { observeWorkspaceSections } from './sidebar/sections/index.ts'
+ import { observeSessionUnread } from './sidebar/session-unread/index.tsx'
+ import { observeTheme } from './theme/index.ts'
+@@ -30,7 +29,7 @@
+ 
+   ctx.effect(() => observeTheme(ctx), 'michengai-codex-ui: theme & appearance')
+   ctx.effect(installConversationHeaderStyles, 'michengai-codex-ui: conversation header presentation')
+-  ctx.effect(() => observeSidebarFooter(t), 'michengai-codex-ui: sidebar footer actions')
++  // Menta owns the account/settings launcher through the public settings.launcher slot.
+   ctx.effect(() => observeSidebarNav(ctx), 'michengai-codex-ui: sidebar navigation')
+   ctx.effect(() => {
+     let stop: (() => void) | undefined
+--- a/src/client/locales.ts
++++ b/src/client/locales.ts
+@@ -9,12 +9,12 @@
+   'home.workspace': '请先选择工作区，再选择任务。',
+   'home.draft': '已保留当前草稿和附件；清空输入后可填入任务建议。',
+   'home.busy': '当前输入正在处理中，请稍后再试。',
+-  'home.placeholder': '向 DeepSeek 提问，使用 @ 添加上下文，使用 / 选择命令或能力',
+-  'home.greeting.morning': '早上好呀，新的一天加油',
+-  'home.greeting.noon': '中午好呀，记得休息一下',
+-  'home.greeting.afternoon': '下午好呀，来杯咖啡提提神',
+-  'home.greeting.evening': '晚上好呀，今天辛苦啦',
+-  'home.greeting.night': '夜深了，注意休息',
++  'home.placeholder': '描述你想完成的任务，使用 @ 添加上下文，使用 / 选择命令或能力',
++  'home.greeting.morning': '准备好开始了',
++  'home.greeting.noon': '准备好开始了',
++  'home.greeting.afternoon': '准备好开始了',
++  'home.greeting.evening': '准备好开始了',
++  'home.greeting.night': '准备好开始了',
+   'home.action.weekly': '周报总结',
+   'home.action.weekly.prompt': '请帮我总结本周的工作进展，生成一份周报：完成的事项、进行中的事项、下一步计划。先问我在哪些项目或会话里取材，再动笔。',
+   'home.action.bugfix': '报错修复',
+@@ -26,9 +26,9 @@
+   'settings.title': '设置',
+   'settings.back': '返回应用',
+   'settings.search': '搜索设置…',
+-  'settings.personal': '个人',
+-  'settings.integrations': '集成',
+-  'settings.records': '记录与应用',
++  'settings.personal': '基础设置',
++  'settings.integrations': 'Agent 能力',
++  'settings.records': '数据与统计',
+   'settings.noResults': '没有匹配的设置分类',
+   'input.historyHint': '↑↓ 翻历史',
+   'input.prediction.tab': 'Tab 采纳',
+@@ -67,14 +67,14 @@
+   'about.feature.theme.name': '主题与界面换肤 (Theme)',
+   'about.feature.theme': '内置 Codex 经典黑白与 Catppuccin 色盘，支持悬浮云母磨砂质感',
+   'about.feature.dependencies.name': '配套生态管理 (Dependencies)',
+-  'about.feature.dependencies': '深度集成 DSH 官方与第三方生态插件集中管理与一键批量更新',
++  'about.feature.dependencies': '深度集成 Menta 官方与第三方生态插件集中管理与一键批量更新',
+   'about.feature.desktopMenu.name': '桌面窗口菜单 (Desktop Menus)',
+   'about.feature.desktopMenu': '在系统原生菜单栏追加帮助入口，并提供页面刷新与重启',
+   'desktopMenu.help': '帮助',
+   'desktopMenu.help.reloadPage': '刷新页面',
+   'desktopMenu.help.restartAppHost': '重启应用与 Host',
+-  'desktopMenu.help.restartConfirm': '将退出并重新打开 DeepSeek Harness，正在运行的任务会被中断。继续？',
+-  'desktopMenu.restart.quitting': '正在退出并重新打开 DeepSeek Harness…',
++  'desktopMenu.help.restartConfirm': '将退出并重新打开 Menta，正在运行的任务会被中断。继续？',
++  'desktopMenu.restart.quitting': '正在退出并重新打开 Menta…',
+   'desktopMenu.restart.relaunched': '已重新启动。',
+   'desktopMenu.restart.cancelled': '应用没有退出，本次重启已取消。',
+   'desktopMenu.restart.launchFailed': '应用已退出，但没能自动重新打开，请手动启动。',
+@@ -83,7 +83,7 @@
+   'desktopMenu.restart.failed': '重启失败',
+   'desktopMenu.restart.unreachable': '连不上宿主，重启通道不可用。',
+   'desktopMenu.restart.unsupportedDesktopOnly': '当前不是桌面版，无法重启应用。',
+-  'desktopMenu.restart.unsupportedMissingApp': '找不到 DeepSeek Harness 的可执行文件，无法重启。',
++  'desktopMenu.restart.unsupportedMissingApp': '找不到 Menta 的可执行文件，无法重启。',
+   'desktopMenu.restart.close': '关闭',
+   'about.dependencies': '配套管理插件',
+   'about.dependenciesDescription': '每个配套插件均支持独立按需安装与一键批量同步升级。',
+@@ -101,24 +101,24 @@
+   'about.upToDate': '所有配套插件均已安装并为最新版本。',
+   'about.installFailed': '依赖安装失败，请稍后重试。',
+   'about.installUnchanged': '安装命令已结束，但插件没有进入当前 Profile。请重试。',
+-  'about.installExitDesktop': '请先完全退出 DSH Desktop，再重新打开后更新。',
+-  'about.installStoreMismatch': '插件目录与 pnpm 仓库不一致。请完全退出 DSH Desktop 后再更新。',
+-  'about.installExitWeb': '无法覆盖正在运行的插件文件。请停止当前 DSH Web 后，在终端更新插件，再重新启动 DSH Web。',
+-  'about.installStoreMismatchWeb': '插件目录与 pnpm 仓库不一致。请停止当前 DSH Web 后重试；仍失败时重新安装该 Profile 的依赖。',
+-  'about.installWebFailed': '插件更新失败。请查看 DSH Web 终端输出后重试。',
++  'about.installExitDesktop': '请先完全退出 Menta，再重新打开后更新。',
++  'about.installStoreMismatch': '插件目录与 pnpm 仓库不一致。请完全退出 Menta 后再更新。',
++  'about.installExitWeb': '无法覆盖正在运行的插件文件。请停止当前 Menta Web 后，在终端更新插件，再重新启动 Menta Web。',
++  'about.installStoreMismatchWeb': '插件目录与 pnpm 仓库不一致。请停止当前 Menta Web 后重试；仍失败时重新安装该 Profile 的依赖。',
++  'about.installWebFailed': '插件更新失败。请查看 Menta Web 终端输出后重试。',
+   'about.installBuildPolicy': '插件依赖的 pnpm 构建脚本策略尚未确认，请更新 Profile 配置后重试。',
+-  'about.installPnpmMissing': '当前环境找不到 pnpm，请安装 pnpm 并重启 DSH 后重试。',
++  'about.installPnpmMissing': '当前环境找不到 pnpm，请安装 pnpm 并重启 Menta 后重试。',
+   'about.installTimeout': '插件安装超时，请检查网络后重试。',
+-  'about.installServiceUnavailable': 'DSH Desktop 依赖管理服务尚未就绪，请重启后重试。',
++  'about.installServiceUnavailable': 'Menta 依赖管理服务尚未就绪，请重启后重试。',
+   'about.restartRequired': '正在热更新插件，窗口会自动刷新。',
+-  'about.restartManually': '安装完成。当前 Web 无法自动重启，请重启 DSH Web 后刷新页面。',
++  'about.restartManually': '安装完成。当前 Web 无法自动重启，请重启 Menta Web 后刷新页面。',
+   'about.progressHint': '正在安装插件…',
+   'about.packagesDone': '已完成 {0} 个包',
+   'about.progress.resolving': '解析依赖',
+   'about.progress.downloading': '下载中',
+   'about.progress.linking': '写入文件',
+   'about.progress.building': '构建中',
+-  'about.dependency.dsh': 'DeepSeek Harness',
++  'about.dependency.dsh': 'Menta',
+   'about.dependency.suite': 'Codex 套件',
+   'about.dependency.ui': 'Codex UI',
+   'about.dependency.experts': '专家管理',
+@@ -135,8 +135,8 @@
+   'about.totalDownloads': 'npm 累计下载',
+   'about.downloadsUnavailable': '暂不可用',
+   'about.downloadsSource': 'npm 官方统计：自包创建日至昨日的累计下载次数，点击查看 npm 包',
+-  'errors.unauthorized': '请先登录 DSH，再重试。',
+-  'errors.forbidden': '请求被安全检查拒绝，请从可信的 DSH 地址重试。',
++  'errors.unauthorized': '请先登录 Menta，再重试。',
++  'errors.forbidden': '请求被安全检查拒绝，请从可信的 Menta 地址重试。',
+   'errors.serviceUnavailable': '服务暂不可用，请稍后重试。',
+   'errors.generic': '操作未完成，请重试。',
+   'sessionTitle.system': '为编程助手会话生成标题。\n只输出一行，恰好两段：类型｜主题\n类型必须是其中一个：{types}\n主题必须是具体事项，不能重复类型，不要写类型名或空主题。不要写日期或表情，不要引号、前缀、解释或 Markdown。\n主题使用用户消息的语言。',
+@@ -150,19 +150,21 @@
+   'sessionTitle.type.docs': '文档',
+   'sessionTitle.type.research': '研究',
+   'sidebar.more': '更多',
+-  'sidebar.newSession': '新会话',
++  'sidebar.newSession': '新建任务',
++  'sidebar.automation': '自动化',
++  'sidebar.market': '插件市场',
+   'sidebar.dragToMore': '拖至此处收入更多',
+   'sidebar.fixed': '始终常驻',
+   'sidebar.browsePlugins': '浏览更多插件',
+   'sidebar.createPlugin': '创建你的插件',
+-  'sidebar.createPrompt': '创建一个带左侧栏入口的 DSH 插件。',
++  'sidebar.createPrompt': '创建一个带左侧栏入口的 Menta 插件。',
+   'composer.title': '输入框增强',
+   'composer.desc': '智能输入预测与行内续写；其他输入框能力（↑/↓ 历史、宽度手柄）不受影响。',
+   'composer.prediction': '智能输入预测',
+   'composer.predictionHint': '打字停顿时在光标后提示后续内容，按 Tab 采纳；关闭后不再发起任何请求，也不消耗模型额度。',
+   'composer.predictionLocked': '已在当前 Profile 的插件配置中关闭（cordis.patch.yml → codex-ui-composer 的 prediction），此处不可开启。',
+   'theme.title': '界面外观与换肤',
+-  'theme.desc': '定制 DeepSeek Harness 视觉风格，支持 Codex 经典配色与悬浮云母质感。',
++  'theme.desc': '定制 Menta 视觉风格，支持 Codex 经典配色与悬浮云母质感。',
+   'theme.palette': '主题配色',
+   'theme.paletteHint': '选择内置官方或 Codex 风格配色方案',
+   'theme.paletteStock': '官方默认',
+@@ -187,12 +189,12 @@
+   'home.workspace': 'Choose a workspace first, then select a task.',
+   'home.draft': 'Your draft and attachments are preserved. Clear the input to use a suggestion.',
+   'home.busy': 'The input is busy. Please try again shortly.',
+-  'home.placeholder': 'Ask DeepSeek. Use @ to add context, / for commands and skills.',
+-  'home.greeting.morning': 'Good morning — here’s to a fresh start',
+-  'home.greeting.noon': 'Good afternoon — take a breather',
+-  'home.greeting.afternoon': 'Good afternoon — coffee time',
+-  'home.greeting.evening': 'Good evening — you’ve worked hard today',
+-  'home.greeting.night': 'It’s late — get some rest',
++  'home.placeholder': 'Describe your task. Use @ to add context, / for commands and skills.',
++  'home.greeting.morning': 'Ready when you are',
++  'home.greeting.noon': 'Ready when you are',
++  'home.greeting.afternoon': 'Ready when you are',
++  'home.greeting.evening': 'Ready when you are',
++  'home.greeting.night': 'Ready when you are',
+   'home.action.weekly': 'Weekly report',
+   'home.action.weekly.prompt': 'Summarize this week’s progress into a report: completed items, work in flight, and next steps. Ask me where to gather the material first.',
+   'home.action.bugfix': 'Fix an error',
+@@ -204,9 +206,9 @@
+   'settings.title': 'Settings',
+   'settings.back': 'Back to app',
+   'settings.search': 'Search settings…',
+-  'settings.personal': 'Personal',
+-  'settings.integrations': 'Integrations',
+-  'settings.records': 'Records and app',
++  'settings.personal': 'Basic settings',
++  'settings.integrations': 'Agent capabilities',
++  'settings.records': 'Data and statistics',
+   'settings.noResults': 'No matching settings categories',
+   'input.historyHint': '↑↓ History',
+   'input.prediction.tab': 'Tab accept',
+@@ -245,14 +247,14 @@
+   'about.feature.theme.name': 'Theme & Appearance',
+   'about.feature.theme': 'Built-in Codex dark/light & Catppuccin palettes with floating mica glassmorphism',
+   'about.feature.dependencies.name': 'Companion Dependencies',
+-  'about.feature.dependencies': 'Integrated management, live healthcheck, and one-click updates for DSH plugins',
++  'about.feature.dependencies': 'Integrated management, live healthcheck, and one-click updates for Menta plugins',
+   'about.feature.desktopMenu.name': 'Desktop Window Menus',
+   'about.feature.desktopMenu': 'Adds a Help entry to the native menubar with page reload and restart',
+   'desktopMenu.help': 'Help',
+   'desktopMenu.help.reloadPage': 'Reload Page',
+   'desktopMenu.help.restartAppHost': 'Restart App and Host',
+-  'desktopMenu.help.restartConfirm': 'DeepSeek Harness will close and reopen; running tasks will be interrupted. Continue?',
+-  'desktopMenu.restart.quitting': 'Closing and reopening DeepSeek Harness…',
++  'desktopMenu.help.restartConfirm': 'Menta will close and reopen; running tasks will be interrupted. Continue?',
++  'desktopMenu.restart.quitting': 'Closing and reopening Menta…',
+   'desktopMenu.restart.relaunched': 'Restarted.',
+   'desktopMenu.restart.cancelled': 'The app did not exit; this restart was cancelled.',
+   'desktopMenu.restart.launchFailed': 'The app exited but could not be reopened automatically.',
+@@ -261,7 +263,7 @@
+   'desktopMenu.restart.failed': 'Restart failed',
+   'desktopMenu.restart.unreachable': 'Cannot reach the Host; the restart channel is unavailable.',
+   'desktopMenu.restart.unsupportedDesktopOnly': 'This is not the desktop app, so it cannot be restarted.',
+-  'desktopMenu.restart.unsupportedMissingApp': 'Cannot locate the DeepSeek Harness executable, so it cannot be restarted.',
++  'desktopMenu.restart.unsupportedMissingApp': 'Cannot locate the Menta executable, so it cannot be restarted.',
+   'desktopMenu.restart.close': 'Close',
+   'about.dependencies': 'Companion management plugins',
+   'about.dependenciesDescription': 'Install or update each companion plugin individually, or synchronize all versions in one click.',
+@@ -279,24 +281,24 @@
+   'about.upToDate': 'All companion plugins are installed and up to date.',
+   'about.installFailed': 'Dependency installation failed. Try again later.',
+   'about.installUnchanged': 'The install command finished, but the plugin did not enter this profile. Try again.',
+-  'about.installExitDesktop': 'Quit DSH Desktop completely, reopen it, and try the update again.',
+-  'about.installStoreMismatch': 'The plugin directory and pnpm store do not match. Quit DSH Desktop completely and try again.',
+-  'about.installExitWeb': 'Running plugin files cannot be replaced. Stop the current DSH Web host, update the plugin from a terminal, then restart DSH Web.',
+-  'about.installStoreMismatchWeb': "The plugin directory and pnpm store do not match. Stop the current DSH Web host and try again; if it persists, reinstall this Profile's dependencies.",
+-  'about.installWebFailed': 'Plugin update failed. Check the DSH Web terminal output and try again.',
++  'about.installExitDesktop': 'Quit Menta completely, reopen it, and try the update again.',
++  'about.installStoreMismatch': 'The plugin directory and pnpm store do not match. Quit Menta completely and try again.',
++  'about.installExitWeb': 'Running plugin files cannot be replaced. Stop the current Menta Web host, update the plugin from a terminal, then restart Menta Web.',
++  'about.installStoreMismatchWeb': "The plugin directory and pnpm store do not match. Stop the current Menta Web host and try again; if it persists, reinstall this Profile's dependencies.",
++  'about.installWebFailed': 'Plugin update failed. Check the Menta Web terminal output and try again.',
+   'about.installBuildPolicy': 'The pnpm build-script policy for this plugin is not configured. Update the Profile configuration and try again.',
+-  'about.installPnpmMissing': 'pnpm is not available. Install pnpm, restart DSH, and try again.',
++  'about.installPnpmMissing': 'pnpm is not available. Install pnpm, restart Menta, and try again.',
+   'about.installTimeout': 'Plugin installation timed out. Check the network and try again.',
+-  'about.installServiceUnavailable': 'The DSH Desktop dependency service is not ready. Restart DSH Desktop and try again.',
++  'about.installServiceUnavailable': 'The Menta dependency service is not ready. Restart Menta and try again.',
+   'about.restartRequired': 'Updating plugins now. The window will refresh automatically.',
+-  'about.restartManually': 'Installation complete. This Web host cannot restart itself; restart DSH Web, then refresh the page.',
++  'about.restartManually': 'Installation complete. This Web host cannot restart itself; restart Menta Web, then refresh the page.',
+   'about.progressHint': 'Installing plugin…',
+   'about.packagesDone': '{0} packages done',
+   'about.progress.resolving': 'Resolving',
+   'about.progress.downloading': 'Downloading',
+   'about.progress.linking': 'Writing files',
+   'about.progress.building': 'Building',
+-  'about.dependency.dsh': 'DeepSeek Harness',
++  'about.dependency.dsh': 'Menta',
+   'about.dependency.suite': 'Codex suite',
+   'about.dependency.ui': 'Codex UI',
+   'about.dependency.experts': 'Expert management',
+@@ -313,8 +315,8 @@
+   'about.totalDownloads': 'npm total downloads',
+   'about.downloadsUnavailable': 'Unavailable',
+   'about.downloadsSource': 'Cumulative npm downloads from package creation through yesterday. View package on npm.',
+-  'errors.unauthorized': 'Sign in to DSH, then try again.',
+-  'errors.forbidden': 'The security check rejected this request. Try again from a trusted DSH address.',
++  'errors.unauthorized': 'Sign in to Menta, then try again.',
++  'errors.forbidden': 'The security check rejected this request. Try again from a trusted Menta address.',
+   'errors.serviceUnavailable': 'The service is unavailable. Try again later.',
+   'errors.generic': 'The action could not be completed. Try again.',
+   'sessionTitle.system': 'Generate a title for a coding-assistant conversation.\nOutput exactly one line with two parts: Type｜Theme\nType must be one of: {types}\nThe theme must be a concrete subject and must not repeat the type. Do not write dates, emoji, quotes, prefixes, explanations, or Markdown.\nWrite the theme in the language of the user message.',
+@@ -328,19 +330,21 @@
+   'sessionTitle.type.docs': 'Docs',
+   'sessionTitle.type.research': 'Research',
+   'sidebar.more': 'More',
+-  'sidebar.newSession': 'New chat',
++  'sidebar.newSession': 'New task',
++  'sidebar.automation': 'Automations',
++  'sidebar.market': 'Plugin marketplace',
+   'sidebar.dragToMore': 'Drag here to collapse',
+   'sidebar.fixed': 'Always pinned',
+   'sidebar.browsePlugins': 'Browse other plugins',
+   'sidebar.createPlugin': 'Create your plugin',
+-  'sidebar.createPrompt': 'Create a DSH plugin with a left sidebar entry.',
++  'sidebar.createPrompt': 'Create a Menta plugin with a left sidebar entry.',
+   'composer.title': 'Composer Enhancements',
+   'composer.desc': 'Inline prediction and continuation for the composer; other composer features (↑/↓ history, width handles) are unaffected.',
+   'composer.prediction': 'Inline prediction',
+   'composer.predictionHint': 'Suggests what comes next at the caret after a typing pause; press Tab to accept. Turning it off stops all requests, so no model tokens are spent.',
+   'composer.predictionLocked': 'Disabled by this Profile\'s plugin config (cordis.patch.yml → codex-ui-composer prediction); it cannot be enabled here.',
+   'theme.title': 'Appearance & Themes',
+-  'theme.desc': 'Customize DeepSeek Harness visual styling with Codex themes and frosted mica glass.',
++  'theme.desc': 'Customize Menta visual styling with Codex themes and frosted mica glass.',
+   'theme.palette': 'Theme Palette',
+   'theme.paletteHint': 'Choose official default or classic Codex color schemes',
+   'theme.paletteStock': 'Official Default',
+--- a/src/client/settings-nav-icon.ts
++++ b/src/client/settings-nav-icon.ts
+@@ -1,7 +1,7 @@
+ import React from 'react'
+ 
+ /**
+- * 为 Codex UI 在 DSH 原生设置导航中补上专属的 16x16 矢量图标。
++ * 为 Codex UI 在 Menta 原生设置导航中补上专属的 16x16 矢量图标。
+  * 遵循与 dshmarket / dsh-automation 一致的非侵入式属性标记与 CSS mask 伪元素标准。
+  */
+ 
+--- a/src/client/settings-skin/model.ts
++++ b/src/client/settings-skin/model.ts
+@@ -9,9 +9,9 @@
+ }
+ 
+ export const SETTINGS_NAV_GROUPS: readonly SettingsNavGroupSpec[] = [
+-  { id: 'personal', order: 100, labelKey: 'settings.personal', defaultZh: '个人', defaultEn: 'Personal' },
+-  { id: 'integrations', order: 200, labelKey: 'settings.integrations', defaultZh: '集成', defaultEn: 'Integrations' },
+-  { id: 'records', order: 300, labelKey: 'settings.records', defaultZh: '记录与应用', defaultEn: 'Records and app' },
++  { id: 'personal', order: 100, labelKey: 'settings.personal', defaultZh: '基础设置', defaultEn: 'Basic settings' },
++  { id: 'integrations', order: 200, labelKey: 'settings.integrations', defaultZh: 'Agent 能力', defaultEn: 'Agent capabilities' },
++  { id: 'records', order: 300, labelKey: 'settings.records', defaultZh: '数据与统计', defaultEn: 'Data and statistics' },
+ ]
+ 
+ /**
+@@ -26,12 +26,12 @@
+   if (/^(账号|账户|余额|account|balance)/i.test(normalized)) {
+     return 'personal'
+   }
+-  if (/^(通用|常规|偏好|general|preferences)/i.test(normalized)) {
++  if (/^(通用|常规|偏好|外观|模型|桌面|浏览器|电脑|远程|键盘|general|preferences|appearance|models?|desktop|browser|computer|remote|keyboard)/i.test(normalized)) {
+     return 'personal'
+   }
+ 
+   // 2. 记录与应用组（置底固定记录与关于）
+-  if (/^(归档|已归档|历史|archive|archived)/i.test(normalized)) {
++  if (/^(归档|已归档|历史|项目|统计|使用统计|数据同步|archive|archived|projects?|usage|statistics|data sync)/i.test(normalized)) {
+     return 'records'
+   }
+   if (/^(关于|codex ui|about)/i.test(normalized)) {
+--- a/src/client/sidebar/SidebarNav.tsx
++++ b/src/client/sidebar/SidebarNav.tsx
+@@ -101,7 +101,7 @@
+   target: string
+ }
+ 
+-/** 跨平台拖拽预览镜像，对齐 CodexUI 会话树与 DSH 原生风格。 */
++/** 跨平台拖拽预览镜像，对齐 CodexUI 会话树与 Menta 原生风格。 */
+ function setDragPreview(dataTransfer: DataTransfer, title: string): void {
+   try {
+     const preview = document.createElement('div')
+@@ -119,7 +119,7 @@
+ }
+ 
+ /**
+- * 全局原生拖拽守卫（借鉴 DSH workspace 原语）：
++ * 全局原生拖拽守卫（借鉴 Menta workspace 原语）：
+  * 挂载期间持续监听，在自身拖拽进行期间防止 Electron 桌面端窗口层叠边界取消拖拽。
+  */
+ function useNativeDragAcceptance(isDraggingGetter: () => boolean) {
+@@ -174,7 +174,7 @@
+         .map(entry => ({
+           id: entry.options.id!,
+           order: entry.options.order ?? 0,
+-          label: resolveSlotLabel(entry.options.label) ?? entry.options.id!,
++          label: entry.options.id === 'schedules' ? t('sidebar.automation', '自动化') : entry.options.id === 'plugins' ? t('sidebar.market', '插件市场') : resolveSlotLabel(entry.options.label) ?? entry.options.id!,
+           component: entry.component as PanelItem['component'],
+         }))
+     } catch {
+@@ -190,7 +190,7 @@
+         .map(entry => ({
+           id: entry.options.id!,
+           order: entry.options.order ?? 0,
+-          label: resolveSlotLabel(entry.options.label) ?? entry.options.id!,
++          label: entry.options.id === 'schedules' ? t('sidebar.automation', '自动化') : entry.options.id === 'plugins' ? t('sidebar.market', '插件市场') : resolveSlotLabel(entry.options.label) ?? entry.options.id!,
+           component: entry.component as PanelItem['component'],
+         }))
+       setPanels(next)
+@@ -355,7 +355,7 @@
+       if (typeof uiWorkspace?.startSession === 'function') {
+         uiWorkspace.startSession(undefined, {
+           agentPreset: 'cordis',
+-          prompt: t('sidebar.createPrompt', '创建一个带左侧栏入口的 DSH 插件。'),
++          prompt: t('sidebar.createPrompt', '创建一个带左侧栏入口的 Menta 插件。'),
+           whenDraftExists: 'append',
+         })
+         return
+@@ -381,7 +381,7 @@
+ 
+   const isDraggingRef = useRef<string | null>(null)
+ 
+-  // 启用全局原生拖拽守卫（借鉴 DSH 原生侧栏会话拖拽方案，同步检测当前是否在拖拽中）
++  // 启用全局原生拖拽守卫（借鉴 Menta 原生侧栏会话拖拽方案，同步检测当前是否在拖拽中）
+   useNativeDragAcceptance(useCallback(() => Boolean(isDraggingRef.current), []))
+ 
+   const commitDrop = useCallback(
+--- a/src/client/sidebar/layout.ts
++++ b/src/client/sidebar/layout.ts
+@@ -5,7 +5,7 @@
+  */
+ 
+ /** 宿主固定的入口：始终常驻，不参与收纳与拖动。 */
+-export const FIXED_PANEL_IDS = ['plugins'] as const
++export const FIXED_PANEL_IDS = ['schedules', 'plugins', 'menta-exploration'] as const
+ 
+ /** 首次使用时默认常驻的入口（除固定入口外全部收入更多）。 */
+ export const DEFAULT_PINNED: readonly string[] = []
+--- a/src/client/sidebar/session-unread/index.tsx
++++ b/src/client/sidebar/session-unread/index.tsx
+@@ -204,9 +204,9 @@
+ /**
+  * 挂载会话未读能力。
+  *
+- * - DSH 0.2.2+：宿主拥有 contextMenus 服务，直接通过 contextMenus.register(..., order: 150)
++ * - Menta 0.2.2+：宿主拥有 contextMenus 服务，直接通过 contextMenus.register(..., order: 150)
+  *   注入会话菜单，精准排在置顶（100）之后、重命名（200）之前；同时注入 contextMenu.icon。
+- * - DSH 0.2.0 / 0.2.1：老版宿主无 contextMenus 服务，注册 sidebar.workspaces.session.menu.item
++ * - Menta 0.2.0 / 0.2.1：老版宿主无 contextMenus 服务，注册 sidebar.workspaces.session.menu.item
+  *   并安装文档级 contextmenu 委托点击「···」锚点唤起菜单。
+  *
+  * @param ctx - 客户端插件 Context。
+--- a/src/client/theme/glass-seams.ts
++++ b/src/client/theme/glass-seams.ts
+@@ -3,7 +3,7 @@
+  *
+  * The glass stylesheet keys off stable data-* hooks (`data-dsh-glass-frame`,
+  * `data-dsh-glass-trajectory`, `data-dsh-glass-stats`, …) that are NOT part
+- * of the stock DSH markup, so this module stamps them onto the matching
++ * of the stock Menta markup, so this module stamps them onto the matching
+  * elements at runtime — the stylesheet works with zero base edits. Each
+  * selector uses only stable attributes already present in the stock UI
+  * (`data-composer-card`, `data-conversation-composer-overlay`, `data-slot`,
+@@ -95,7 +95,7 @@
+  * Stamp the seams once, then keep them stamped as React remounts nodes.
+  *
+  * The observer callback is debounced through `requestAnimationFrame` (item
+- * N): DSH chat streaming mutates the DOM per token, and re-stamping on
++ * N): Menta chat streaming mutates the DOM per token, and re-stamping on
+  * every single mutation would re-run every selector per token. One frame
+  * merges all mutations into one `stampAll()` — a streamed burst of N
+  * mutations costs 1 stamp pass, and a frame with no mutations costs
+--- a/src/client/theme/glass.ts
++++ b/src/client/theme/glass.ts
+@@ -1,6 +1,6 @@
+ /**
+  * 玻璃质感（Glassmorphism）与云母模式（Mica）生命周期管理
+- * 复用 DSH 官方验证的完整 CSS 规则与 Seam Stamper 打桩机制。
++ * 复用 Menta 官方验证的完整 CSS 规则与 Seam Stamper 打桩机制。
+  */
+ import { GLASS_CSS_TEXT } from './glass-css.gen.ts'
+ import { startGlassSeamStamper } from './glass-seams.ts'
+--- a/src/client/user-error.ts
++++ b/src/client/user-error.ts
+@@ -17,10 +17,10 @@
+ 
+ const INSTALL_ERROR_KEYS: readonly [RegExp, CodexUiKey][] = [
+   [/没有进入当前 Profile|did not enter this profile/i, 'about.installUnchanged'],
+-  [/pnpm 仓库不一致.*停止当前 DSH Web|pnpm store do not match.*stop the current DSH Web/i, 'about.installStoreMismatchWeb'],
+-  [/停止当前 DSH Web|stop the current DSH Web/i, 'about.installExitWeb'],
+-  [/完全退出桌面端|无法覆盖正在运行的插件文件|running plugin files|quit DSH Desktop/i, 'about.installExitDesktop'],
+-  [/DSH Web 终端输出|DSH Web terminal/i, 'about.installWebFailed'],
++  [/pnpm 仓库不一致.*停止当前 Menta Web|pnpm store do not match.*stop the current Menta Web/i, 'about.installStoreMismatchWeb'],
++  [/停止当前 Menta Web|stop the current Menta Web/i, 'about.installExitWeb'],
++  [/完全退出桌面端|无法覆盖正在运行的插件文件|running plugin files|quit Menta/i, 'about.installExitDesktop'],
++  [/DSH Web 终端输出|Menta Web terminal/i, 'about.installWebFailed'],
+   [/pnpm 仓库不一致|pnpm store do not match/i, 'about.installStoreMismatch'],
+   [/构建脚本策略|build-script policy/i, 'about.installBuildPolicy'],
+   [/找不到 pnpm|pnpm (?:is )?not (?:available|found)/i, 'about.installPnpmMissing'],
+--- a/src/composer-prediction.ts
++++ b/src/composer-prediction.ts
+@@ -480,7 +480,7 @@
+           if (typeof block.id === 'string' && block.id !== '') callsById.set(block.id, note)
+         }
+       }
+-      // DSH 工具结果以 tool-result block 形式存放在 message.content 中
++      // Menta 工具结果以 tool-result block 形式存放在 message.content 中
+       if (options.maxToolNotes > 0) {
+         for (const block of blocks) {
+           if (block === null || typeof block !== 'object' || block.type !== 'tool-result') continue
+--- a/src/dependency-manager.ts
++++ b/src/dependency-manager.ts
+@@ -108,15 +108,15 @@
+   const profiles = optionalService<DesktopProfilesService>(ctx, 'desktopProfiles')
+   const desktopPnpm = optionalService<DesktopPnpmService>(ctx, 'desktopPnpm')
+   if (profiles === undefined && desktopPnpm !== undefined) {
+-    throw new Error('DSH Desktop Profile 服务尚未就绪，请重启 Desktop 后重试。')
++    throw new Error('Menta Profile 服务尚未就绪，请重启 Desktop 后重试。')
+   }
+   if (profiles !== undefined) {
+     const current = profiles.current
+     if (!validProfileName(current?.name) || typeof current.dir !== 'string' || !isAbsolute(current.dir)) {
+-      throw new Error('DSH Desktop 当前 Profile 信息无效，请重启 Desktop 后重试。')
++      throw new Error('Menta 当前 Profile 信息无效，请重启 Desktop 后重试。')
+     }
+     if (typeof desktopPnpm?.runPlugin !== 'function') {
+-      throw new Error('DSH Desktop 包管理服务尚未就绪，请重启 Desktop 后重试。')
++      throw new Error('Menta 包管理服务尚未就绪，请重启 Desktop 后重试。')
+     }
+     const profileDir = resolve(current.dir)
+     // 只接受公开 Host contract 与旧 Desktop 明确提供的运行目录；
+@@ -374,7 +374,7 @@
+ 
+ /**
+  * pnpm 11 会在首次解析带 install script 的传递依赖时中止并写入占位值。
+- * 这些依赖的运行时不需要 postinstall，因此在调用 DSH plugin add 之前显式
++ * 这些依赖的运行时不需要 postinstall，因此在调用 Menta plugin add 之前显式
+  * 记录拒绝执行，保证“关于”页单独安装和 Suite Installer 行为一致。
+  */
+ export function applyRequiredBuildPolicies(source: string): string {
+@@ -454,7 +454,7 @@
+   }))
+   async function readStatus(dependency: typeof MANAGED_DEPENDENCIES[number]): Promise<DependencyStatus> {
+     const version = await installedPackageVersion(dependency.packageName, runtime)
+-    // Desktop 本身已由 DSH runtime 启动。若宿主没有通过公开兼容路径暴露
++    // Desktop 本身已由 Menta runtime 启动。若宿主没有通过公开兼容路径暴露
+     // runtime 目录，仍应显示为已安装，但不能伪造版本或提供升级操作。
+     if (version === undefined && runtime.environmentKind === 'desktop' && isOfficialRuntimePackage(dependency.packageName)) {
+       return { ...dependency, installed: true, updateAvailable: false }
+@@ -471,7 +471,7 @@
+  * 若再把 cwd 切到 dirname(entry)，子进程会去错误目录找 bin.ts。
+  */
+ export function resolveDshCliEntry(entry = process.argv[1], cwd = process.cwd()): string {
+-  if (entry === undefined || entry === '') throw new Error('无法定位 DSH CLI。请从 DSH 命令启动 Web 服务后重试。')
++  if (entry === undefined || entry === '') throw new Error('无法定位 Menta CLI。请从 Menta 命令启动 Web 服务后重试。')
+   if (entry.startsWith('file:')) return fileURLToPath(entry)
+   return resolve(cwd, entry)
+ }
+@@ -730,22 +730,22 @@
+   const isWeb = environmentKind === 'cli'
+   if (/EPERM|EBUSY|EACCES|unable to unlink|ERR_PNPM_LOCKED|Lock/i.test(detail)) {
+     return new Error(isWeb
+-      ? '无法覆盖正在运行的插件文件。请停止当前 DSH Web 后，在终端更新插件，再重新启动 DSH Web。'
++      ? '无法覆盖正在运行的插件文件。请停止当前 Menta Web 后，在终端更新插件，再重新启动 Menta Web。'
+       : '无法覆盖正在运行的插件文件。请先完全退出桌面端，再重新打开后更新。')
+   }
+   if (/UNEXPECTED_STORE|Unexpected store location/i.test(detail)) {
+     return new Error(isWeb
+-      ? '插件目录与 pnpm 仓库不一致。请停止当前 DSH Web 后重试；仍失败时重新安装该 Profile 的依赖。'
++      ? '插件目录与 pnpm 仓库不一致。请停止当前 Menta Web 后重试；仍失败时重新安装该 Profile 的依赖。'
+       : '插件目录和 pnpm 仓库不一致。请完全退出桌面端后再更新。')
+   }
+   if (/ERR_PNPM_IGNORED_BUILDS|Ignored build scripts/i.test(detail)) {
+     return new Error('插件依赖的 pnpm 构建脚本策略尚未确认。请更新 Profile 的 allowBuilds 配置后重试。')
+   }
+   if (/pnpm not found|未找到 pnpm/i.test(detail)) {
+-    return new Error('当前环境找不到 pnpm。请确认已安装 pnpm 后重启 DSH 再试。')
++    return new Error('当前环境找不到 pnpm。请确认已安装 pnpm 后重启 Menta 再试。')
+   }
+   return new Error(isWeb
+-    ? '插件更新失败。请查看 DSH Web 终端输出后重试。'
++    ? '插件更新失败。请查看 Menta Web 终端输出后重试。'
+     : '无法在应用运行时更新插件。请先完全退出桌面端，再重新打开后更新。')
+ }
+ 
+@@ -820,7 +820,7 @@
+ }
+ 
+ /**
+- * 复用启动当前服务的 DSH CLI：它会通过 pnpm 从 npm 安装或更新，并自动维护
++ * 复用启动当前服务的 Menta CLI：它会通过 pnpm 从 npm 安装或更新，并自动维护
+  * dsh.profile.bundles，避免浏览器端直接管理 profile 文件。
+  */
+ export function pluginExecArgv(args: readonly string[] = process.execArgv): string[] {
+@@ -870,7 +870,7 @@
+     }
+     child.stdout?.on('data', collect)
+     child.stderr?.on('data', collect)
+-    child.once('error', () => { finish(new Error('无法启动 DSH 插件安装命令。请确认 Node.js 与 pnpm 可用后重试。')) })
++    child.once('error', () => { finish(new Error('无法启动 Menta 插件安装命令。请确认 Node.js 与 pnpm 可用后重试。')) })
+     child.once('exit', code => { finish(code === 0 ? undefined : pluginCommandError(output, environmentKind)) })
+     const timeout = setTimeout(() => {
+       terminatePluginChild(child)
+@@ -899,8 +899,8 @@
+     }
+     handle.stdout?.on('data', collect)
+     handle.stderr?.on('data', collect)
+-    handle.stdout?.once('error', () => { handle.cancel(); finish(new Error('无法读取 DSH Desktop 插件安装输出。')) })
+-    handle.stderr?.once('error', () => { handle.cancel(); finish(new Error('无法读取 DSH Desktop 插件安装输出。')) })
++    handle.stdout?.once('error', () => { handle.cancel(); finish(new Error('无法读取 Menta 插件安装输出。')) })
++    handle.stderr?.once('error', () => { handle.cancel(); finish(new Error('无法读取 Menta 插件安装输出。')) })
+     void handle.done.then(
+       outcome => { finish(outcome.exitCode === 0 && outcome.signal === null ? undefined : pluginCommandError(output, 'desktop')) },
+       () => { finish(pluginCommandError(output, 'desktop')) },
+@@ -930,7 +930,7 @@
+     return monitorPluginChild(child, timeoutMs, 'desktop')
+   }
+   const entry = runtime.cliEntry ?? resolveDshCliEntry()
+-  if (isOfficialDesktopHostEntry(entry)) throw new Error('无法定位 DSH CLI。请从 DSH 命令启动 Web 服务后重试。')
++  if (isOfficialDesktopHostEntry(entry)) throw new Error('无法定位 Menta CLI。请从 Menta 命令启动 Web 服务后重试。')
+   const child = spawn(process.execPath, [...pluginExecArgv(), entry, 'plugin', '--profile', runtime.profileName, ...args], {
+     cwd: process.cwd(),
+     env: { ...pluginSpawnEnv(), ...runtime.pluginEnv },
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -86,7 +86,7 @@
+     }
+     const rejection = connection.requestRejection(request)
+     if (rejection !== undefined) {
+-      return reject(rejection, rejection === 401 ? '请先登录 DSH。' : '已拒绝不可信或跨站请求。')
++      return reject(rejection, rejection === 401 ? '请先登录 Menta。' : '已拒绝不可信或跨站请求。')
+     }
+     return true
+   } catch (error) {
+--- a/src/profile-resolver.ts
++++ b/src/profile-resolver.ts
+@@ -10,7 +10,7 @@
+ }
+ 
+ /**
+- * 健壮解析当前 DSH 实例的 Profile 信息：
++ * 健壮解析当前 Menta 实例的 Profile 信息：
+  * 优先级：
+  * 1. Cordis 服务 profileContext（官方运行时注入，最权威）
+  * 2. 环境变量 DSH_PROFILE_DIR
+--- a/src/restart.ts
++++ b/src/restart.ts
+@@ -1,7 +1,7 @@
+ /**
+  * 桌面应用重启：平台识别、重启计划与脱离进程的助手生成。
+  *
+- * 为什么需要这一层：DSH 桌面端的 Host 只是 Electron 主进程的子进程，
++ * 为什么需要这一层：Menta 桌面端的 Host 只是 Electron 主进程的子进程，
+  * 插件拿不到 `app.relaunch()`，也没有 IPC 能让主进程重启。所以「重启应用」
+  * 只能从外部完成：先让应用**正常退出**，再由一个脱离进程的助手把它拉起来。
+  *
+@@ -29,7 +29,7 @@
+   readonly canRestart: boolean
+ }
+ 
+-/** macOS 上 DeepSeek Harness 桌面版的 bundle id。 */
++/** macOS 上 Menta 桌面版的 bundle id。 */
+ const MAC_BUNDLE_ID = 'com.deepseek.dsh'
+ 
+ /** 取路径最后一段（同时兼容 Windows 反斜杠）。 */
+@@ -157,7 +157,7 @@
+  */
+ export function helperSource(plan: RestartPlan): string {
+   return `'use strict'
+-// DeepSeek Harness 重启助手（由 codex-ui 生成，放在临时目录，可随时删除）
++// Menta 重启助手（由 codex-ui 生成，放在临时目录，可随时删除）
+ const { spawn, spawnSync } = require('node:child_process')
+ const fs = require('node:fs')
+ 
+@@ -357,7 +357,7 @@
+     log('应用已重新打开')
+   } else {
+     writeState('launch-failed', '')
+-    log('重开失败：请手动打开 DeepSeek Harness')
++    log('重开失败：请手动打开 Menta')
+   }
+ }
+ 
+--- a/src/sections-store.ts
++++ b/src/sections-store.ts
+@@ -5,7 +5,7 @@
+  * （Codex 是 `~/.codex/state_5.sqlite` 里的 `thread_sections` + `threads.thread_section_id`），
+  * 浏览器只负责折叠、展开这类视图偏好。
+  *
+- * 这里把文档写到当前 DSH profile 的 `plugin-data/<app>/` 下：换浏览器、清缓存都不会丢，
++ * 这里把文档写到当前 Menta profile 的 `plugin-data/<app>/` 下：换浏览器、清缓存都不会丢，
+  * 也不会和宿主自己的配置混在一起。写入走「临时文件 + rename」，避免进程中断留下半截 JSON。
+  */
+ import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+--- a/src/settings-skin-plugin.ts
++++ b/src/settings-skin-plugin.ts
+@@ -8,7 +8,7 @@
+ /**
+  * 原生设置皮肤子组件 (Host 侧)
+  * 挂载时通过 webServer 暴露 /api/michengai/dsh-codex-ui/settings-skin 端点；
+- * 当在 DSH 插件管理中停用此子组件时，此 fiber 被销毁或响应 enabled: false，客户端自动回退至 DSH 原生外观。
++ * 当在 Menta 插件管理中停用此子组件时，此 fiber 被销毁或响应 enabled: false，客户端自动回退至 Menta 原生外观。
+  */
+ export function apply(ctx: Context): void {
+   const endpoint = CODEX_UI_API_ENDPOINTS.settingsSkin
+--- a/src/sidebar-plugin.ts
++++ b/src/sidebar-plugin.ts
+@@ -19,7 +19,7 @@
+ /**
+  * 侧栏导航子组件 (Host 侧)
+  * 挂载时通过 webServer 暴露 /api/michengai/dsh-codex-ui/sidebar；
+- * 停用此子组件或端点不可达时，客户端关闭增强并回退 DSH 官方侧栏。
++ * 停用此子组件或端点不可达时，客户端关闭增强并回退 Menta 官方侧栏。
+  */
+ export function apply(ctx: Context): void {
+   const endpoint = CODEX_UI_API_ENDPOINTS.sidebar
+--- /dev/null
++++ b/MENTA.md
+@@ -0,0 +1,4 @@
++Menta UI
++========
++
++Based on MichengAI/dsh-codex-ui commit 54c9b676a45718b63f0aa6d1b62bd230bd07b2bb (Apache-2.0). Desktop presentation changes are recorded in the product patch and provenance manifest. The upstream package identity remains unchanged for plugin compatibility.

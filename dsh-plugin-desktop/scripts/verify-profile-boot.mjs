@@ -1,4 +1,4 @@
-/** Headless smoke for the complete published DSH Web profile and renderer manifest. */
+/** Headless smoke for the complete published Menta Web profile and renderer manifest. */
 
 import { createRequire, syncBuiltinESMExports } from 'node:module'
 import { execFileSync } from 'node:child_process'
@@ -366,7 +366,7 @@ try {
     throw new Error('assembled desktop profile is missing the update tray command')
   }
   if (process.platform !== 'linux'
-    && !trayItems.some(item => item.label() === 'Open DSH Terminal')) {
+    && !trayItems.some(item => item.label() === 'Open Menta Terminal')) {
     throw new Error('assembled desktop profile is missing the terminal tray command')
   }
   const profileMenu = trayItems.find(item => item.label() === 'Profile: desktop')

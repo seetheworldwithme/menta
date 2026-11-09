@@ -40,7 +40,7 @@ for (const workspace of ['dsh-plugin-desktop-beta', 'dsh-desktop-next']) {
     const { AclWriteGrant, workspaceWriteSid } = await import(pathToFileURL(entry).href)
     const koffi = createRequire(resolve(workspace, 'package.json'))('koffi')
     const root = mkdtempSync(join(tmpdir(), 'dsh-acl-program-'))
-    const program = join(root, 'Programs', 'DSH')
+    const program = join(root, 'Programs', 'Menta')
     const inside = join(program, 'resources')
     const elsewhere = join(root, 'workspace')
     for (const directory of [inside, elsewhere]) mkdirSync(directory, { recursive: true })

@@ -1,4 +1,4 @@
-/** Private RunAsNode bootstrap for the packaged DeepSeek Harness CLI. */
+/** Private RunAsNode bootstrap for the packaged Menta CLI. */
 
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { dirname, join } from 'node:path'
@@ -47,7 +47,7 @@ function takeDefaultProfile(environment: NodeJS.ProcessEnv): string | undefined 
   return profileName
 }
 
-/** Return the Profile selected by one normalized DSH invocation. */
+/** Return the Profile selected by one normalized Menta invocation. */
 export function selectedDesktopCliProfile(argv: readonly string[]): string | undefined {
   if (argv[0] === 'web') return 'web'
   for (let index = 0; index < argv.length; index += 1) {
@@ -82,7 +82,7 @@ export function desktopCliProfileManifestUrl(
 }
 
 /**
- * Enter the packaged DSH CLI without any plugin-install transaction wrapper.
+ * Enter the packaged Menta CLI without any plugin-install transaction wrapper.
  * Manual plugin commands and Market operations rely on unified checkpoints.
  */
 export async function runDesktopDshCli(
@@ -104,7 +104,7 @@ export async function runDesktopDshCli(
     && /([\\/])app\.asar\1/u.test(fileURLToPath(DSH_ENTRY_URL))
     ? installProfilePackageResolver(desktopCliProfileManifestUrl(selectedProfile, environment))
     : undefined
-  // The DSH CLI settles once a long-lived Profile is ready;
+  // The Menta CLI settles once a long-lived Profile is ready;
   // later HMR and Loader imports still need the same process-wide resolver.
   // Keep it until process exit rather than treating CLI settlement as app
   // shutdown. A packaged CLI process owns exactly one Profile invocation.

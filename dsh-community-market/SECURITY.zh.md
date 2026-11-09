@@ -17,10 +17,10 @@
 - 来源提供的版本和验证结论不构成安装权限。
 - Market package 修改只使用 `desktopPnpm.run(argv)`，同一时间只执行一个。
 - Renderer 在安装时提交来源/条目身份，在卸载时提交 Desktop 返回的不透明 `bundleId`；执行时不能自行选择任意 package name。
-- 已安装清单来自当前 Profile 的直接依赖，因此其他市场或 DSH CLI 安装的 package 也会显示。可移除的直接依赖只提供卸载；Market 不暴露启用或禁用操作。
+- 已安装清单来自当前 Profile 的直接依赖，因此其他市场或 Menta CLI 安装的 package 也会显示。可移除的直接依赖只提供卸载；Market 不暴露启用或禁用操作。
 - Market 不创建安装 receipt、安装专用快照、重试、清理或回滚。恢复统一由 Desktop 的三个健康启动 checkpoint 槽位负责。
 - 修改成功后可以签发短时、一次性重启许可，但重启始终需要用户明确操作。
-- **打开 DSH 终端**使用空 body，只负责打开 Desktop 终端，不会粘贴或执行界面中的命令。
+- **打开 Menta 终端**使用空 body，只负责打开 Desktop 终端，不会粘贴或执行界面中的命令。
 
 这些规则限制操作权限和 package 身份，但不能让第三方插件变得安全。
 
@@ -30,7 +30,7 @@
 
 生产环境来源请求仅允许 HTTPS 且不携带凭据，并限制重定向、超时、并发、解码后响应大小、条目数、嵌套和字符串长度。每次重定向和 DNS 目标都会检查 loopback、私有网络、link-local 和云 metadata 地址。JSON 必须先通过公开 Schema 再进入标准化。
 
-同一时间只选择一个来源浏览。来源故障不会静默选择兜底、修改当前 Profile 或阻止 DSH Desktop 启动。
+同一时间只选择一个来源浏览。来源故障不会静默选择兜底、修改当前 Profile 或阻止 Menta 启动。
 
 ## 报告安全问题
 

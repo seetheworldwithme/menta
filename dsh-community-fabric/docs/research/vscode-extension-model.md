@@ -2,11 +2,11 @@
 
 English | [中文](vscode-extension-model.zh.md)
 
-Status: source and official-documentation research, 2026-08-17. This document is design input for DSH Community Fabric, not a published Fabric API.
+Status: source and official-documentation research, 2026-08-17. This document is design input for Menta Community Fabric, not a published Fabric API.
 
 ## 1. Scope
 
-VS Code is relevant not because DSH should become a code editor, but because it has spent years solving three problems that closely resemble DSH's:
+VS Code is relevant not because Menta should become a code editor, but because it has spent years solving three problems that closely resemble Menta's:
 
 1. letting extensions add commands, settings, views, and domain behavior without editing product source or the product DOM;
 2. separating statically discoverable feature declarations from runtime implementations;
@@ -126,7 +126,7 @@ VS Code activates an extension when its feature is needed. Commands, views, lang
 
 Extensions receive workspace/global state, storage directories, and SecretStorage. They place registrations in subscriptions and use `deactivate` for additional cleanup.
 
-Fabric should borrow resource ownership without copying the assumption that an extension activates only once per Extension Host session. DSH profile recomposition, Provider replacement, HMR, and recovery require the same plugin to activate and dispose repeatedly.
+Fabric should borrow resource ownership without copying the assumption that an extension activates only once per Extension Host session. Menta profile recomposition, Provider replacement, HMR, and recovery require the same plugin to activate and dispose repeatedly.
 
 ### 2.8 Trust and security facts
 
@@ -171,7 +171,7 @@ The following samples come from Microsoft's official repository at commit [`3d84
 | [File System Provider](https://github.com/microsoft/vscode-extension-samples/tree/3d8442b16c7f353779e266f16295703b2b4a6dcc/fsprovider-sample) | Registers a URI scheme and a controlled filesystem Provider. | Plugins should implement a capability SPI rather than share internal storage objects. |
 | [Task Provider](https://github.com/microsoft/vscode-extension-samples/tree/3d8442b16c7f353779e266f16295703b2b4a6dcc/task-provider-sample) | The manifest defines a task schema; code discovers and resolves tasks with cancellation. | Task definition, discovery, execution, and cancellation require a dedicated contract. |
 | [Test Provider](https://github.com/microsoft/vscode-extension-samples/tree/3d8442b16c7f353779e266f16295703b2b4a6dcc/test-provider-sample) | The Host provides Test UI while the extension maintains the test tree, run profiles, and results. | Providers can support complex workflows without giving plugins control of the entire UI. |
-| [Chat and tools](https://github.com/microsoft/vscode-extension-samples/tree/3d8442b16c7f353779e266f16295703b2b4a6dcc/chat-sample) | The manifest declares Chat/Tool metadata; runtime binds handlers/tools and receives cancellation and confirmation flows. | DSH tools, agents, and renderers should also use static declaration plus typed runtime binding. |
+| [Chat and tools](https://github.com/microsoft/vscode-extension-samples/tree/3d8442b16c7f353779e266f16295703b2b4a6dcc/chat-sample) | The manifest declares Chat/Tool metadata; runtime binds handlers/tools and receives cancellation and confirmation flows. | Menta tools, agents, and renderers should also use static declaration plus typed runtime binding. |
 
 Together these samples show that a sustainable extension platform does not hand every internal object to a universal `ctx`; it accumulates well-bounded domain contracts.
 
@@ -199,7 +199,7 @@ VS Code Activation Events only answer when to load an extension; they do not all
 - action: what it may request;
 - interceptor: what it may modify through an ordered controlled pipeline.
 
-Fabric deliberately does not adopt demand activation in v0.1. A Host activates every selected and authorized plugin while assembling a runtime generation. Declared commands, Providers, and subscriptions do not trigger first-use activation. This matches current DSH composition, avoids missed events and first-call latency, and keeps activation order and failure reporting deterministic across Hosts. Demand activation can be reconsidered only in a later RFC backed by measured startup needs and conformance tests.
+Fabric deliberately does not adopt demand activation in v0.1. A Host activates every selected and authorized plugin while assembling a runtime generation. Declared commands, Providers, and subscriptions do not trigger first-use activation. This matches current Menta composition, avoids missed events and first-call latency, and keeps activation order and failure reporting deterministic across Hosts. Demand activation can be reconsidered only in a later RFC backed by measured startup needs and conformance tests.
 
 ### 4.3 Prefer Providers over universal events and Panels
 
@@ -223,7 +223,7 @@ VS Code local/web/remote behavior shows that placement is not a simple platform 
 
 - the runtime type of each entrypoint;
 - which capabilities are available in each face;
-- requirements to run near UI, workspace/profile, DSH runtime, or isolated computation;
+- requirements to run near UI, workspace/profile, Menta runtime, or isolated computation;
 - identity, schema, cancellation, timeout, disconnect, and resource limits for cross-face RPC/streams;
 - a prohibition on passing arbitrary JavaScript objects across faces or plugins.
 
@@ -272,7 +272,7 @@ Borrow the Proposed API discipline:
 | Arbitrary string `when` context | Early versions should expose a small, versioned set of Host-owned condition keys instead of another Host-specific expression language. |
 | ID-only `extensionDependencies` | Fabric services need required/optional semantics, version ranges, provider arbitration, and dynamic lifecycle. |
 | Treating Node Extension Host as security isolation | It still has file, network, and process access; enforcement needs constrained modules and IPC. |
-| Editor-specific layout and object model | Editor Groups, document selections, and debug concepts are not automatically cross-Host DSH standards. |
+| Editor-specific layout and object model | Editor Groups, document selections, and debug concepts are not automatically cross-Host Menta standards. |
 | Shipping every capability in the first release | VS Code accumulated these contracts over years; Fabric v0.1 should remain small. |
 
 ## 6. Recommended changes to RFC 0001
@@ -306,9 +306,9 @@ The VS Code research does not justify putting dozens of extension points into Fa
 - static `commands` declaration and handler binding;
 - `storage.local`;
 - immutable `messages.observe`;
-- conformance between a fake Host and a pinned DSH Adapter.
+- conformance between a fake Host and a pinned Menta Adapter.
 
-Its schema, Broker, and testkit must nevertheless leave the right seams for later domain contracts rather than exposing DSH, Cordis, DOM, or Loader internals as temporary public APIs.
+Its schema, Broker, and testkit must nevertheless leave the right seams for later domain contracts rather than exposing Menta, Cordis, DOM, or Loader internals as temporary public APIs.
 
 ## 7. Conclusion
 

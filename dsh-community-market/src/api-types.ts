@@ -123,7 +123,7 @@ export interface MarketInstallationsResponse {
 
 /**
  * What the official plugin manager's version listing says about one updatable installation. The update target is the
- * newest version that declares a bundle, accepts the running DSH version, and is neither deprecated nor a prerelease.
+ * newest version that declares a bundle, accepts the running Menta version, and is neither deprecated nor a prerelease.
  */
 export type MarketInstallationUpdateCheck =
   | {
@@ -135,11 +135,11 @@ export type MarketInstallationUpdateCheck =
     }
   | { readonly status: 'latest'; readonly installed: string }
   | {
-      /** The newest stable version states DSH requirements the running version does not satisfy. */
+      /** The newest stable version states Menta requirements the running version does not satisfy. */
       readonly status: 'blocked'
       readonly installed: string
       readonly version: string
-      /** The unsatisfied requirements, keyed `engines.dsh` or by DSH peer package name. */
+      /** The unsatisfied requirements, keyed `engines.dsh` or by Menta peer package name. */
       readonly requirements: Readonly<Record<string, string>>
       readonly runtimeVersion: string
     }

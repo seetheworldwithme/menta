@@ -2,7 +2,7 @@
 
 [English](compatibility-layer.md) | 中文
 
-状态：Design Draft。本文描述 DSH Community Fabric 最重要的产品边界：插件如何在不直接依赖官方源码或内部 service 的情况下，使用稳定能力完成真实工作。
+状态：Design Draft。本文描述 Menta Community Fabric 最重要的产品边界：插件如何在不直接依赖官方源码或内部 service 的情况下，使用稳定能力完成真实工作。
 
 ## 1. 我们真正要解决的问题
 
@@ -15,16 +15,16 @@ Fabric 必须提供一层稳定中间层：
   ↓ 只依赖稳定 Fabric SDK、DTO 与 capability
 Capability Broker
   ↓ 协商、授权、生命周期、资源 ownership
-版本化 DSH Adapter
+版本化 Menta Adapter
   ↓ 把稳定 contract 映射到官方 service / event / slot / profile composition
-官方 DSH / Cordis runtime
+官方 Menta / Cordis runtime
 ```
 
-插件不感知具体 DSH 版本。Adapter 是唯一允许吸收上游变化的地方。无法保持语义时，Adapter 必须关闭对应 capability 并给出原因，不能返回“看起来成功”的近似结果。
+插件不感知具体 Menta 版本。Adapter 是唯一允许吸收上游变化的地方。无法保持语义时，Adapter 必须关闭对应 capability 并给出原因，不能返回“看起来成功”的近似结果。
 
 ## 2. 五条架构不变量
 
-1. **Fabric entrypoint 只依赖 Fabric contract。** Fabric 标准 entrypoint 运行时不依赖 DSH、Cordis、Desktop 或 Adapter package，不获取上游实现对象，也不读取私有 service 或 monkey patch 官方函数。只有 Adapter 可以 import 上游 runtime。
+1. **Fabric entrypoint 只依赖 Fabric contract。** Fabric 标准 entrypoint 运行时不依赖 Menta、Cordis、Desktop 或 Adapter package，不获取上游实现对象，也不读取私有 service 或 monkey patch 官方函数。只有 Adapter 可以 import 上游 runtime。
 2. **公开边界只传稳定数据。** API 使用版本化 plain DTO、opaque ID 和 typed error，不把上游 class instance、数据库 row 或内部事件对象泄漏给插件。
 3. **所有资源都有 activation scope。** Event listener、command、timer、stream 和后台 operation 都归当前插件实例所有，deactivate 时自动取消和释放。
 4. **Adapter fail closed。** 上游缺少等价能力时报告 unsupported，不靠私有 patch 猜测语义。
@@ -40,8 +40,8 @@ flowchart TB
   SDK["Fabric SDK\ntypes, definePlugin, generated context"]
   Broker["Capability Broker\nvalidation, negotiation, grants, lifecycle"]
   Services["Versioned capability contracts\nsession, tools, storage, UI..."]
-  Adapter["DSH Adapter\nversion-specific mapping"]
-  Official["Official DSH / Cordis\nservices, events, slots, profile composition"]
+  Adapter["Menta Adapter\nversion-specific mapping"]
+  Official["Official Menta / Cordis\nservices, events, slots, profile composition"]
   TestKit["Schemas + test kit + conformance fixtures"]
 
   Plugin --> SDK --> Broker --> Services --> Adapter --> Official
@@ -52,7 +52,7 @@ flowchart TB
 
 ### 3.1 Contract 与 Schema
 
-这一层只定义机器可读事实：manifest、Host Descriptor、capability 名称与版本、DTO、事件 payload、错误码和 conformance fixtures。它不包含 DSH 版本判断或 Electron 代码。
+这一层只定义机器可读事实：manifest、Host Descriptor、capability 名称与版本、DTO、事件 payload、错误码和 conformance fixtures。它不包含 Menta 版本判断或 Electron 代码。
 
 ### 3.2 Plugin SDK
 
@@ -71,11 +71,11 @@ Broker 是框架核心，负责：
 - 把实现错误转换成稳定 Fabric error；
 - 记录不包含敏感 payload 的兼容与审计事件。
 
-Broker 不应包含某个 DSH 版本的特殊判断。
+Broker 不应包含某个 Menta 版本的特殊判断。
 
-### 3.4 DSH Adapter
+### 3.4 Menta Adapter
 
-Adapter 是唯一的上游翻译层。每个 Adapter 版本明确声明支持的 DSH runtime 范围，并把 capability 映射到官方公开机制。
+Adapter 是唯一的上游翻译层。每个 Adapter 版本明确声明支持的 Menta runtime 范围，并把 capability 映射到官方公开机制。
 
 实现优先级：
 
@@ -83,7 +83,7 @@ Adapter 是唯一的上游翻译层。每个 Adapter 版本明确声明支持的
 2. 已发布但尚不稳定的公共 contract，必须固定版本并有真实集成测试；
 3. 私有源码路径、猴子补丁或修改上游文件不得成为稳定 capability。若实验确实需要，应放在显式 experimental vendor extension 中。
 
-Adapter 测试必须同时覆盖 fake contract 和真实、固定版本的 DSH runtime。上游升级先在 Adapter compatibility matrix 中验证，再改变支持范围。
+Adapter 测试必须同时覆盖 fake contract 和真实、固定版本的 Menta runtime。上游升级先在 Adapter compatibility matrix 中验证，再改变支持范围。
 
 ### 3.5 Host integration
 
@@ -95,7 +95,7 @@ Fabric 不追求“一开始覆盖一切”。它应该先覆盖插件最常见�
 
 实验性 v0.1 的精确范围会刻意保持很小。`host.info`、`log` 和生命周期取消信号是每次 activation 都具备的基础 context；首批需要协商的 capability 只有 `storage.local`、`commands` 和一个不可修改的 `messages.observe` 事件。下表中的其他项目都是规划候选，在独立 contract 与 fixtures 落地前不属于 v0.1。
 
-这个范围不是凭空列出的 API 愿望清单，而是来自三份源码调研：[成熟插件框架模式](../research/mature-plugin-frameworks.zh.md)、详细的 [VS Code 扩展模型](../research/vscode-extension-model.zh.md)和[十二个代表性 DSH 插件](../research/dsh-plugin-needs.zh.md)。这些调研也规定了 v0.1 必须为后续 Host/Client face、强类型 renderer、跨 face 消息、拦截器、上下文贡献和受控系统访问保留哪些接缝。
+这个范围不是凭空列出的 API 愿望清单，而是来自三份源码调研：[成熟插件框架模式](../research/mature-plugin-frameworks.zh.md)、详细的 [VS Code 扩展模型](../research/vscode-extension-model.zh.md)和[十二个代表性 Menta 插件](../research/dsh-plugin-needs.zh.md)。这些调研也规定了 v0.1 必须为后续 Host/Client face、强类型 renderer、跨 face 消息、拦截器、上下文贡献和受控系统访问保留哪些接缝。
 
 这份架构成稿后，[社区 Issue #23](https://github.com/omdsh-dev/community/issues/23) 又提供了具体反例。[意见处置记录](../research/community-issue-23-review.zh.md)解释了每项决定；后续 Draft 分别讨论 [Runtime/Presentation invocation](../rfcs/0002-runtime-presentation-invocation-transport.zh.md)、[service composition](../rfcs/0003-service-providers-and-composition.zh.md)和[溯源与 effect ownership](../rfcs/0004-provenance-validation-and-diagnostics.zh.md)，避免其中任何一项暗中扩大实验性 v0.1 contract。
 
@@ -110,9 +110,9 @@ Fabric 不追求“一开始覆盖一切”。它应该先覆盖插件最常见�
 | `settings.schema` | 声明设置 schema、读取获准值、观察变更。 | Host 决定呈现，不给 DOM。 |
 | `commands` | 为 manifest 中声明的命令绑定 handler。 | ID 必须属于插件命名空间；可发现元数据只有一个权威来源。 |
 
-`storage.local` 是由 Broker 拥有、按插件隔离命名空间的 KV contract，底层只依赖窄的 persistence port。DSH Adapter 不能把上游 storage hub 或数据库对象直接暴露成它的实现。
+`storage.local` 是由 Broker 拥有、按插件隔离命名空间的 KV contract，底层只依赖窄的 persistence port。Menta Adapter 不能把上游 storage hub 或数据库对象直接暴露成它的实现。
 
-### 4.2 DSH Domain：由 Adapter 提供的标准领域能力
+### 4.2 Menta Domain：由 Adapter 提供的标准领域能力
 
 | Capability | 计划操作 | 进入稳定标准前需要证明 |
 | --- | --- | --- |
@@ -265,7 +265,7 @@ Capability ID 描述协商 contract，SDK member 提供符合 TypeScript 习惯�
 Host 维护者不应重复实现 manifest parser、SemVer、授权状态机或生命周期 Broker。Fabric reference packages 最终可拆为：
 
 ```text
-schema/        静态 schema 与校验器；不依赖 Host 或 DSH
+schema/        静态 schema 与校验器；不依赖 Host 或 Menta
 contract/      DTO、错误、capability interface 与 Adapter SPI
 sdk/           definePlugin 与插件侧 generated context
 broker/        negotiation、grant、activation scope 与 resource ownership
@@ -274,15 +274,15 @@ testkit/       headless fixtures 与共享 conformance suite
 cli/           init、validate、generate、test 与 pack
 ```
 
-具体 npm package/subpath 在 RFC 接受前不冻结。`dsh-community-fabric` 可以作为轻量的插件侧统一入口，但默认不能重新导出 Broker 或 Adapter。依赖方向保持单向：schema 不依赖 Host；contract 只依赖 schema；SDK 依赖 contract；Broker 依赖 schema 与 contract，但不依赖 DSH；只有 `dsh-adapter` import 上游 runtime package。生产 Host Descriptor 属于 schema/contract 边界，授权属于 Broker 职责，不能藏在测试工具中。
+具体 npm package/subpath 在 RFC 接受前不冻结。`dsh-community-fabric` 可以作为轻量的插件侧统一入口，但默认不能重新导出 Broker 或 Adapter。依赖方向保持单向：schema 不依赖 Host；contract 只依赖 schema；SDK 依赖 contract；Broker 依赖 schema 与 contract，但不依赖 Menta；只有 `dsh-adapter` import 上游 runtime package。生产 Host Descriptor 属于 schema/contract 边界，授权属于 Broker 职责，不能藏在测试工具中。
 
-Host 注册 capability implementation 后，由工具生成 Host Descriptor，避免文档与实际实现漂移。每项实现运行 `testkit` 提供的同一套 headless contract suite；真实 DSH integration test 仍由 `dsh-adapter` 持有。完整 Host 再运行生命周期和跨 capability integration tests。
+Host 注册 capability implementation 后，由工具生成 Host Descriptor，避免文档与实际实现漂移。每项实现运行 `testkit` 提供的同一套 headless contract suite；真实 Menta integration test 仍由 `dsh-adapter` 持有。完整 Host 再运行生命周期和跨 capability integration tests。
 
 ## 8. 版本与上游升级
 
 Adapter 维护显式 compatibility matrix：
 
-| Fabric API | Adapter | DSH runtime | 状态 |
+| Fabric API | Adapter | Menta runtime | 状态 |
 | --- | --- | --- | --- |
 | 0.1.x | adapter-dsh 0.1.x | 明确范围 | experimental / tested / unsupported |
 
@@ -294,7 +294,7 @@ Adapter 维护显式 compatibility matrix：
 4. 无法保持的能力从 Host Descriptor 移除，并给出迁移说明；
 5. 标准 contract 只有在社区 RFC 和兼容窗口流程下才发生 breaking change。
 
-插件无需为每个 DSH 版本发布变体。Adapter 也不能通过吞掉错误来制造“版本兼容”。
+插件无需为每个 Menta 版本发布变体。Adapter 也不能通过吞掉错误来制造“版本兼容”。
 
 ## 9. 现有插件迁移
 
@@ -307,7 +307,7 @@ Adapter 维护显式 compatibility matrix：
 5. 在至少两个 Host product/integration，或一个 Host + fake conformance suite 上验证；
 6. 最后才申请“Fabric compatible”结果。
 
-现有 `cordis.patch.yml` 是官方声明式 composition，不是源码 patch，可以继续作为 Adapter 或 bundle 的装配入口。Fabric 不要求现有 DSH 插件立即失效。
+现有 `cordis.patch.yml` 是官方声明式 composition，不是源码 patch，可以继续作为 Adapter 或 bundle 的装配入口。Fabric 不要求现有 Menta 插件立即失效。
 
 ## 10. 分阶段交付
 
@@ -319,15 +319,15 @@ Adapter 维护显式 compatibility matrix：
 - fixtures、lint 与 package inspection；
 - 文档和 RFC 治理。
 
-### Stage B：最小 Broker 与 trusted DSH Adapter
+### Stage B：最小 Broker 与 trusted Menta Adapter
 
 - activation scope、AbortSignal、自动 resource ownership；
 - v0.1 的精确基础与协商集合：`host.info`、`log`、生命周期取消、`storage.local`、`commands` 和不可修改的 `messages.observe`；
-- 固定 DSH 版本上的真实 contract tests；
+- 固定 Menta 版本上的真实 contract tests；
 - 明确标注 trusted-in-process。
-- 完整 v0.1 能力存在后，由两个 Host product 或 integration 提供 interoperability evidence；它们可以共享同一个版本化 DSH Adapter。
+- 完整 v0.1 能力存在后，由两个 Host product 或 integration 提供 interoperability evidence；它们可以共享同一个版本化 Menta Adapter。
 
-### Stage C：DSH 领域能力
+### Stage C：Menta 领域能力
 
 - v0.1 消息事件之外的 canonical session 与 tool DTO；
 - 更多不可修改的观察事件；
@@ -353,7 +353,7 @@ Fabric 成功不是“API 数量很多”，而是：
 
 - 一个普通插件在不 import 上游 runtime 的情况下完成真实功能；
 - 同一 package 能被两个 Host product 静态判断并正确激活或拒载；
-- DSH 上游升级时，大部分修复只发生在 Adapter；
+- Menta 上游升级时，大部分修复只发生在 Adapter；
 - 插件拿到的是稳定 DTO 和错误，而不是内部对象；
 - Host 缺失能力时用户得到明确说明，不是安装后崩溃；
 - reference Broker、Adapter 和 plugin 都能在 headless CI 中跑 conformance tests；
@@ -361,7 +361,7 @@ Fabric 成功不是“API 数量很多”，而是：
 
 ## 12. 仍需社区决定
 
-1. v0.1 之后，下一项 DSH 领域能力应是 `sessions.read`、`sessions.actions`，还是 `tools.register`？
+1. v0.1 之后，下一项 Menta 领域能力应是 `sessions.read`、`sessions.actions`，还是 `tools.register`？
 2. Manifest 如何驱动 TypeScript 精确类型，避免生成文件与 source drift？
 3. Host、Client 和隔离 Worker 的 face 与通信协议如何拆分？
 4. Adapter 可以依赖哪些上游 public contract，experimental extension 的红线在哪里？

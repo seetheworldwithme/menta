@@ -12,7 +12,7 @@ import type {
 } from './window-material.ts'
 import type { DesktopSetupWizardSettings } from './setup-wizard-settings.ts'
 
-/** Electron platforms supported by the DSH Desktop native adapter. */
+/** Electron platforms supported by the Menta native adapter. */
 export type DesktopPlatform = 'darwin' | 'win32' | 'linux'
 
 /** Native presentation modes selected by the desktop-shell Cordis row. */
@@ -135,13 +135,13 @@ export interface DesktopUpdateAdapter {
   notify(notification: DesktopNotification): void
 }
 
-/** Profile identity needed to open the packaged DSH command environment. */
+/** Profile identity needed to open the packaged Menta command environment. */
 export interface DesktopTerminalSpec {
-  /** DSH profile selected by the desktop launcher. */
+  /** Menta profile selected by the desktop launcher. */
   profileName: string
   /** Absolute directory containing the profile manifest and dependencies. */
   profileDir: string
-  /** Active DSH home shared with the desktop launcher. */
+  /** Active Menta home shared with the desktop launcher. */
   homeDir: string
 }
 
@@ -149,7 +149,7 @@ export interface DesktopTerminalSpec {
 export interface DesktopShellSpec extends DesktopWindowConfig {
   /** Actual material after platform capability gating. */
   material: DesktopWindowMaterial
-  /** Unmodified Web root served by the active DSH profile. */
+  /** Unmodified Web root served by the active Menta profile. */
   url: string
   /** Official one-time launch URL used to mint this Electron session's browser cookie. */
   authenticationUrl: string
@@ -223,7 +223,7 @@ export interface DesktopRuntime {
    */
   registerTrayItem(item: DesktopTrayItem): DesktopTrayItemRegistration
 
-  /** Open a native terminal containing packaged DSH command shims. */
+  /** Open a native terminal containing packaged Menta command shims. */
   openTerminal(): void
 
   /** Reload the mounted renderer without restarting the Host. */
@@ -271,7 +271,7 @@ export interface DesktopRuntime {
 
 declare module '@deepseek-ai/cordis' {
   interface Context {
-    /** Electron adapter provided by the DSH Desktop launcher. */
+    /** Electron adapter provided by the Menta launcher. */
     desktopRuntime: DesktopRuntime
   }
 }

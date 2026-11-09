@@ -1,8 +1,8 @@
-# DSH Desktop 插件 service
+# Menta 插件 service
 
 [English](plugin-services.md) | 中文
 
-本文档是面向插件作者、受支持的集成 contract，覆盖 DSH Desktop 2.x 在兼容、扩展窗口与增强三种呈现模式下导出的 Host 公开 service `desktopProfiles`、`desktopPnpm`，以及 Client 公开 service `desktopWindow`。它不会授予第三方访问原始 Electron API 或 launcher bootstrap 状态的能力。
+本文档是面向插件作者、受支持的集成 contract，覆盖 Menta 2.x 在兼容、扩展窗口与增强三种呈现模式下导出的 Host 公开 service `desktopProfiles`、`desktopPnpm`，以及 Client 公开 service `desktopWindow`。它不会授予第三方访问原始 Electron API 或 launcher bootstrap 状态的能力。
 
 ## 分层与数据流
 
@@ -42,7 +42,7 @@ flowchart LR
 
 Launcher 会在 Loader tree 挂载前解析一个 profile。`desktopProfiles.current` 在整个 Cordis generation dispose 前保持不变。`desktop-pnpm` Host row 会根据 launcher 私有 fact 与上游 subprocess service 构造 `desktopPnpm`。切换 profile 或模式会 dispose 当前 generation 并启动新 generation；service reference 不能跨越该边界。
 
-Renderer 通过现有 loopback carrier 接收普通 Web Client module，无法直接读取这些 Host service；DSH Desktop 也不会为它们增加 preload 或 Electron IPC bridge。Desktop Client 会改为在自己的 Cordis fiber 生命周期内，通过 `desktopWindow` 提供不可变的原生布局信息。包含浏览器 UI 的插件继续使用普通 DSH Host route、RPC、client metadata、service 与 slot。
+Renderer 通过现有 loopback carrier 接收普通 Web Client module，无法直接读取这些 Host service；Menta 也不会为它们增加 preload 或 Electron IPC bridge。Desktop Client 会改为在自己的 Cordis fiber 生命周期内，通过 `desktopWindow` 提供不可变的原生布局信息。包含浏览器 UI 的插件继续使用普通 Menta Host route、RPC、client metadata、service 与 slot。
 
 ## 公开 Client Cordis service
 
@@ -176,8 +176,8 @@ interface DesktopPnpmHandle {
 | 方法 | 进程与 working directory | 受支持用途 |
 | --- | --- | --- |
 | `run(argv, signal?)` | 直接执行已打包 pnpm JavaScript entry，以激活 Profile 目录为 `cwd`。 | 任意由调用方负责的 pnpm operation。 |
-| `runPlugin(argv, invokingDir, signal?)` | 从绝对调用方目录执行已打包的 `dsh plugin --profile <active>`，并传入插件 argv。 | 依赖 DSH bundle reconcile 的插件管理器兼容适配。 |
-| `runExternalMarketPluginInstall(argv, invokingDir, signal?)` | 使用同一套已打包 DSH plugin CLI，但只接受 `add`、flag 选项与一个精确版本 npm target。 | 内置 `dshmarket` runtime 的窄兼容适配。 |
+| `runPlugin(argv, invokingDir, signal?)` | 从绝对调用方目录执行已打包的 `dsh plugin --profile <active>`，并传入插件 argv。 | 依赖 Menta bundle reconcile 的插件管理器兼容适配。 |
+| `runExternalMarketPluginInstall(argv, invokingDir, signal?)` | 使用同一套已打包 Menta plugin CLI，但只接受 `add`、flag 选项与一个精确版本 npm target。 | 内置 `dshmarket` runtime 的窄兼容适配。 |
 
 新集成应优先直接传入 pnpm argv，例如：
 
@@ -187,7 +187,7 @@ interface DesktopPnpmHandle {
 ['install', '--no-frozen-lockfile']
 ```
 
-使用 `run()` 时，package 身份策略、命令构造、`dsh.profile.bundles` reconcile、receipt 和操作后验证均由调用方负责；兼容适配器会把 bundle reconcile 委托给已打包的 DSH CLI。三个方法都不会为 package operation 做快照、回滚、重试、保护或记录。Desktop 恢复与此独立：每次健康启动写入三个轮转配置 checkpoint 之一，同时覆盖激活 Profile 与共享 DSH home 设置和补丁；用户可在恢复页面明确选择精确槽位恢复。
+使用 `run()` 时，package 身份策略、命令构造、`dsh.profile.bundles` reconcile、receipt 和操作后验证均由调用方负责；兼容适配器会把 bundle reconcile 委托给已打包的 Menta CLI。三个方法都不会为 package operation 做快照、回滚、重试、保护或记录。Desktop 恢复与此独立：每次健康启动写入三个轮转配置 checkpoint 之一，同时覆盖激活 Profile 与共享 Menta home 设置和补丁；用户可在恢复页面明确选择精确槽位恢复。
 
 Service 在每个 generation 同时最多启动一个 package operation；已有 operation 活跃时再次调用会同步抛错。它只暴露输出，不选择 progress UI，也没有内置 timeout。Consumer 拥有 deadline、读取两个 stream、报告 progress、在需要时调用 `cancel()` 或 abort signal、等待 `done`，并同时检查 `exitCode` 与 `signal`。
 
@@ -210,7 +210,7 @@ Service 在每个 generation 同时最多启动一个 package operation；已有
 
 ### 仅支持 Desktop 的插件：required injection
 
-只在 DSH Desktop 中有意义的插件可以把两个 service 都声明为 required dependency。Cordis 会让插件保持 pending，直到两个 provider 都可用；任一 required service 消失时，插件 effect 会被 unload。
+只在 Menta 中有意义的插件可以把两个 service 都声明为 required dependency。Cordis 会让插件保持 pending，直到两个 provider 都可用；任一 required service 消失时，插件 effect 会被 unload。
 
 ```ts
 import type { Context } from '@deepseek-ai/cordis'
@@ -257,9 +257,9 @@ export function apply(ctx: Context): void {
 
 生产代码必须在调用 package manager 前根据插件自身 trust policy 校验 `target`。进程 exit code 为零也不能替代领域相关的 post-install validation。
 
-### 跨环境插件：可选 Desktop adapter 与普通 DSH fallback
+### 跨环境插件：可选 Desktop adapter 与普通 Menta fallback
 
-当同一个 package 必须在普通 DSH 中激活时，不要把 Desktop service 放入顶层 required `inject` 列表。Launcher 会在 Loader entry 挂载前注册 `desktopProfiles`，因此它是否存在可以区分 Desktop 环境。若存在，创建嵌套 `ctx.inject()` callback 等待 `desktopPnpm`；若不存在，挂载已有普通 DSH 实现。
+当同一个 package 必须在普通 Menta 中激活时，不要把 Desktop service 放入顶层 required `inject` 列表。Launcher 会在 Loader entry 挂载前注册 `desktopProfiles`，因此它是否存在可以区分 Desktop 环境。若存在，创建嵌套 `ctx.inject()` callback 等待 `desktopPnpm`；若不存在，挂载已有普通 Menta 实现。
 
 ```ts
 import type { Context } from '@deepseek-ai/cordis'
@@ -285,13 +285,13 @@ export function apply(ctx: Context, config: { profile?: string }): void {
     const profile = config.profile ?? 'web'
     ctx.effect(
       () => mountManager(ctx, ordinaryDshAdapter(profile)),
-      'example: ordinary DSH plugin manager',
+      'example: ordinary Menta plugin manager',
     )
     return
   }
 
   // 对该嵌套 callback 而言，ctx.inject() 仍把 desktopPnpm 视为 required。
-  // Desktop-only dependency 没有进入顶层 inject，所以 parent 插件仍能在普通 DSH 中加载。
+  // Desktop-only dependency 没有进入顶层 inject，所以 parent 插件仍能在普通 Menta 中加载。
   ctx.inject(['desktopPnpm'], (desktopCtx) => {
     desktopCtx.effect(() => mountManager(desktopCtx, {
       profile: profiles.current.name,
@@ -325,7 +325,7 @@ yarn workspace dsh-plugin-desktop verify:profile
 
 1. 只有显式用户或管理员操作才能启动 package mutation。
 2. 把 `desktopProfiles.current` 当作单 generation snapshot；不能跨重启保留 service。
-3. 优先构造明确的 pnpm argv 并使用 `run(argv, signal?)`；只有兼容性确实依赖 DSH bundle reconcile 时才使用插件适配器。
+3. 优先构造明确的 pnpm argv 并使用 `run(argv, signal?)`；只有兼容性确实依赖 Menta bundle reconcile 时才使用插件适配器。
 4. pnpm 完成后，由调用方 reconcile Profile bundle 并验证领域状态。
 5. 为面向用户的 deadline 提供 `AbortSignal`，并保留 handle 以便显式 cancellation。
 6. 持续读取 stdout 与 stderr；状态 endpoint 保存的内存历史必须有界。
@@ -336,7 +336,7 @@ yarn workspace dsh-plugin-desktop verify:profile
 
 ## 内置 dshmarket 适配
 
-内置 `dshmarket` runtime 使用 `runPlugin()` 执行普通插件命令，并使用 `runExternalMarketPluginInstall()` 执行精确 npm add。后者会在跨越 service 前解析版本，并拒绝非精确或多 target 请求。两种操作都会使用当前 Desktop Profile 与已打包 DSH CLI；都不会创建安装 transaction、快照、receipt、自动回滚或恢复提示。
+内置 `dshmarket` runtime 使用 `runPlugin()` 执行普通插件命令，并使用 `runExternalMarketPluginInstall()` 执行精确 npm add。后者会在跨越 service 前解析版本，并拒绝非精确或多 target 请求。两种操作都会使用当前 Desktop Profile 与已打包 Menta CLI；都不会创建安装 transaction、快照、receipt、自动回滚或恢复提示。
 
 ## 稳定性边界
 

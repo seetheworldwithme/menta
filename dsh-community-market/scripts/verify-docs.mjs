@@ -79,6 +79,7 @@ const expectedFiles = [
   'SECURITY.md',
   'SECURITY.zh.md',
   'SECURITY.i18n.yaml',
+  'locale',
 ]
 if (JSON.stringify(manifest.files) !== JSON.stringify(expectedFiles)) {
   fail('package files must contain only the reviewed contract runtime and documentation surface')
