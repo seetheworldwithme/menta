@@ -15,8 +15,8 @@ const service = new TeamService(db, process.env.MENTA_MASTER_KEY, {
   upstreamOrigins: (process.env.MENTA_UPSTREAM_ORIGINS ?? '').split(',').map(s => s.trim()).filter(Boolean),
 })
 if (!db.get('SELECT id FROM users LIMIT 1')) {
-  assert(process.env.MENTA_ADMIN_EMAIL && process.env.MENTA_ADMIN_PASSWORD, 500, '首次启动请设置 MENTA_ADMIN_EMAIL 与 MENTA_ADMIN_PASSWORD')
-  await service.bootstrap(process.env.MENTA_ADMIN_EMAIL, process.env.MENTA_ADMIN_PASSWORD, process.env.MENTA_ADMIN_NAME ?? '团队管理员', process.env.MENTA_ORGANIZATION ?? 'Menta 团队')
+  assert(process.env.MENTA_ADMIN_USERNAME && process.env.MENTA_ADMIN_PASSWORD, 500, '首次启动请设置 MENTA_ADMIN_USERNAME 与 MENTA_ADMIN_PASSWORD')
+  await service.bootstrap(process.env.MENTA_ADMIN_USERNAME, process.env.MENTA_ADMIN_PASSWORD, process.env.MENTA_ADMIN_NAME ?? '团队管理员', process.env.MENTA_ORGANIZATION ?? 'Menta 团队')
 }
 delete process.env.MENTA_ADMIN_PASSWORD
 const server = createTeamServer(service, { publicUrl, staticDir: resolve(import.meta.dirname, '../dist') })

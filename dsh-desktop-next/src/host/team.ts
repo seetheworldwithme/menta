@@ -201,8 +201,8 @@ export function installTeamSupport(ctx: Context, directory: string): void {
         if (raw.length > 32_000) return Response.json({ error: '请求过大' }, { status: 413 })
         const body = JSON.parse(raw) as Record<string, unknown>
         if (body.action === 'login') {
-          if (![body.serverUrl, body.email, body.password].every(v => typeof v === 'string')) throw new Error('请填写服务地址、邮箱和密码')
-          await client.login(body.serverUrl as string, body.email as string, body.password as string); await reconcile()
+          if (![body.serverUrl, body.username, body.password].every(v => typeof v === 'string')) throw new Error('请填写服务地址、用户名和密码')
+          await client.login(body.serverUrl as string, body.username as string, body.password as string); await reconcile()
         } else if (body.action === 'password') { await client.password(String(body.currentPassword), String(body.password)); await reconcile() }
         else if (body.action === 'logout') { try { await client.logout() } finally { await reconcile() } }
         else if (body.action === 'sync') { await sync(); await snapshotMemories(); await client.flush() }

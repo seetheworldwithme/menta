@@ -9,7 +9,7 @@ export interface TeamResource {
   enabled: boolean; version: number; config: Record<string, unknown>
   artifact?: { sha256: string; size: number }
 }
-export interface TeamIdentity { id: string; name: string; email: string; role: string; mustChangePassword: boolean }
+export interface TeamIdentity { id: string; name: string; username: string; role: string; mustChangePassword: boolean }
 export interface TeamCatalog {
   organization: string; user: TeamIdentity; policy: TeamPolicy; resources: TeamResource[]; syncedAt: string
 }

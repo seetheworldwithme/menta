@@ -10,7 +10,7 @@ Use the repository's Corepack Yarn 4.18.0 and Node.js ^22.19.0 or >=24.0.0.
 
 1. Run corepack yarn install --immutable at the repository root.
 2. Copy .env.example to .env inside menta-server.
-3. Supply a 32-byte hexadecimal MENTA_MASTER_KEY, administrator email and a password of at least 12 characters.
+3. Supply a 32-byte hexadecimal MENTA_MASTER_KEY, administrator username and a password of at least 12 characters.
 4. Run corepack yarn team:build and corepack yarn team:start.
 
 The default local URL is http://127.0.0.1:4317. Bootstrap runs only against an empty user table. There are no default credentials. Remove MENTA_ADMIN_PASSWORD from the environment file after bootstrap. The server and frontend developer commands are team:dev and yarn workspace menta-server admin:dev; when using Vite on port 4318, set MENTA_PUBLIC_URL to that origin.
@@ -53,3 +53,7 @@ corepack yarn team:check runs TypeScript, HTTP/SQLite integration tests and the 
 Build the container from the repository root with docker build -f menta-server/Dockerfile -t menta-team . Persist /data, supply a secret environment file, set MENTA_HOST=0.0.0.0, MENTA_DB=/data/menta.sqlite and an HTTPS MENTA_PUBLIC_URL, and place it behind a TLS reverse proxy. /healthz reports process readiness, not upstream model health.
 
 The administration UI uses Menta's neutral surfaces, aligned tables, a 4px spacing scale, visible keyboard focus, restrained accent color and real audit timelines. Design workflow credit: **unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0**. No generated imagery is used.
+
+## Username migration
+
+Version 3 migrates existing email identities to case-insensitive usernames without changing user IDs, password hashes, sessions, grants or resource configuration. It uses the former local part, normalizes unsupported characters, and adds a numeric suffix for collisions; administrators can review and edit usernames in User management. Login, member forms and API responses no longer collect or expose email. Historical audit entries remain unchanged to preserve the audit chain. New deployments use MENTA_ADMIN_USERNAME. Usernames are 3–32 ASCII letters, digits, dots, underscores or hyphens, starting with a letter or digit.

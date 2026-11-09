@@ -9,10 +9,45 @@ import { Database } from '../src/database.ts'
 import { TeamService } from '../src/service.ts'
 import { createTeamServer } from '../src/server.ts'
 const key = '12'.repeat(32), password = 'Test-Only-Password-2026'
+test('migrates existing email identities without changing credentials, sessions, grants or audit integrity', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'menta-username-migration-')), path = join(dir, 'test.sqlite')
+  let db = new Database(path)
+  try {
+    let service = new TeamService(db, key)
+    await service.bootstrap('admin', password, '管理员', '迁移测试')
+    const login = await service.login({ username: 'admin', password, kind: 'desktop' }, '')
+    const principal = service.authenticate(login.token)
+    const member = await service.saveUser(principal, undefined, { username: 'second-admin', name: '成员', password }, '')
+    const group = service.saveGroup(principal, undefined, { name: '研发' }, '')
+    await service.saveUser(principal, member.id, { groups: [group.id] }, '')
+    const resource = await service.saveResource(principal, undefined, { kind: 'skill', name: '检查', config: { slug: 'check', content: 'check' }, grants: { users: [member.id] } }, '')
+    service.audit(principal.user, 'legacy.user', member.id, 'success', '', { email: 'legacy@example.com' })
+    const credentials = db.all('SELECT id, password_hash FROM users ORDER BY id'), audits = db.all('SELECT * FROM audits ORDER BY seq')
+    // Recreate a version-2 database on disk, including colliding local parts.
+    db.run('ALTER TABLE users RENAME COLUMN username TO email')
+    db.run('UPDATE users SET email=? WHERE id=?', 'admin@menta.local', principal.user.id)
+    db.run('UPDATE users SET email=? WHERE id=?', 'ADMIN@another.example', member.id)
+    db.run('DELETE FROM migrations WHERE version=3'); db.close()
+    db = new Database(path); service = new TeamService(db, key)
+    const users = service.users()
+    assert.deepEqual(users.map(u => u.username).sort(), ['admin', 'admin-2'])
+    assert.ok(users.every(u => !('email' in u)))
+    assert.equal(db.all<{ name: string }>('PRAGMA table_info(users)').some(c => c.name === 'email'), false)
+    assert.deepEqual(db.all('SELECT id, password_hash FROM users ORDER BY id'), credentials)
+    assert.deepEqual(db.all('SELECT * FROM audits ORDER BY seq'), audits)
+    assert.equal(service.authenticate(login.token).user.id, principal.user.id)
+    assert.deepEqual(service.user(member.id).groups, [group.id])
+    assert.ok(service.resources().find(r => r.id === resource.id)?.grants.users.includes(member.id))
+    assert.equal(service.verifyAudit().valid, true)
+    for (const u of users) assert.equal((await service.login({ username: u.username.toUpperCase(), password, kind: 'desktop' }, '')).user.id, u.id)
+    db.close(); db = new Database(path)
+    assert.deepEqual(new TeamService(db, key).users().map(u => u.username).sort(), ['admin', 'admin-2'])
+  } finally { db.close(); rmSync(dir, { recursive: true, force: true }) }
+})
 async function fixture() {
   const dir = mkdtempSync(join(tmpdir(), 'menta-server-test-')), db = new Database(join(dir, 'test.sqlite'))
   const service = new TeamService(db, key, { allowHttp: true })
-  await service.bootstrap('owner@example.com', password, '测试所有者', '测试团队')
+  await service.bootstrap('owner', password, '测试所有者', '测试团队')
   const server = createTeamServer(service, { publicUrl: 'http://127.0.0.1:4317' })
   await new Promise<void>(r => server.listen(0, '127.0.0.1', r))
   const base = 'http://127.0.0.1:' + (server.address() as any).port
@@ -24,14 +59,15 @@ async function fixture() {
     try { data = JSON.parse(text) } catch { data = text }
     return { status: res.status, data, res }
   }
-  const login = async (email = 'owner@example.com', kind = 'desktop') => {
-    const result = await call('/auth/login', { body: { email, password, kind } }); assert.equal(result.status, 200); return result.data
+  const login = async (username = 'owner', kind = 'desktop') => {
+    const result = await call('/auth/login', { body: { username, password, kind } }); assert.equal(result.status, 200); return result.data
   }
   const owner = await login()
   const createMember = async (name = 'member', role = 'member') => {
-    const created = await call('/admin/users', { token: owner.token, body: { email: name + '@example.com', name, role, password } })
+    const username = name.length < 3 ? 'user-' + name : name
+    const created = await call('/admin/users', { token: owner.token, body: { username, name, role, password } })
     assert.equal(created.status, 201)
-    const account = await login(name + '@example.com')
+    const account = await login(username)
     const changed = await call('/auth/password', { token: account.token, body: { currentPassword: password, password } })
     assert.equal(changed.status, 200)
     return { ...account, user: created.data }
@@ -41,15 +77,15 @@ async function fixture() {
 test('browser cookies, CSRF, password gate, role checks and user suspension', async () => {
   const f = await fixture()
   try {
-    const browser = await f.call('/auth/login', { body: { email: 'owner@example.com', password } })
+    const browser = await f.call('/auth/login', { body: { username: 'owner', password } })
     assert.equal(browser.data.token, undefined)
     const cookie = browser.res.headers.get('set-cookie')!.split(';')[0]!
     assert.match(browser.res.headers.get('set-cookie')!, /HttpOnly/)
     assert.equal((await f.call('/admin/groups', { cookie, body: { name: '安全组' } })).status, 403)
     assert.equal((await f.call('/admin/groups', { cookie, csrf: browser.data.csrf, body: { name: '安全组' } })).status, 201)
-    assert.equal((await f.call('/auth/login', { body: { email: 'owner@example.com', password }, headers: { origin: 'https://evil.example' } })).status, 403)
-    const created = await f.call('/admin/users', { token: f.owner.token, body: { email: 'new@example.com', name: '新人', password } })
-    const newcomer = await f.login('new@example.com')
+    assert.equal((await f.call('/auth/login', { body: { username: 'owner', password }, headers: { origin: 'https://evil.example' } })).status, 403)
+    const created = await f.call('/admin/users', { token: f.owner.token, body: { username: 'new', name: '新人', password } })
+    const newcomer = await f.login('new')
     assert.equal((await f.call('/catalog', { token: newcomer.token })).data.code, 'PASSWORD_CHANGE_REQUIRED')
     const member = await f.createMember()
     assert.equal((await f.call('/admin/users', { token: member.token })).status, 403)
@@ -60,6 +96,24 @@ test('browser cookies, CSRF, password gate, role checks and user suspension', as
     assert.equal((await f.call('/admin/users/' + created.data.id, { token: f.owner.token, method: 'PATCH', body: { password: 'replacement-password-2026' } })).status, 200)
     assert.equal((await f.call('/catalog', { token: newcomer.token })).status, 401)
     assert.equal(f.service.verifyAudit().valid, true)
+  } finally { await f.close() }
+})
+test('uses normalized usernames throughout login and member management and rejects email login', async () => {
+  const f = await fixture()
+  try {
+    assert.equal((await f.call('/auth/login', { body: { username: ' OWNER ', password, kind: 'desktop' } })).data.user.username, 'owner')
+    assert.equal((await f.call('/auth/login', { body: { email: 'owner@example.com', password } })).status, 400)
+    const member = await f.call('/admin/users', { token: f.owner.token, body: { username: 'RELEASE_BOT', name: '发布助手', password } })
+    assert.equal(member.status, 201); assert.equal(member.data.username, 'release_bot'); assert.equal(member.data.email, undefined)
+    assert.equal((await f.call('/admin/users', { token: f.owner.token, body: { username: 'release_bot', name: '重名', password } })).status, 409)
+    for (const username of ['bad@example.com', 'ab', 'has space', '-bad', 'x'.repeat(33)]) {
+      assert.equal((await f.call('/admin/users', { token: f.owner.token, body: { username, name: '无效', password } })).status, 400)
+    }
+    const renamed = await f.call('/admin/users/' + member.data.id, { token: f.owner.token, method: 'PATCH', body: { username: 'release.new' } })
+    assert.equal(renamed.data.username, 'release.new')
+    assert.equal((await f.call('/auth/login', { body: { username: 'release_bot', password } })).status, 401)
+    assert.equal((await f.login('release.new')).user.id, member.data.id)
+    assert.ok(!JSON.stringify((await f.call('/admin/users', { token: f.owner.token })).data).includes('email'))
   } finally { await f.close() }
 })
 test('group grants, explicit denial, revocation and optimistic resource edits', async () => {
@@ -196,8 +250,8 @@ test('MCP proxy binds upstream sessions to member login and does not expose upst
 test('failed login is rate limited and resource address validation rejects credential and metadata URLs', async () => {
   const f = await fixture()
   try {
-    for (let i = 0; i < 10; i++) assert.equal((await f.call('/auth/login', { body: { email: 'missing@example.com', password: 'wrong' } })).status, 401)
-    assert.equal((await f.call('/auth/login', { body: { email: 'missing@example.com', password: 'wrong' } })).status, 429)
+    for (let i = 0; i < 10; i++) assert.equal((await f.call('/auth/login', { body: { username: 'missing', password: 'wrong' } })).status, 401)
+    assert.equal((await f.call('/auth/login', { body: { username: 'missing', password: 'wrong' } })).status, 429)
     assert.throws(() => f.service.upstream('http://169.254.169.254/latest'))
     assert.throws(() => f.service.upstream('https://key:secret@example.com/v1'))
     f.service.upstreamOrigins = ['https://allowed.example']

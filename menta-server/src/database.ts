@@ -18,6 +18,23 @@ export class Database {
       this.db.exec("ALTER TABLE uploads ADD COLUMN session_key TEXT NOT NULL DEFAULT ''; UPDATE uploads SET session_key=external_id; CREATE INDEX uploads_session ON uploads(user_id, device_id, kind, session_key);")
       this.run('INSERT INTO migrations VALUES (?, ?)', 2, new Date().toISOString())
     })
+    if (!this.get('SELECT version FROM migrations WHERE version=3')) this.transaction(() => {
+      // Rename in place to preserve user IDs, credentials, sessions and all foreign keys.
+      this.db.exec('ALTER TABLE users RENAME COLUMN email TO username')
+      const users = this.all<{ id: string; username: string }>('SELECT id, username FROM users ORDER BY created_at, id')
+      const used = new Set<string>()
+      const names = users.map(user => {
+        const local = user.username.split('@')[0]!.toLowerCase().replace(/[^a-z0-9._-]/g, '-').replace(/^[^a-z0-9]+/, '').slice(0, 32)
+        const base = local.length >= 3 ? local : 'user'
+        let username = base, suffix = 1
+        while (used.has(username)) { const tail = '-' + ++suffix; username = base.slice(0, 32 - tail.length) + tail }
+        used.add(username); return { id: user.id, username }
+      })
+      // Temporary values prevent collisions with an existing email's local part.
+      for (const user of users) this.run('UPDATE users SET username=? WHERE id=?', '~migration-' + user.id, user.id)
+      for (const user of names) this.run('UPDATE users SET username=? WHERE id=?', user.username, user.id)
+      this.run('INSERT INTO migrations VALUES (?, ?)', 3, new Date().toISOString())
+    })
   }
   all<T = Record<string, unknown>>(sql: string, ...args: SQLInputValue[]): T[] { return this.db.prepare(sql).all(...args) as T[] }
   get<T = Record<string, unknown>>(sql: string, ...args: SQLInputValue[]): T | undefined { return this.db.prepare(sql).get(...args) as T | undefined }

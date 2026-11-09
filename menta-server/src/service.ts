@@ -25,28 +25,28 @@ export class TeamService {
   setSetting(key: string, value: unknown) {
     this.db.run('INSERT INTO settings VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', key, JSON.stringify(value))
   }
-  async bootstrap(email: string, password: string, name: string, organization: string) {
+  async bootstrap(username: string, password: string, name: string, organization: string) {
     if (this.db.get('SELECT id FROM users LIMIT 1')) return false
     const passwordValue = await passwordHash(password)
     return this.db.transaction(() => {
       if (this.db.get('SELECT id FROM users LIMIT 1')) return false
       const id = randomUUID()
-      this.db.run('INSERT INTO users VALUES (?, ?, ?, ?, 1, ?, 0, ?)', id, this.email(email), string(name, '姓名'), 'owner', passwordValue, now())
+      this.db.run('INSERT INTO users VALUES (?, ?, ?, ?, 1, ?, 0, ?)', id, this.username(username), string(name, '姓名'), 'owner', passwordValue, now())
       this.setSetting('organization', string(organization, '团队名称'))
       this.setSetting('policy', DEFAULT_POLICY)
       this.audit(null, 'system.bootstrap', id, 'success', '', { organization })
       return true
     })
   }
-  email(value: unknown) {
-    const email = string(value, '邮箱', 254).toLowerCase()
-    assert(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email), 400, '邮箱格式不正确'); return email
+  username(value: unknown) {
+    const username = string(value, '用户名', 32, 3).toLowerCase()
+    assert(/^[a-z0-9][a-z0-9._-]{2,31}$/.test(username), 400, '用户名需为 3–32 位字母、数字、点、下划线或短横线，并以字母或数字开头'); return username
   }
   user(id: string): User {
     const row = this.db.get<Row>('SELECT * FROM users WHERE id=?', id)
     assert(row, 404, '用户不存在')
     return {
-      id, email: row.email, name: row.name, role: row.role, active: !!row.active,
+      id, username: row.username, name: row.name, role: row.role, active: !!row.active,
       mustChangePassword: !!row.must_change_password, createdAt: row.created_at,
       groups: this.db.all<Row>('SELECT group_id FROM memberships WHERE user_id=?', id).map(r => r.group_id),
     }
@@ -63,14 +63,14 @@ export class TeamService {
     this.db.run('INSERT INTO login_attempts VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET attempts=attempts+1', key, at + windowMs)
   }
   async login(body: Row, ip: string) {
-    const email = this.email(body.email)
+    const username = this.username(body.username)
     this.throttle('ip:' + ip, 50, 15 * 60_000)
-    this.throttle('account:' + hash(email), 10, 15 * 60_000)
-    const row = this.db.get<Row>('SELECT * FROM users WHERE email=?', email)
+    this.throttle('account:' + hash(username), 10, 15 * 60_000)
+    const row = this.db.get<Row>('SELECT * FROM users WHERE username=?', username)
     const valid = await verifyPassword(body.password, row?.password_hash ?? ('scrypt:00000000000000000000000000000000:' + '0'.repeat(128)))
     if (!valid || !row?.active) {
-      this.audit(null, 'auth.login', hash(email), 'denied', ip, {})
-      assert(false, 401, '邮箱或密码错误，或账户已停用', 'INVALID_CREDENTIALS')
+      this.audit(null, 'auth.login', hash(username), 'denied', ip, {})
+      assert(false, 401, '用户名或密码错误，或账户已停用', 'INVALID_CREDENTIALS')
     }
     const raw = token(), id = randomUUID(), csrf = token()
     const kind = body.kind === 'desktop' ? 'desktop' : 'browser'
@@ -79,7 +79,7 @@ export class TeamService {
       this.db.run('DELETE FROM sessions WHERE expires_at < ?', now())
       this.db.run('INSERT INTO sessions VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         id, hash(raw), row.id, csrf, kind, string(body.device ?? '管理浏览器', '设备', 200), now(), expiresAt)
-      this.db.run('DELETE FROM login_attempts WHERE key=?', 'account:' + hash(email))
+      this.db.run('DELETE FROM login_attempts WHERE key=?', 'account:' + hash(username))
       this.audit(this.user(row.id), 'auth.login', id, 'success', ip, { kind })
     })
     return { token: raw, csrf, expiresAt, user: this.user(row.id), kind }
@@ -115,8 +115,8 @@ export class TeamService {
     assert(roles.includes(role), 400, '角色无效')
     if (p.user.role !== 'owner') assert(role !== 'owner' && previous?.role !== 'owner', 403, '只有所有者可以管理所有者')
     const name = string(body.name ?? previous?.name, '姓名')
-    const email = this.email(body.email ?? previous?.email)
-    assert(!this.db.get('SELECT id FROM users WHERE email=? AND id<>?', email, id ?? ''), 409, '邮箱已存在')
+    const username = this.username(body.username ?? previous?.username)
+    assert(!this.db.get('SELECT id FROM users WHERE username=? AND id<>?', username, id ?? ''), 409, '用户名已存在')
     const active = bool(body.active, previous?.active ?? true)
     const groups = body.groups === undefined ? previous?.groups ?? [] : list(body.groups)
     for (const group of groups) assert(this.db.get('SELECT id FROM groups WHERE id=?', group), 400, '用户组不存在')
@@ -128,19 +128,20 @@ export class TeamService {
       const actor = this.user(p.user.id), current = id ? this.user(id) : undefined
       assert(actor.active && this.db.get('SELECT id FROM sessions WHERE id=? AND expires_at>?', p.sessionId, now()), 401, '登录已失效，请重新登录')
       this.requireAdmin({ ...p, user: actor })
+      assert(!this.db.get('SELECT id FROM users WHERE username=? AND id<>?', username, id ?? ''), 409, '用户名已存在')
       if (actor.role !== 'owner') assert(role !== 'owner' && current?.role !== 'owner', 403, '只有所有者可以管理所有者')
       if (current?.role === 'owner' && current.active && (!active || role !== 'owner')) {
         const count = this.db.get<Row>("SELECT COUNT(*) AS n FROM users WHERE role='owner' AND active=1")!
         assert(count.n > 1, 409, '至少保留一名启用的所有者')
       }
       if (id) {
-        this.db.run('UPDATE users SET name=?, email=?, role=?, active=? WHERE id=?', name, email, role, +active, id)
+        this.db.run('UPDATE users SET name=?, username=?, role=?, active=? WHERE id=?', name, username, role, +active, id)
         if (password) this.db.run('UPDATE users SET password_hash=?, must_change_password=1 WHERE id=?', password, id)
         if (password || !active || role !== previous!.role) this.db.run('DELETE FROM sessions WHERE user_id=?', id)
-      } else this.db.run('INSERT INTO users VALUES (?, ?, ?, ?, ?, ?, 1, ?)', target, email, name, role, +active, password!, now())
+      } else this.db.run('INSERT INTO users VALUES (?, ?, ?, ?, ?, ?, 1, ?)', target, username, name, role, +active, password!, now())
       this.db.run('DELETE FROM memberships WHERE user_id=?', target)
       for (const group of groups) this.db.run('INSERT INTO memberships VALUES (?, ?)', target, group)
-      this.audit(p.user, id ? 'user.update' : 'user.create', target, 'success', ip, { name, email, role, active, groups, passwordReset: !!password })
+      this.audit(p.user, id ? 'user.update' : 'user.create', target, 'success', ip, { name, username, role, active, groups, passwordReset: !!password })
     })
     return this.user(target)
   }
@@ -347,11 +348,11 @@ export class TeamService {
     this.requireAudit(p); this.enforceRetention()
     const search = '%' + (q.get('q') ?? '').slice(0, 200) + '%', kind = q.get('kind') ?? ''
     const page = this.page(q)
-    const where = 'WHERE (title LIKE ? OR external_id LIKE ? OR user_id IN (SELECT id FROM users WHERE name LIKE ? OR email LIKE ?)) AND (?=\'\' OR kind=?)'
+    const where = 'WHERE (title LIKE ? OR external_id LIKE ? OR user_id IN (SELECT id FROM users WHERE name LIKE ? OR username LIKE ?)) AND (?=\'\' OR kind=?)'
     const args = [search, search, search, search, kind, kind]
     const grouping = ' GROUP BY user_id, device_id, kind, session_key'
     const total = this.db.get<Row>('SELECT COUNT(*) AS n FROM (SELECT session_key FROM uploads ' + where + grouping + ') AS grouped', ...args)!.n
-    return { total, ...page, items: this.db.all<Row>('SELECT MIN(id) AS id, user_id, (SELECT name FROM users WHERE id=uploads.user_id) AS user_name, (SELECT email FROM users WHERE id=uploads.user_id) AS user_email, device_id, kind, session_key AS external_id, MIN(title) AS title, COUNT(*) AS event_count, MAX(updated_at) AS updated_at, MIN(expires_at) AS expires_at FROM uploads ' + where + grouping + ' ORDER BY updated_at DESC LIMIT ? OFFSET ?', ...args, page.limit, page.offset) }
+    return { total, ...page, items: this.db.all<Row>('SELECT MIN(id) AS id, user_id, (SELECT name FROM users WHERE id=uploads.user_id) AS user_name, (SELECT username FROM users WHERE id=uploads.user_id) AS user_username, device_id, kind, session_key AS external_id, MIN(title) AS title, COUNT(*) AS event_count, MAX(updated_at) AS updated_at, MIN(expires_at) AS expires_at FROM uploads ' + where + grouping + ' ORDER BY updated_at DESC LIMIT ? OFFSET ?', ...args, page.limit, page.offset) }
   }
   uploadDetail(p: Principal, id: string, ip: string) {
     this.requireAudit(p); this.enforceRetention()

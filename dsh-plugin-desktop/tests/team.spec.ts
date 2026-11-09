@@ -15,8 +15,8 @@ const password = 'Team-Test-Password-2026'
 async function backend() {
   const dir = mkdtempSync(join(tmpdir(), 'menta-desktop-team-')), db = new Database(':memory:')
   const service = new TeamService(db, 'ab'.repeat(32), { allowHttp: true })
-  await service.bootstrap('owner@example.com', password, '所有者', '测试团队')
-  const login = await service.login({ email: 'owner@example.com', password, kind: 'desktop' }, 'test')
+  await service.bootstrap('owner', password, '所有者', '测试团队')
+  const login = await service.login({ username: 'owner', password, kind: 'desktop' }, 'test')
   const principal = service.authenticate(login.token)
   const server = createTeamServer(service, { publicUrl: 'http://127.0.0.1:4317' })
   await new Promise<void>(r => server.listen(0, '127.0.0.1', r))
@@ -27,7 +27,7 @@ it('keeps desktop credentials out of renderer state; retains enrollment and retr
   const f = await backend()
   try {
     const client = new TeamClient(f.dir)
-    await client.login(f.url, 'owner@example.com', password)
+    await client.login(f.url, 'owner', password)
     expect(JSON.stringify(client.state())).not.toContain(client.stored.token!)
     client.queueUpload('session', 's:0', '会话', { sessionId: 's', events: [{ type: 'message', apiKey: 'test-private-key' }] })
     const queued = readdirSync(client.queueDirectory)[0]!
@@ -38,7 +38,7 @@ it('keeps desktop credentials out of renderer state; retains enrollment and retr
     expect(f.service.uploads(f.principal, new URLSearchParams()).total).toBe(1)
     await restored.logout()
     expect(restored.managed).toBe(true); expect(restored.state().signedIn).toBe(false)
-    await expect(restored.login('http://localhost:3', 'owner@example.com', password)).rejects.toThrow('已加入团队')
+    await expect(restored.login('http://localhost:3', 'owner', password)).rejects.toThrow('已加入团队')
     expect(() => teamServerUrl('http://example.com')).toThrow('HTTPS')
     expect(() => teamServerUrl('https://user:password@example.com')).toThrow('凭证')
   } finally { await f.close() }
@@ -46,7 +46,7 @@ it('keeps desktop credentials out of renderer state; retains enrollment and retr
 it('purges unsent collection after a fresh no-collection policy and never attributes another account data', async () => {
   const f = await backend()
   try {
-    const client = new TeamClient(f.dir); await client.login(f.url, 'owner@example.com', password)
+    const client = new TeamClient(f.dir); await client.login(f.url, 'owner', password)
     client.queueUpload('session', 's:0', '会话', { events: [] })
     f.service.savePolicy(f.principal, { value: { uploadSessions: false } }, 'test')
     await client.refresh(); await client.flush()
@@ -108,7 +108,7 @@ it('keeps personal use independent of team login, enforces signed-in policies, a
     await expect(manager.setBundleEnabled('old-team-plugin', true)).rejects.toThrow('未获授权')
     expect(enable).not.toHaveBeenCalledWith('personal-plugin', false)
     expect(network).not.toHaveBeenCalled(); network.mockRestore(); spawn.mockClear()
-    const response = await route.fetch(new Request(f.url, { method: 'POST', body: JSON.stringify({ action: 'login', serverUrl: f.url, email: 'owner@example.com', password }) }))
+    const response = await route.fetch(new Request(f.url, { method: 'POST', body: JSON.stringify({ action: 'login', serverUrl: f.url, username: 'owner', password }) }))
     expect(response.status).toBe(200)
     expect(JSON.stringify(await response.json())).not.toContain('"token"')
     const skills = await skillProvider.list(); expect(skills[0].name).toBe('team-release')
@@ -133,7 +133,7 @@ it('keeps personal use independent of team login, enforces signed-in policies, a
     await expect(runner.runPlugin().done).resolves.toEqual({ exitCode: 0 })
     await expect(generate('menta-team')).rejects.toMatchObject({ code: 'TEAM_LOGIN_REQUIRED' })
     expect(await skillProvider.list()).toEqual([])
-    const relogin = await route.fetch(new Request(f.url, { method: 'POST', body: JSON.stringify({ action: 'login', serverUrl: f.url, email: 'owner@example.com', password }) }))
+    const relogin = await route.fetch(new Request(f.url, { method: 'POST', body: JSON.stringify({ action: 'login', serverUrl: f.url, username: 'owner', password }) }))
     expect(relogin.status).toBe(200)
     f.db.run('DELETE FROM sessions')
     await expect(generate()).resolves.toHaveLength(1)
@@ -145,13 +145,13 @@ it('keeps personal use independent of team login, enforces signed-in policies, a
 it('does not restore an old catalog or clear a new login when an earlier request finishes late', async () => {
   const f = await backend()
   try {
-    const client = new TeamClient(f.dir); await client.login(f.url, 'owner@example.com', password)
+    const client = new TeamClient(f.dir); await client.login(f.url, 'owner', password)
     const original = globalThis.fetch, oldToken = client.stored.token
     let release!: (response: Response) => void
     const delayed = new Promise<Response>(resolve => { release = resolve })
     const spy = vi.spyOn(globalThis, 'fetch').mockImplementation((url, init) => String(url).endsWith('/api/catalog') && (init?.headers as any)?.authorization === 'Bearer ' + oldToken ? delayed : original(url, init))
     const stale = client.refresh(); const rejected = expect(stale).rejects.toThrow()
-    await client.login(f.url, 'owner@example.com', password)
+    await client.login(f.url, 'owner', password)
     const freshToken = client.stored.token
     release(Response.json({ error: 'old login revoked' }, { status: 401 }))
     await rejected

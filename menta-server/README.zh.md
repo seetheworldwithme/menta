@@ -9,7 +9,7 @@
 ~~~sh
 corepack yarn install --immutable
 cp menta-server/.env.example menta-server/.env
-# 编辑 .env，填写主密钥、管理员邮箱和至少 12 位的初始密码
+# 编辑 .env，填写主密钥、管理员用户名和至少 12 位的初始密码
 # 主密钥使用 openssl rand -hex 32 生成
 corepack yarn team:build
 corepack yarn team:start
@@ -21,7 +21,7 @@ team:dev 重载服务端；yarn workspace menta-server admin:dev 开启前端开
 
 ## 接入桌面端
 
-Beta 与 Next 的默认账户入口为“登录团队”。填写服务地址、邮箱和密码后，在“团队资源”或设置中的“团队工作空间”查看授权资源、安装插件和查看采集策略。Stable 在扩展/高级模式提供同一入口，兼容模式保留原有上游界面。
+Beta 与 Next 的默认账户入口为“登录团队”。填写服务地址、用户名和密码后，从头像菜单的“团队资源”或设置中的“团队账户”查看授权资源、安装插件和查看采集策略。Stable 在扩展/高级模式提供同一入口，兼容模式保留原有上游界面。
 
 团队安装可在启动 Desktop 的环境中固定服务地址：
 
@@ -100,3 +100,7 @@ Desktop 是运行在成员设备上的可扩展软件。此实现控制 Menta �
 - 仓库原有的 check:desktop-variants、受影响 Desktop 包检查及根 check 仍适用
 
 管理界面以 Menta 的中性灰、细线标识和系统字体为基础。采用 4px 间距体系、240px 级侧栏、对齐表格、单一低饱和蓝色操作强调、可见键盘焦点和会话时间线；没有生成图片或无意义动画。设计过程参考 **unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir))，CC BY 4.0**。
+
+## 用户名迁移
+
+版本 3 将已有邮箱身份迁移为不区分大小写的用户名，用户 ID、密码摘要、登录会话、授权和资源配置保持不变。默认取原邮箱前缀，规范化不支持的字符，重名时追加数字后缀；管理员可在用户管理中查看和修改。登录、成员表单和 API 响应不再采集或返回邮箱。既有审计记录保持原样，以维持审计链的完整性。新部署使用 MENTA_ADMIN_USERNAME。用户名为 3–32 位字母、数字、点、下划线或短横线，并以字母或数字开头。

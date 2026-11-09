@@ -35,6 +35,8 @@ export class TeamClient {
     this.lockedUrl = process.env.MENTA_SERVER_URL ? teamServerUrl(process.env.MENTA_SERVER_URL) : undefined
     const previous = readPrivateFile(this.file)
     this.stored = previous ? JSON.parse(previous) as Stored : { serverUrl: this.lockedUrl ?? '', deviceId: randomUUID(), enrolled: this.required, installed: {} }
+    // Drop the legacy cached email identity; the next authenticated sync returns a username.
+    if (this.stored.user && !this.stored.user.username) delete this.stored.user
     if (this.lockedUrl && this.stored.serverUrl !== this.lockedUrl) {
       this.stored.serverUrl = this.lockedUrl; delete this.stored.token; delete this.stored.user
     }
@@ -67,13 +69,13 @@ export class TeamClient {
   async json(path: string, method = 'GET', body?: unknown): Promise<any> {
     return (await this.request(path, { method, headers: { 'content-type': 'application/json' }, body: body === undefined ? null : JSON.stringify(body) })).json()
   }
-  async login(serverUrl: string, email: string, password: string) {
+  async login(serverUrl: string, username: string, password: string) {
     const url = teamServerUrl(serverUrl)
     if (this.lockedUrl && url !== this.lockedUrl) throw new Error('此设备已由管理员固定团队服务地址')
     if (this.managed && this.stored.serverUrl && url !== this.stored.serverUrl) throw new Error('此 Profile 已加入团队，请由管理员解除绑定后切换服务')
     const revision = ++this.revision
     const response = await fetch(url + '/api/auth/login', { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30_000),
-      headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password, kind: 'desktop', device: 'Menta Desktop / ' + process.platform }) })
+      headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username, password, kind: 'desktop', device: 'Menta Desktop / ' + process.platform }) })
     const result = await response.json() as { token: string; user: TeamIdentity; error: string | undefined }
     if (!response.ok || !result.token) throw new Error(result.error ?? '团队登录失败')
     if (revision !== this.revision) throw new Error('登录操作已取消，请重新登录')

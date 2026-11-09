@@ -78,15 +78,15 @@ function App() {
     setError('')
     try { await fn(); setNotice(message); await load() } catch (e) { setError((e as Error).message) }
   }
-  async function login(email: string, password: string) {
-    const result = await api('/auth/login', 'POST', { email, password })
+  async function login(username: string, password: string) {
+    const result = await api('/auth/login', 'POST', { username, password })
     ++requestRevision.current; csrf = result.csrf; const state = await api('/auth/me'); setMe(state); setData(null); setError(''); setNotice(''); setOffset(0); setFilter(''); setQuery('')
     setPage(['owner', 'admin', 'auditor'].includes(state.user.role) ? 'overview' : 'catalog')
   }
   if (!ready) return <div className="boot">正在连接 Menta 团队服务</div>
   if (!me) return <Login onLogin={login}/>
   const filtered = Array.isArray(data) ? data.filter((r: Row) => (!resourcePage || r.kind === page)
-    && (!query || [r.name, r.email, r.description, r.config?.packageName].filter(Boolean).join(' ').toLowerCase().includes(query.toLowerCase()))
+    && (!query || [r.name, r.username, r.description, r.config?.packageName].filter(Boolean).join(' ').toLowerCase().includes(query.toLowerCase()))
     && (!filter || (r.active ?? r.enabled) === (filter === 'active'))) : []
   const pages = [{ label: '团队', items: [...(auditor ? ['overview'] : []), ...(admin ? ['users', 'groups'] : []), 'catalog'] },
     ...(admin ? [{ label: '共享能力', items: ['plugin', 'skill', 'mcp', 'model'] }] : []),
@@ -109,7 +109,7 @@ function App() {
     {page === 'overview' && data && <Overview data={data} navigate={nav}/>}
     {(resourcePage || ['users', 'groups', 'audits', 'uploads'].includes(page)) && <>
       <form className="toolbar" onSubmit={e => { e.preventDefault(); if (['audits', 'uploads'].includes(page)) { setOffset(0); void load(0) } }}>
-        <input aria-label="搜索" placeholder={page === 'audits' ? '搜索操作或成员' : page === 'uploads' ? '搜索成员、标题或会话标识' : '搜索名称、邮箱或说明'} value={query} onChange={e => setQuery(e.target.value)}/>
+        <input aria-label="搜索" placeholder={page === 'audits' ? '搜索操作或成员' : page === 'uploads' ? '搜索成员、标题或会话标识' : '搜索名称、用户名或说明'} value={query} onChange={e => setQuery(e.target.value)}/>
         {page !== 'groups' && <select aria-label="筛选" value={filter} onChange={e => { setFilter(e.target.value); setOffset(0) }}>
           <option value="">全部{page === 'uploads' ? '类型' : '状态'}</option>
           {page === 'uploads' ? <><option value="session">会话</option><option value="memory">记忆</option></> : page === 'audits' ? <><option value="success">成功</option><option value="denied">拒绝</option><option value="failure">失败</option><option value="started">已开始</option></> : <><option value="active">已启用</option><option value="inactive">已停用</option></>}
@@ -124,10 +124,10 @@ function App() {
         <td><div className="row-actions"><button onClick={() => setEditing(r)}>编辑</button>{r.kind === 'plugin' && <label className="link-button">上传包<input type="file" accept=".tgz" hidden onChange={e => { const file = e.target.files?.[0]; if (file) void act(() => api('/admin/resources/' + r.id + '/artifact', 'PUT', file), '安装包已发布'); e.target.value = '' }}/></label>}
           <button className="danger-link" onClick={() => { if (confirm('删除「' + r.name + '」？成员将无法继续使用。')) void act(() => api('/admin/resources/' + r.id, 'DELETE'), '资源已删除') }}>删除</button></div></td>
       </tr>)}</Table>}
-      {page === 'users' && <Table headings={['成员', '角色', '用户组', '状态', '加入时间', '操作']}>{filtered.map((u: User) => <tr key={u.id}><td><strong>{u.name}</strong><small>{u.email}</small></td><td>{roleNames[u.role]}</td><td>{u.groups.map(id => groups.find(g => g.id === id)?.name).join('、') || '—'}</td><td><Pill good={u.active}>{u.active ? '已启用' : '已停用'}</Pill>{u.mustChangePassword && <small>首次登录需改密</small>}</td><td className="meta">{fmt(u.createdAt)}</td><td><div className="row-actions"><button onClick={() => setEditing(u)}>编辑</button><button onClick={() => { if (confirm('撤销「' + u.name + '」的全部登录会话？')) void act(() => api('/admin/users/' + u.id + '/revoke', 'POST'), '登录会话已撤销') }}>撤销登录</button></div></td></tr>)}</Table>}
+      {page === 'users' && <Table headings={['成员', '角色', '用户组', '状态', '加入时间', '操作']}>{filtered.map((u: User) => <tr key={u.id}><td><strong>{u.name}</strong><small>{u.username}</small></td><td>{roleNames[u.role]}</td><td>{u.groups.map(id => groups.find(g => g.id === id)?.name).join('、') || '—'}</td><td><Pill good={u.active}>{u.active ? '已启用' : '已停用'}</Pill>{u.mustChangePassword && <small>首次登录需改密</small>}</td><td className="meta">{fmt(u.createdAt)}</td><td><div className="row-actions"><button onClick={() => setEditing(u)}>编辑</button><button onClick={() => { if (confirm('撤销「' + u.name + '」的全部登录会话？')) void act(() => api('/admin/users/' + u.id + '/revoke', 'POST'), '登录会话已撤销') }}>撤销登录</button></div></td></tr>)}</Table>}
       {page === 'groups' && <Table headings={['用户组', '说明', '操作']}>{filtered.map((g: Row) => <tr key={g.id}><td><strong>{g.name}</strong><small>{short(g.id)}</small></td><td>{g.description || '—'}</td><td><div className="row-actions"><button onClick={() => setEditing(g)}>编辑</button><button className="danger-link" onClick={() => { if (confirm('删除用户组后，其授权和策略将不再适用。确定删除？')) void act(() => api('/admin/groups/' + g.id, 'DELETE'), '用户组已删除') }}>删除</button></div></td></tr>)}</Table>}
       {page === 'audits' && data && <Table headings={['时间', '操作人', '操作', '目标', '结果', '操作']}>{data.items.map((r: Row) => <tr key={r.id}><td className="meta">{fmt(r.at)}<small>#{r.seq}</small></td><td>{r.actor_name}</td><td><code>{r.action}</code></td><td className="meta">{short(r.target)}<small>{r.ip}</small></td><td><Pill good={r.outcome === 'success' ? true : ['denied', 'failure'].includes(r.outcome) ? false : undefined}>{({ success: '成功', failure: '失败', denied: '拒绝', started: '已开始' } as Row)[r.outcome] ?? r.outcome}</Pill></td><td><button className="text-button" onClick={() => setDetail({ title: '操作详情 · #' + r.seq, payload: r })}>详情</button></td></tr>)}</Table>}
-      {page === 'uploads' && data && <Table headings={['记录', '类型', '成员 / 设备', '最近上传', '保留至', '操作']}>{data.items.map((r: Row) => <tr key={r.id}><td><strong>{r.title}</strong><small>{r.external_id}</small></td><td>{r.kind === 'session' ? '会话轨迹' : '记忆'}</td><td><strong>{r.user_name ?? short(r.user_id)}</strong><small>{r.user_email} · 设备 {short(r.device_id)}</small></td><td className="meta">{fmt(r.updated_at)}</td><td className="meta">{fmt(r.expires_at)}</td><td><div className="row-actions"><button onClick={() => void act(async () => setDetail(await api('/admin/uploads/' + r.id)), '')}>查看轨迹</button>{admin && <button className="danger-link" onClick={() => { if (confirm('永久删除这条采集记录？')) void act(() => api('/admin/uploads/' + r.id, 'DELETE'), '记录已删除') }}>删除</button>}</div></td></tr>)}</Table>}
+      {page === 'uploads' && data && <Table headings={['记录', '类型', '成员 / 设备', '最近上传', '保留至', '操作']}>{data.items.map((r: Row) => <tr key={r.id}><td><strong>{r.title}</strong><small>{r.external_id}</small></td><td>{r.kind === 'session' ? '会话轨迹' : '记忆'}</td><td><strong>{r.user_name ?? short(r.user_id)}</strong><small>{r.user_username} · 设备 {short(r.device_id)}</small></td><td className="meta">{fmt(r.updated_at)}</td><td className="meta">{fmt(r.expires_at)}</td><td><div className="row-actions"><button onClick={() => void act(async () => setDetail(await api('/admin/uploads/' + r.id)), '')}>查看轨迹</button>{admin && <button className="danger-link" onClick={() => { if (confirm('永久删除这条采集记录？')) void act(() => api('/admin/uploads/' + r.id, 'DELETE'), '记录已删除') }}>删除</button>}</div></td></tr>)}</Table>}
       {data && (Array.isArray(data) ? filtered.length === 0 : data.items?.length === 0) && <Empty>暂无符合条件的记录</Empty>}
       {data && ['audits', 'uploads'].includes(page) && <div className="pagination"><span>第 {Math.floor(offset / 30) + 1} 页 · 共 {data.total} 条</span><button disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - 30))}>上一页</button><button disabled={offset + 30 >= data.total} onClick={() => setOffset(offset + 30)}>下一页</button><button onClick={() => download(page + '.json', data.items)}>导出当前页</button></div>}
     </>}
@@ -151,12 +151,25 @@ function App() {
   </div>
 }
 function download(name: string, value: unknown) { const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000) }
-function Login({ onLogin }: { onLogin(email: string, password: string): Promise<void> }) {
-  const [error, setError] = useState(''), [busy, setBusy] = useState(false)
-  return <div className="login-page"><div className="login-brand"><Mark/>Menta<span>团队工作空间</span></div><div className="login-content"><section className="login-context"><p className="eyebrow">Menta 团队服务</p><h1>管理团队资源<br/>和成员权限</h1><p>用团队账户访问共享插件、Skills、MCP 与模型。<br/>资源权限和数据采集遵循团队策略。</p><div className="login-ledger">{['团队资源', '成员授权', '使用记录'].map((name, i) => <div key={name}><span>0{i + 1}</span><strong>{name}</strong><span className="ledger-line"/></div>)}</div></section>
-    <form className="login-card" onSubmit={async e => { e.preventDefault(); const fd = new FormData(e.currentTarget); setBusy(true); setError(''); try { await onLogin(String(fd.get('email')), String(fd.get('password'))) } catch (e) { setError((e as Error).message) } finally { setBusy(false) } }}>
-      <h2>登录团队</h2><p>使用管理员分配的账户</p><Field label="邮箱"><input name="email" type="email" autoComplete="username" required autoFocus placeholder="name@company.com"/></Field><Field label="密码"><input name="password" type="password" autoComplete="current-password" required/></Field>{error && <div role="alert" className="inline-error">{error}</div>}<button className="primary" disabled={busy}>{busy ? '正在登录…' : '登录'}</button><small>无法登录或忘记密码，请联系团队管理员</small>
-    </form></div><footer>Menta · 企业团队协作</footer></div>
+function Login({ onLogin }: { onLogin(username: string, password: string): Promise<void> }) {
+  const [error, setError] = useState(''), [busy, setBusy] = useState(false), [visible, setVisible] = useState(false)
+  return <div className="login-page"><header className="login-brand"><Mark/><strong>Menta</strong><span>团队管理</span></header>
+    <div className="login-content"><section className="login-context"><p className="login-caption">团队工作空间</p><h1>团队资源<br/>与访问管理</h1><p>在 Menta 中共享能力，<br/>在这里管理成员、权限与使用记录</p>
+      <div className="login-directory">{[
+        ['users', '成员与权限', '按团队、用户组和成员分配访问权限'],
+        ['catalog', '团队资源', '统一发布插件、Skills、MCP 与模型'],
+        ['audits', '策略与审计', '配置使用规则，查看操作与会话记录'],
+      ].map(([id, title, detail]) => <div key={id}><Icon id={id!}/><div><strong>{title}</strong><small>{detail}</small></div></div>)}</div>
+      <div className="login-context-foot"><Mark/><span>Menta Desktop 的团队管理入口</span></div>
+    </section>
+    <form className="login-card" aria-busy={busy} onSubmit={async e => { e.preventDefault(); const fd = new FormData(e.currentTarget); setBusy(true); setError(''); try { await onLogin(String(fd.get('username')), String(fd.get('password'))) } catch (e) { setError((e as Error).message) } finally { setBusy(false) } }}>
+      <div className="login-form-heading"><h2>登录管理台</h2><p>使用管理员分配的用户名和密码</p></div>
+      <Field label="用户名"><input name="username" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required maxLength={32} autoFocus placeholder="输入用户名"/></Field>
+      <Field label="密码"><span className="login-password"><input name="password" type={visible ? 'text' : 'password'} autoComplete="current-password" required maxLength={256} placeholder="输入密码"/><button type="button" aria-label={visible ? '隐藏密码' : '显示密码'} aria-pressed={visible} onClick={() => setVisible(!visible)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>{visible && <path d="m3 3 18 18"/>}</svg></button></span></Field>
+      {error && <div role="alert" className="login-error">{error}</div>}
+      <button className="primary" disabled={busy}>{busy ? '正在登录…' : '登录'}<span aria-hidden="true">→</span></button>
+      <div className="login-help"><strong>需要账户帮助？</strong><p>联系团队管理员开通账户或重置密码</p></div>
+    </form></div><footer><span>Menta · 团队协作</span><span>成员 / 资源 / 策略 / 审计</span></footer></div>
 }
 function Overview({ data, navigate }: { data: Row; navigate(id: string): void }) {
   return <><div className="stats">{[['启用成员', data.members, '团队账户'], ['共享能力', data.resources, '已启用资源'], ['桌面登录', data.devices, '有效登录会话'], ['审计内容', data.collected, '会话与记忆记录']].map(([label, n, caption]) => <div key={label}><span>{label}</span><strong>{Number(n).toLocaleString('zh-CN')}</strong><small>{caption}</small></div>)}</div>
@@ -198,8 +211,8 @@ function Editor({ page, initial, users, groups, owner, onSave }: { page: string;
     const body = { ...value }; if (!body.password) delete body.password; if (!body.secret) delete body.secret
     await onSave(body)
   } catch (e) { setError((e as Error).message) } finally { setBusy(false) } }}>
-    <div className="drawer-body"><Field label="名称"><input value={value.name} onChange={e => change('name', e.target.value)} required maxLength={200} autoFocus/></Field>
-      {page === 'users' ? <><Field label="邮箱"><input type="email" autoComplete="username" required value={value.email ?? ''} onChange={e => change('email', e.target.value)}/></Field><div className="form-grid"><Field label="角色"><select value={value.role} onChange={e => change('role', e.target.value)}>{Object.entries(roleNames).filter(([r]) => owner || r !== 'owner').map(([r, name]) => <option key={r} value={r}>{name}</option>)}</select></Field><Field label="账户状态"><select value={String(value.active)} onChange={e => change('active', e.target.value === 'true')}><option value="true">已启用</option><option value="false">已停用</option></select></Field></div>
+    <div className="drawer-body"><Field label={page === 'users' ? '显示名称' : '名称'}><input value={value.name} onChange={e => change('name', e.target.value)} required maxLength={200} autoFocus/></Field>
+      {page === 'users' ? <><Field label="用户名" hint="3–32 位字母、数字、点、下划线或短横线，不区分大小写"><input type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} minLength={3} maxLength={32} required value={value.username ?? ''} onChange={e => change('username', e.target.value)}/></Field><div className="form-grid"><Field label="角色"><select value={value.role} onChange={e => change('role', e.target.value)}>{Object.entries(roleNames).filter(([r]) => owner || r !== 'owner').map(([r, name]) => <option key={r} value={r}>{name}</option>)}</select></Field><Field label="账户状态"><select value={String(value.active)} onChange={e => change('active', e.target.value === 'true')}><option value="true">已启用</option><option value="false">已停用</option></select></Field></div>
         <Field label={initial.id ? '重置密码（留空不修改）' : '初始密码'} hint="至少 12 位，成员首次登录必须修改"><input type="password" minLength={12} maxLength={256} required={!initial.id} autoComplete="new-password" value={value.password ?? ''} onChange={e => change('password', e.target.value)}/></Field>
         <MultiSelect label="所属用户组" rows={groups as any} value={value.groups} onChange={v => change('groups', v)}/></> : <Field label="说明"><textarea rows={3} value={value.description} onChange={e => change('description', e.target.value)} maxLength={4000}/></Field>}
       {['plugin', 'skill', 'mcp', 'model'].includes(page) && <>

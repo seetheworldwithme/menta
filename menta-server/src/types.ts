@@ -1,7 +1,7 @@
 export type Role = 'owner' | 'admin' | 'auditor' | 'member'
 export type ResourceKind = 'plugin' | 'skill' | 'mcp' | 'model'
 export interface User {
-  id: string; email: string; name: string; role: Role; active: boolean
+  id: string; username: string; name: string; role: Role; active: boolean
   groups: string[]; mustChangePassword: boolean; createdAt: string
 }
 export interface Policy {
