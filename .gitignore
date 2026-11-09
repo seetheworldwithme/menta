@@ -12,6 +12,7 @@ node_modules/
 dsh-plugin-desktop/dist/
 dsh-plugin-desktop/lib/
 dsh-community-market/lib/
+dsh-plugin-artex/lib/
 
 .env.yarn
 dsh-desktop-next/lib/

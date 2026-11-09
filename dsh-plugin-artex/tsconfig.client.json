@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "types": [] },
+  "include": ["src/client/**/*.ts", "src/client/**/*.tsx", "src/domain/model.ts", "src/protocol.ts"]
+}

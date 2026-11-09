@@ -17438,6 +17438,55 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"dsh-plugin-artex@workspace:dsh-plugin-artex":
+  version: 0.0.0-use.local
+  resolution: "dsh-plugin-artex@workspace:dsh-plugin-artex"
+  dependencies:
+    "@deepseek-ai/cordis": "npm:4.1.0"
+    "@deepseek-ai/dsh-agent": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-agent-default-model": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-agent-loop": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-api-session-controller": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-connection": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-locale": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-layout": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-renderer": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-sidebar": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-slots": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-workspace": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-llm": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-scope": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-session": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-session-persistence": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-session-persistence-jsonl": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-session-projection": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-storage": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-storage-domain": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-storage-json": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-system-prompt": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-tool-executor-native": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-tools": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-typert-protocol": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-user-approval": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-util-values": "npm:0.2.2-rc.1"
+    "@deepseek-ai/schemastery": "npm:^3.19.0"
+    "@types/node": "npm:^22.20.0"
+    "@types/react": "npm:^18"
+    "@vitejs/plugin-react": "npm:^6"
+    react: "npm:18.3.1"
+    tsdown: "npm:0.22.2"
+    typescript: "npm:6.0.3"
+    vite: "npm:8.2.1"
+    vitest: "npm:4.1.8"
+    zod: "npm:4.4.3"
+  peerDependencies:
+    "@deepseek-ai/cordis": 4.1.0
+  peerDependenciesMeta:
+    "@deepseek-ai/cordis":
+      optional: true
+  languageName: unknown
+  linkType: soft
+
 "dsh-plugin-desktop-beta@workspace:dsh-plugin-desktop-beta":
   version: 0.0.0-use.local
   resolution: "dsh-plugin-desktop-beta@workspace:dsh-plugin-desktop-beta"
