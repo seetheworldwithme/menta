@@ -1,0 +1,11 @@
+--- a/lib/client.js
++++ b/lib/client.js
+@@ -963,6 +963,8 @@
+ 		*/
+ 		function sessionVisible(session, current, archived, archivedFilter) {
+ 			if (session.origin === "subagent") return false;
++			// Product-owned task sessions are browsed in their owning panel.
++			if (typeof session.projectionValues?.navigationOwner?.panelId === "string") return false;
+ 			if (session.blank && session.id !== current) return false;
+ 			switch (archivedFilter) {
+ 				case "default": return !archived.has(session.id);

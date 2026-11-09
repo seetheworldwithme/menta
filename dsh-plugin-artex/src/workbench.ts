@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { isAbsolute } from 'node:path'
 import { ArtexError, createTaskSchema, evidenceSchema, hotNodeIds, link, newNode, newTask,
-  requireNode, addIntent, type GraphNode, type NodeId, type Task, type TaskId } from './domain/model.ts'
+  requireNode, addIntent, taskSessions, type GraphNode, type NodeId, type Task, type TaskId } from './domain/model.ts'
 import type { TaskStore } from './domain/store.ts'
 import { ExplorationRunner, type ExplorationDriver, type RunnerConfig } from './runtime/runner.ts'
 
@@ -13,7 +13,7 @@ import type { Action } from './protocol.ts'
 export type { Action } from './protocol.ts'
 export function assertInScope(task: Task, target: string): URL {
   const url = new URL(target)
-  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || !task.scope.includes(url.origin)) {
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || (task.scope.length > 0 && !task.scope.includes(url.origin))) {
     throw new ArtexError('OUT_OF_SCOPE', 'Target origin is outside the task scope')
   }
   return url
@@ -47,6 +47,12 @@ export class ExplorationWorkbench {
         const task = newTask(input); await this.store.put(task); return task
       }
       case 'get': return this.store.get(request.taskId)
+      case 'session': {
+        const task = this.store.get(request.taskId)
+        if (!taskSessions(task).some(session => session.id === request.sessionId)) throw new ArtexError('SESSION_NOT_FOUND', 'Session does not belong to this task')
+        if (!this.driver.session) throw new ArtexError('UNAVAILABLE', 'Session history is unavailable')
+        return this.driver.session(request.sessionId, request.offset, request.limit)
+      }
       case 'start': return this.runner.start(request.taskId)
       case 'pause': return this.runner.stop(request.taskId, 'pause')
       case 'cancel': {
@@ -115,7 +121,7 @@ export class ExplorationWorkbench {
   coverage(id: TaskId): { total: number; evidenced: number; untested: Task['assets'] } {
     const task = this.store.get(id)
     const tested = new Set(task.nodes.filter(node => ['fact', 'finding'].includes(node.kind) && node.state === 'confirmed' && node.evidenceIds.length > 0).flatMap(node => node.assetIds))
-    const assets = task.assets.filter(asset => task.scope.includes(new URL(asset.url).origin))
+    const assets = task.assets.filter(asset => task.scope.length === 0 || task.scope.includes(new URL(asset.url).origin))
     return { total: assets.length, evidenced: assets.filter(asset => tested.has(asset.id)).length, untested: assets.filter(asset => !tested.has(asset.id)) }
   }
   report(id: TaskId): string {

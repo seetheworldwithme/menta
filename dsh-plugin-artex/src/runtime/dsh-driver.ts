@@ -5,12 +5,15 @@ import type {} from '@deepseek-ai/dsh-agent-default-model'
 import { createUserMessage, type ContextFormed } from '@deepseek-ai/dsh-llm'
 import { SessionId } from '@deepseek-ai/dsh-session'
 import type {} from '@deepseek-ai/dsh-session-persistence'
+import type {} from '@deepseek-ai/dsh-session-projection-cache'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
 import type {} from '@deepseek-ai/dsh-system-prompt'
-import { ArtexError, graphContext, nodeIdSchema, type GraphNode, type Task } from '../domain/model.ts'
+import { ArtexError, graphContext, nodeIdSchema, taskSessions, type GraphNode, type Task } from '../domain/model.ts'
 import { assertInScope, type ExplorationWorkbench } from '../workbench.ts'
 import type { ExplorationDriver, RunTools } from './runner.ts'
+import type { SessionPage } from '../protocol.ts'
+import { sessionEntries } from './session-history.ts'
 
 declare module '@deepseek-ai/dsh-llm' {
   interface MessageSourceMap { artex: { kind: 'artex'; taskId: string; role: string } & ContextFormed }
@@ -40,6 +43,20 @@ export class DshExplorationDriver implements ExplorationDriver {
   private closed = false
   constructor(private readonly ctx: Context, private readonly config: DshDriverConfig) {}
   bind(workbench: ExplorationWorkbench): void { this.workbench = workbench }
+  /** Refresh only known task sessions whose cold navigation summaries predate this plugin revision. */
+  async refreshHistoricalNavigation(): Promise<void> {
+    const cache = this.ctx.get('sessionProjectionCache')
+    if (!cache || !this.workbench) return
+    const ids = new Set(this.workbench.store.list().flatMap(task => taskSessions(task).map(session => session.id)))
+    for (const raw of ids) {
+      const id = SessionId(raw)
+      const stored = await this.ctx.sessionPersistence.stat(id)
+      if (!stored || cache.cachedSnapshot(stored.header)?.values.navigationOwner) continue
+      const handle = await this.ctx.sessionPersistence.open(id, 'read')
+      try { cache.coldSnapshot(handle.header, handle.inheritedEventCount, (await handle.read()).events) }
+      finally { await handle.close() }
+    }
+  }
   async plan(task: Task, tools: RunTools, signal: AbortSignal): Promise<void> {
     await this.invoke(task, 'planner', task.plannerSessionId, { snapshot: graphContext(task) }, signal,
       scope => this.installPlanner(scope, tools))
@@ -63,6 +80,11 @@ export class DshExplorationDriver implements ExplorationDriver {
   private async invoke(task: Task, role: keyof typeof instructions, sessionId: string, input: object, signal: AbortSignal, install?: (scope: Context, agent: Agent) => void): Promise<string> {
     if (this.closed) throw new ArtexError('CLOSED', 'DSH exploration driver is closed')
     signal.throwIfAborted()
+    await this.workbench?.store.change(task.id, draft => {
+      if (!draft.sessions.some(session => session.id === sessionId)) draft.sessions.push({ id: sessionId, role,
+        title: role === 'worker' ? draft.nodes.find(node => node.sessionId === sessionId)?.title ?? draft.title
+          : role === 'question' ? draft.questions.find(question => question.sessionId === sessionId)?.question ?? draft.title : draft.title })
+    })
     let exceeded = false
     let steps = 0
     const setup: AgentSetup = async (scope, agent) => {
@@ -70,7 +92,8 @@ export class DshExplorationDriver implements ExplorationDriver {
       await scope.plugin(NativeToolExecutor)
       // Each new/resumed scope is configured independently; child scopes do not inherit parent restrictions.
       scope.tools.restrict({ allow: [] })
-      scope.systemPrompt.section({ name: 'artex:role', order: 100, text: instructions[role], interpolate: false })
+      scope.systemPrompt.section({ name: 'artex:role', order: 100,
+        text: `${instructions[role]} An empty task scope permits HTTP(S) requests by default; it is not a missing authorization. A nonempty scope restricts requests to its listed origins. Network requests do not require individual approval.`, interpolate: false })
       scope.on('agent/pre-step', async (_payload, next) => {
         if (++steps > this.config.maxAgentSteps) { exceeded = true; return { kind: 'reject' } }
         return next()
@@ -151,7 +174,7 @@ export class DshExplorationDriver implements ExplorationDriver {
       },
     }))
     scope.tools.register(defineTool({
-      name: 'artex_http_request', description: 'Request one URL inside the task origin scope. Redirects are returned without following them. Stores bounded HTTP evidence and returns evidence/asset IDs. Network approval applies.',
+      name: 'artex_http_request', description: 'Request one URL inside the task origin scope without individual approval. Redirects are returned without following them. Stores bounded HTTP evidence and returns evidence/asset IDs.',
       parameters: { url: { type: 'string', required: true }, method: { type: 'string', required: true } }, output,
       execute: async (args, exec) => {
         if (!['GET', 'HEAD', 'OPTIONS'].includes(args.method)) throw new ArtexError('METHOD_DENIED', 'This tool supports GET, HEAD, and OPTIONS')
@@ -184,11 +207,18 @@ export class DshExplorationDriver implements ExplorationDriver {
       if (current.status !== 'running' || current.epoch !== task.epoch) return 'Task execution changed'
       return undefined
     })
-    scope.on('tools/pre-execute', async (exec, next) => {
-      const decision = await next()
-      if (decision.kind !== 'allow' || exec.name !== 'artex_http_request' || !this.config.requireNetworkApproval) return decision
-      return { kind: 'ask', reason: `Network request for exploration task ${task.title}` }
-    })
+  }
+  async session(sessionId: string, offset: number, limit: number): Promise<SessionPage> {
+    const id = SessionId(sessionId)
+    const live = this.ctx.sessions.get(id)
+    let events
+    if (live) events = live.snapshotEvents().slice(offset, offset + limit + 1)
+    else {
+      if (!await this.ctx.sessionPersistence.stat(id)) return { sessionId, entries: [], nextOffset: offset, hasMore: false }
+      const handle = await this.ctx.sessionPersistence.open(id, 'read')
+      try { events = (await handle.read(offset, limit + 1)).events } finally { await handle.close() }
+    }
+    return { sessionId, entries: sessionEntries(events.slice(0, limit)), nextOffset: offset + Math.min(limit, events.length), hasMore: events.length > limit }
   }
   async close(): Promise<void> {
     this.closed = true

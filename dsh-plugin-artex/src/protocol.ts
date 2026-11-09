@@ -13,5 +13,11 @@ export const actionSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('finding-report'), taskId: taskIdSchema, nodeId: nodeIdSchema, report: z.string().max(128000) }),
   z.object({ action: z.literal('retest'), taskId: taskIdSchema, nodeId: nodeIdSchema }),
   z.object({ action: z.literal('question'), taskId: taskIdSchema, question: z.string().trim().min(1).max(4000) }),
+  z.object({ action: z.literal('session'), taskId: taskIdSchema, sessionId: z.string().uuid(), offset: z.number().int().nonnegative().default(0), limit: z.number().int().min(1).max(100).default(50) }),
 ])
 export type Action = z.infer<typeof actionSchema>
+export const sessionPageSchema = z.object({
+  sessionId: z.string().uuid(), nextOffset: z.number().int().nonnegative(), hasMore: z.boolean(),
+  entries: z.array(z.object({ seq: z.number().int(), kind: z.enum(['assistant', 'context', 'call', 'tool', 'status']), text: z.string().max(16384) })),
+})
+export type SessionPage = z.infer<typeof sessionPageSchema>

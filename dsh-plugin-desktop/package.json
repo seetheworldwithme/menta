@@ -347,7 +347,7 @@
     "@fooxe/dsh-memory": "0.13.10",
     "@guowenzhang/dsh-mcp-manager": "1.7.1",
     "@michengai/dsh-archive-manager": "1.2.8",
-    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz",
+    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.4.tgz",
     "@michengai/dsh-skills-manager": "1.2.35",
     "adm-zip": "^0.6.0",
     "dsh-browser-playwright-codex": "0.7.7",

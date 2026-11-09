@@ -3893,6 +3893,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@deepseek-ai/dsh-client-ui-workspace@patch:@deepseek-ai/dsh-client-ui-workspace@file%3Avendor/dsh-runtime/0.2.2-rc.1/deepseek-ai-dsh-client-ui-workspace-0.2.2-rc.1.tgz#./patches/dsh-client-ui-workspace@0.2.2-rc.1.patch::locator=deepseek-harness-desktop%40workspace%3A.":
+  version: 0.2.2-rc.1
+  resolution: "@deepseek-ai/dsh-client-ui-workspace@patch:@deepseek-ai/dsh-client-ui-workspace@file%3Avendor/dsh-runtime/0.2.2-rc.1/deepseek-ai-dsh-client-ui-workspace-0.2.2-rc.1.tgz%23vendor/dsh-runtime/0.2.2-rc.1/deepseek-ai-dsh-client-ui-workspace-0.2.2-rc.1.tgz%3A%3Ahash=677048&locator=deepseek-harness-desktop%2540workspace%253A.#./patches/dsh-client-ui-workspace@0.2.2-rc.1.patch::version=0.2.2-rc.1&hash=81c16f&locator=deepseek-harness-desktop%40workspace%3A."
+  peerDependencies:
+    "@deepseek-ai/cordis": ~4.1.0
+  checksum: 10c0/6768c0998e7a76a4f5ebc2a3b9f37ce813a84c10de1b18a3786cae28d18a4a92d1844318ec0bc7ce9f23f8cd5994ed7ce3f30ff0330811f451d0e61d4e94d158
+  languageName: node
+  linkType: hard
+
 "@deepseek-ai/dsh-cmdline@file:vendor/dsh-runtime/0.2.1-rc.3/deepseek-ai-dsh-cmdline-0.2.1-rc.3.tgz::locator=deepseek-harness-desktop%40workspace%3A.":
   version: 0.2.1-rc.3
   resolution: "@deepseek-ai/dsh-cmdline@file:vendor/dsh-runtime/0.2.1-rc.3/deepseek-ai-dsh-cmdline-0.2.1-rc.3.tgz#vendor/dsh-runtime/0.2.1-rc.3/deepseek-ai-dsh-cmdline-0.2.1-rc.3.tgz::hash=c79de2&locator=deepseek-harness-desktop%40workspace%3A."
@@ -13486,9 +13495,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz::locator=dsh-desktop-next%40workspace%3Adsh-desktop-next":
-  version: 2.0.19-openmemfit.54c9b676a457.3
-  resolution: "@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz#../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz::hash=627504&locator=dsh-desktop-next%40workspace%3Adsh-desktop-next"
+"@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.4.tgz::locator=dsh-desktop-next%40workspace%3Adsh-desktop-next":
+  version: 2.0.19-openmemfit.54c9b676a457.4
+  resolution: "@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.4.tgz#../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.4.tgz::hash=df941a&locator=dsh-desktop-next%40workspace%3Adsh-desktop-next"
   dependencies:
     lucide-react: "npm:^1.39.0"
   peerDependencies:
@@ -13507,13 +13516,13 @@ __metadata:
     "@deepseek-ai/dsh-client-ui-workspace": ">=0.2.0-rc.1 <0.3.0-0"
     react: ^18.2.0
     react-dom: ^18.2.0
-  checksum: 10c0/1e2e8a78e5a76754bb18e00077aab516b35f547ea273f45a12b7235393b9c2ddb1cc56f774b002e18fc70612be0dbd0fc970c221a1905dc698012766f9757e17
+  checksum: 10c0/d5a48005a04d46cf35d09b756f0a44485972d1419acc3a17ac4a8b7cd04dc6e92a64505034edad6cbfc6a04a346281f347e6a0756aad3fe98c644236796bb0c3
   languageName: node
   linkType: hard
 
-"@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz::locator=dsh-plugin-desktop%40workspace%3Adsh-plugin-desktop":
-  version: 2.0.19-openmemfit.54c9b676a457.3
-  resolution: "@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz#../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz::hash=627504&locator=dsh-plugin-desktop%40workspace%3Adsh-plugin-desktop"
+"@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.4.tgz::locator=dsh-plugin-desktop%40workspace%3Adsh-plugin-desktop":
+  version: 2.0.19-openmemfit.54c9b676a457.4
+  resolution: "@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.4.tgz#../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.4.tgz::hash=df941a&locator=dsh-plugin-desktop%40workspace%3Adsh-plugin-desktop"
   dependencies:
     lucide-react: "npm:^1.39.0"
   peerDependencies:
@@ -13532,13 +13541,13 @@ __metadata:
     "@deepseek-ai/dsh-client-ui-workspace": ">=0.2.0-rc.1 <0.3.0-0"
     react: ^18.2.0
     react-dom: ^18.2.0
-  checksum: 10c0/1e2e8a78e5a76754bb18e00077aab516b35f547ea273f45a12b7235393b9c2ddb1cc56f774b002e18fc70612be0dbd0fc970c221a1905dc698012766f9757e17
+  checksum: 10c0/d5a48005a04d46cf35d09b756f0a44485972d1419acc3a17ac4a8b7cd04dc6e92a64505034edad6cbfc6a04a346281f347e6a0756aad3fe98c644236796bb0c3
   languageName: node
   linkType: hard
 
-"@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz::locator=dsh-plugin-desktop-beta%40workspace%3Adsh-plugin-desktop-beta":
-  version: 2.0.19-openmemfit.54c9b676a457.3
-  resolution: "@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz#../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz::hash=627504&locator=dsh-plugin-desktop-beta%40workspace%3Adsh-plugin-desktop-beta"
+"@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.4.tgz::locator=dsh-plugin-desktop-beta%40workspace%3Adsh-plugin-desktop-beta":
+  version: 2.0.19-openmemfit.54c9b676a457.4
+  resolution: "@michengai/dsh-codex-ui@file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.4.tgz#../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.4.tgz::hash=df941a&locator=dsh-plugin-desktop-beta%40workspace%3Adsh-plugin-desktop-beta"
   dependencies:
     lucide-react: "npm:^1.39.0"
   peerDependencies:
@@ -13557,7 +13566,7 @@ __metadata:
     "@deepseek-ai/dsh-client-ui-workspace": ">=0.2.0-rc.1 <0.3.0-0"
     react: ^18.2.0
     react-dom: ^18.2.0
-  checksum: 10c0/1e2e8a78e5a76754bb18e00077aab516b35f547ea273f45a12b7235393b9c2ddb1cc56f774b002e18fc70612be0dbd0fc970c221a1905dc698012766f9757e17
+  checksum: 10c0/d5a48005a04d46cf35d09b756f0a44485972d1419acc3a17ac4a8b7cd04dc6e92a64505034edad6cbfc6a04a346281f347e6a0756aad3fe98c644236796bb0c3
   languageName: node
   linkType: hard
 
@@ -17375,7 +17384,7 @@ __metadata:
     "@guowenzhang/dsh-mcp-manager": "npm:1.7.1"
     "@img/sharp-wasm32": "npm:0.35.5"
     "@michengai/dsh-archive-manager": "npm:1.2.8"
-    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz"
+    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.4.tgz"
     "@michengai/dsh-skills-manager": "npm:1.2.35"
     "@shikijs/langs": "npm:^4.3.1"
     "@tailwindcss/vite": "npm:^4"
@@ -17460,6 +17469,7 @@ __metadata:
     "@deepseek-ai/dsh-session-persistence": "npm:0.2.2-rc.1"
     "@deepseek-ai/dsh-session-persistence-jsonl": "npm:0.2.2-rc.1"
     "@deepseek-ai/dsh-session-projection": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-session-projection-cache": "npm:0.2.2-rc.1"
     "@deepseek-ai/dsh-storage": "npm:0.2.2-rc.1"
     "@deepseek-ai/dsh-storage-domain": "npm:0.2.2-rc.1"
     "@deepseek-ai/dsh-storage-json": "npm:0.2.2-rc.1"
@@ -17688,7 +17698,7 @@ __metadata:
     "@guowenzhang/dsh-mcp-manager": "npm:1.7.1"
     "@img/sharp-wasm32": "npm:0.35.5"
     "@michengai/dsh-archive-manager": "npm:1.2.8"
-    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz"
+    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.4.tgz"
     "@michengai/dsh-skills-manager": "npm:1.2.35"
     "@shikijs/langs": "npm:^4.3.1"
     "@tailwindcss/vite": "npm:^4"
@@ -17940,7 +17950,7 @@ __metadata:
     "@fooxe/dsh-memory": "npm:0.13.10"
     "@guowenzhang/dsh-mcp-manager": "npm:1.7.1"
     "@michengai/dsh-archive-manager": "npm:1.2.8"
-    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.3.tgz"
+    "@michengai/dsh-codex-ui": "file:../vendor/openmemfit/michengai-dsh-codex-ui-2.0.19-openmemfit.54c9b676a457.4.tgz"
     "@michengai/dsh-skills-manager": "npm:1.2.35"
     "@tailwindcss/vite": "npm:^4"
     "@types/js-yaml": "npm:^4.0.9"

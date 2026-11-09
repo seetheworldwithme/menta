@@ -7,16 +7,18 @@ import { DomainTaskStore, explorationDomain } from './domain/store.ts'
 import { ArtexError } from './domain/model.ts'
 import { DshExplorationDriver, type DshDriverConfig } from './runtime/dsh-driver.ts'
 import { actionSchema, ExplorationWorkbench, type WorkbenchConfig } from './workbench.ts'
+import { navigationOwnerProjection } from './runtime/session-history.ts'
 
 export interface Config extends WorkbenchConfig, DshDriverConfig {}
 export const name = 'artex-exploration'
-export const inject = ['agents', 'sessions', 'tools', 'systemPrompt', 'storageDomain', 'agentDefaultModel', 'sessionPersistence']
+export const inject = ['agents', 'sessions', 'tools', 'systemPrompt', 'storageDomain', 'agentDefaultModel', 'sessionPersistence', 'sessionProjections', 'sessionProjectionCache']
 export const Config = z.object({
   workerConcurrency: z.natural().min(1).max(16).default(2),
   maxPlannerRounds: z.natural().min(1).default(30),
   runTimeoutMs: z.natural().min(1).default(300000),
   maxAgentSteps: z.natural().min(1).default(50),
-  requireNetworkApproval: z.boolean().default(true),
+  // Accepted for older Profiles; scoped exploration requests no longer ask individually.
+  requireNetworkApproval: z.boolean().default(false),
   maxResponseBytes: z.natural().min(1).max(262144).default(131072),
   requestTimeoutMs: z.natural().min(1).default(30000),
   coldRounds: z.natural().min(1).default(6),
@@ -28,12 +30,14 @@ declare module '@deepseek-ai/cordis' { interface Context { artex: ExplorationWor
 
 export async function apply(ctx: Context, config: Config): Promise<void> {
   await ctx.effect(async () => {
+    const ownership = await ctx.sessionProjections.register(navigationOwnerProjection)
     const store = new DomainTaskStore(await ctx.storageDomain.open(explorationDomain))
     const driver = new DshExplorationDriver(ctx, config)
     const workbench = new ExplorationWorkbench(store, driver, config)
     driver.bind(workbench)
     try {
       await workbench.runner.recover()
+      await driver.refreshHistoricalNavigation()
       ctx.provide('artex', workbench)
       ctx.tools.register(defineTool({
         name: 'artex_workbench',
@@ -55,7 +59,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
           } } }) }
         } })
       })
-      return () => workbench.close()
-    } catch (error) { await workbench.close(); throw error }
+      return async () => { try { await workbench.close() } finally { await ownership.dispose() } }
+    } catch (error) { await workbench.close(); await ownership.dispose(); throw error }
   }, 'artex: exploration service, tasks and Agent ownership')
 }

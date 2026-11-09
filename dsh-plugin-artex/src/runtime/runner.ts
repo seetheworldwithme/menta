@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { addIntent, ArtexError, link, newNode, requireNode, requireRun, validateEvidence,
   type GraphNode, type NodeId, type Task, type TaskId } from '../domain/model.ts'
 import type { TaskStore } from '../domain/store.ts'
+import type { SessionPage } from '../protocol.ts'
 
 export interface RunTools {
   addIntent(title: string, parents: NodeId[], priority: number): Promise<string>
@@ -15,6 +16,7 @@ export interface ExplorationDriver {
   work(task: Task, intent: GraphNode, tools: RunTools, signal: AbortSignal): Promise<void>
   summarize(task: Task, nodes: GraphNode[], signal: AbortSignal): Promise<string>
   question(task: Task, question: string, sessionId: string, signal: AbortSignal): Promise<string>
+  session?(sessionId: string, offset: number, limit: number): Promise<SessionPage>
   close(): Promise<void>
 }
 export interface RunnerConfig { workerConcurrency: number; maxPlannerRounds: number; runTimeoutMs: number }

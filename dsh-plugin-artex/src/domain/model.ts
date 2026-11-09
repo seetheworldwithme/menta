@@ -26,6 +26,10 @@ export const evidenceSchema = z.object({
   sha256: z.string().regex(/^[a-f0-9]{64}$/u), size: z.number().int().nonnegative(),
   content: z.string().max(1400000), createdAt: z.number(), source: z.string().max(1000),
 })
+export const taskSessionSchema = z.object({
+  id: z.string().uuid(), role: z.enum(['planner', 'worker', 'summary', 'question']), title: z.string().max(16000),
+})
+export type TaskSession = z.infer<typeof taskSessionSchema>
 export const taskSchema = z.object({
   id: taskIdSchema, title: z.string().trim().min(1).max(200), description: text,
   cwd: z.string().min(1), status: z.enum(['paused', 'running', 'completed', 'cancelled', 'failed']),
@@ -33,6 +37,7 @@ export const taskSchema = z.object({
   round: z.number().int().nonnegative(), plannerSessionId: z.string().uuid(),
   createdAt: z.number(), updatedAt: z.number(), error: z.string().optional(),
   scope: z.array(z.string().url()).max(100),
+  sessions: z.array(taskSessionSchema).default([]),
   nodes: z.array(nodeSchema),
   edges: z.array(z.object({ from: nodeIdSchema, to: nodeIdSchema, relation: z.enum(['supports', 'spawns', 'yields', 'covers', 'retests']) })),
   assets: z.array(z.object({ id, url: z.string().url(), title: z.string().max(1000), createdAt: z.number() })),
@@ -41,6 +46,15 @@ export const taskSchema = z.object({
   questions: z.array(z.object({ id, question: text, answer: z.string().max(64000), status: z.enum(['running', 'done', 'failed', 'interrupted']), snapshotRevision: z.number().int(), createdAt: z.number(), sessionId: z.string().uuid(), error: z.string().optional() })),
 })
 export type Task = z.infer<typeof taskSchema>
+/** Include references written before the task session catalog was introduced. */
+export function taskSessions(task: Task): TaskSession[] {
+  const sessions = new Map(task.sessions.map(session => [session.id, session]))
+  const add = (session: TaskSession) => { if (!sessions.has(session.id)) sessions.set(session.id, session) }
+  if (task.round > 0) add({ id: task.plannerSessionId, role: 'planner', title: task.title })
+  for (const node of task.nodes) if (node.sessionId) add({ id: node.sessionId, role: 'worker', title: node.title })
+  for (const question of task.questions) add({ id: question.sessionId, role: 'question', title: question.question })
+  return [...sessions.values()]
+}
 export const taskSummarySchema = taskSchema.pick({ id: true, title: true, status: true, revision: true, updatedAt: true }).extend({ goals: z.number(), findings: z.number(), intents: z.number() })
 export type TaskSummary = z.infer<typeof taskSummarySchema>
 export type Evidence = z.infer<typeof evidenceSchema>

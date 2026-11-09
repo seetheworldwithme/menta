@@ -8,8 +8,10 @@ import UserApproval from '@deepseek-ai/dsh-user-approval'
 import DefaultModel from '@deepseek-ai/dsh-agent-default-model'
 import AgentRegistry from '@deepseek-ai/dsh-agent'
 import AgentLoop from '@deepseek-ai/dsh-agent-loop'
-import SessionStore from '@deepseek-ai/dsh-session'
+import SessionStore, { SessionId } from '@deepseek-ai/dsh-session'
 import SessionProjections from '@deepseek-ai/dsh-session-projection'
+import SessionProjectionCache from '@deepseek-ai/dsh-session-projection-cache'
+import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
 import * as NativeExecutor from '@deepseek-ai/dsh-tool-executor-native'
@@ -19,7 +21,7 @@ import * as StorageJson from '@deepseek-ai/dsh-storage-json'
 import * as StorageDomain from '@deepseek-ai/dsh-storage-domain'
 import LlmRuntime from '@deepseek-ai/dsh-llm'
 import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import { newTask } from '../src/domain/model.ts'
+import { newTask, taskSessions } from '../src/domain/model.ts'
 import { DomainTaskStore, explorationDomain } from '../src/domain/store.ts'
 import { ExplorationWorkbench } from '../src/workbench.ts'
 import * as ArtexPlugin from '../src/index.ts'
@@ -46,10 +48,25 @@ describe('published native DSH integration', () => {
       await ctx.plugin(Storage)
       await ctx.plugin(StorageJson, { root: join(root, 'domain') })
       await ctx.plugin(StorageDomain, { backend: 'json', routes: {} })
+      await ctx.plugin(SessionProjectionCache, { writeEveryEvents: 100, writeIntervalMs: 1000 })
+      // This log and cache were produced before the ownership projection was registered.
+      const legacy = newTask({ title: 'Legacy navigation', description: 'Existing session', goals: ['A goal'], cwd: root, scope: [] })
+      legacy.round = 1
+      const oldStore = new DomainTaskStore(await ctx.storageDomain.open(explorationDomain))
+      await oldStore.put(legacy); await oldStore.close()
+      const oldAgent = await ctx.agents.create({ sessionId: SessionId(legacy.plannerSessionId), meta: { cwd: root },
+        agentOptions: ctx.agentDefaultModel.currentSelection(), setup: async scope => { await scope.plugin(NativeExecutor); scope.tools.restrict({ allow: [] }) } })
+      oldAgent.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'Historical task context' }], source: { kind: 'artex', taskId: legacy.id, role: 'planner' } }))
+      await oldAgent.agent.whenIdle(); await ctx.sessions.flush(oldAgent.agent.session)
+      const legacyHeader = oldAgent.agent.session.header
+      await ctx.sessionProjectionCache.write(oldAgent.agent.session); await oldAgent.dispose()
+      expect(ctx.sessionProjectionCache.cachedSnapshot(legacyHeader)?.values.navigationOwner).toBeUndefined()
       const plugin = ctx.plugin(ArtexPlugin, { workerConcurrency: 2, maxPlannerRounds: 10, runTimeoutMs: 10000, coldRounds: 2, minDigestNodes: 2, maxAttachmentBytes: 1024, questionTimeoutMs: 1000,
         maxAgentSteps: 10, requireNetworkApproval: true, maxResponseBytes: 4096, requestTimeoutMs: 1000 })
       await plugin
       workbench = ctx.artex
+      for (let attempts = 0; attempts < 20 && !ctx.sessionProjectionCache.cachedSnapshot(legacyHeader)?.values.navigationOwner; attempts++) await new Promise(resolve => setTimeout(resolve, 10))
+      expect(ctx.sessionProjectionCache.cachedSnapshot(legacyHeader)?.values.navigationOwner).toEqual({ panelId: 'artex-exploration', taskId: legacy.id, role: 'planner' })
       const store = workbench.store
       const task = newTask({ title: 'Native DSH fixture', description: 'Verify two deterministic properties', goals: ['Both fixture properties observed'], cwd: root, scope: [] })
       await store.put(task)
@@ -76,6 +93,15 @@ describe('published native DSH integration', () => {
       expect(adapter.requests.slice(-2).every(request => !request.tools?.length)).toBe(true)
       expect((await readdir(join(root, 'sessions'), { recursive: true })).some(name => name.endsWith('.jsonl'))).toBe(true)
       expect(ctx.agents.list()).toHaveLength(0)
+      const records = taskSessions(store.get(task.id))
+      expect(records.filter(session => session.role === 'worker')).toHaveLength(2)
+      expect(records.some(session => session.role === 'summary')).toBe(true)
+      const firstPage = await workbench.execute({ action: 'session', taskId: task.id, sessionId: task.plannerSessionId, offset: 0, limit: 10 })
+      expect(firstPage).toMatchObject({ sessionId: task.plannerSessionId, nextOffset: 10, hasMore: true })
+      expect(await workbench.execute({ action: 'session', taskId: task.id, sessionId: task.plannerSessionId, offset: 10, limit: 100 })).toHaveProperty('entries')
+      const other = newTask({ title: 'Other task', description: 'Independent task', goals: ['A goal'], cwd: root, scope: [] })
+      await store.put(other)
+      await expect(workbench.execute({ action: 'session', taskId: other.id, sessionId: task.plannerSessionId, offset: 0, limit: 10 })).rejects.toMatchObject({ code: 'SESSION_NOT_FOUND' })
       await plugin.dispose(); workbench = undefined
       const reopened = new DomainTaskStore(await ctx.storageDomain.open(explorationDomain))
       expect(reopened.get(task.id).status).toBe('completed')
@@ -83,7 +109,7 @@ describe('published native DSH integration', () => {
       await reopened.close()
     } finally { await workbench?.close(); await ctx.fiber.dispose(); await rm(root, { recursive: true, force: true }) }
   })
-  it.each([false, true])('uses native approval with allowed-once=%s and never dispatches an unanswered request', async allowed => {
+  it.each([undefined, true, false])('runs scoped HTTP without per-request approval (legacy setting=%s)', async legacySetting => {
     const root = await mkdtemp(join(tmpdir(), 'dsh-artex-approval-'))
     const ctx = new Context(); let workbench: ExplorationWorkbench | undefined
     let received = 0; let approvals = 0
@@ -98,20 +124,21 @@ describe('published native DSH integration', () => {
       await ctx.plugin(JsonlPersistence, { root: join(root, 'sessions'), compression: 'none' })
       await ctx.plugin(DefaultModel, { provider: 'artex-fixture', model: 'fixture' })
       await ctx.plugin(UserApproval, { policy: 'ask' })
-      if (allowed) ctx.on('approval/request', async () => { approvals++; return 'allowed-once' })
+      ctx.on('approval/request', async () => { approvals++; return 'rejected' })
       ctx.llm.registerAdapter(['artex-fixture'], new FixtureModel(`${origin}/fixture`, true))
       await ctx.plugin(AgentLoop, { agents: [] })
       await ctx.plugin(Storage); await ctx.plugin(StorageJson, { root: join(root, 'domain') }); await ctx.plugin(StorageDomain, { backend: 'json', routes: {} })
+      await ctx.plugin(SessionProjectionCache, { writeEveryEvents: 100, writeIntervalMs: 1000 })
       await ctx.plugin(ArtexPlugin, { workerConcurrency: 2, maxPlannerRounds: 10, runTimeoutMs: 10000, coldRounds: 2, minDigestNodes: 2, maxAttachmentBytes: 8192, questionTimeoutMs: 1000,
-        maxAgentSteps: 10, requireNetworkApproval: true, maxResponseBytes: 4096, requestTimeoutMs: 1000 })
+        maxAgentSteps: 10, ...(legacySetting === undefined ? {} : {requireNetworkApproval: legacySetting}), maxResponseBytes: 4096, requestTimeoutMs: 1000 })
       workbench = ctx.artex
-      const task = newTask({ title: 'Approval fixture', description: 'Use the owned fixture only', goals: ['Observe HTTP fixture'], cwd: root, scope: [origin] })
+      const task = newTask({ title: 'Approval fixture', description: 'Use the owned fixture only', goals: ['Observe HTTP fixture'], cwd: root, scope: legacySetting === undefined ? [] : [origin] })
       await workbench.store.put(task)
       await workbench.runner.start(task.id); await workbench.runner.wait(task.id)
-      expect(received).toBe(allowed ? 2 : 0)
-      expect(approvals).toBe(allowed ? 2 : 0)
-      expect(workbench.store.get(task.id).evidence.length > 0).toBe(allowed)
-      if (allowed) {
+      expect(received).toBe(2)
+      expect(approvals).toBe(0)
+      expect(workbench.store.get(task.id).evidence.length).toBe(2)
+      {
         expect(workbench.store.get(task.id).status).toBe('completed')
         const finding = workbench.store.get(task.id).nodes.find(node => node.kind === 'finding')!
         expect(workbench.coverage(task.id)).toMatchObject({ total: 1, evidenced: 1 })
@@ -121,8 +148,14 @@ describe('published native DSH integration', () => {
         expect(workbench.store.get(task.id).status).toBe('completed')
         expect(workbench.store.get(task.id).nodes.find(node => node.retestOf === finding.id)?.retestOutcome).toBe('not-reproduced')
         expect(workbench.store.get(task.id).nodes.find(node => node.id === finding.id)?.state).toBe('confirmed')
-        expect(received).toBe(3); expect(approvals).toBe(3)
+        expect(received).toBe(3); expect(approvals).toBe(0)
       }
+      const outside = newTask({ title: 'Scope guard', description: 'An explicit origin restriction', goals: ['Scope stays enforced'], cwd: root, scope: ['http://127.0.0.1:1'] })
+      await workbench.store.put(outside)
+      await workbench.runner.start(outside.id); await workbench.runner.wait(outside.id)
+      expect(received).toBe(3)
+      expect(workbench.store.get(outside.id).evidence).toHaveLength(0)
+      expect(approvals).toBe(0)
       expect(ctx.agents.list()).toHaveLength(0)
     } finally {
       await workbench?.close(); await ctx.fiber.dispose()
@@ -148,6 +181,7 @@ describe('published native DSH integration', () => {
       }
       ctx.llm.registerAdapter(['artex-fixture'], adapter); await ctx.plugin(AgentLoop, { agents: [] })
       await ctx.plugin(Storage); await ctx.plugin(StorageJson, { root: join(root, 'domain') }); await ctx.plugin(StorageDomain, { backend: 'json', routes: {} })
+      await ctx.plugin(SessionProjectionCache, { writeEveryEvents: 100, writeIntervalMs: 1000 })
       await ctx.plugin(ArtexPlugin, { workerConcurrency: 1, maxPlannerRounds: 10, runTimeoutMs: 10000, coldRounds: 2, minDigestNodes: 2, maxAttachmentBytes: 8192, questionTimeoutMs: 1000,
         maxAgentSteps: 10, requireNetworkApproval: true, maxResponseBytes: 4096, requestTimeoutMs: 1000 })
       workbench = ctx.artex
