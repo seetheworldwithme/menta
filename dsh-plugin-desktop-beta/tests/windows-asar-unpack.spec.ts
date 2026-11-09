@@ -1,5 +1,4 @@
-import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, type Stats } from 'node:fs'
-import { createRequire } from 'node:module'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -11,14 +10,6 @@ import { FIXTURE_RELEASE, FIXTURE_SHARED, writeApplication } from './runtime-fix
 
 const roots: string[] = []
 afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }) })
-const require = createRequire(import.meta.url)
-require('app-builder-lib')
-const { getFileMatchers } = require('app-builder-lib/out/fileMatcher.js') as typeof import('app-builder-lib/out/fileMatcher.js')
-const { AsarPackager } = require('app-builder-lib/out/asar/asarUtil.js') as {
-  AsarPackager: new (packager: object, config: object) => {
-    pack(files: { src: string; destination: string; files: string[]; metadata: Map<string, Stats> }[]): Promise<void>
-  }
-}
 
 function pe(offset = 64): Buffer {
   const body = Buffer.alloc(offset + 4)
@@ -93,21 +84,35 @@ it('unpacks discovered PE files through the real builder with Next root and node
   const resources = join(input.root, 'output/resources')
   mkdirSync(resources, { recursive: true })
   const destination = join(resources, 'app')
-  const matcher = getFileMatchers(config, 'asarUnpack', destination, {
-    defaultSrc: input.appDir, globalOutDir: dirname(resources), customBuildOptions: {},
-    macroExpander: value => value.replaceAll('${arch}', 'x64'),
-  })![0]!
   const paths = [...physicalPayload(input.payload, []).list()].map(entry => entry.path)
-  const fileSet = (names: string[], src: string, to: string) => {
-    const files = names.map(name => join(input.payload, ...name.split('/')))
-    return { src, destination: to, files, metadata: new Map(files.map(file => [file, lstatSync(file)])) }
-  }
-  await new AsarPackager({ info: { getWorkspaceRoot: async () => input.root } }, {
-    defaultDestination: destination, resourcePath: resources, options: {}, unpackPattern: matcher.createFilter(),
-  }).pack([
+  const fileSet = (names: string[], src: string, to: string) => ({
+    src, destination: to, files: names.map(name => join(input.payload, ...name.split('/'))),
+  })
+  const fileSets = [
     fileSet(paths.filter(path => !path.startsWith('node_modules/')), input.payload, destination),
     fileSet(paths.filter(path => path.startsWith('node_modules/')), join(input.payload, 'node_modules'), join(destination, 'node_modules')),
-  ])
+  ]
+  // @electron/asar resolves pack() after end(), before the archive stream has finished.
+  // Let the builder process exit with its writes drained before checking the bytes.
+  const packed = spawnSync(process.execPath, ['-e', `
+    const { lstatSync } = require('node:fs')
+    const { dirname } = require('node:path')
+    require('app-builder-lib')
+    const { getFileMatchers } = require('app-builder-lib/out/fileMatcher.js')
+    const { AsarPackager } = require('app-builder-lib/out/asar/asarUtil.js')
+    const { root, appDir, destination, resources, config, fileSets } = JSON.parse(process.argv[1])
+    const matcher = getFileMatchers(config, 'asarUnpack', destination, {
+      defaultSrc: appDir, globalOutDir: dirname(resources), customBuildOptions: {},
+      macroExpander: value => value.replaceAll('\${arch}', 'x64'),
+    })[0]
+    new AsarPackager({ info: { getWorkspaceRoot: async () => root } }, {
+      defaultDestination: destination, resourcePath: resources, options: {}, unpackPattern: matcher.createFilter(),
+    }).pack(fileSets.map(set => ({ ...set, metadata: new Map(set.files.map(file => [file, lstatSync(file)])) })))
+      .catch(error => { console.error(error); process.exitCode = 1 })
+  `, JSON.stringify({ root: input.root, appDir: input.appDir, destination, resources, config, fileSets })], {
+    encoding: 'utf8', windowsHide: true, cwd: join(import.meta.dirname, '..'), timeout: 10_000,
+  })
+  expect(packed.status, packed.error?.message ?? packed.stderr).toBe(0)
   const archive = archivedPayload(resources)
   try {
     verifyWindowsCodeUnpacked(archive, input.payload)
