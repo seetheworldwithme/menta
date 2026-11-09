@@ -14,7 +14,7 @@ import { taskSchema, taskSummarySchema, type Task, type TaskId, type TaskSummary
 import type { Action } from '../protocol.ts'
 import { en, zh, type Key, type T } from './locales.ts'
 import { styles } from './styles.ts'
-import { Icon, Empty, Modal, Status, dateLabel, type Glyph } from './ui.tsx'
+import { Icon, Modal, Status, dateLabel, type Glyph } from './ui.tsx'
 import { TaskWizard } from './wizard.tsx'
 import { Execution, GraphPanel, Findings, Resources, Questions, Report, TaskSettings, type SectionProps } from './sections.tsx'
 

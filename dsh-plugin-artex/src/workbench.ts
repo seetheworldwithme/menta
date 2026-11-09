@@ -1,8 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { isAbsolute } from 'node:path'
-import { z } from 'zod'
-import { ArtexError, createTaskSchema, evidenceSchema, graphContext, hotNodeIds, link, newNode, newTask, nodeIdSchema,
-  requireNode, taskIdSchema, validateEvidence, addIntent, type GraphNode, type NodeId, type Task, type TaskId } from './domain/model.ts'
+import { ArtexError, createTaskSchema, evidenceSchema, hotNodeIds, link, newNode, newTask,
+  requireNode, addIntent, type GraphNode, type NodeId, type Task, type TaskId } from './domain/model.ts'
 import type { TaskStore } from './domain/store.ts'
 import { ExplorationRunner, type ExplorationDriver, type RunnerConfig } from './runtime/runner.ts'
 

@@ -24,3 +24,6 @@ dsh-plugin-desktop-beta/.desktop-next/
 dsh-plugin-desktop-beta/.desktop-build/
 .playwright-cli/
 output/playwright/
+
+# Local video tooling state
+.video_agent/
