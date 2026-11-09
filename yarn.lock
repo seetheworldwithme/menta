@@ -15064,7 +15064,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/node@npm:^22.20.0":
+"@types/node@npm:22.20.1, @types/node@npm:^22.20.0":
   version: 22.20.1
   resolution: "@types/node@npm:22.20.1"
   dependencies:
@@ -15098,7 +15098,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/react-dom@npm:^18":
+"@types/react-dom@npm:18.3.7, @types/react-dom@npm:^18":
   version: 18.3.7
   resolution: "@types/react-dom@npm:18.3.7"
   peerDependencies:
@@ -15107,7 +15107,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/react@npm:^18":
+"@types/react@npm:18.3.31, @types/react@npm:^18":
   version: 18.3.31
   resolution: "@types/react@npm:18.3.31"
   dependencies:
@@ -20694,6 +20694,20 @@ __metadata:
   peerDependenciesMeta:
     "@deepseek-ai/cordis":
       optional: true
+  languageName: unknown
+  linkType: soft
+
+"menta-server@workspace:menta-server":
+  version: 0.0.0-use.local
+  resolution: "menta-server@workspace:menta-server"
+  dependencies:
+    "@types/node": "npm:22.20.1"
+    "@types/react": "npm:18.3.31"
+    "@types/react-dom": "npm:18.3.7"
+    react: "npm:18.3.1"
+    react-dom: "npm:18.3.1"
+    typescript: "npm:6.0.3"
+    vite: "npm:8.2.1"
   languageName: unknown
   linkType: soft
 

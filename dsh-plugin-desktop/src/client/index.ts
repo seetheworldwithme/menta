@@ -1,3 +1,5 @@
+import { registerTeam } from './team.tsx'
+import { registerOpenmemfitAccount, OPENMEMFIT_ACCOUNT_STYLES } from './openmemfit-account.tsx'
 import { installUiDiagnostics } from './ui-diagnostics.ts'
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
@@ -132,6 +134,16 @@ export const inject = [
 export function apply(ctx: ClientContext): void {
   const environment = parseDesktopClientEnvironment(window.location.search)
   if (!environment) return
+  if (environment.mode !== 'compatibility') {
+    registerTeam(ctx)
+    registerOpenmemfitAccount(ctx)
+    ctx.effect(() => {
+      const style = document.createElement('style')
+      style.textContent = OPENMEMFIT_ACCOUNT_STYLES
+      document.head.appendChild(style)
+      return () => style.remove()
+    }, 'Menta team account styles')
+  }
   ctx.effect(installUiDiagnostics, 'Desktop client failure diagnostics')
   ctx.effect(
     () => provideDesktopWindow(ctx, desktopWindowService(environment)),

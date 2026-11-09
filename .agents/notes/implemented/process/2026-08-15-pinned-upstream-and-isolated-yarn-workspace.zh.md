@@ -41,3 +41,8 @@ DSH Desktop 需要保留可供审查的 DeepSeek Harness 官方精确源码，�
 桌面改动有三个边界明确的自有 package tree，官方 checkout 可以与其远端提交直接比较。外层落地页展示 DSH Desktop，Desktop README 负责应用初始化与发行说明，Fabric README 负责规划中的社区 contract 边界，Market README 负责规划中的市场边界。产品安装与检查可由外层 Yarn lockfile 复现，上游验证则继续使用自己的 pnpm lockfile。
 
 克隆时必须初始化子模块，贡献者也需要维护两套有意隔离的包管理器缓存。GitHub 公开修订与 npm 发布 family 可能不对应，因此源码 pin 更新和运行时 family 更新需要分别提供验证证据。
+
+
+## 团队服务边界（2026-11-09）
+
+menta-server/ 是独立的 Node.js + SQLite 后端和管理端 Yarn workspace，拥有团队身份、资源授权、模型/MCP 代理、策略和审计。它不属于上游子模块，也不承载桌面运行时。Desktop 通过自有 Host 插件连接它，保持 Stable 兼容模式的官方界面。PostgreSQL 作为后续存储迁移目标，当前没有 PostgreSQL 驱动。

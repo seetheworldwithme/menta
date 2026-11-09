@@ -1,0 +1,100 @@
+{
+  "date": "2026-11-09",
+  "branch": "codex/menta-team-backend-20261109",
+  "runtime": "Node.js 24.14.0 / Yarn 4.18.0",
+  "checks": [
+    {
+      "command": "corepack yarn install --immutable",
+      "result": "passed; existing upstream peer dependency warnings remain"
+    },
+    {
+      "command": "corepack yarn check",
+      "result": "passed; final audit member-name/search display change followed by team:check"
+    },
+    {
+      "command": "corepack yarn typecheck",
+      "result": "passed"
+    },
+    {
+      "command": "corepack yarn workspace dsh-plugin-desktop typecheck",
+      "result": "passed"
+    },
+    {
+      "command": "corepack yarn team:check",
+      "result": "passed; 8 HTTP/SQLite integration tests and production admin build"
+    },
+    {
+      "command": "corepack yarn check:desktop-variants",
+      "result": "passed; 390 files aligned"
+    },
+    {
+      "command": "corepack yarn workspace dsh-plugin-desktop-beta exec vitest run tests/account-continuation.spec.ts tests/team.spec.ts",
+      "result": "passed; 17 tests"
+    },
+    {
+      "command": "corepack yarn workspace dsh-plugin-desktop exec vitest run tests/team.spec.ts",
+      "result": "passed; 5 tests"
+    },
+    {
+      "command": "corepack yarn workspace dsh-plugin-desktop-beta verify:team",
+      "result": "passed; real Host"
+    },
+    {
+      "command": "corepack yarn workspace dsh-desktop-next verify:team",
+      "result": "passed; real Host"
+    }
+  ],
+  "realHostCoverage": [
+    "team login without exposing credentials to Renderer",
+    "local .tgz install through official plugin manager",
+    "live plugin unload after grant revocation",
+    "shared Skill registration and revocation",
+    "OpenAI-compatible model streaming with server-held key",
+    "custom model policy denial",
+    "MCP tool registration, invocation and revocation",
+    "actual SessionStore event uploads",
+    "logout retains managed enrollment"
+  ],
+  "browserCoverage": [
+    "administrator login",
+    "create member and assign group",
+    "create Skill with group grant",
+    "save retention policy",
+    "verify audit hash chain",
+    "forced initial password change",
+    "member catalog without administrative navigation",
+    "1280x720 desktop and 390x844 narrow layout"
+  ],
+  "browserFixtures": "Temporary in-memory database; no production credentials or provider calls",
+  "container": {
+    "image": "menta-team:local-20261109",
+    "imageId": "sha256:29e602181c8542526febd0f8b2d2a9a808ad34b488a65f434444125f24026d40",
+    "bytes": 81010423,
+    "checks": [
+      "build",
+      "temporary administrator bootstrap",
+      "browser authentication with Secure Cookie",
+      "health endpoint",
+      "production HTML"
+    ]
+  },
+  "scope": {
+    "database": "SQLite, one organization per deployment, single writing instance",
+    "modelProtocol": "OpenAI Chat Completions text/tool/SSE",
+    "mcpProtocol": "Streamable HTTP",
+    "skills": "Markdown bodies",
+    "collection": "Events after team sign-in and enabled policy; no automatic pre-enrollment backfill"
+  },
+  "notValidated": [
+    "Production TLS reverse proxy or external enterprise providers",
+    "Signed or installed Desktop release",
+    "PostgreSQL driver or migration",
+    "Enterprise concurrency/load capacity",
+    "OS-level tamper resistance"
+  ],
+  "artifacts": [
+    "output/playwright/menta-team-overview.png",
+    "output/playwright/menta-team-resource-editor.png",
+    "output/playwright/menta-team-mobile.png"
+  ]
+}

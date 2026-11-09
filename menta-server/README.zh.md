@@ -1,0 +1,101 @@
+# Menta 团队服务
+
+独立运行的 Node.js + SQLite 服务，提供中文管理台和 Menta Desktop 团队连接。一个部署对应一个组织，用户组用于部门、项目与资源授权。服务不会使用 DeepSeek 官方账户作为团队身份。
+
+## 本机启动
+
+在仓库根目录使用 Node.js 22.19+（22 系列）或 24+、Corepack 和 Yarn 4.18.0：
+
+~~~sh
+corepack yarn install --immutable
+cp menta-server/.env.example menta-server/.env
+# 编辑 .env，填写主密钥、管理员邮箱和至少 12 位的初始密码
+# 主密钥使用 openssl rand -hex 32 生成
+corepack yarn team:build
+corepack yarn team:start
+~~~
+
+默认地址为 http://127.0.0.1:4317 。初始管理员只会在空数据库上创建，已有数据不会被启动配置覆盖。首次启动后，从 .env 中删除 MENTA_ADMIN_PASSWORD；日常重启不再需要它。没有预置账号或默认口令。
+
+team:dev 重载服务端；yarn workspace menta-server admin:dev 开启前端开发服务。使用开发端口 4318 时，将 MENTA_PUBLIC_URL 设为 http://127.0.0.1:4318，以匹配同源校验。
+
+## 接入桌面端
+
+Beta 与 Next 的默认账户入口为“登录团队”。填写服务地址、邮箱和密码后，在“团队资源”或设置中的“团队工作空间”查看授权资源、安装插件和查看采集策略。Stable 在扩展/高级模式提供同一入口，兼容模式保留原有上游界面。
+
+受管安装可在启动 Desktop 的环境中设置：
+
+~~~text
+MENTA_SERVER_URL=https://menta.company.example
+MENTA_TEAM_REQUIRED=1
+~~~
+
+MENTA_SERVER_URL 固定服务器，MENTA_TEAM_REQUIRED=1 从首次使用起要求团队身份。首次成功登录也会将当前 Profile 标记为受管；退出登录不解除绑定。服务地址和登录凭证保存在 Profile 的 .menta-team/account.json（私有文件），不会下发给 Renderer。解除绑定属于设备管理操作，需要管理员在停止 Desktop 后备份并移除该 Profile 的 .menta-team/account.json，同时撤销服务端会话。不要对仍在执行任务的 Profile 解除绑定。
+
+团队模型出现在官方模型选择器的“团队模型”提供方下。当前支持 OpenAI Chat Completions 兼容的**文本、工具调用与流式响应**；模型服务基础地址一般包含 /v1。此通道不声明图像、音频或 Responses API 支持。
+
+## 管理功能
+
+- **成员**：创建、编辑、停用，所有者/管理员/审计员/成员四类角色，用户组，密码重置，撤销全部登录。初始/重置密码需由成员修改后才能使用资源。必须保留至少一名启用的所有者。
+- **团队插件**：资源 CRUD，精确 npm 版本，上传 .tgz（最多 32 MiB，展开最多 128 MiB），校验包名、版本、DSH bundle 声明与安全路径。成员经授权下载；Desktop 校验 SHA-256 后通过官方插件管理器安装。原有兼容性和构建脚本审批仍由官方管理器负责。更新需要管理员上传新包、成员明确执行更新，不在启动时热更新可执行插件。
+- **Skills**：维护标识、说明和 Markdown 内容；Desktop 以 team- 前缀注册虚拟 Skill，并在加载内容时重新检查授权。当前以单个 Markdown 为分发单位，附属脚本/素材请打包为团队插件。
+- **MCP**：共享 Streamable HTTP 服务，支持需要 Bearer 凭证的远程端点，代理隔离用户的 MCP 会话。当前不在服务端执行管理员上传的本地 stdio 命令。
+- **模型**：配置基础地址、模型 ID、上下文、最大输出和凭证；凭证加密保存在服务端。代理强制使用获授权模型，覆盖客户端传来的上游模型 ID，限制最大输出。
+- **资源授权**：全体成员、指定用户组、指定成员和排除名单；排除优先。管理资源的权限与使用资源的权限分别检查。
+- **策略**：自定义模型、个人插件、会话上传、记忆上传、内容保留期。组织默认 + 用户组 + 成员同时适用：允许权限取交集，采集要求取并集，保留期取最短值。范围规则不能放宽组织限制。
+- **审计**：登录、失败登录、配置变更、资源下载、模型/MCP 调用及查看审计内容。会话事件不可覆盖，重复提交幂等；按成员、设备和会话归并成时间线。记忆以内容摘要区分版本。查看和删除审计内容也留痕。管理端支持搜索、分页、详情和当前页/完整轨迹 JSON 导出。
+
+会话采集从团队登录且策略启用后开始，不自动补传加入团队前的历史会话。
+
+成员停用、改密、重置密码或撤销登录立即影响后续服务器请求。资源和策略每 15 秒同步；模型调用前重新同步，MCP/模型/包下载每次均在服务端检查。已经返回的内容、已经下载的文件或已经开始的外部请求不能被远程“收回”。
+
+## 数据与运行
+
+数据库默认在 menta-server/data/menta.sqlite，使用 WAL、外键、参数化 SQL 和显式迁移版本。包文件也保存在数据库中，备份不会遗漏安装包。
+
+~~~sh
+corepack yarn team:backup /absolute/path/menta-backup.sqlite
+~~~
+
+备份必须连同 MENTA_MASTER_KEY 分开安全保管。恢复时停止服务，将备份复制至配置的数据库路径，再以原主密钥启动。错误的主密钥会拒绝启动。更换密钥需要显式解密重加密，不能直接替换环境变量。
+
+- 浏览器使用 HttpOnly、SameSite=Strict Cookie 和会话 CSRF Token；外部部署使用 Secure Cookie
+- Desktop 使用服务端可撤销、数据库仅存摘要的 Bearer 会话；7 天绝对有效期。管理浏览器有效期 12 小时
+- 密码采用随机盐 scrypt；模型和 MCP 密钥采用带资源 ID 认证数据的 AES-256-GCM
+- 登录限速按源 IP 和账户分别计数。反向代理不会默认信任用户可伪造的转发头
+- 内容采集先经过常见凭证字段与 Token 脱敏；它不是完整 DLP，提示词中自由格式的敏感内容仍可能出现在审计记录中
+- Desktop 审计事件先写私有持久队列，成功上传后删除；队列按服务地址、成员和设备归属重试。最大 64 MiB，无法落盘时拒绝后续受管模型调用并展示错误
+- 会话/记忆按策略过期；启动、每小时维护及读取时清理。操作审计不随内容保留期删除
+- 审计记录使用前序摘要链，可检测记录被修改或链中间缺失；它不能抵抗掌握数据库写权限者重写整条链。监管级不可抵赖需要外部 WORM/签名锚定
+- 后台页面加载失败、权限不足和保存冲突都有反馈；管理员编辑资源使用修订号防止覆盖并发修改
+
+## 部署
+
+远程登录必须配置 HTTPS 的 MENTA_PUBLIC_URL。将服务置于 TLS 反向代理后，绑定专用内网地址。通过 MENTA_UPSTREAM_ORIGINS 将模型/MCP 出站范围限定为批准的源地址（逗号分隔）；如确需内网 HTTP，再设置 MENTA_ALLOW_HTTP_UPSTREAM=1。不向浏览器开放跨源 API。
+
+容器构建（从仓库根目录）：
+
+~~~sh
+docker build -f menta-server/Dockerfile -t menta-team .
+docker run --env-file /secure/menta.env -e MENTA_HOST=0.0.0.0 -e MENTA_DB=/data/menta.sqlite \
+  -v menta-data:/data -p 127.0.0.1:4317:4317 menta-team
+~~~
+
+生产环境变量文件需包含 HTTPS 的公开地址和有效主密钥。SQLite 部署为**单写入实例**；不要让多个副本共享 WAL 数据文件。健康检查 /healthz 仅报告进程可响应，不验证上游模型服务。
+
+Desktop 是运行在成员设备上的可扩展软件。此实现控制 Menta 内的身份、资源代理和公开调用路径，不是操作系统级防篡改、网络隔离或 DLP。拥有本地管理员权限、可修改 Profile/代码或自行运行程序的人员，需要配合 MDM、应用签名、网络出口控制和设备权限治理。不得把 UI 开关等同于设备级安全边界。
+
+## PostgreSQL 迁移边界
+
+业务实体使用 UUID、ISO 时间与显式外键；SQL 集中在服务/存储层，不使用 SQLite JSON 查询或隐式 rowid。当前仅实现 SQLite 驱动，不声称已经支持 PostgreSQL。
+
+迁移时需要实现异步 PostgreSQL 存储执行器与事务边界，将 BLOB 改为 BYTEA、替换 SQLite PRAGMA/在线备份，导入各实体并保留主密钥、ID、审计序号和摘要；重新跑并发写入、权限、幂等、审计链与备份恢复测试。sessions 可在迁移时统一撤销，要求成员重新登录。
+
+## 检查与设计
+
+- corepack yarn team:check：类型检查、真实 HTTP/SQLite 集成测试、管理端生产构建
+- corepack yarn workspace dsh-plugin-desktop-beta exec vitest run tests/team.spec.ts：Host 连接、队列、授权和 SSE 转换
+- corepack yarn workspace dsh-plugin-desktop-beta verify:team（先 build）：真实上游 Host 登录、插件安装/撤销、共享模型/Skill 与会话采集；Next 提供同名检查
+- 仓库原有的 check:desktop-variants、受影响 Desktop 包检查及根 check 仍适用
+
+管理界面以 Menta 的中性灰、细线标识和系统字体为基础。采用 4px 间距体系、240px 级侧栏、对齐表格、单一低饱和蓝色操作强调、可见键盘焦点和会话时间线；没有生成图片或无意义动画。设计过程参考 **unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir))，CC BY 4.0**。

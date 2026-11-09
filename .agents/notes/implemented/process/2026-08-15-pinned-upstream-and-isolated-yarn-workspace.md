@@ -41,3 +41,8 @@ Acceptance requires `yarn check:layout`, `yarn upstream:version`, `yarn install 
 Desktop changes have three explicitly owned package trees, and the official checkout remains directly comparable with its remote commit. The outer landing page presents DSH Desktop, the desktop README owns application setup and release usage, the Fabric README owns the proposed community contract boundary, and the Market README owns the proposed market boundary. Product installs and checks are reproducible from the outer Yarn lockfile, while upstream verification continues to use its own pnpm lockfile.
 
 Clones must initialize the submodule, and contributors maintain two intentionally separate package-manager caches. Source-pin updates and runtime-family updates require separate evidence because a public GitHub revision and a published npm family may not correspond.
+
+
+## Team service boundary (2026-11-09)
+
+menta-server/ is an independently deployed Node.js + SQLite backend and administration UI in the root Yarn workspace. It owns team identity, resource authorization, model/MCP proxies, policies and audit. It neither belongs to the upstream submodule nor hosts the Desktop runtime. Desktop-owned Host plugins connect to it while Stable compatibility mode retains the official presentation. PostgreSQL is a future storage migration target; no PostgreSQL driver is currently implemented.

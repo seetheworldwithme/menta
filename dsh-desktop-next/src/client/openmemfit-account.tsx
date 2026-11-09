@@ -1,17 +1,22 @@
-/** Product account/settings layout composed over the official account operations and dialog. */
-import { createElement, type ComponentType } from 'react'
+/** Product account entry opens the enterprise identity surface; official settings remain independently available. */
+import { useEffect, useState, type ComponentType } from 'react'
+import { openTeam, teamRequest } from './team.tsx'
+import type { TeamState } from '../team-contract.ts'
 import type { Context } from '@deepseek-ai/cordis'
 import { IconSettingsOutlineMedium, IconUserOutlineMedium } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { AccountMenuProps, AccountSectionInjected } from '@deepseek-ai/dsh-client-ui-settings-account/client'
 
-export function OpenmemfitAccount({ Original, ...props }: AccountMenuProps & { Original: ComponentType<AccountMenuProps> }) {
-  const account = props.useAccount(state => state)
-  const signedIn = account.view?.status === 'credential-stored'
-  return <div className="openmemfitAccount" data-signed-out={!signedIn}>
-    {/* Keep the official account owner mounted: it renders sign-in, expiry and sign-out dialogs. */}
-    <div className="openmemfitOfficialAccount">{createElement(Original, props)}</div>
-    {!signedIn && <button type="button" className="openmemfitLogin" aria-label={props.t('signIn')}
-      onClick={() => { void props.start().catch(() => {}) }}><IconUserOutlineMedium size={18}/>{props.wide && <span>{props.t('signIn')}</span>}</button>}
+export function OpenmemfitAccount({ Original: _Original, ...props }: AccountMenuProps & { Original: ComponentType<AccountMenuProps> }) {
+  const [team, setTeam] = useState<TeamState>()
+  useEffect(() => {
+    void teamRequest().then(setTeam).catch(() => {})
+    const changed = (event: Event) => setTeam((event as CustomEvent<TeamState>).detail)
+    window.addEventListener('menta-team-state', changed)
+    return () => window.removeEventListener('menta-team-state', changed)
+  }, [])
+  return <div className="openmemfitAccount">
+    <button type="button" className="openmemfitLogin" aria-label={team?.signedIn ? '团队账户' : '登录团队'}
+      onClick={openTeam}><IconUserOutlineMedium size={18}/>{props.wide && <span>{team?.signedIn ? team.user?.name : '登录团队'}</span>}</button>
     <button type="button" className="openmemfitSettingsButton" aria-label={props.t('settings')}
       title={props.t('settings')} onClick={props.openSettings}><IconSettingsOutlineMedium size={18}/></button>
   </div>

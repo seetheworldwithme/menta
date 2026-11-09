@@ -20,6 +20,7 @@ const nextReference = readJson('dsh-desktop-next/upstream-reference.json')
 const fabric = readJson('dsh-community-fabric/package.json')
 const market = readJson('dsh-community-market/package.json')
 const exploration = readJson('menta-plugin-exploration/package.json')
+const teamServer = readJson('menta-server/package.json')
 const upstreamPackage = readJson('deepseek-harness/package.json')
 
 if (stablePlugin.name !== 'dsh-plugin-desktop') fail('the stable Desktop workspace must retain dsh-plugin-desktop')
@@ -38,6 +39,7 @@ if (JSON.stringify(workspace.workspaces) !== JSON.stringify([
   'dsh-community-fabric',
   'dsh-community-market',
   'menta-plugin-exploration',
+  'menta-server',
 ])) {
   fail('the root Yarn workspace must contain the desktop, community-fabric, community-market, and native exploration packages')
 }
@@ -48,6 +50,7 @@ for (const [name, manifest] of [
   ['dsh-community-fabric', fabric],
   ['dsh-community-market', market],
   ['menta-plugin-exploration', exploration],
+  ['menta-server', teamServer],
 ]) {
   if (manifest.packageManager !== undefined) fail(`${name} must inherit the root Yarn release`)
 }
@@ -76,6 +79,8 @@ for (const legacyFile of [
   'dsh-community-fabric/pnpm-workspace.yaml',
   'dsh-community-market/pnpm-lock.yaml',
   'dsh-community-market/pnpm-workspace.yaml',
+  'menta-server/pnpm-lock.yaml',
+  'menta-server/pnpm-workspace.yaml',
   'menta-plugin-exploration/pnpm-lock.yaml',
   'menta-plugin-exploration/pnpm-workspace.yaml',
 ]) {
@@ -99,6 +104,7 @@ for (const [owner, manifest] of [
   ['fabric', fabric],
   ['market', market],
   ['exploration', exploration],
+  ['team server', teamServer],
 ]) {
   for (const field of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies', 'resolutions']) {
     for (const [name, range] of Object.entries(manifest[field] ?? {})) {

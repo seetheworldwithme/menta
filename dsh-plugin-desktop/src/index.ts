@@ -1,3 +1,5 @@
+import { installTeamSupport } from './host/team.ts'
+import type {} from '@deepseek-ai/dsh-app-boot'
 /** Menta Host plugin: owns the selected native shell generation. */
 
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -169,6 +171,7 @@ export function apply(ctx: Context, config: DesktopShellConfig): void {
     throw new Error('Menta: the launcher did not provide ctx.desktopLanHttps')
   }
   const resolved = resolveDesktopConfig(config)
+  if (resolved.mode !== 'compatibility') ctx.inject(['profileContext'], inner => installTeamSupport(inner, inner.profileContext.dir))
   if (ctx.webServer.host !== desktopWebServerHost(resolved.networkExposure)) {
     throw new Error('Menta: desktop shell WebServer host does not match networkExposure')
   }

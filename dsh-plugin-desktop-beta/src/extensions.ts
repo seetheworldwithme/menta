@@ -1,4 +1,5 @@
 /** Narrow Host capabilities consumed by the existing plugin markets. */
+import { installTeamSupport } from './host/team.ts'
 import { installComputerUseCommand } from './host/computer-use-command.ts'
 import { installLaunchPresets } from './host/launch-presets.ts'
 import { installHostLogging } from './host/logging.ts'
@@ -34,6 +35,7 @@ export function apply(ctx: Context): void {
     if (process.connected) process.send?.({ type: 'notification', notification }, () => {})
   })
   const profile = ctx.profileContext
+  installTeamSupport(ctx, profile.dir)
   const invocation = profile.packageManager
   if (!invocation) throw new Error('Next requires its bundled pnpm invocation')
   const runner = createPackageRunner(invocation, profile.dir)
