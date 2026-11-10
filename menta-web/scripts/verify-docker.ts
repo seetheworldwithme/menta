@@ -14,7 +14,18 @@ const db=new Database(':memory:'),service=new TeamService(db,'25'.repeat(32),{al
 await service.bootstrap('owner',password,'Verification owner','Menta Web verification')
 const owner=await service.login({username:'owner',password,kind:'desktop'},'')
 for(const name of ['alice','bob']){const user=await service.saveUser(service.authenticate(owner.token),undefined,{username:name,name,password},'');db.run('UPDATE users SET must_change_password=0 WHERE id=?',user.id)}
-const model=createServer(async(req,res)=>{let raw='';for await(const c of req)raw+=c;JSON.parse(raw);res.writeHead(200,{'content-type':'text/event-stream'});res.end('data: {"choices":[{"delta":{"content":"Menta Web verification response."},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n')})
+let modelCancellations=0
+const model=createServer(async(req,res)=>{
+ let raw='';for await(const c of req)raw+=c
+ const input=JSON.parse(raw);res.writeHead(200,{'content-type':'text/event-stream'})
+ if(JSON.stringify(input.messages?.findLast((m:any)=>m.role==='user')?.content).includes('menta-stop-verification')){
+   const chunk='data: {"choices":[{"delta":{"content":"Streaming stop verification. "},"finish_reason":null}]}\n\n'
+   res.write(chunk);let count=0
+   const timer=setInterval(()=>{if(++count>=300){clearInterval(timer);res.end('data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n')}else res.write(chunk)},200)
+   res.once('close',()=>{clearInterval(timer);if(!res.writableFinished)modelCancellations++});return
+ }
+ res.end('data: {"choices":[{"delta":{"content":"Menta Web verification response."},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n')
+})
 await new Promise<void>(r=>model.listen(0,'127.0.0.1',r))
 const resource=await service.saveResource(service.authenticate(owner.token),undefined,{kind:'model',name:'Web verification model',config:{baseUrl:'http://127.0.0.1:'+(model.address()as any).port+'/v1',model:'web-verification',maxTokens:512},grants:{everyone:true},secret:'verification-only'},'')
 function tarEntry(path:string,text:string){const bytes=Buffer.from(text),h=Buffer.alloc(512);h.write(path);h.write('0000644\0',100);h.write(bytes.length.toString(8).padStart(11,'0')+'\0',124);h[156]=48;h.fill(32,148,156);h.write(h.reduce((a,b)=>a+b,0).toString(8).padStart(6,'0')+'\0 ',148);return Buffer.concat([h,bytes,Buffer.alloc(Math.ceil(bytes.length/512)*512-bytes.length)])}
@@ -75,6 +86,23 @@ try{
  assert.equal((await fetch('http://127.0.0.1:'+br.port+'/')).status,403)
  const calls=await docker('exec',worker(aid),'node','-e',`fetch('http://127.0.0.1:4317/api/models/${resource.id}/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:'test'}],model:'web-verification',stream:true})}).then(async r=>{if(!r.ok)process.exit(1);console.log(await r.text())})`)
  assert.match(calls,/verification response/);results.teamModelProxy=true
+ const relayName='menta-web-test-'+aid+'-relay',started=await docker('inspect',relayName,'--format','{{.State.StartedAt}}')
+ const stopped=await docker('exec',worker(aid),'node','--input-type=module','-e',`
+   for(let i=0;i<3;i++){
+     const abort=new AbortController()
+     const r=await fetch('http://127.0.0.1:4317/api/models/${resource.id}/v1/chat/completions',{method:'POST',signal:abort.signal,headers:{'content-type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:'menta-stop-verification'}],model:'web-verification',stream:true})})
+     if(!r.ok)throw new Error('stream unavailable')
+     const reader=r.body.getReader();if((await reader.read()).done)throw new Error('stream ended before stop')
+     abort.abort();await reader.read().catch(()=>{})
+     const catalog=await fetch('http://127.0.0.1:4317/api/catalog');if(!catalog.ok)throw new Error('relay unavailable after stop');await catalog.text()
+   }
+   console.log('three stops survived')
+ `)
+ assert.equal(stopped,'three stops survived')
+ for(let i=0;i<100&&modelCancellations<3;i++)await new Promise(r=>setTimeout(r,20))
+ assert.equal(modelCancellations,3)
+ assert.equal(await docker('inspect',relayName,'--format','{{.State.Running}} {{.State.StartedAt}}'),'true '+started)
+ results.repeatedModelStop={count:3,upstreamCancelled:true,relayRestarted:false};log('Repeated model stops cancelled upstream without restarting the relay')
  // The filesystem itself must reject writes beyond its quota; this is not a periodic size estimate.
  await docker('exec',worker(aid),'bash','-lc','dd if=/dev/zero of=/home/node/workspace/quota-test bs=1M count=1100 2>/tmp/quota-result; test $? -ne 0 && grep -q "No space left" /tmp/quota-result; result=$?; rm -f /home/node/workspace/quota-test; exit $result')
  results.hardDiskQuota=true
@@ -95,6 +123,7 @@ try{
  for(const r of manager.list()){const logs=await docker('logs','--tail','35','menta-web-test-'+r.tenant+'-worker').catch(()=>'<unavailable>');console.error(logs.replace(/([?&]token=)[^\s]+/g,'$1[redacted]'))}
  throw e
 }finally{
+ results.modelCancellations=modelCancellations
  await mkdir('.build/menta-web',{recursive:true});await writeFile('.build/menta-web/docker-proof.json',JSON.stringify(results,null,2)+'\n')
  for(const r of manager.list())await manager.stop(r.tenant)
  app.server.closeAllConnections();app.server.close();backend.closeAllConnections();backend.close();model.closeAllConnections();model.close();lan.closeAllConnections();lan.close();db.close()

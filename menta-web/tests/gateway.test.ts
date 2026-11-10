@@ -88,3 +88,13 @@ test('Menta account menu can sign out its own runtime without accessing portal A
    assert.equal((await f.call(br.prefix+'probe',br)).status,200)
  }finally{await f.close()}
 })
+test('completed runtime requests do not accumulate guards on keep-alive sockets',async()=>{
+ const f=await fixture(),sockets=new Set<import('node:net').Socket>()
+ f.app.server.on('request',req=>sockets.add(req.socket))
+ try{
+  const ar=await f.enter(await f.login('alice'))
+  for(let i=0;i<25;i++)assert.equal((await f.call(ar.prefix+'probe',ar)).status,200)
+  assert.ok(sockets.size<25,'test must reuse connections')
+  for(const socket of sockets)assert.ok(socket.listenerCount('close')<5,'completed response guards must be released')
+ }finally{await f.close()}
+})

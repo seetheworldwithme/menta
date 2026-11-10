@@ -39,9 +39,9 @@ export function createGateway(team:Team,runtimes:RuntimeManager,options:GatewayO
     check(req.headers['sec-fetch-site']!=='cross-site'||(['GET','HEAD'].includes(req.method??'GET')&&req.headers['sec-fetch-mode']==='navigate'),403,'跨站请求不被允许')
     if(!['GET','HEAD'].includes(req.method??'GET'))check(req.headers.origin===expected,403,'缺少同源请求信息')
   }
-  function guardStream(req:IncomingMessage,session:Session,close:()=>void){
+  function guardStream(stream:ServerResponse|import('node:stream').Duplex,session:Session,close:()=>void){
     const set=sockets.get(session.id)??new Set();set.add(close);sockets.set(session.id,set)
-    req.socket.once('close',()=>{set.delete(close);if(!set.size)sockets.delete(session.id)})
+    stream.once('close',()=>{set.delete(close);if(!set.size)sockets.delete(session.id)})
   }
   function disconnect(session:Session){for(const close of sockets.get(session.id)??[])close();sockets.delete(session.id);sessions.delete(session.id)}
   async function audit(s:Session|Runtime,action:string){await team.call(s.token,'/api/events','POST',{action,target:s.tenant})}
@@ -101,7 +101,7 @@ export function createGateway(team:Team,runtimes:RuntimeManager,options:GatewayO
       check(!route.path.startsWith('/__menta/'),404,'接口不存在')
       const headers={'x-menta-runtime-key':r.key,'x-menta-dsh-cookie':r.cookie,'accept-encoding':'identity'}
       const target=new URL(route.path+url.search,'http://127.0.0.1:'+r.port)
-      guardStream(req,s,()=>res.destroy())
+      guardStream(res,s,()=>res.destroy())
       if((route.path==='/'||route.path==='/index.html')&&req.method==='GET'){
         const response=await fetch(target,{headers,redirect:'error',signal:AbortSignal.timeout(20_000)})
         check(response.ok,502,'工作环境页面暂不可用')
@@ -119,7 +119,7 @@ export function createGateway(team:Team,runtimes:RuntimeManager,options:GatewayO
     try{
       const origin=requestOrigin(req),url=new URL(req.url!,origin),route=runtimePath(url.pathname);check(route,404,'环境路径无效')
       const s=await authenticate(req,route.tenant);check(!s.user.mustChangePassword,403,'请先修改密码');sameOrigin(req,origin);check(req.headers.origin===origin,403,'来源无效');check(!route.path.startsWith('/__menta/'),404,'禁止访问')
-      const r=runtimes.get(s.tenant);check(r,409,'环境未运行');r.lastUsed=Date.now();guardStream(req,s,()=>socket.destroy())
+      const r=runtimes.get(s.tenant);check(r,409,'环境未运行');r.lastUsed=Date.now();guardStream(socket,s,()=>socket.destroy())
       upgrade(req,socket,head,new URL(route.path+url.search,'http://127.0.0.1:'+r.port),{'x-menta-runtime-key':r.key,'x-menta-dsh-cookie':r.cookie})
     }catch{socket.destroy()}
   })

@@ -4,6 +4,7 @@ import { connect } from 'node:net'
 import { lookup } from 'node:dns/promises'
 import { networkInterfaces } from 'node:os'
 import { Readable } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
 import ipaddr from 'ipaddr.js'
 import { check, fail, json, WebError } from './common.ts'
 import { forward, upgrade } from './proxy.ts'
@@ -72,6 +73,28 @@ export function createEgressProxy(resolveTarget=createTargetResolver()){
   })
   return egress
 }
+export function createTeamRelay(team:URL,token:string){
+  return createServer(async(req,res)=>{
+    const abort=new AbortController()
+    const cancel=()=>{if(!res.writableFinished)abort.abort()}
+    res.once('close',cancel)
+    try{
+      check(teamRoute(req.url??'',req.method??'GET'),403,'此接口不向运行环境开放')
+      const headers:Record<string,string>={authorization:'Bearer '+token,'content-type':req.headers['content-type']??'application/json',accept:String(req.headers.accept??'application/json')}
+      for(const k of ['mcp-session-id','mcp-protocol-version'])if(req.headers[k])headers[k]=String(req.headers[k])
+      const init={method:req.method,headers,redirect:'error' as const,signal:AbortSignal.any([abort.signal,AbortSignal.timeout(600_000)]),...(req.method==='POST'?{body:Readable.toWeb(req),duplex:'half'}:{})} as RequestInit
+      const upstream=await fetch(new URL(req.url!,team),init)
+      const out:Record<string,string>={'content-type':upstream.headers.get('content-type')??'application/json','cache-control':'no-store'}
+      for(const k of ['mcp-session-id','x-content-sha256'])if(upstream.headers.get(k))out[k]=upstream.headers.get(k)!
+      res.writeHead(upstream.status,out)
+      // A stopped task aborts fetch while its body is flowing. Await pipeline so
+      // AbortError and upstream stream failures are handled, never process-fatal.
+      if(upstream.body)await pipeline(Readable.fromWeb(upstream.body as any),res)
+      else res.end()
+    }catch(error){if(!res.destroyed)fail(res,error)}
+    finally{res.off('close',cancel)}
+  })
+}
 export async function startRelay(env = process.env) {
   const runtime = new URL('http://runtime:3080'), team = new URL(env.MENTA_TEAM_URL!), key = env.MENTA_INGRESS_KEY!
   check(key?.length >= 32 && env.MENTA_TEAM_TOKEN, 500, 'Relay configuration missing')
@@ -91,19 +114,7 @@ export async function startRelay(env = process.env) {
     const cookie = req.headers['x-menta-dsh-cookie']; delete req.headers['x-menta-dsh-cookie']
     upgrade(req, socket, head, new URL(req.url!, runtime), { host:'127.0.0.1:3080', origin:'http://127.0.0.1:3080', cookie })
   })
-  const teamServer = createServer(async (req, res) => {
-    try {
-      check(teamRoute(req.url ?? '', req.method ?? 'GET'), 403, '此接口不向运行环境开放')
-      const abort = new AbortController(); res.on('close', () => abort.abort())
-      const headers: Record<string,string> = { authorization: 'Bearer ' + env.MENTA_TEAM_TOKEN, 'content-type': req.headers['content-type'] ?? 'application/json', accept: String(req.headers.accept ?? 'application/json') }
-      for (const k of ['mcp-session-id','mcp-protocol-version']) if (req.headers[k]) headers[k] = String(req.headers[k])
-      const init = { method: req.method, headers, redirect: 'error' as const, signal: AbortSignal.any([abort.signal, AbortSignal.timeout(600_000)]), ...(req.method === 'POST' ? { body: Readable.toWeb(req), duplex: 'half' } : {}) } as RequestInit
-      const r = await fetch(new URL(req.url!, team), init)
-      const out: Record<string,string> = { 'content-type':r.headers.get('content-type') ?? 'application/json','cache-control':'no-store' }
-      for (const k of ['mcp-session-id','x-content-sha256']) if (r.headers.get(k)) out[k] = r.headers.get(k)!
-      res.writeHead(r.status, out); if (r.body) Readable.fromWeb(r.body as any).pipe(res); else res.end()
-    } catch (e) { fail(res,e) }
-  })
+  const teamServer=createTeamRelay(team,env.MENTA_TEAM_TOKEN!)
   const portal=new URL(env.MENTA_WEB_PORTAL_URL??'http://localhost:4320')
   const platformAddresses=JSON.parse(env.MENTA_PLATFORM_HOST_ADDRESSES??'[]') as string[]
   const hostAddresses=[...platformAddresses]
