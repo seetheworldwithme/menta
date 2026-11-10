@@ -2,12 +2,13 @@
 import { execFileSync } from 'node:child_process'
 import { mkdir,readFile,writeFile,cp,chmod,rm } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { resolve,join } from 'node:path'
+import { resolve,join,dirname } from 'node:path'
 if(process.platform!=='darwin')throw new Error('This installer targets the local macOS experience service.')
 const root=resolve(import.meta.dirname,'../..'),userHome=homedir(),domain='gui/'+process.getuid()
 const run=(cmd,args,extra={})=>execFileSync(cmd,args,{encoding:'utf8',stdio:['pipe','pipe','pipe'],...extra}).trim()
 if(run('git',['status','--porcelain','--','menta-web','menta-server/src'],{cwd:root}))throw new Error('Commit the tested Web and team changes before local deployment.')
 const address=run('ipconfig',['getifaddr','en0'])
+const servicePath=dirname(run('/usr/bin/which',['docker']))+':/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin'
 const commit=run('git',['rev-parse','--short=12','HEAD'],{cwd:root}),image=run('docker',['image','inspect','menta-web:local','--format','{{.Id}}'])
 const teamRoot=join(userHome,'Library/Application Support/Menta Team Local'),webRoot=join(userHome,'Library/Application Support/Menta Web Local')
 const agents=join(userHome,'Library/LaunchAgents'),logs=join(userHome,'Library/Logs/Menta Web Local')
@@ -29,7 +30,7 @@ env=env.replace(/^MENTA_WEB_URL=.*$/m,'MENTA_WEB_URL=http://'+address+':4320').r
 env=env.replace(/^MENTA_WEB_IMAGE=.*$/m,'MENTA_WEB_IMAGE='+image)
 await writeFile(envFile,env,{mode:0o600});await chmod(envFile,0o600)
 const nextTeam={...oldTeam,ProgramArguments:oldTeam.ProgramArguments.map(v=>typeof v==='string'?v.replace(oldTeam.WorkingDirectory,teamRelease):v),WorkingDirectory:teamRelease}
-const web={Label:'com.megavector.menta-web.local',RunAtLoad:true,KeepAlive:true,ThrottleInterval:10,WorkingDirectory:webRelease,EnvironmentVariables:{PATH:'/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin'},ProgramArguments:[process.execPath,'--env-file='+envFile,'--experimental-strip-types',join(webRelease,'src/main.ts')],StandardOutPath:join(logs,'web.log'),StandardErrorPath:join(logs,'web.error.log')}
+const web={Label:'com.megavector.menta-web.local',RunAtLoad:true,KeepAlive:true,ThrottleInterval:10,WorkingDirectory:webRelease,EnvironmentVariables:{PATH:servicePath},ProgramArguments:[process.execPath,'--env-file='+envFile,'--experimental-strip-types',join(webRelease,'src/main.ts')],StandardOutPath:join(logs,'web.log'),StandardErrorPath:join(logs,'web.error.log')}
 const plist=(path,value)=>run('plutil',['-convert','xml1','-o',path,'-'],{input:JSON.stringify(value)})
 const unload=label=>{try{run('launchctl',['bootout',domain+'/'+label])}catch{}}
 // launchd may return from bootout before the old job has fully deregistered.
