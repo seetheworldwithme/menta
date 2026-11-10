@@ -56,6 +56,14 @@ test('mixed DNS answers cannot hide a protected platform address',async()=>{
  const resolve=createTargetResolver({networks:['172.17.0.0/16']},async()=>[{address:'192.168.1.10',family:4},{address:'172.17.0.5',family:4}])
  await assert.rejects(resolve('mixed.example',28080),/容器网络/)
 })
+test('host LAN routing avoids Docker overlap without bypassing management policy',async()=>{
+ const destination={address:'192.168.65.254',family:4}
+ const resolve=createTargetResolver({managementAddresses:['172.24.0.152'],managementPorts:[4317,4320],hostRoute:{addresses:['172.24.0.152'],destination}})
+ assert.deepEqual(await resolve('172.24.0.152',28080),destination)
+ assert.deepEqual(await resolve('::ffff:172.24.0.152',28080),destination)
+ assert.equal((await resolve('172.24.0.153',28080)).address,'172.24.0.153')
+ await assert.rejects(resolve('172.24.0.152',4317),/管理接口/)
+})
 test('proxy protocol and port validation rejects malformed targets',()=>{
  assert.equal(egressTarget('http://118.184.169.142:28080/',false).port,28080)
  assert.equal(egressTarget('example.com:28443',true).port,28443)

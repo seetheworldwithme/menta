@@ -11,11 +11,15 @@ const parseAddress=(address:string)=>ipaddr.process(address)
 export function egressAddress(address: string): boolean {
   try { return ['unicast','private','uniqueLocal'].includes(parseAddress(address).range()) } catch { return false }
 }
-export interface EgressPolicy { networks?:string[]; managementAddresses?:string[]; managementPorts?:number[] }
+export interface EgressPolicy {
+  networks?:string[]; managementAddresses?:string[]; managementPorts?:number[]
+  hostRoute?:{addresses:string[];destination:import('node:dns').LookupAddress}
+}
 /** Check every DNS result and connect to the approved IP, including for CONNECT. */
 export function createTargetResolver(policy:EgressPolicy={},resolve:(hostname:string,options:{all:true})=>Promise<import('node:dns').LookupAddress[]>=lookup) {
   const networks=(policy.networks??[]).map(cidr=>ipaddr.parseCIDR(cidr))
   const management=new Set((policy.managementAddresses??[]).map(address=>parseAddress(address).toString()))
+  const hostAliases=new Set((policy.hostRoute?.addresses??[]).map(address=>parseAddress(address).toString()))
   return async(hostname:string,port:number)=>{
     const values=await resolve(hostname.replace(/^\[|\]$/g,''),{all:true})
     for(const value of values){
@@ -25,7 +29,10 @@ export function createTargetResolver(policy:EgressPolicy={},resolve:(hostname:st
       check(!(management.has(address.toString())&&policy.managementPorts?.includes(port)),403,'禁止直接访问运行平台管理接口')
     }
     check(values.length,502,'目标域名没有可用地址')
-    return values[0]!
+    const destination=values[0]!
+    // Docker Desktop may have bridge routes overlapping the host's LAN. Only
+    // exact host-owned addresses use its VM host alias; retain the original Host/SNI.
+    return hostAliases.has(parseAddress(destination.address).toString())?policy.hostRoute!.destination:destination
   }
 }
 export function teamRoute(path: string, method: string): boolean {
@@ -98,14 +105,17 @@ export async function startRelay(env = process.env) {
     } catch (e) { fail(res,e) }
   })
   const portal=new URL(env.MENTA_WEB_PORTAL_URL??'http://localhost:4320')
-  const hostAddresses=JSON.parse(env.MENTA_PLATFORM_HOST_ADDRESSES??'[]') as string[]
+  const platformAddresses=JSON.parse(env.MENTA_PLATFORM_HOST_ADDRESSES??'[]') as string[]
+  const hostAddresses=[...platformAddresses]
+  let dockerHost:import('node:dns').LookupAddress|undefined
   for(const name of [team.hostname,portal.hostname,'host.docker.internal','gateway.docker.internal']){
     const addresses=await lookup(name.replace(/^\[|\]$/g,''),{all:true}).catch(()=>[])
+    if(name==='host.docker.internal')dockerHost=addresses.find(v=>v.family===4)??addresses[0]
     hostAddresses.push(...addresses.map(v=>v.address))
   }
   const networks=Object.values(networkInterfaces()).flatMap(values=>(values??[]).filter(v=>!v.internal&&v.cidr).map(v=>v.cidr!))
   const managementPorts=[Number(team.port||(team.protocol==='https:'?443:80)),Number(portal.port||(portal.protocol==='https:'?443:80)),2375,2376]
-  const egress = createEgressProxy(createTargetResolver({networks,managementAddresses:hostAddresses,managementPorts}))
+  const egress = createEgressProxy(createTargetResolver({networks,managementAddresses:hostAddresses,managementPorts,hostRoute:dockerHost?{addresses:platformAddresses,destination:dockerHost}:undefined}))
   const privateAddress=(await lookup('relay')).address
   for(const [s,p] of [[ingress,8080],[teamServer,4317],[egress,3128]] as const){ s.maxConnections=256;s.headersTimeout=15_000;s.requestTimeout=600_000;s.listen(p,s===ingress?'0.0.0.0':privateAddress) }
   return {ingress,teamServer,egress}
