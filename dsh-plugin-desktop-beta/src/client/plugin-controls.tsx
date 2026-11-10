@@ -394,8 +394,8 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
         <div className="dshNextMarketSourceNoticeCopy">
           <IconWarningOutlineRegular size={14} aria-hidden="true" />
           <span>{t(
-            `“快速配置”会自动开启官方的“${OFFICIAL_PLUGIN_INDEX.title.zh}”插件，配置下方各插件市场的默认源，并选中当前所用插件市场对应的源；未开启插件市场或其没有对应源时，选中 社区插件市场默认源。`,
-            `"Quick configuration" automatically enables the official "${OFFICIAL_PLUGIN_INDEX.title.en}" plugin, configures the default source of each plugin market below, and selects the source of the plugin market you use; when no plugin market is enabled or it has no adapted source, the community plugin market default source is selected.`,
+            `“快速配置”会自动开启内置的“${OFFICIAL_PLUGIN_INDEX.title.zh}”插件，配置下方各插件市场的默认源，并选中当前所用插件市场对应的源；未开启插件市场或其没有对应源时，选中 默认第三方索引源。`,
+            `"Quick configuration" automatically enables the built-in "${OFFICIAL_PLUGIN_INDEX.title.en}" plugin, configures the default source of each plugin market below, and selects the source of the plugin market you use; when no plugin market is enabled or it has no adapted source, the default third-party index source is selected.`,
           )}</span>
         </div>
         <Button variant="primary" size="sm" disabled={busy('all')} onClick={() => { handleImport() }}>
@@ -409,13 +409,13 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
             <strong>{t('当前使用的插件市场', 'Currently active plugin market')}</strong>
             {resolution.enabled && <Tag>{zh ? activeMarketDef.title.zh : activeMarketDef.title.en}</Tag>}
             {resolution.enabled && activeMarketDef.bundle === COMMUNITY && <Tag>Beta</Tag>}
-            {officialEnabled && <Tag tone="info">{t(`官方${OFFICIAL_PLUGIN_INDEX.title.zh}`, `${OFFICIAL_PLUGIN_INDEX.title.en} (official)`)}</Tag>}
+            {officialEnabled && <Tag tone="info">{t(`内置${OFFICIAL_PLUGIN_INDEX.title.zh}`, `${OFFICIAL_PLUGIN_INDEX.title.en} (built-in)`)}</Tag>}
           </div>
           {officialEnabled ? (
             <span className="dshNextPermissionStatus" role="status">
               <StateDot state="done" />
-              {t(`已开启官方“${OFFICIAL_PLUGIN_INDEX.title.zh}”插件（已配置 ${String(configuredUrls.length)} 个索引源）`,
-                `Official "${OFFICIAL_PLUGIN_INDEX.title.en}" plugin enabled (${String(configuredUrls.length)} index sources configured)`)}
+              {t(`已开启内置“${OFFICIAL_PLUGIN_INDEX.title.zh}”插件（已配置 ${String(configuredUrls.length)} 个索引源）`,
+                `Built-in "${OFFICIAL_PLUGIN_INDEX.title.en}" plugin enabled (${String(configuredUrls.length)} index sources configured)`)}
             </span>
           ) : !resolution.enabled ? (
             <p className="dshDesktopSettingsHint">
@@ -424,7 +424,7 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
           ) : null}
         </div>
       </div>
-      <div className="dshNextPermissionRow" role="group" aria-label={t(`官方${OFFICIAL_PLUGIN_INDEX.title.zh}配置`, `Official "${OFFICIAL_PLUGIN_INDEX.title.en}" configuration`)}>
+      <div className="dshNextPermissionRow" role="group" aria-label={t(`内置${OFFICIAL_PLUGIN_INDEX.title.zh}配置`, `Built-in "${OFFICIAL_PLUGIN_INDEX.title.en}" configuration`)}>
         <div className="dshNextPermissionCopy">
           <div className="dshNextMarketSourceHeaderMain">
             <div className="dshNextMarketSourceTitle">
@@ -437,20 +437,20 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
               {officialEnabled
                 ? t(OFFICIAL_PLUGIN_INDEX.description.zh, OFFICIAL_PLUGIN_INDEX.description.en)
                 : t(
-                  `开启右侧开关或点击上方“快速配置”以启用官方“${OFFICIAL_PLUGIN_INDEX.title.zh}”，启用后可在下方配置与管理内置插件源。`,
-                  `Turn on the switch on the right or click "Quick configuration" above to enable the official "${OFFICIAL_PLUGIN_INDEX.title.en}" and manage built-in sources below.`,
+                  `开启右侧开关或点击上方“快速配置”以启用内置“${OFFICIAL_PLUGIN_INDEX.title.zh}”，启用后可在下方配置与管理内置插件源。`,
+                  `Turn on the switch on the right or click "Quick configuration" above to enable the built-in "${OFFICIAL_PLUGIN_INDEX.title.en}" and manage built-in sources below.`,
                 )}
             </p>
           </div>
         </div>
         <div className="dshNextPluginActions">
-          <Switch label={t(`启用官方${OFFICIAL_PLUGIN_INDEX.title.zh}`, `Enable the official "${OFFICIAL_PLUGIN_INDEX.title.en}"`)} checked={officialEnabled}
+          <Switch label={t(`启用内置${OFFICIAL_PLUGIN_INDEX.title.zh}`, `Enable the built-in "${OFFICIAL_PLUGIN_INDEX.title.en}"`)} checked={officialEnabled}
             disabled={busy('official-toggle') || officialLocked} onChange={enabled => { handleToggleOfficialMarket(enabled) }} />
         </div>
       </div>
       {officialEnabled && <div className="dshNextMarketSourceSectionHeader">
         <div className="dshNextMarketSourceHeaderMain">
-          <strong>{t(`可供官方“${OFFICIAL_PLUGIN_INDEX.title.zh}”配置的插件源`, `Plugin sources available for the official "${OFFICIAL_PLUGIN_INDEX.title.en}"`)}</strong>
+          <strong>{t(`可供内置“${OFFICIAL_PLUGIN_INDEX.title.zh}”配置的插件源`, `Plugin sources available for the built-in "${OFFICIAL_PLUGIN_INDEX.title.en}"`)}</strong>
         </div>
       </div>}
       {officialEnabled && OFFICIAL_CONFIGURABLE_MARKET_SOURCES.map(marketDef => {
@@ -463,7 +463,7 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
               <div className="dshNextMarketSourceHeaderMain">
                 <div className="dshNextMarketSourceTitle">
                   <strong>{zh ? marketDef.title.zh : marketDef.title.en}</strong>
-                  <Tag>{marketDef.bundle === COMMUNITY ? t('社区插件市场', 'Community Market') : t('社区插件市场', 'Community Plugin Market')}</Tag>
+                  <Tag>{t('第三方来源', 'Third-party source')}</Tag>
                   {marketDef.bundle === COMMUNITY && <Tag>Beta</Tag>}
                   {isCurrentMarket && <Tag tone="info">{t('当前使用', 'In use')}</Tag>}
                   {isMarketConfigured && <Tag tone="success">{t('已配置', 'Configured')}</Tag>}
@@ -514,7 +514,7 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
 
 
 const remoteDescription = (t: Translate): string => t(
-  '通过 Agents Anywhere 从手机或其他设备连接。启用后，在侧边栏的“远程控制”中完成配对。',
+  '从手机或其他设备连接工作台。请先确认团队允许使用所连接的远程服务，再在“远程控制”中完成配对。',
   'Connect from your phone or another device with Agents Anywhere. After enabling, pair it from Remote Control in the sidebar.',
 )
 

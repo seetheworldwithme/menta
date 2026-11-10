@@ -1,6 +1,6 @@
 /** AA-inspired first-run flow, using the existing Desktop theme and controls. */
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
-import { ArrowLeft, ArrowRight, Check, Keyboard, LifeBuoy, LoaderCircle, MousePointer2, Scan } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Keyboard, LifeBuoy, LoaderCircle, MousePointer2, Scan, Monitor, Smartphone, Tablet } from 'lucide-react'
 import { Button } from '../../../dsh-plugin-desktop/src/native-ui/components/ui/button.tsx'
 import { Switch } from '../../../dsh-plugin-desktop/src/native-ui/components/ui/switch.tsx'
 import { RadioGroup, RadioGroupItem } from '../../../dsh-plugin-desktop/src/native-ui/components/ui/radio-group.tsx'
@@ -11,9 +11,6 @@ import { installPluginControlsStyles } from '../client/plugin-controls-styles.ts
 import { OFFICIAL_PLUGIN_INDEX } from '../upstream-family-labels.ts'
 import './onboarding.css'
 import brandArtwork from '../../build/app-icon.icon/Assets/Menta.svg'
-// Reuse the portable device family artwork and composition from the AA landing page.
-import phoneArtwork from './assets/agents-anywhere-phone.webp'
-import tabletArtwork from './assets/agents-anywhere-tablet.webp'
 type Market = 'community' | 'dsh'
 // Keep official dialog dependencies out of recovery and the earlier setup pages.
 const DesktopPermissionsButton = lazy(() => import('../client/permissions.tsx').then(module => ({ default: module.DesktopPermissionsButton })))
@@ -41,13 +38,13 @@ export function Onboarding({ state, locale, bridge }: { state: Pick<DesktopState
   const mounted = useRef(true)
   const animation = useRef<Animation | undefined>(undefined)
   const disabled = busy || transitioning
-  const steps = [t('欢迎', 'Welcome'), t('插件市场', 'Plugin market'), t('远程控制', 'Remote control'), t('Computer Use（Next）', 'Computer Use (Next)'), t('浏览器访问', 'Browser access'), t('恢复模式', 'Recovery')]
+  const steps = [t('欢迎', 'Welcome'), t('扩展功能', 'Extensions'), t('远程控制', 'Remote control'), t('电脑控制（试用）', 'Computer control (Preview)'), t('浏览器访问', 'Browser access'), t('恢复模式', 'Recovery')]
   const lastPage = steps.length - 1
-  const titles = [t('欢迎使用\nMenta Next', 'Welcome to\nMenta Next'), t('用插件，\n拓展更多可能。', 'Make room\nfor more possibilities.'), t('离开电脑，\n也能继续。', 'Keep going.\nAway from your desk.'), t('让 AI 帮你\n操作电脑。', 'Let AI work\non your desktop.'), t('在浏览器中，\n也能打开。', 'Open in a browser,\nwhen you need to.'), t('遇到问题，\n从这里恢复。', 'A way back,\nwhen you need it.')]
+  const titles = [t('欢迎使用\nMenta Next', 'Welcome to\nMenta Next'), t('配置扩展功能', 'Configure extensions'), t('远程访问工作台', 'Access your workspace remotely'), t('配置电脑控制', 'Configure computer control'), t('配置浏览器访问', 'Configure browser access'), t('故障诊断与恢复', 'Diagnostics and recovery')]
   const descriptions = [
-    t(`为 Profile「${state.selected}」选好常用功能。\n几步设置，就可以开始。`, `Set up the essentials for Profile “${state.selected}”.\nA few choices, then you’re ready to go.`),
-    t(`选择一个插件市场，浏览和安装社区插件；\n或配置${OFFICIAL_PLUGIN_INDEX.title.zh}。\n也可以暂不开启，以后在插件页面调整。`, `Choose a market to browse and install community plugins,\nor configure "${OFFICIAL_PLUGIN_INDEX.title.en}".\nYou can also leave it off and decide later in Plugins.`),
-    t('通过 Agents Anywhere，在手机、平板或其他电脑上，\n继续与你的 Agent 对话。', 'Use Agents Anywhere on your phone, tablet or another computer\nto keep the conversation going.'),
+    t(`面向团队的 AI 智能体工作台。\n为配置环境「${state.selected}」设置常用功能。`, `An AI agent workspace for teams.\nSet up the essentials for profile “${state.selected}”.`),
+    t(`按团队要求选择插件来源。\n暂不需要时可跳过，之后在插件页面配置。`, `Choose plugin sources according to your team’s requirements.\nYou can skip this step and configure them later in Plugins.`),
+    t('在手机、平板或其他电脑上继续处理任务。\n启用前请确认团队允许使用所连接的远程服务。', 'Continue tasks on your phone, tablet or another computer.\nConfirm that your team permits the connected remote service.'),
     t('查看屏幕内容，操作鼠标和键盘。\n理解截图需要支持图片输入的模型。', 'View the screen and control the mouse and keyboard.\nUnderstanding screenshots requires a model with image input.'),
     t('允许在浏览器中打开当前 Profile，\n并选择可访问的设备范围。', 'Allow browser access to the current Profile,\nand choose which devices can reach it.'),
     t('恢复助手可以在 Profile 无法启动时打开。\n先检查问题，再选择合适的恢复方式。', 'The recovery assistant works even when a Profile cannot start.\nCheck what happened, then choose how to recover.'),
@@ -95,8 +92,8 @@ export function Onboarding({ state, locale, bridge }: { state: Pick<DesktopState
   }
 
   const builtinMarkets = [
-    { value: 'community', title: t('Menta 插件市场', 'Menta Plugin Market'), badge: 'Beta', detail: t('Menta 内置的开放插件市场，支持添加和选择自定义插件数据源。', 'Menta’s open plugin market, with support for custom plugin sources.') },
-    { value: 'dsh', title: t('社区插件市场', 'Community Plugin Market'), detail: t('社区热门的插件市场，提供社区维护的插件索引。', 'A popular community market, with a community-maintained plugin index.') },
+    { value: 'community', title: t('Menta 插件目录', 'Menta plugin catalog'), badge: 'Beta', detail: t('浏览可用扩展，支持配置团队指定的插件来源。', 'Browse extensions and configure the plugin sources specified by your team.') },
+    { value: 'dsh', title: t('第三方插件目录', 'Third-party plugin catalog'), detail: t('由第三方维护的插件目录，安装前请确认来源。', 'A third-party plugin catalog. Check the source before installing.') },
   ] as const
   const exposures = [
     { value: 'loopback', title: t('仅这台电脑', 'This computer only'), detail: t('只有这台电脑上的浏览器可以访问。', 'Only browsers on this computer can connect.') },
@@ -124,7 +121,7 @@ export function Onboarding({ state, locale, bridge }: { state: Pick<DesktopState
           </div>}
           {page === 3 && <div className="next-onboarding-option next-onboarding-reveal">
             <div className="next-onboarding-toggle">
-              <label htmlFor="onboarding-computer-use">{t('启用 Computer Use（Next）', 'Enable Computer Use (Next)')}</label>
+              <label htmlFor="onboarding-computer-use">{t('启用电脑控制（试用）', 'Enable computer control (Preview)')}</label>
               <div className="next-onboarding-option-actions">
                 <Suspense fallback={<span className="next-onboarding-permissions-loading" aria-hidden="true"><LoaderCircle className="animate-spin" /></span>}>
                   <DesktopPermissionsButton service={bridge.permissions} language={locale} label={t('权限设置', 'Permission settings')} disabled={disabled} />
@@ -143,7 +140,7 @@ export function Onboarding({ state, locale, bridge }: { state: Pick<DesktopState
           {page === 0 && <div className="next-onboarding-wordmark" aria-hidden="true">
             <span className="next-onboarding-whale" style={{ maskImage: `url("${brandArtwork}")` }} /><span>NEXT</span>
           </div>}
-          {page === 1 && <div className="grid w-full gap-3" aria-label={t('插件市场', 'Plugin market')}>
+          {page === 1 && <div className="grid w-full gap-3" aria-label={t('扩展功能', 'Extensions')}>
             <RadioGroup aria-label={t('内置插件市场', 'Built-in plugin markets')} className="next-onboarding-choice-group" value={market} disabled={disabled || !marketEnabled} onValueChange={value => { if (marketEnabled) setMarket(value as Market) }}>
               {builtinMarkets.map(option => <label className="next-onboarding-choice" data-selected={marketEnabled && market === option.value} data-disabled={!marketEnabled} key={option.value}>
                 <span className="next-onboarding-choice-copy"><strong><span id={`market-${option.value}`}>{option.title}</span>{'badge' in option && option.badge && <small>{option.badge}</small>}</strong><span>{option.detail}</span></span>
@@ -152,14 +149,16 @@ export function Onboarding({ state, locale, bridge }: { state: Pick<DesktopState
             </RadioGroup>
             <RadioGroup aria-label={t(OFFICIAL_PLUGIN_INDEX.title.zh, OFFICIAL_PLUGIN_INDEX.title.en)} value={officialMarket ? 'official' : ''} disabled={disabled}>
               <label className="next-onboarding-choice" data-selected={officialMarket} onClick={event => { event.preventDefault(); if (!disabled) setOfficialMarket(current => !current) }}>
-                <span className="next-onboarding-choice-copy"><strong><span id="market-official">{t(OFFICIAL_PLUGIN_INDEX.title.zh, OFFICIAL_PLUGIN_INDEX.title.en)}</span><small>{t('实验性', 'Experimental')}</small></strong><span>{t('开启这个官方插件，并预置 社区插件索引源。', 'Enable this official plugin with the community plugin index source preconfigured.')}</span></span>
+                <span className="next-onboarding-choice-copy"><strong><span id="market-official">{t(OFFICIAL_PLUGIN_INDEX.title.zh, OFFICIAL_PLUGIN_INDEX.title.en)}</span><small>{t('实验性', 'Experimental')}</small></strong><span>{t('启用索引管理，预置第三方插件来源。', 'Enable index management with a third-party source preconfigured.')}</span></span>
                 <RadioGroupItem value="official" aria-labelledby="market-official" />
               </label>
             </RadioGroup>
           </div>}
-          {page === 2 && <figure className="next-onboarding-devices" aria-hidden="true">
-            <img className="next-onboarding-tablet" src={tabletArtwork} width="1500" height="1067" alt="" draggable={false} />
-            <img className="next-onboarding-phone" src={phoneArtwork} width="720" height="1487" alt="" draggable={false} />
+          {page === 2 && <figure className="next-onboarding-remote">
+            <div className="next-onboarding-remote-host"><Monitor size={48} strokeWidth={1.5} /><strong>Menta</strong><span>{t('本机工作台', 'This workspace')}</span></div>
+            <div className="next-onboarding-remote-pairing"><span />{t('设备配对', 'Device pairing')}<span /></div>
+            <div className="next-onboarding-remote-clients"><span><Smartphone size={32} strokeWidth={1.5} />{t('手机', 'Phone')}</span><span><Tablet size={40} strokeWidth={1.5} />{t('平板与其他电脑', 'Tablet and other computers')}</span></div>
+            <figcaption>{t('连接团队允许使用的远程服务', 'Connect through a service permitted by your team')}</figcaption>
           </figure>}
           {page === 3 && <figure className="next-onboarding-computer" data-enabled={computerUse} aria-hidden="true">
             <div className="next-onboarding-screen">

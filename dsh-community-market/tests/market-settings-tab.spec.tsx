@@ -625,13 +625,8 @@ describe('MarketSettingsTab', () => {
     expect(screen.getByText(target.version)).toBeTruthy()
     expect(screen.getByText('web')).toBeTruthy()
     expect(screen.getByText(en.operationWarning)).toBeTruthy()
-    const support = screen.getByRole('link', { name: en.contactUs }) as HTMLAnchorElement
-    expect(support.parentElement?.textContent).toBe(
-      `${en.operationRiskBeforeContact}${en.contactUs}${en.operationRiskAfterContact}`,
-    )
-    expect(support.href).toBe('https://github.com/anywhere-labs/deepseek-harness-desktop/issues')
-    expect(support.target).toBe('_blank')
-    expect(support.rel).toContain('noopener')
+    expect(screen.getByText(`${en.operationRiskBeforeContact}${en.contactUs}${en.operationRiskAfterContact}`)).toBeTruthy()
+    expect(screen.queryByRole('link', { name: en.contactUs })).toBeNull()
     expect(screen.queryByText(/restart/iu)).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: en.confirmInstall }))
@@ -1060,7 +1055,7 @@ describe('MarketSettingsTab', () => {
     expect(sourceLink.rel).toContain('noopener')
   })
 
-  it('links failed install verification to the standard-plugin requirements', async () => {
+  it('shows local help after failed install verification', async () => {
     const item = makeInstallableItem(firstSource)
     vi.mocked(readMarketState).mockResolvedValue(enabledState)
     vi.mocked(readMarketCatalog).mockResolvedValue(catalogForSource(firstSource, [item]))
@@ -1074,12 +1069,9 @@ describe('MarketSettingsTab', () => {
     fireEvent.click(await screen.findByRole('button', { name: `${en.install}: ${item.displayName}` }))
 
     expect(await screen.findByText('not a standard plugin')).toBeTruthy()
-    const details = screen.getByRole('link', { name: en.verificationDetails }) as HTMLAnchorElement
-    expect(details.href).toBe(
-      'https://github.com/anywhere-labs/deepseek-harness-desktop/blob/master/dsh-community-market/docs/install-and-uninstall.md',
-    )
-    expect(details.target).toBe('_blank')
-    expect(details.rel).toContain('noopener')
+    expect(screen.getByText(en.verificationDetails).closest('details')).toBeTruthy()
+    expect(screen.getByText(en.verificationHelp)).toBeTruthy()
+    expect(screen.queryByRole('link', { name: en.verificationDetails })).toBeNull()
   })
 
   it('ignores a late inventory result after switching the selected catalog item', async () => {
@@ -1195,7 +1187,7 @@ describe('MarketSettingsTab', () => {
     expect(screen.getByText('This notice remains visible.')).toBeTruthy()
   })
 
-  it('links source teams to the partnership contact and catalog adapter guide', async () => {
+  it('guides source configuration through the team administrator', async () => {
     vi.mocked(readMarketState).mockResolvedValue(enabledState)
     vi.mocked(readMarketCatalog).mockResolvedValue(catalog)
     render(<MarketSettingsTab {...props} />)
@@ -1203,16 +1195,8 @@ describe('MarketSettingsTab', () => {
     await screen.findByRole('button', { name: /Fixture Plugin/u })
     fireEvent.click(screen.getByRole('button', { name: en.sources }))
 
-    const contact = screen.getByRole('link', { name: en.sourcePartnershipContact }) as HTMLAnchorElement
-    expect(contact.href).toBe('https://github.com/anywhere-labs/deepseek-harness-desktop/issues')
-    expect(contact.target).toBe('_blank')
-    expect(contact.rel).toContain('noopener')
-    const guide = screen.getByRole('link', { name: en.sourcePartnershipGuide }) as HTMLAnchorElement
-    expect(guide.href).toBe(
-      'https://github.com/anywhere-labs/deepseek-harness-desktop/blob/master/dsh-community-market/docs/catalog-adapter-guide.md',
-    )
-    expect(guide.target).toBe('_blank')
-    expect(guide.rel).toContain('noopener')
+    expect(screen.getByText(en.sourceTeamGuidance)).toBeTruthy()
+    expect(document.querySelector('a[href*="anywhere-labs"]')).toBeNull()
   })
 
   it('moves sources in either direction and disables controls at the list boundaries', async () => {

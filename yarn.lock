@@ -13569,9 +13569,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@michengai/dsh-codex-ui@file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.6.tgz::locator=dsh-desktop-next%40workspace%3Adsh-desktop-next":
-  version: 2.0.19-menta.54c9b676a457.6
-  resolution: "@michengai/dsh-codex-ui@file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.6.tgz#../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.6.tgz::hash=95b1b4&locator=dsh-desktop-next%40workspace%3Adsh-desktop-next"
+"@michengai/dsh-codex-ui@file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.7.tgz::locator=dsh-desktop-next%40workspace%3Adsh-desktop-next":
+  version: 2.0.19-menta.54c9b676a457.7
+  resolution: "@michengai/dsh-codex-ui@file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.7.tgz#../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.7.tgz::hash=3d7bf1&locator=dsh-desktop-next%40workspace%3Adsh-desktop-next"
   dependencies:
     lucide-react: "npm:^1.39.0"
   peerDependencies:
@@ -13590,13 +13590,13 @@ __metadata:
     "@deepseek-ai/dsh-client-ui-workspace": ">=0.2.0-rc.1 <0.3.0-0"
     react: ^18.2.0
     react-dom: ^18.2.0
-  checksum: 10c0/edeca413c8e635aa1df221a1442534c2b71e5a9564b22ed664aacf7a3fa37cf49cffdc67a889fcd4d673a072f0399a600688e5f9a4b1763f14c541c410041bb4
+  checksum: 10c0/059d307fc96d8183119394be2ef1ce4c47e2c5a3fb9eb8b58cccc605232970e8d857d2bdb4423f696ecbd037fbedfe1c447dc768a7d521f63ae5d2dae0c599e9
   languageName: node
   linkType: hard
 
-"@michengai/dsh-codex-ui@file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.6.tgz::locator=dsh-plugin-desktop%40workspace%3Adsh-plugin-desktop":
-  version: 2.0.19-menta.54c9b676a457.6
-  resolution: "@michengai/dsh-codex-ui@file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.6.tgz#../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.6.tgz::hash=95b1b4&locator=dsh-plugin-desktop%40workspace%3Adsh-plugin-desktop"
+"@michengai/dsh-codex-ui@file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.7.tgz::locator=dsh-plugin-desktop%40workspace%3Adsh-plugin-desktop":
+  version: 2.0.19-menta.54c9b676a457.7
+  resolution: "@michengai/dsh-codex-ui@file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.7.tgz#../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.7.tgz::hash=3d7bf1&locator=dsh-plugin-desktop%40workspace%3Adsh-plugin-desktop"
   dependencies:
     lucide-react: "npm:^1.39.0"
   peerDependencies:
@@ -13615,13 +13615,13 @@ __metadata:
     "@deepseek-ai/dsh-client-ui-workspace": ">=0.2.0-rc.1 <0.3.0-0"
     react: ^18.2.0
     react-dom: ^18.2.0
-  checksum: 10c0/edeca413c8e635aa1df221a1442534c2b71e5a9564b22ed664aacf7a3fa37cf49cffdc67a889fcd4d673a072f0399a600688e5f9a4b1763f14c541c410041bb4
+  checksum: 10c0/059d307fc96d8183119394be2ef1ce4c47e2c5a3fb9eb8b58cccc605232970e8d857d2bdb4423f696ecbd037fbedfe1c447dc768a7d521f63ae5d2dae0c599e9
   languageName: node
   linkType: hard
 
-"@michengai/dsh-codex-ui@file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.6.tgz::locator=dsh-plugin-desktop-beta%40workspace%3Adsh-plugin-desktop-beta":
-  version: 2.0.19-menta.54c9b676a457.6
-  resolution: "@michengai/dsh-codex-ui@file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.6.tgz#../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.6.tgz::hash=95b1b4&locator=dsh-plugin-desktop-beta%40workspace%3Adsh-plugin-desktop-beta"
+"@michengai/dsh-codex-ui@file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.7.tgz::locator=dsh-plugin-desktop-beta%40workspace%3Adsh-plugin-desktop-beta":
+  version: 2.0.19-menta.54c9b676a457.7
+  resolution: "@michengai/dsh-codex-ui@file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.7.tgz#../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.7.tgz::hash=3d7bf1&locator=dsh-plugin-desktop-beta%40workspace%3Adsh-plugin-desktop-beta"
   dependencies:
     lucide-react: "npm:^1.39.0"
   peerDependencies:
@@ -13640,7 +13640,7 @@ __metadata:
     "@deepseek-ai/dsh-client-ui-workspace": ">=0.2.0-rc.1 <0.3.0-0"
     react: ^18.2.0
     react-dom: ^18.2.0
-  checksum: 10c0/edeca413c8e635aa1df221a1442534c2b71e5a9564b22ed664aacf7a3fa37cf49cffdc67a889fcd4d673a072f0399a600688e5f9a4b1763f14c541c410041bb4
+  checksum: 10c0/059d307fc96d8183119394be2ef1ce4c47e2c5a3fb9eb8b58cccc605232970e8d857d2bdb4423f696ecbd037fbedfe1c447dc768a7d521f63ae5d2dae0c599e9
   languageName: node
   linkType: hard
 
@@ -17458,7 +17458,7 @@ __metadata:
     "@guowenzhang/dsh-mcp-manager": "npm:1.7.1"
     "@img/sharp-wasm32": "npm:0.35.5"
     "@michengai/dsh-archive-manager": "npm:1.2.8"
-    "@michengai/dsh-codex-ui": "file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.6.tgz"
+    "@michengai/dsh-codex-ui": "file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.7.tgz"
     "@michengai/dsh-skills-manager": "npm:1.2.35"
     "@shikijs/langs": "npm:^4.3.1"
     "@tailwindcss/vite": "npm:^4"
@@ -17723,7 +17723,7 @@ __metadata:
     "@guowenzhang/dsh-mcp-manager": "npm:1.7.1"
     "@img/sharp-wasm32": "npm:0.35.5"
     "@michengai/dsh-archive-manager": "npm:1.2.8"
-    "@michengai/dsh-codex-ui": "file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.6.tgz"
+    "@michengai/dsh-codex-ui": "file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.7.tgz"
     "@michengai/dsh-skills-manager": "npm:1.2.35"
     "@shikijs/langs": "npm:^4.3.1"
     "@tailwindcss/vite": "npm:^4"
@@ -17976,7 +17976,7 @@ __metadata:
     "@fooxe/dsh-memory": "npm:0.13.10"
     "@guowenzhang/dsh-mcp-manager": "npm:1.7.1"
     "@michengai/dsh-archive-manager": "npm:1.2.8"
-    "@michengai/dsh-codex-ui": "file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.6.tgz"
+    "@michengai/dsh-codex-ui": "file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.7.tgz"
     "@michengai/dsh-skills-manager": "npm:1.2.35"
     "@tailwindcss/vite": "npm:^4"
     "@types/js-yaml": "npm:^4.0.9"

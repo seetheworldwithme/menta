@@ -30,6 +30,9 @@ for (let offset = 0; offset + 512 <= bytes.length;) {
 }
 assert.equal(files.size, Object.keys(provenance.files).length)
 for (const [file, expected] of Object.entries(provenance.files)) assert.equal(sha(files.get(`package/${file}`)), expected, file)
+for (const [target, source] of Object.entries(provenance.assetOverrides ?? {})) {
+  assert.equal(sha(files.get(`package/${target}`)), sha(readFileSync(resolve(root, source))), `product asset: ${target}`)
+}
 const manifest = JSON.parse(files.get('package/package.json').toString())
 assert.equal(manifest.version, provenance.version)
 assert.equal(manifest.license, 'Apache-2.0')
