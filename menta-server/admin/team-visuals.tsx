@@ -7,19 +7,9 @@ export function MotionControl({ paused, onToggle }: { paused: boolean; onToggle(
   </button>
 }
 
-// A schematic of existing team capabilities, not a live traffic indicator.
-export function TeamFlow() {
-  const routes = ['M132 140H230', 'M330 140H370Q390 140 390 120V44Q390 32 402 32H432', 'M330 140H370Q390 140 390 120V116Q390 104 402 104H432', 'M330 140H370Q390 140 390 160V164Q390 176 402 176H432', 'M330 140H370Q390 140 390 160V236Q390 248 402 248H432']
-  return <figure className="team-flow">
-    <svg viewBox="0 0 580 280" role="img" aria-label="团队成员通过 Menta 的权限管理，连接团队模型、插件、Skills 与 MCP 服务">
-      <g className="flow-routes" fill="none" strokeWidth="1.5">{routes.map((d, i) => <path key={i} d={d}/>)}</g>
-      <g className="flow-signals" fill="none" strokeWidth="2">{routes.map((d, i) => <path key={i} d={d} className={'flow-signal signal-' + i}/>)}</g>
-      <g className="flow-source"><rect x="0.75" y="112" width="131" height="56" rx="10"/><circle cx="24" cy="135" r="4"/><path d="M17 151v-3a7 7 0 0 1 14 0v3" fill="none"/><text x="44" y="145">团队成员</text></g>
-      <g className="flow-core"><rect x="230" y="90" width="100" height="100" rx="16"/><path d="M265 127v-16l15 17 15-17v16" fill="none" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/><text x="280" y="153" textAnchor="middle">Menta</text><text className="flow-core-caption" x="280" y="172" textAnchor="middle">权限与分发</text></g>
-      {([['model', '团队模型', 4], ['plugin', '团队插件', 76], ['skill', 'Skills', 148], ['mcp', 'MCP 服务', 220]] as const).map(([kind, label, y]) => <g className={'flow-target kind-' + kind} key={kind}><rect x="432" y={y} width="147" height="56" rx="10"/><circle cx="452" cy={y + 28} r="3"/><text x="468" y={y + 33}>{label}</text></g>)}
-    </svg>
-    <figcaption><span className="diagram-key"/>团队资源分发示意<span>按授权连接</span></figcaption>
-  </figure>
+// Decorative brand motion, kept separate from data and status indicators.
+export function BrandWave() {
+  return <div className="login-wave" aria-hidden="true"><svg viewBox="0 0 1200 420" preserveAspectRatio="none" fill="none"><g className="wave-lines">{Array.from({ length: 18 }, (_, i) => <path key={i} d={`M-100 ${116 + i * 6} C160 ${90 + i * 2} 260 ${98 + i * 3} 440 ${194 + i * 4} S720 ${320 + i * 4} 936 ${166 + i * 2} S1140 ${94 + i * 2} 1300 ${118 + i * 3}`} strokeOpacity={0.045 + i * 0.018} strokeWidth="1.2"/>)}</g></svg></div>
 }
 
 const resourceKinds = [
