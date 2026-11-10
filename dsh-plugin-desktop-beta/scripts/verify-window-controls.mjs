@@ -628,9 +628,18 @@ try {
   await page.getByRole('button', { name: /^(新建任务|New task|新建会话|New session)$/i }).last().click()
   await collapse.click()
   await expand()
-  // Selecting a real temporary Workspace mounts the normal strict-Session header.
+  // Menta adopts a workspace through its named-project dialog and the native folder bridge.
   const emptyHeaderClass = await conversationHeader.getAttribute('class')
   await page.getByRole('button', { name: /^(选择工作区|Select workspace)$/ }).click()
+  const createProject = page.getByRole('dialog', { name: /^(创建项目|Create project)$/ })
+  // A Host with a default workspace opens the workspace menu first; an empty Host opens the flow directly.
+  const addWorkspace = page.getByRole('menuitem', { name: /添加工作区|Add workspace/ })
+  await createProject.or(addWorkspace).waitFor()
+  if (await addWorkspace.isVisible()) await addWorkspace.click()
+  await createProject.getByRole('button', { name: /^(选择文件夹|Choose folder)$/ }).click()
+  await createProject.getByLabel(/^(项目名称|Project name)$/).fill('Window controls fixture')
+  await createProject.getByRole('button', { name: /^(创建项目|Create project)$/ }).click()
+  await createProject.waitFor({ state: 'hidden' })
   await conversationHeader.waitFor()
   assert.equal(await conversationHeader.getAttribute('class'), emptyHeaderClass,
     'The unbound and blank Session states share the exact official header frame')
