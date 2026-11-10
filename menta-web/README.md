@@ -2,6 +2,8 @@
 
 A server-hosted B/S product over the pinned DSH **0.2.2-rc.1** Web profile. `menta-web` is both a Cordis Host bundle and an independently operated gateway. `menta-plugin-exploration` supplies the existing native exploration workbench. The upstream checkout is unchanged. Electron-only integrations are not loaded in the server image.
 
+The authenticated UI uses Beta's exact corrected `@michengai/dsh-codex-ui` artifact and its shared Menta presentation code: sidebar, composer, settings, brand, theme, provider/model selector and tool-detail navigation. Skills, archives, memory, MCP and usage panels are shipped in the image. The gateway login page is only the entry to this Menta interface. Native desktop account, window and computer-control bridges are not exposed in a browser.
+
 Users sign in with existing Menta team accounts, change their initial password when required, and open their own persistent environment. DSH owns conversations, tool execution, approvals, uploads, downloads and task state. The team backend remains the authority for accounts, groups, model grants, MCP, skills and audit retention. No second user database or model-provider key is introduced.
 
 ## Local use

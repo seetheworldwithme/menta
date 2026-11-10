@@ -1,4 +1,4 @@
-import { createServer, type IncomingMessage } from 'node:http'
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { body, check, digest, fail, json, random, security, tenantId, WebError, type Identity, type Team } from './common.ts'
@@ -45,6 +45,11 @@ export function createGateway(team:Team,runtimes:RuntimeManager,options:GatewayO
   }
   function disconnect(session:Session){for(const close of sockets.get(session.id)??[])close();sockets.delete(session.id);sessions.delete(session.id)}
   async function audit(s:Session|Runtime,action:string){await team.call(s.token,'/api/events','POST',{action,target:s.tenant})}
+  async function logout(s:Session,res:ServerResponse){
+    await runtimes.stop(s.tenant);await audit(s,'web.stop');await team.call(s.token,'/api/auth/logout','POST')
+    for(const row of [...sessions.values()])if(row.token===s.token)disconnect(row)
+    res.setHeader('set-cookie',[cookie('',0),cookie('',0,runtimePrefix(s.tenant))]);res.setHeader('clear-site-data','"cache", "storage"');json(res,200,{ok:true})
+  }
   const server=createServer(async(req,res)=>{
     security(res)
     try{
@@ -75,9 +80,7 @@ export function createGateway(team:Team,runtimes:RuntimeManager,options:GatewayO
         if(path==='/__menta/api/me'&&req.method==='GET'){json(res,200,{user:s.user,csrf:s.csrf,running:!!runtimes.get(s.tenant)});return}
         if(path==='/__menta/api/password'&&req.method==='POST'){await team.call(s.token,'/api/auth/password','POST',await body(req));json(res,200,{ok:true});return}
         if(path==='/__menta/api/logout'&&req.method==='POST'){
-          await runtimes.stop(s.tenant);await audit(s,'web.stop');await team.call(s.token,'/api/auth/logout','POST')
-          for(const row of [...sessions.values()])if(row.token===s.token)disconnect(row)
-          res.setHeader('set-cookie',[cookie('',0),cookie('',0,runtimePrefix(s.tenant))]);res.setHeader('clear-site-data','"cache", "storage"');json(res,200,{ok:true});return
+          await logout(s,res);return
         }
         check(!s.user.mustChangePassword,403,'请先修改初始密码')
         if(path==='/__menta/api/start'&&req.method==='POST'){
@@ -89,6 +92,7 @@ export function createGateway(team:Team,runtimes:RuntimeManager,options:GatewayO
         throw new WebError(404,'接口不存在')
       }
       const s=await authenticate(req,route.tenant);check(!s.user.mustChangePassword,403,'请先修改密码')
+      if(route.path==='/__menta/logout'&&req.method==='POST'){await logout(s,res);return}
       const r=runtimes.get(s.tenant);check(r,409,'环境已停止，请返回工作台重新进入');r.lastUsed=Date.now()
       const policy=runtimeCsp(origin,route.prefix)
       if(route.path==='/__menta/bridge.js'&&req.method==='GET'){

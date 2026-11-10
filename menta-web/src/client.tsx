@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react'
+import { registerMentaPresentation } from '../../dsh-plugin-desktop-beta/src/client/presentation.tsx'
+import { installWindowStyles } from '../../dsh-plugin-desktop-beta/src/client/styles.ts'
+import { MentaAccountLauncher, registerAccountLauncher, OPENMEMFIT_ACCOUNT_STYLES, type AccountMenuProps } from '../../dsh-plugin-desktop-beta/src/client/account-presentation.tsx'
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
@@ -7,8 +10,23 @@ import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type { TeamState } from '../../dsh-plugin-desktop-beta/src/team-contract.ts'
 export const inject=['slots','locale']
 export function apply(ctx:Context){
+  registerMentaPresentation(ctx, OPENMEMFIT_ACCOUNT_STYLES)
+  registerAccountLauncher(ctx, props => <WebAccount {...props} ctx={ctx}/>)
+  ctx.effect(installWindowStyles, 'Shared Menta settings layout')
   ctx.slots.inject('main',()=>ctx.slots.register({name:'main',key:'menta-web-team' as any},TeamPage))
   ctx.slots.inject('sidebar.panellist',()=>ctx.slots.register({name:'sidebar.panellist',id:'menta-web-team' as any,order:36,label:()=> '团队资源'},()=> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v3"/></svg>))
+}
+function WebAccount({ctx,...props}:AccountMenuProps&{ctx:Context}){
+ const [state,setState]=useState<TeamState>(),[open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('')
+ useEffect(()=>{void fetch('/api/menta-web').then(r=>{if(!r.ok)throw new Error('账户信息暂不可用');return r.json()}).then(setState).catch(e=>setError(e.message))},[])
+ async function select(id:string){
+  if(id==='resources'){setOpen(false);ctx.layout.selectPanel('menta-web-team' as any);return}
+  if(id==='account'){location.assign('/');return}
+  setBusy(true);setError('')
+  try{const r=await fetch('/__menta/logout',{method:'POST'});if(!r.ok)throw new Error('退出失败，请重试');location.assign('/')}
+  catch(e){setError(e instanceof Error?e.message:String(e));setBusy(false)}
+ }
+ return <MentaAccountLauncher props={props} name={state?.user?.name??'团队账户'} username={state?.user?.username??''} signedIn open={open} setOpen={setOpen} busy={busy} error={error} select={select}/>
 }
 function TeamPage(){
  const [state,setState]=useState<TeamState&{portalUrl:string}>(),[error,setError]=useState(''),[busy,setBusy]=useState(false)

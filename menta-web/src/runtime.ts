@@ -1,7 +1,7 @@
 /** Worker entry: private writable HOME; immutable image packages/profile. */
 import { createServer, request } from 'node:http'
 import { spawn } from 'node:child_process'
-import { mkdir, writeFile, readFile, readdir, lstat, unlink, symlink } from 'node:fs/promises'
+import { mkdir, writeFile, readFile, readlink, readdir, lstat, unlink, symlink } from 'node:fs/promises'
 import { networkInterfaces } from 'node:os'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
@@ -26,7 +26,13 @@ async function seed(source:string,target:string){
   if(entry.name.startsWith('.')||entry.name==='menta-web')continue
   const from=join(source,entry.name),to=join(target,entry.name)
   if(entry.name.startsWith('@')){await mkdir(to,{recursive:true});await seed(from,to)}
-  else if(!await lstat(to).catch(()=>undefined))await symlink(from,to)
+  else {
+   const existing=await lstat(to).catch(()=>undefined)
+   // Yarn can move image dependencies between package-local and root modules.
+   // Refresh only image-owned links, keeping user-installed packages intact.
+   if(existing?.isSymbolicLink()&&(await readlink(to)).startsWith('/opt/menta/'))await unlink(to)
+   if(!await lstat(to).catch(()=>undefined))await symlink(from,to)
+  }
  }
 }
 await seed('/opt/menta/menta-web/node_modules',modules)

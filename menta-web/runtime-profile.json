@@ -7,13 +7,23 @@
     "@deepseek-ai/dsh-web-app": "0.2.2-rc.1",
     "menta-web": "file:/opt/menta/runtime-bundles/menta-web",
     "menta-plugin-exploration": "file:/opt/menta/menta-plugin-exploration",
-    "@fooxe/dsh-memory": "0.13.10"
+    "@fooxe/dsh-memory": "0.13.10",
+    "@michengai/dsh-codex-ui": "file:/opt/menta/vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.7.tgz",
+    "@michengai/dsh-skills-manager": "1.2.35",
+    "@michengai/dsh-archive-manager": "1.2.8",
+    "@guowenzhang/dsh-mcp-manager": "1.7.1",
+    "dsh-usage-guard": "0.1.1"
   },
   "dsh": {
     "profile": {
       "bundles": [
         "@deepseek-ai/dsh-base",
         "@deepseek-ai/dsh-web-app",
+        "@michengai/dsh-codex-ui",
+        "@michengai/dsh-skills-manager",
+        "@michengai/dsh-archive-manager",
+        "@guowenzhang/dsh-mcp-manager",
+        "dsh-usage-guard",
         "@fooxe/dsh-memory",
         "menta-plugin-exploration",
         "menta-web"
@@ -204,7 +214,12 @@
       "@deepseek-ai/dsh-workflow": "0.2.2-rc.1",
       "@deepseek-ai/dsh-working-directory": "0.2.2-rc.1",
       "@deepseek-ai/dsh-workspace": "0.2.2-rc.1",
-      "@deepseek-ai/schemastery": "^3.19.0"
+      "@deepseek-ai/schemastery": "^3.19.0",
+      "@deepseek-ai/dsh-client-ui-model-selection": "0.2.2-rc.1",
+      "@deepseek-ai/dsh-client-ui-settings-general": "0.2.2-rc.1",
+      "@deepseek-ai/dsh-session-projection-cache": "0.2.2-rc.1",
+      "@deepseek-ai/dsh-spill-local": "0.2.2-rc.1",
+      "@deepseek-ai/dsh-client-ui-settings-account": "0.2.2-rc.1"
     }
   }
 }

@@ -15,6 +15,7 @@ COPY --from=build /opt/menta/node_modules ./node_modules
 COPY --from=build /opt/menta/menta-web ./menta-web
 COPY --from=build /opt/menta/menta-plugin-exploration ./menta-plugin-exploration
 COPY --from=build /opt/menta/runtime-bundles ./runtime-bundles
+COPY --from=build /opt/menta/vendor/menta ./vendor/menta
 RUN mkdir -p /home/node/workspace /home/node/.dsh && chown -R node:node /home/node
 USER node
 CMD ["node", "--experimental-strip-types", "menta-web/src/runtime.ts"]

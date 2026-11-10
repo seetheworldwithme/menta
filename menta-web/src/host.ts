@@ -4,7 +4,7 @@ import { existsSync, lstatSync, readdirSync, readFileSync, writeFileSync, mkdirS
 import { join } from 'node:path'
 import { resolveProjectScope } from '@fooxe/dsh-memory'
 import type { Context, Fiber } from '@deepseek-ai/cordis'
-import type {} from '@deepseek-ai/dsh-session'
+import type { SessionStore } from '@deepseek-ai/dsh-session'
 import type {} from '@deepseek-ai/dsh-skill'
 import type {} from '@deepseek-ai/dsh-plugin-manager'
 import type {} from '@deepseek-ai/dsh-client-connection'
@@ -23,7 +23,7 @@ export async function apply(ctx:Context){
   const registration=ctx.llm.registerAdapter([TEAM_PROVIDER],new TeamModelAdapter(client))
   const mcps=new Map<string,{version:number;fiber:Fiber}>()
   const memoryHashes=new Map<string,string>()
-  const coreBundles=new Set(['menta-web','menta-plugin-exploration','@fooxe/dsh-memory','@deepseek-ai/dsh-base','@deepseek-ai/dsh-web-app'])
+  const coreBundles=new Set(['menta-web','menta-plugin-exploration','@fooxe/dsh-memory','@deepseek-ai/dsh-base','@deepseek-ai/dsh-web-app','@michengai/dsh-codex-ui','@michengai/dsh-skills-manager','@michengai/dsh-archive-manager','@guowenzhang/dsh-mcp-manager','dsh-usage-guard'])
   let installing=false
   let invalidator:(()=>void)|undefined,auditFailure:unknown,dead=false,busy=false
   ctx.skills.registerProvider(control=>{
@@ -47,7 +47,7 @@ export async function apply(ctx:Context){
     }
     if(c.policy.uploadMemories){
       const roots=new Set([join(process.env.DSH_HOME!,'memory')])
-      for(const session of ctx.sessions.list())if(session.header.cwd){const scope=resolveProjectScope(session.header.cwd);if(scope.dir)roots.add(scope.dir)}
+      for(const session of (ctx.sessions as unknown as SessionStore).list())if(session.header.cwd){const scope=resolveProjectScope(session.header.cwd);if(scope.dir)roots.add(scope.dir)}
       for(const root of roots){
         if(!existsSync(root)||lstatSync(root).isSymbolicLink())continue
         const sub=join(root,'memories'),files=[join(root,'MEMORY.md'),...(existsSync(sub)&&!lstatSync(sub).isSymbolicLink()?readdirSync(sub).filter(n=>/^[^/\\]+\.md$/.test(n)).slice(0,1000).map(n=>join(sub,n)):[])]

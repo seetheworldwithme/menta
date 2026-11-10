@@ -78,3 +78,13 @@ test('logout revokes runtime credentials; password changes and first-login gate 
    assert.equal((await f.call(ar.prefix+'probe',ar)).status,401);assert.equal(f.manager.list().length,0)
  }finally{await f.close()}
 })
+test('Menta account menu can sign out its own runtime without accessing portal APIs',async()=>{
+ const f=await fixture();try{
+   const a=await f.login('alice'),b=await f.login('bob'),ar=await f.enter(a),br=await f.enter(b)
+   assert.equal((await f.call(ar.prefix+'__menta/logout',{...ar,method:'POST',origin:'https://evil.example'})).status,403)
+   assert.equal((await f.call(ar.prefix+'__menta/logout',{...ar,method:'POST'})).status,200)
+   assert.equal((await f.call('/__menta/api/me',a)).status,401)
+   assert.equal((await f.call(ar.prefix+'probe',ar)).status,401)
+   assert.equal((await f.call(br.prefix+'probe',br)).status,200)
+ }finally{await f.close()}
+})
