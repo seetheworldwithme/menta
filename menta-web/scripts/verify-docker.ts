@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { gzipSync } from 'node:zlib'
 import { createServer, request } from 'node:http'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { Database } from '../../menta-server/src/database.ts'
@@ -14,9 +15,16 @@ for(const name of ['alice','bob']){const user=await service.saveUser(service.aut
 const model=createServer(async(req,res)=>{let raw='';for await(const c of req)raw+=c;JSON.parse(raw);res.writeHead(200,{'content-type':'text/event-stream'});res.end('data: {"choices":[{"delta":{"content":"Menta Web verification response."},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n')})
 await new Promise<void>(r=>model.listen(0,'127.0.0.1',r))
 const resource=await service.saveResource(service.authenticate(owner.token),undefined,{kind:'model',name:'Web verification model',config:{baseUrl:'http://127.0.0.1:'+(model.address()as any).port+'/v1',model:'web-verification',maxTokens:512},grants:{everyone:true},secret:'verification-only'},'')
+function tarEntry(path:string,text:string){const bytes=Buffer.from(text),h=Buffer.alloc(512);h.write(path);h.write('0000644\0',100);h.write(bytes.length.toString(8).padStart(11,'0')+'\0',124);h[156]=48;h.fill(32,148,156);h.write(h.reduce((a,b)=>a+b,0).toString(8).padStart(6,'0')+'\0 ',148);return Buffer.concat([h,bytes,Buffer.alloc(Math.ceil(bytes.length/512)*512-bytes.length)])}
+const plugin=await service.saveResource(service.authenticate(owner.token),undefined,{kind:'plugin',name:'Web verification plugin',config:{packageName:'menta-web-proof-plugin',version:'1.0.0'},grants:{everyone:true}},'')
+service.putArtifact(service.authenticate(owner.token),plugin.id,gzipSync(Buffer.concat([
+ tarEntry('package/package.json',JSON.stringify({name:'menta-web-proof-plugin',version:'1.0.0',type:'module',exports:{'.':'./index.js'},dsh:{bundle:{patch:'./cordis.patch.yml'}}})),
+ tarEntry('package/cordis.patch.yml','- insert:\n    - id: menta-web-proof-plugin\n      name: menta-web-proof-plugin\n'),
+ tarEntry('package/index.js',"import {writeFileSync} from 'node:fs';export function apply(){writeFileSync('/home/node/workspace/team-plugin-proof.txt','authorized-team-plugin')}"),Buffer.alloc(1024)
+])), '')
 const backend=createTeamServer(service,{publicUrl:'http://localhost:4317'});await new Promise<void>(r=>backend.listen(0,'0.0.0.0',r))
 const backendPort=(backend.address()as any).port,teamUrl='http://127.0.0.1:'+backendPort
-const manager=new DockerRuntimes({deployment:'menta-web-test',image:'menta-web:local',teamUrl:'http://host.docker.internal:'+backendPort,maxUsers:2,cpus:1,memoryMiB:1536,pids:128,volumeDriver:'menta-ext4',volumeOptions:{},quotaVerified:false,diskMiB:512})
+const manager=new DockerRuntimes({portalUrl:'http://localhost:4321',deployment:'menta-web-test',image:'menta-web:local',teamUrl:'http://host.docker.internal:'+backendPort,maxUsers:2,cpus:1,memoryMiB:1536,pids:128,volumeDriver:'menta-ext4',volumeOptions:{},quotaVerified:false,diskMiB:1024})
 await manager.recover()
 const app=createGateway(new TeamApi(teamUrl),manager,{publicUrl:'http://localhost:4321',runtimeDomain:'localhost:4321',teamUrl,publicDir:new URL('../public',import.meta.url).pathname,idleMs:3600_000})
 await new Promise<void>(r=>app.server.listen(4321,'127.0.0.1',r))
@@ -44,10 +52,14 @@ try{
  const calls=await docker('exec',worker(aid),'node','-e',`fetch('http://127.0.0.1:4317/api/models/${resource.id}/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:'test'}],model:'web-verification',stream:true})}).then(async r=>{if(!r.ok)process.exit(1);console.log(await r.text())})`)
  assert.match(calls,/verification response/);results.teamModelProxy=true
  // The filesystem itself must reject writes beyond its quota; this is not a periodic size estimate.
- await docker('exec',worker(aid),'bash','-lc','dd if=/dev/zero of=/home/node/workspace/quota-test bs=1M count=600 2>/tmp/quota-result; test $? -ne 0 && grep -q "No space left" /tmp/quota-result; result=$?; rm -f /home/node/workspace/quota-test; exit $result')
+ await docker('exec',worker(aid),'bash','-lc','dd if=/dev/zero of=/home/node/workspace/quota-test bs=1M count=1100 2>/tmp/quota-result; test $? -ne 0 && grep -q "No space left" /tmp/quota-result; result=$?; rm -f /home/node/workspace/quota-test; exit $result')
  results.hardDiskQuota=true
  await manager.stop(aid);await manager.start(aid,a.user.id,a.token)
  assert.equal(await docker('exec',worker(aid),'cat','/home/node/workspace/private-proof.txt'),'alice-only');results.restartPersistence=true
+ const fresh=manager.get(aid)!
+ const installed=await fetch('http://127.0.0.1:'+fresh.port+'/api/menta-web',{method:'POST',headers:{'content-type':'application/json','x-menta-runtime-key':fresh.key,'x-menta-dsh-cookie':fresh.cookie},body:JSON.stringify({action:'install',id:plugin.id}),signal:AbortSignal.timeout(120_000)})
+ assert.equal(installed.status,200,await installed.text())
+ assert.equal(await docker('exec',worker(aid),'cat','/home/node/workspace/team-plugin-proof.txt'),'authorized-team-plugin');results.teamPluginInstall=true
  results.auditIntegrity=service.verifyAudit().valid
  log('Container, network, model proxy, hard disk quota and restart checks passed')
  if(process.env.MENTA_VERIFY_KEEP==='1'){

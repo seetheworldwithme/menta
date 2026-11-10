@@ -1,0 +1,42 @@
+/** Deploy isolated, reviewable releases to this user's macOS LaunchAgents. */
+import { execFileSync } from 'node:child_process'
+import { mkdir,readFile,writeFile,cp,chmod } from 'node:fs/promises'
+import { homedir } from 'node:os'
+import { resolve,join,dirname } from 'node:path'
+import { createHash } from 'node:crypto'
+if(process.platform!=='darwin')throw new Error('This installer targets the local macOS experience service.')
+const root=resolve(import.meta.dirname,'../..'),userHome=homedir(),domain='gui/'+process.getuid()
+const run=(cmd,args,extra={})=>execFileSync(cmd,args,{encoding:'utf8',stdio:['ignore','pipe','pipe'],...extra}).trim()
+if(run('git',['status','--porcelain','--','menta-web','menta-server/src'],{cwd:root}))throw new Error('Commit the tested Web and team changes before local deployment.')
+const commit=run('git',['rev-parse','--short=12','HEAD'],{cwd:root}),image=run('docker',['image','inspect','menta-web:local','--format','{{.Id}}'])
+const teamRoot=join(userHome,'Library/Application Support/Menta Team Local'),webRoot=join(userHome,'Library/Application Support/Menta Web Local')
+const agents=join(userHome,'Library/LaunchAgents'),logs=join(userHome,'Library/Logs/Menta Web Local')
+const teamPlist=join(agents,'com.megavector.menta-team.local.plist'),webPlist=join(agents,'com.megavector.menta-web.local.plist')
+const previousTeam=await readFile(teamPlist),oldTeam=JSON.parse(run('plutil',['-convert','json','-o','-',teamPlist]))
+const previousWeb=await readFile(webPlist).catch(()=>undefined)
+const stamp=new Date().toISOString().replace(/[:.]/g,'-'),backup=join(webRoot,'backups',stamp)
+await mkdir(backup,{recursive:true,mode:0o700});await mkdir(logs,{recursive:true});await mkdir(agents,{recursive:true})
+await writeFile(join(backup,'team.plist'),previousTeam);if(previousWeb)await writeFile(join(backup,'web.plist'),previousWeb)
+run(process.execPath,['--env-file='+join(teamRoot,'server.env'),'--experimental-strip-types',join(oldTeam.WorkingDirectory,'src/maintenance.ts'),'backup',join(backup,'team.sqlite')])
+const teamRelease=join(teamRoot,'releases','web-'+commit),webRelease=join(webRoot,'releases',commit)
+await cp(oldTeam.WorkingDirectory,teamRelease,{recursive:true});await cp(join(root,'menta-server/src'),join(teamRelease,'src'),{recursive:true})
+await mkdir(webRelease,{recursive:true});for(const part of ['src','public','package.json'])await cp(join(root,'menta-web',part),join(webRelease,part),{recursive:true})
+const envFile=join(webRoot,'web.env')
+let env=await readFile(envFile,'utf8').catch(()=>readFile(join(root,'menta-web/deploy/local.env.example'),'utf8'))
+env=env.replace(/^MENTA_WEB_IMAGE=.*$/m,'MENTA_WEB_IMAGE='+image)
+await writeFile(envFile,env,{mode:0o600});await chmod(envFile,0o600)
+const nextTeam={...oldTeam,ProgramArguments:oldTeam.ProgramArguments.map(v=>typeof v==='string'?v.replace(oldTeam.WorkingDirectory,teamRelease):v),WorkingDirectory:teamRelease}
+const web={Label:'com.megavector.menta-web.local',RunAtLoad:true,KeepAlive:true,ThrottleInterval:10,WorkingDirectory:webRelease,EnvironmentVariables:{PATH:'/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin'},ProgramArguments:[process.execPath,'--env-file='+envFile,'--experimental-strip-types',join(webRelease,'src/main.ts')],StandardOutPath:join(logs,'web.log'),StandardErrorPath:join(logs,'web.error.log')}
+const plist=(path,value)=>run('plutil',['-convert','xml1','-o',path,'-'],{input:JSON.stringify(value)})
+const unload=label=>{try{run('launchctl',['bootout',domain+'/'+label])}catch{}}
+const health=async url=>{for(let i=0;i<30;i++){try{if((await fetch(url,{signal:AbortSignal.timeout(1000)})).ok)return}catch{}await new Promise(r=>setTimeout(r,500))}throw new Error('Local service did not become healthy: '+url)}
+try{
+ unload(nextTeam.Label);plist(teamPlist,nextTeam);run('launchctl',['bootstrap',domain,teamPlist]);await health('http://127.0.0.1:4317/healthz')
+ unload(web.Label);plist(webPlist,web);run('launchctl',['bootstrap',domain,webPlist]);await health('http://localhost:4320/healthz')
+ await writeFile(join(webRelease,'RELEASE.json'),JSON.stringify({commit,image,backup,teamRelease,source:root,deployedAt:new Date().toISOString(),publicUrl:'http://localhost:4320'},null,2)+'\n')
+ console.log('Menta Web local: http://localhost:4320');console.log('Release: '+webRelease);console.log('Rollback backup: '+backup)
+}catch(error){
+ unload(web.Label);unload(nextTeam.Label);await writeFile(teamPlist,previousTeam);run('launchctl',['bootstrap',domain,teamPlist])
+ if(previousWeb){await writeFile(webPlist,previousWeb);run('launchctl',['bootstrap',domain,webPlist])}
+ throw error
+}

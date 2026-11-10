@@ -1,7 +1,7 @@
 /** Worker entry: private writable HOME; immutable image packages/profile. */
 import { createServer, request } from 'node:http'
 import { spawn } from 'node:child_process'
-import { mkdir, writeFile, readFile } from 'node:fs/promises'
+import { mkdir, writeFile, readFile, readdir, lstat, unlink, symlink } from 'node:fs/promises'
 import { networkInterfaces } from 'node:os'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
@@ -10,9 +10,27 @@ const home = '/home/node'
 await mkdir(home + '/workspace',{recursive:true})
 await mkdir(home + '/.dsh/profiles/web',{recursive:true})
 // The profile packages are image-owned, while all session/settings/storage state is user-owned.
-await writeFile(home+'/.dsh/profiles/web/package.json',await readFile('/opt/menta/menta-web/runtime-profile.json'))
-const { symlink } = await import('node:fs/promises')
-try { await symlink('/opt/menta/menta-web/node_modules',home+'/.dsh/profiles/web/node_modules') } catch(e:any) { if(e.code!=='EEXIST')throw e }
+const profileDir=home+'/.dsh/profiles/web'
+const template=JSON.parse(await readFile('/opt/menta/menta-web/runtime-profile.json','utf8'))
+let saved=template
+try{saved=JSON.parse(await readFile(profileDir+'/package.json','utf8'))}catch{}
+saved.dependencies={...saved.dependencies,...template.dependencies}
+saved.pnpm=template.pnpm
+saved.dsh={...saved.dsh,profile:{...saved.dsh?.profile,bundles:[...new Set([...template.dsh.profile.bundles,...(saved.dsh?.profile?.bundles??[])])]}}
+await writeFile(profileDir+'/package.json',JSON.stringify(saved,null,2))
+const modules=profileDir+'/node_modules'
+if((await lstat(modules).catch(()=>undefined))?.isSymbolicLink())await unlink(modules)
+await mkdir(modules,{recursive:true})
+async function seed(source:string,target:string){
+ for(const entry of await readdir(source,{withFileTypes:true})){
+  if(entry.name.startsWith('.')||entry.name==='menta-web')continue
+  const from=join(source,entry.name),to=join(target,entry.name)
+  if(entry.name.startsWith('@')){await mkdir(to,{recursive:true});await seed(from,to)}
+  else if(!await lstat(to).catch(()=>undefined))await symlink(from,to)
+ }
+}
+await seed('/opt/menta/menta-web/node_modules',modules)
+if(!await lstat(modules+'/menta-web').catch(()=>undefined))await symlink('/opt/menta/runtime-bundles/menta-web',modules+'/menta-web')
 const bind = Object.values(networkInterfaces()).flat().find(a=>a?.family==='IPv4'&&!a.internal)?.address
 if (!bind) throw new Error('Missing isolated network')
 const bridge=createServer((req,res)=>{

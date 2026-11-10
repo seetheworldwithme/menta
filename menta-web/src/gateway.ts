@@ -14,14 +14,15 @@ export function createGateway(team:Team,runtimes:RuntimeManager,options:GatewayO
   check(secure||(portal.hostname==='localhost'&&options.runtimeDomain.startsWith('localhost:')),500,'服务器部署必须使用 HTTPS')
   const sessions=new Map<string,Session>(),tickets=new Map<string,Ticket>(),sockets=new Map<string,Set<()=>void>>()
   const origin=(tenant:string)=>portal.protocol+'//'+tenant+'.'+options.runtimeDomain
-  const cookieName=secure?'__Host-menta_web':'menta_web'
-  const cookie=(value:string,age:number)=>cookieName+'='+value+'; HttpOnly; Path=/; SameSite=Strict; Max-Age='+age+(secure?'; Secure':'')
-  const sessionCookie=(req:IncomingMessage)=>{
-    const values=(req.headers.cookie??'').split(';').map(s=>s.trim()).filter(s=>s.startsWith(cookieName+'='))
-    check(values.length===1,401,'请登录团队账户');return values[0]!.slice(cookieName.length+1)
+  const cookieName=(portalOnly:boolean)=>(secure?'__Host-':'')+(portalOnly?'menta_portal':'menta_runtime')
+  const cookie=(value:string,age:number,portalOnly=true)=>cookieName(portalOnly)+'='+value+'; HttpOnly; Path=/; SameSite=Lax; Max-Age='+age+(secure?'; Secure':'')
+  const sessionCookie=(req:IncomingMessage,portalOnly:boolean)=>{
+    const name=cookieName(portalOnly)
+    const values=(req.headers.cookie??'').split(';').map(s=>s.trim()).filter(s=>s.startsWith(name+'='))
+    check(values.length===1,401,'请登录团队账户');return values[0]!.slice(name.length+1)
   }
   async function authenticate(req:IncomingMessage,portalOnly=false):Promise<Session>{
-    const key=digest(sessionCookie(req)),session=sessions.get(key)
+    const key=digest(sessionCookie(req,portalOnly)),session=sessions.get(key)
     check(session&&session.expires>Date.now()&&session.audience===(portalOnly?'portal':'runtime'),401,'登录已过期，请重新登录')
     const host=portalOnly?portal.host:new URL(origin(session.tenant)).host
     check(req.headers.host===host,403,'此环境不属于当前账户')
@@ -31,7 +32,7 @@ export function createGateway(team:Team,runtimes:RuntimeManager,options:GatewayO
   }
   function sameOrigin(req:IncomingMessage,expected:string){
     check(!req.headers.origin||req.headers.origin===expected,403,'请求来源不被允许')
-    check(req.headers['sec-fetch-site']!=='cross-site',403,'跨站请求不被允许')
+    check(req.headers['sec-fetch-site']!=='cross-site'||(['GET','HEAD'].includes(req.method??'GET')&&req.headers['sec-fetch-mode']==='navigate'),403,'跨站请求不被允许')
     if(!['GET','HEAD'].includes(req.method??'GET'))check(req.headers.origin===expected,403,'缺少同源请求信息')
   }
   function guardStream(req:IncomingMessage,session:Session,close:()=>void){
@@ -48,9 +49,10 @@ export function createGateway(team:Team,runtimes:RuntimeManager,options:GatewayO
       if(isPortal){
         sameOrigin(req,portal.origin)
         if(req.method==='GET'&&['/','/portal.js','/portal.css'].includes(path)){
-          res.setHeader('content-security-policy',"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+          res.setHeader('content-security-policy',`default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self' ${portal.protocol}//*.${options.runtimeDomain}`)
           const file=path==='/'?'index.html':path.slice(1);res.setHeader('content-type',file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html; charset=utf-8');res.end(await readFile(join(options.publicDir,file)));return
         }
+        if(path==='/favicon.ico'&&req.method==='GET'){res.writeHead(204);res.end();return}
         if(path==='/healthz'&&req.method==='GET'){json(res,200,{status:'ok'});return}
         if(path==='/__menta/api/login'&&req.method==='POST'){
           check(sessions.size<10_000,503,'登录容量已满')
@@ -73,18 +75,23 @@ export function createGateway(team:Team,runtimes:RuntimeManager,options:GatewayO
           // Revalidate after potentially slow provisioning; revoked identities never receive a ticket.
           await authenticate(req,true)
           const ticket=random();tickets.set(digest(ticket),{session:s,expires:Date.now()+60_000})
-          json(res,200,{url:origin(s.tenant)+'/__menta/connect?ticket='+ticket});return
+          json(res,200,{url:origin(s.tenant)+'/__menta/connect',ticket});return
         }
         if(path==='/__menta/api/stop'&&req.method==='POST'){await runtimes.stop(s.tenant);await audit(s,'web.stop');for(const row of sessions.values())if(row.tenant===s.tenant)for(const close of sockets.get(row.id)??[])close();json(res,200,{ok:true});return}
         throw new WebError(404,'接口不存在')
       }
-      if(path==='/__menta/connect'&&req.method==='GET'){
-        const key=digest(url.searchParams.get('ticket')??''),t=tickets.get(key);tickets.delete(key)
+      if(path==='/__menta/connect'&&req.method==='POST'){
+        // Only a form submitted by our authenticated portal may switch the browser's runtime identity.
+        check(req.headers.origin===portal.origin,403,'请从团队工作台进入环境')
+        check(req.headers['content-type']?.split(';')[0]==='application/x-www-form-urlencoded',415,'登录交接格式无效')
+        let rawBody='';for await(const chunk of req){rawBody+=chunk;check(rawBody.length<2048,413,'请求过大')}
+        const params=new URLSearchParams(rawBody);check(params.getAll('ticket').length===1,400,'登录交接无效')
+        const key=digest(params.get('ticket')??''),t=tickets.get(key);tickets.delete(key)
         check(t&&t.expires>Date.now()&&t.session.expires>Date.now()&&sessions.has(t.session.id),401,'登录链接已过期，请从工作台重新进入')
         check(req.headers.host===new URL(origin(t.session.tenant)).host,403,'环境身份不匹配')
         await team.call(t.session.token,'/api/catalog');check(runtimes.get(t.session.tenant),409,'环境已经停止')
         // Mint a separate host-only runtime credential. The portal cookie never travels to a tenant.
-        const raw=random(),id=digest(raw);sessions.set(id,{...t.session,id,audience:'runtime'});res.setHeader('set-cookie',cookie(raw,Math.floor((t.session.expires-Date.now())/1000)));res.writeHead(303,{location:'/'});res.end();return
+        const raw=random(),id=digest(raw);sessions.set(id,{...t.session,id,audience:'runtime'});res.setHeader('set-cookie',cookie(raw,Math.floor((t.session.expires-Date.now())/1000),false));res.writeHead(303,{location:'/'});res.end();return
       }
       const s=await authenticate(req);check(!s.user.mustChangePassword,403,'请先修改密码');sameOrigin(req,origin(s.tenant))
       check(!path.startsWith('/__menta/'),404,'接口不存在')

@@ -16,6 +16,8 @@ cp menta-web/deploy/local.env.example menta-web/.env
 corepack yarn web:start
 ```
 
+For the persistent local experience, commit the validated changes and run `corepack yarn web:deploy:local`. It creates a LaunchAgent and separate release, pins the Docker image, backs up the existing team database and launcher, and preserves the old release for rollback. It never modifies team accounts.
+
 Open `http://localhost:4320`. User environments use `http://u-<opaque-id>.localhost:4320`; use a browser that resolves `.localhost` to loopback (Chromium does). The current team account is used; the Web service does not create default credentials. The team service needs this branch's extra `web.*` audit event types. All other existing backend files and database schemas are unchanged.
 
 `MENTA_SERVER_URL` is the gateway's route to the backend. `MENTA_WEB_RELAY_TEAM_URL` is its route from Docker; on local macOS this is `http://host.docker.internal:4317`. HTTP is permitted only with explicit local-test mode. Production requires HTTPS.
@@ -23,7 +25,7 @@ Open `http://localhost:4320`. User environments use `http://u-<opaque-id>.localh
 ## Isolation and lifecycle
 
 - One task container, internal Docker network and persistent home filesystem per team-server/user ID. Tenant names are generated from immutable IDs, never accepted from request bodies.
-- Different browser origins and host-only HttpOnly cookies for the portal and each user environment. One-use, 60-second entry tickets bridge the origins. Runtime cookies cannot operate portal APIs; portal cookies cannot operate runtime APIs.
+- Different browser origins and host-only HttpOnly cookies for the portal and each user environment. One-use, 60-second entry tickets bridge the origins through a POST from the exact portal Origin. Runtime cookies cannot operate portal APIs; portal cookies cannot operate runtime APIs.
 - Only the gateway publishes a user-facing endpoint. Worker containers publish no ports. Each trusted relay publishes an authenticated loopback-only ingress; DSH cookies and team bearer credentials are never returned to browsers.
 - Workers run as UID 1000, with a read-only root, no Linux capabilities, no privilege escalation, bounded CPU/RAM/PIDs/temp space/logs, and no Docker socket or host directory mount. Workspace, home, config and process namespaces are private. `/tmp` permits execution because DSH's native-loader cache needs executable mappings.
 - Workers have no direct external route. A per-user relay exposes only public HTTP/HTTPS (ports 80/443), with all DNS results checked and connections pinned to an approved public IP. Private, loopback, metadata, reserved and IPv6-mapped private addresses are rejected. Tools that do not support an HTTP proxy fail closed. Git over SSH and direct UDP are consequently unavailable.
@@ -46,7 +48,7 @@ Alternatively set a quota-capable Docker volume driver and `MENTA_WEB_VOLUME_OPT
 
 The Host bundle reuses the desktop's `TeamModelAdapter`, `TeamClient`, SSE parsing and durable event outbox. Team credentials are substituted by the relay; the worker sees only a local identity-bound endpoint. Team models, skills and MCP grants refresh live. The existing session-event format is uploaded to the same administrator audit UI, with collection governed by team policy. Model calls are audited at the backend. Environment lifecycle actions are recorded as `client.web.*` events.
 
-The image includes the exploration bundle; the native Web UI supplies ordinary tasks and approval controls. User installation of plugins is governed by team policy. Managed plugin distribution UI and the desktop memory package are not yet composed into the Web client. Account settings live in the portal. User-supplied executable tools can modify their own environment; uploaded content audit has the same client-reported trust level as desktop event uploads, and is not a tamper-proof recording of all arbitrary shell activity.
+The image includes the exploration bundle; the native Web UI supplies ordinary tasks and approval controls. User installation of plugins is governed by team policy. The native team resources panel installs hash-verified authorized plugin artifacts, and the same memory plugin collects user/project memories when the team policy enables it. Account settings live in the portal, with a return link in the native team panel. User-supplied executable tools can modify their own environment; uploaded content audit has the same client-reported trust level as desktop event uploads, and is not a tamper-proof recording of all arbitrary shell activity.
 
 ## Verification
 

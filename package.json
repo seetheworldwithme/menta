@@ -1562,6 +1562,7 @@
     "web:build": "yarn workspace menta-web build",
     "web:check": "yarn workspace menta-web check",
     "web:image": "docker build -f menta-web/Dockerfile -t menta-web:local .",
-    "web:verify": "yarn workspace menta-web verify:docker"
+    "web:verify": "yarn workspace menta-web verify:docker",
+    "web:deploy:local": "node menta-web/scripts/deploy-local.mjs"
   }
 }

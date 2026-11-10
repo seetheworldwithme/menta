@@ -25,12 +25,12 @@ async function fixture(){
   },stop:async tenant=>{const worker=workers.get(tenant);if(worker){worker.closeAllConnections();await new Promise<void>(r=>worker.close(()=>r()));workers.delete(tenant)}running.delete(tenant)}}
   const app=createGateway(new TeamApi(teamUrl),manager,{publicUrl:portal,runtimeDomain:'localhost:4320',teamUrl,publicDir:new URL('../public',import.meta.url).pathname,idleMs:3600_000})
   await new Promise<void>(r=>app.server.listen(0,'127.0.0.1',r));const port=(app.server.address()as any).port
-  const call=(path:string,opts:{host?:string;method?:string;data?:unknown;cookie?:string;csrf?:string;origin?:string;headers?:Record<string,string>}={})=>new Promise<{status:number;data:any;headers:any}>((resolve,reject)=>{
+  const call=(path:string,opts:{host?:string;method?:string;data?:unknown;raw?:string;cookie?:string;csrf?:string;origin?:string;headers?:Record<string,string>}={})=>new Promise<{status:number;data:any;headers:any}>((resolve,reject)=>{
     const method=opts.method??(opts.data?'POST':'GET'),host=opts.host??'localhost:4320'
-    const req=request({hostname:'127.0.0.1',port,path,method,headers:{host,'content-type':'application/json',...(!['GET','HEAD'].includes(method)?{origin:opts.origin??'http://'+host}:{}),...(opts.cookie?{cookie:opts.cookie}:{}),...(opts.csrf?{'x-menta-csrf':opts.csrf}:{}),...opts.headers}},res=>{const chunks:Buffer[]=[];res.on('data',c=>chunks.push(c));res.on('end',()=>{const text=Buffer.concat(chunks).toString();let data:any=text;try{data=JSON.parse(text)}catch{}resolve({status:res.statusCode!,data,headers:res.headers})})});req.on('error',reject);req.end(opts.data?JSON.stringify(opts.data):undefined)
+    const req=request({hostname:'127.0.0.1',port,path,method,headers:{host,'content-type':'application/json',...(!['GET','HEAD'].includes(method)?{origin:opts.origin??'http://'+host}:{}),...(opts.cookie?{cookie:opts.cookie}:{}),...(opts.csrf?{'x-menta-csrf':opts.csrf}:{}),...opts.headers}},res=>{const chunks:Buffer[]=[];res.on('data',c=>chunks.push(c));res.on('end',()=>{const text=Buffer.concat(chunks).toString();let data:any=text;try{data=JSON.parse(text)}catch{}resolve({status:res.statusCode!,data,headers:res.headers})})});req.on('error',reject);req.end(opts.raw??(opts.data?JSON.stringify(opts.data):undefined))
   })
   const login=async(username:string)=>{const r=await call('/__menta/api/login',{data:{username,password}});assert.equal(r.status,200);return{cookie:r.headers['set-cookie'][0].split(';')[0],csrf:r.data.csrf,user:r.data.user}}
-  const enter=async(auth:Awaited<ReturnType<typeof login>>)=>{const start=await call('/__menta/api/start',{...auth,data:{}});assert.equal(start.status,200,JSON.stringify(start.data));const u=new URL(start.data.url);const connected=await call(u.pathname+u.search,{host:u.host});assert.equal(connected.status,303);return{url:u,host:u.host,cookie:connected.headers['set-cookie'][0].split(';')[0]}}
+  const enter=async(auth:Awaited<ReturnType<typeof login>>)=>{const start=await call('/__menta/api/start',{...auth,data:{}});assert.equal(start.status,200,JSON.stringify(start.data));const u=new URL(start.data.url);const connected=await call(u.pathname,{host:u.host,method:'POST',raw:'ticket='+start.data.ticket,origin:portal,headers:{'content-type':'application/x-www-form-urlencoded'}});assert.equal(connected.status,303);return{url:u,ticket:start.data.ticket,host:u.host,cookie:connected.headers['set-cookie'][0].split(';')[0]}}
   return {db,service,app,manager,starts,port,call,login,enter,teamUrl,close:async()=>{for(const r of manager.list())await manager.stop(r.tenant);app.server.closeAllConnections();await new Promise<void>(r=>app.server.close(()=>r()));backend.closeAllConnections();await new Promise<void>(r=>backend.close(()=>r()));db.close()}}
 }
 test('real team identities: CSRF, per-user host and cookie isolation, ticket replay, runtime header filtering',async()=>{
@@ -44,8 +44,9 @@ test('real team identities: CSRF, per-user host and cookie isolation, ticket rep
    const own=await f.call('/',ar);assert.equal(own.status,200);assert.equal(own.data.tenant,tenantId(f.teamUrl,a.user.id));assert.equal(own.headers['set-cookie'],undefined)
    assert.equal((await f.call('/',{host:br.host,cookie:ar.cookie})).status,403)
    assert.equal((await f.call('/',{host:ar.host,cookie:a.cookie})).status,401,'host-only cookies are distinct and portal credential should not unlock runtime')
-   assert.equal((await f.call(ar.url.pathname+ar.url.search,{host:ar.host})).status,401)
+   assert.equal((await f.call(ar.url.pathname,{host:ar.host,method:'POST',raw:'ticket='+ar.ticket,origin:portal,headers:{'content-type':'application/x-www-form-urlencoded'}})).status,401)
    assert.equal((await f.call('/__menta/ready',ar)).status,404)
+   assert.equal((await f.call('/__menta/connect',{host:ar.host,method:'POST',raw:'ticket='+ar.ticket,origin:'https://evil.example',headers:{'content-type':'application/x-www-form-urlencoded'}})).status,403)
    assert.equal((await f.call('/api',{...ar,method:'POST',data:{},origin:'http://'+br.host})).status,403)
    const forged=await f.call('/',{...ar,headers:{authorization:'Bearer victim','x-menta-runtime-key':'forged','x-menta-dsh-cookie':'victim'}})
    assert.equal(forged.data.authorization,undefined);assert.equal(forged.data.secret,'key-'+own.data.tenant)

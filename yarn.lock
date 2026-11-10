@@ -20581,11 +20581,17 @@ __metadata:
     "@deepseek-ai/dsh-working-directory": "npm:0.2.2-rc.1"
     "@deepseek-ai/dsh-workspace": "npm:0.2.2-rc.1"
     "@deepseek-ai/schemastery": "npm:^3.19.0"
+    "@fooxe/dsh-memory": "npm:0.13.10"
     "@types/node": "npm:22.20.1"
+    "@types/react": "npm:18.3.31"
+    "@vitejs/plugin-react": "npm:^6"
     ipaddr.js: "npm:2.2.0"
     menta-plugin-exploration: "workspace:*"
+    pnpm: "npm:11.28.5"
+    react: "npm:18.3.1"
     tsdown: "npm:0.22.2"
     typescript: "npm:6.0.3"
+    vite: "npm:8.2.1"
   languageName: unknown
   linkType: soft
 

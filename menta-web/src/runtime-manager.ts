@@ -11,7 +11,7 @@ export interface RuntimeManager {
 }
 export interface DockerOptions {
   deployment: string; image: string; teamUrl: string; maxUsers: number; cpus: number; memoryMiB: number; pids: number
-  diskMiB?: number; volumeDriver: string; volumeOptions: Record<string,string>; quotaVerified: boolean
+  portalUrl?: string; diskMiB?: number; volumeDriver: string; volumeOptions: Record<string,string>; quotaVerified: boolean
 }
 export const docker = async (...args: string[]) => (await exec('docker',args,{timeout:120_000,maxBuffer:4*1024*1024})).stdout.trim()
 export function workerArgs(o:DockerOptions,tenant:string,network:string,volume:string) {
@@ -20,7 +20,7 @@ export function workerArgs(o:DockerOptions,tenant:string,network:string,volume:s
     '--cpus',String(o.cpus),'--memory',o.memoryMiB+'m','--memory-swap',o.memoryMiB+'m','--pids-limit',String(o.pids),
     '--ulimit','nofile=4096:4096','--tmpfs','/tmp:rw,nosuid,nodev,exec,size=268435456,mode=1777','--shm-size','64m',
     '--mount','type=volume,src='+volume+',dst=/home/node','--log-driver','local','--log-opt','max-size=10m','--log-opt','max-file=2',
-    '-e','HOME=/home/node','-e','HTTP_PROXY=http://relay:3128','-e','HTTPS_PROXY=http://relay:3128','-e','http_proxy=http://relay:3128','-e','https_proxy=http://relay:3128','-e','NO_PROXY=localhost,127.0.0.1,relay','-e','NODE_USE_ENV_PROXY=1',
+    '-e','MENTA_WEB_PORTAL_URL='+(o.portalUrl??'http://localhost:4320'),'-e','HOME=/home/node','-e','HTTP_PROXY=http://relay:3128','-e','HTTPS_PROXY=http://relay:3128','-e','http_proxy=http://relay:3128','-e','https_proxy=http://relay:3128','-e','NO_PROXY=localhost,127.0.0.1,relay','-e','NODE_USE_ENV_PROXY=1',
     o.image,'node','--experimental-strip-types','menta-web/src/runtime.ts']
 }
 export class DockerRuntimes implements RuntimeManager {

@@ -11,16 +11,27 @@
   },
   "exports": {
     ".": "./lib/host.js",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./client": "./lib/client.js"
   },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-connection",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
     }
   },
   "scripts": {
     "start": "node --env-file-if-exists=.env --experimental-strip-types src/main.ts",
-    "build": "tsdown",
+    "build": "tsdown && vite build",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "check": "yarn typecheck && yarn test && yarn build",
@@ -210,12 +221,18 @@
     "@deepseek-ai/dsh-working-directory": "0.2.2-rc.1",
     "@deepseek-ai/dsh-workspace": "0.2.2-rc.1",
     "@deepseek-ai/schemastery": "^3.19.0",
+    "@fooxe/dsh-memory": "0.13.10",
     "ipaddr.js": "2.2.0",
-    "menta-plugin-exploration": "workspace:*"
+    "menta-plugin-exploration": "workspace:*",
+    "pnpm": "11.28.5",
+    "react": "18.3.1"
   },
   "devDependencies": {
     "@types/node": "22.20.1",
+    "@types/react": "18.3.31",
+    "@vitejs/plugin-react": "^6",
     "tsdown": "0.22.2",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "vite": "8.2.1"
   }
 }
