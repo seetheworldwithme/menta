@@ -78,7 +78,7 @@ export function createTeamServer(service: TeamService, options: ServerOptions) {
       if (path === '/api/uploads' && method === 'POST') { json(res, 200, service.upload(p, await readJson(req), ip)); return }
       if (path === '/api/events' && method === 'POST') {
         const body = await readJson(req)
-        assert(['plugin.install', 'plugin.uninstall', 'desktop.sync', 'desktop.policy.denied'].includes(String(body.action)), 400, '事件类型无效')
+        assert(['plugin.install', 'plugin.uninstall', 'desktop.sync', 'desktop.policy.denied', 'web.start', 'web.stop', 'web.expired', 'web.failure'].includes(String(body.action)), 400, '事件类型无效')
         service.audit(p.user, 'client.' + body.action, String(body.target ?? '').slice(0, 200), body.outcome === 'failure' ? 'failure' : 'success', ip, { deviceReported: true })
         json(res, 200, { ok: true }); return
       }

@@ -1,0 +1,12 @@
+.git
+**/node_modules
+**/lib
+**/dist
+**/.desktop-build
+**/.desktop-next
+**/.env
+**/.env.*
+**/data
+.build
+.playwright-cli
+deepseek-harness

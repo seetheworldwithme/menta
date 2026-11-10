@@ -25,6 +25,7 @@ This repository owns the desktop product around an unmodified DeepSeek Harness c
 
 - `deepseek-harness/` is a pinned upstream Git submodule. Never edit files inside it from a desktop feature branch.
 - `dsh-plugin-desktop-beta/` owns the Cordis Host and Client faces, Electron bootstrap, packaging, and release tests.
+- `menta-web/` owns the server B/S gateway, isolated container lifecycle and DSH Web team Host bundle. Use `web:check`, `web:image` and `web:verify`; keep its user environments, network relays and quota-backed data separate from the desktop and team-admin service. Never give a task container Docker control or the trusted storage initializer privileges.
 - `menta-plugin-exploration/` owns the native TypeScript exploration plugin. It uses DSH Agent, tool, approval and storage contracts, targets the recorded Beta runtime family, and must not embed ARTEX's Go runtime or add traffic recording. Its Client follows the existing ZCode/DSH theme and slots; do not apply an unrelated admin dashboard design system.
 - `dsh-community-fabric/` owns the community interoperability RFC. Until schemas and a reviewed reference adapter exist, it remains a private documentation scaffold and must not declare loadable DSH or package entry points.
 - `dsh-community-market/` owns the community-market shell. Until its runtime is implemented, it remains a private documentation scaffold and must not declare loadable DSH or package entry points.

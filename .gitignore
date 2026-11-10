@@ -30,3 +30,7 @@ output/playwright/
 
 # Menta development data-directory selection and local state.
 **/.menta/
+
+menta-web/lib/
+menta-web/data/
+menta-web/.env
