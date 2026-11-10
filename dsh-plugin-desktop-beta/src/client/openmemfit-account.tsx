@@ -24,7 +24,7 @@ export function OpenmemfitAccount({ Original: _Original, ...props }: AccountMenu
         onClick={() => team?.signedIn ? setOpen(!open) : openTeam('account')}>{team?.signedIn ? <span className="mentaAccountAvatar" aria-hidden="true">{name.slice(0, 1)}</span> : <IconUserOutlineMedium size={18}/>} {props.wide && <><span className="mentaAccountName">{team?.signedIn ? name : '登录团队'}</span>{team?.signedIn && <ChevronUp size={14}/>}</>}</button>}
       items={[{ type: 'label', id: 'identity', text: team?.user?.username ?? '' }, { id: 'resources', label: '团队资源', icon: <Users size={16}/>, disabled: busy }, { id: 'account', label: '账户与策略', icon: <UserRound size={16}/>, disabled: busy }, ...(error ? [{ type: 'label' as const, id: 'error', text: error }] : [])]}
       footer={[{ id: 'logout', label: busy ? '正在退出…' : '退出登录', icon: <LogOut size={16}/>, disabled: busy }]} onSelect={id => void select(id)}/>
-    <button type="button" className="openmemfitSettingsButton" aria-label={props.t('settings')}
+    <button type="button" className="openmemfitSettingsButton" data-menta-settings-trigger aria-label={props.t('settings')}
       title={props.t('settings')} onClick={props.openSettings}><IconSettingsOutlineMedium size={18}/></button>
   </div>
 }
