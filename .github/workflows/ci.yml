@@ -41,7 +41,9 @@ jobs:
           # submodule gitlink when the PR advances it to a descendant. Check
           # out the actual PR head so pinned submodules match upstream.json.
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          fetch-depth: 1
+          # Fetch the comparison base while checkout still has its temporary
+          # credentials. A later fetch cannot authenticate in private repos.
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
@@ -62,7 +64,6 @@ jobs:
           if [[ "$EVENT_NAME" == "workflow_dispatch" || -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
             product=true
           else
-            git fetch --no-tags --depth=1 origin "$BASE_SHA"
             git diff --check "$BASE_SHA" "$HEAD_SHA"
             product="$(git diff --name-only -z "$BASE_SHA" "$HEAD_SHA" | node scripts/classify-ci-changes.mjs)"
           fi
