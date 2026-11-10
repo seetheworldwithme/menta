@@ -74,7 +74,7 @@ export function ProviderModelPicker({ locked, available, directory, load, select
   return <><button ref={trigger} className="mentaModelTrigger" type="button" disabled={disabled} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => {
     if (open) { close(); return }
     setProvider(currentGroup?.id ?? null); setQuery(''); setError(''); setOpen(true); load()
-  }}>{currentTeam && <ModelIcon team/>}{currentModel?.name ?? state.current?.model ?? t('选择模型', 'Select model')}<span aria-hidden="true">⌄</span></button>
+  }}>{currentTeam && <ModelIcon team/>}{currentModel?.name ?? state.current?.model ?? t('选择模型', 'Select model')}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     {open && createPortal(<div id={id} ref={panel} role="dialog" aria-label={t('选择供应商和模型', 'Select provider and model')} className="mentaModelPicker" style={position ?? { visibility: 'hidden' }} onKeyDown={keyboard} onBlur={event => {
       if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node) && event.relatedTarget !== trigger.current) close()
     }}>
