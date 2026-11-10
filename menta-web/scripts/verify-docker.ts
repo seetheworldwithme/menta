@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { gzipSync } from 'node:zlib'
 import { createServer, request } from 'node:http'
 import { mkdir, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import { Database } from '../../menta-server/src/database.ts'
 import { TeamService } from '../../menta-server/src/service.ts'
 import { createTeamServer } from '../../menta-server/src/server.ts'
@@ -18,7 +19,7 @@ let modelCancellations=0
 const model=createServer(async(req,res)=>{
  let raw='';for await(const c of req)raw+=c
  const input=JSON.parse(raw);res.writeHead(200,{'content-type':'text/event-stream'})
- if(JSON.stringify(input.messages?.findLast((m:any)=>m.role==='user')?.content).includes('menta-stop-verification')){
+ if((process.env.MENTA_VERIFY_STREAM_ALL_FILE&&existsSync(process.env.MENTA_VERIFY_STREAM_ALL_FILE))||JSON.stringify(input.messages?.findLast((m:any)=>m.role==='user')?.content??'').includes('menta-stop-verification')){
    const chunk='data: {"choices":[{"delta":{"content":"Streaming stop verification. "},"finish_reason":null}]}\n\n'
    res.write(chunk);let count=0
    const timer=setInterval(()=>{if(++count>=300){clearInterval(timer);res.end('data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n')}else res.write(chunk)},200)
