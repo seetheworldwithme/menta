@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { check, random } from './common.ts'
 const exec = promisify(execFile)
-export interface Runtime { tenant: string; port: number; key: string; cookie: string; userId: string; token: string; lastUsed: number }
+export interface Runtime { tenant: string; port: number; key: string; cookie: string; userId: string; token: string; lastUsed: number; expiresAt?:number }
 export interface RuntimeManager {
   get(tenant: string): Runtime | undefined
   start(tenant: string, userId: string, token: string): Promise<Runtime>

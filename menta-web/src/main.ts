@@ -11,7 +11,7 @@ check(!team.username&&!team.password&&team.pathname==='/'&&!team.search&&!team.h
 const integer=(key:string,fallback:number,min:number,max:number)=>{const n=Number(process.env[key]??fallback);check(Number.isInteger(n)&&n>=min&&n<=max,500,key+' 配置无效');return n}
 const runtimes=new DockerRuntimes({portalUrl:publicUrl,deployment:process.env.MENTA_WEB_DEPLOYMENT??'menta-web',image:process.env.MENTA_WEB_IMAGE??'menta-web:local',teamUrl:process.env.MENTA_WEB_RELAY_TEAM_URL??teamUrl,maxUsers:integer('MENTA_WEB_MAX_USERS',10,1,100),cpus:integer('MENTA_WEB_CPUS',2,1,32),memoryMiB:integer('MENTA_WEB_MEMORY_MIB',2048,512,65536),pids:integer('MENTA_WEB_PIDS',256,64,2048),diskMiB:integer('MENTA_WEB_DISK_MIB',5120,256,1048576),volumeDriver:process.env.MENTA_WEB_VOLUME_DRIVER??'menta-ext4',volumeOptions:JSON.parse(process.env.MENTA_WEB_VOLUME_OPTIONS??'{}'),quotaVerified:process.env.MENTA_WEB_QUOTA_VERIFIED==='1'})
 await runtimes.recover()
-const app=createGateway(new TeamApi(teamUrl),runtimes,{publicUrl,runtimeDomain:process.env.MENTA_WEB_RUNTIME_DOMAIN??'localhost:4320',teamUrl,publicDir:resolve(import.meta.dirname,'../public'),idleMs:integer('MENTA_WEB_IDLE_MINUTES',120,5,1440)*60_000})
+const app=createGateway(new TeamApi(teamUrl),runtimes,{publicUrl,allowedHosts:(process.env.MENTA_WEB_ALLOWED_HOSTS??'').split(',').filter(Boolean),allowHttp:process.env.MENTA_WEB_LOCAL_TEST==='1',teamUrl,publicDir:resolve(import.meta.dirname,'../public'),idleMs:integer('MENTA_WEB_IDLE_MINUTES',120,5,1440)*60_000})
 const port=integer('MENTA_WEB_PORT',4320,1,65535),host=process.env.MENTA_WEB_HOST??'127.0.0.1'
 app.server.listen(port,host,()=>console.log('Menta Web: '+publicUrl))
 let stopping=false

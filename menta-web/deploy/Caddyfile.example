@@ -1,10 +1,8 @@
-# Configure wildcard DNS and a matching certificate through your DNS provider.
-# DNS credentials belong to Caddy/the administrator, never to task containers.
-web.example.com, *.runtime.example.com {
-    tls /etc/caddy/web-fullchain.pem /etc/caddy/web-key.pem
+# Optional TLS reverse proxy; one origin serves the portal and /u/<id>/ paths.
+web.example.com {
     reverse_proxy 127.0.0.1:4320
 }
-# Gateway environment: MENTA_WEB_URL=https://web.example.com
-# MENTA_WEB_RUNTIME_DOMAIN=runtime.example.com
+# MENTA_WEB_URL=https://web.example.com
 # MENTA_SERVER_URL=https://team.example.com
 # MENTA_WEB_RELAY_TEAM_URL=https://team.example.com
+# For a private LAN without a domain, use the local installer’s IP:4320 entry.

@@ -8,6 +8,7 @@ import { createTeamServer } from '../../menta-server/src/server.ts'
 import { DockerRuntimes,docker } from '../src/runtime-manager.ts'
 import { TeamApi,tenantId } from '../src/common.ts'
 import { createGateway } from '../src/gateway.ts'
+process.chdir(new URL('../..',import.meta.url).pathname)
 const db=new Database(':memory:'),service=new TeamService(db,'25'.repeat(32),{allowHttp:true}),password='Web-Verification-2026!'
 await service.bootstrap('owner',password,'Verification owner','Menta Web verification')
 const owner=await service.login({username:'owner',password,kind:'desktop'},'')
@@ -26,7 +27,7 @@ const backend=createTeamServer(service,{publicUrl:'http://localhost:4317'});awai
 const backendPort=(backend.address()as any).port,teamUrl='http://127.0.0.1:'+backendPort
 const manager=new DockerRuntimes({portalUrl:'http://localhost:4321',deployment:'menta-web-test',image:'menta-web:local',teamUrl:'http://host.docker.internal:'+backendPort,maxUsers:2,cpus:1,memoryMiB:1536,pids:128,volumeDriver:'menta-ext4',volumeOptions:{},quotaVerified:false,diskMiB:1024})
 await manager.recover()
-const app=createGateway(new TeamApi(teamUrl),manager,{publicUrl:'http://localhost:4321',runtimeDomain:'localhost:4321',teamUrl,publicDir:new URL('../public',import.meta.url).pathname,idleMs:3600_000})
+const app=createGateway(new TeamApi(teamUrl),manager,{publicUrl:'http://localhost:4321',teamUrl,publicDir:new URL('../public',import.meta.url).pathname,idleMs:3600_000})
 await new Promise<void>(r=>app.server.listen(4321,'127.0.0.1',r))
 const results:Record<string,unknown>={startedAt:new Date().toISOString(),runtimeVersion:'0.2.2-rc.1'}
 const log=(s:string)=>console.log('[web verification] '+s)

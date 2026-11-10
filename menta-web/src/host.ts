@@ -10,6 +10,7 @@ import type {} from '@deepseek-ai/dsh-plugin-manager'
 import type {} from '@deepseek-ai/dsh-client-connection'
 import { LlmError, type StreamChunk } from '@deepseek-ai/dsh-llm'
 import * as mcp from '@deepseek-ai/dsh-mcp-client'
+import { atomicJson } from '../../dsh-plugin-desktop-beta/src/private-files.ts'
 import { TeamClient } from '../../dsh-plugin-desktop-beta/src/host/team-client.ts'
 import { TeamModelAdapter, TEAM_PROVIDER, teamProvider, isTeamProvider } from '../../dsh-plugin-desktop-beta/src/host/team-model.ts'
 export const name='menta-web-team'
@@ -71,6 +72,21 @@ export async function apply(ctx:Context){
   manager.installBundle=async(...args)=>{const c=await client.refresh();if(!c.policy.allowPersonalPlugins)throw new Error('团队策略不允许安装个人插件');return install(...args)}
   manager.setPluginEnabled=async(id,on)=>{if(id==='menta-web-team'&&!on)throw new Error('不能停用团队服务');return enable(id,on)}
   manager.setBundleEnabled=async(id,on)=>{if(coreBundles.has(id)&&!on)throw new Error('不能停用团队服务');if(on&&!(await client.refresh()).policy.allowPersonalPlugins)throw new Error('团队策略不允许启用个人插件');return bundle(id,on)}
+  const browserFile=join(process.env.DSH_HOME!,'web-browser-state.json')
+  ctx.connection.fetch.register({path:'/api/menta-web-storage',methods:['GET','POST'],requestBody:'buffered',fetch:async request=>{
+    try{
+      let data:Record<string,string>={}
+      if(existsSync(browserFile)){const info=lstatSync(browserFile);if(!info.isFile()||info.isSymbolicLink()||info.size>4*1024*1024)throw new Error('界面状态文件无效');data=JSON.parse(readFileSync(browserFile,'utf8'))}
+      if(request.method==='POST'){
+        const raw=await request.text();if(raw.length>1024*1024)throw new Error('界面状态过大');const {updates}=JSON.parse(raw)
+        if(!Array.isArray(updates)||updates.length>1000)throw new Error('界面状态格式无效')
+        const values=new Map(Object.entries(data))
+        for(const row of updates){if(!Array.isArray(row)||row.length!==2||typeof row[0]!=='string'||row[0].length>1000||(row[1]!==null&&typeof row[1]!=='string'))throw new Error('界面状态格式无效');if(row[1]===null)values.delete(row[0]);else values.set(row[0],row[1])}
+        data=Object.fromEntries(values);const text=JSON.stringify(data);if(Buffer.byteLength(text)>4*1024*1024)throw new Error('界面状态过大');atomicJson(browserFile,data)
+      }
+      return Response.json(data,{headers:{'cache-control':'no-store'}})
+    }catch{return Response.json({error:'无法保存界面状态'},{status:400})}
+  }})
   const result=()=>({...client.state(),portalUrl:process.env.MENTA_WEB_PORTAL_URL??'http://localhost:4320'})
   ctx.connection.fetch.register({path:'/api/menta-web',methods:['GET','POST'],requestBody:'buffered',fetch:async request=>{
     try{

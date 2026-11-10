@@ -18,14 +18,14 @@ corepack yarn web:start
 
 For the persistent local experience, commit the validated changes and run `corepack yarn web:deploy:local`. It creates a LaunchAgent and separate release, pins the Docker image, backs up the existing team database and launcher, and preserves the old release for rollback. It never modifies team accounts.
 
-Open `http://localhost:4320`. User environments use `http://u-<opaque-id>.localhost:4320`; use a browser that resolves `.localhost` to loopback (Chromium does). The current team account is used; the Web service does not create default credentials. The team service needs this branch's extra `web.*` audit event types. All other existing backend files and database schemas are unchanged.
+Open the LAN-IP URL printed by the installer, or `http://localhost:4320`. User environments use `/u/<opaque-user-id>/` under the same IP and port. No DNS or subdomains are required. The local installer also enables the machine’s LAN IP and loopback aliases. The current team account is used; the Web service does not create default credentials. The team service needs this branch's extra `web.*` audit event types. All other existing backend files and database schemas are unchanged.
 
 `MENTA_SERVER_URL` is the gateway's route to the backend. `MENTA_WEB_RELAY_TEAM_URL` is its route from Docker; on local macOS this is `http://host.docker.internal:4317`. HTTP is permitted only with explicit local-test mode. Production requires HTTPS.
 
 ## Isolation and lifecycle
 
 - One task container, internal Docker network and persistent home filesystem per team-server/user ID. Tenant names are generated from immutable IDs, never accepted from request bodies.
-- Different browser origins and host-only HttpOnly cookies for the portal and each user environment. One-use, 60-second entry tickets bridge the origins through a POST from the exact portal Origin. Runtime cookies cannot operate portal APIs; portal cookies cannot operate runtime APIs.
+- IP/path routing with server-enforced ownership on every request. Separate HttpOnly credentials for the portal and user paths; runtime cookies cannot operate portal APIs, and portal cookies cannot operate runtime APIs. Paths alone are not an origin boundary. A gateway-owned CSP limits runtime browser requests/scripts/forms to its own path and disables popups and Service Workers; browser UI preferences/drafts are stored in each user’s server volume rather than shared origin storage. Login/logout clear origin-wide cache/storage. Executable Client plugins should be administrator-reviewed; this is not a general-purpose hostile HTML hosting service.
 - Only the gateway publishes a user-facing endpoint. Worker containers publish no ports. Each trusted relay publishes an authenticated loopback-only ingress; DSH cookies and team bearer credentials are never returned to browsers.
 - Workers run as UID 1000, with a read-only root, no Linux capabilities, no privilege escalation, bounded CPU/RAM/PIDs/temp space/logs, and no Docker socket or host directory mount. Workspace, home, config and process namespaces are private. `/tmp` permits execution because DSH's native-loader cache needs executable mappings.
 - Workers have no direct external route. A per-user relay exposes only public HTTP/HTTPS (ports 80/443), with all DNS results checked and connections pinned to an approved public IP. Private, loopback, metadata, reserved and IPv6-mapped private addresses are rejected. Tools that do not support an HTTP proxy fail closed. Git over SSH and direct UDP are consequently unavailable.
@@ -59,7 +59,7 @@ corepack yarn check
 corepack yarn web:verify
 ```
 
-The headless tests exercise real team-server identity, CSRF, tenant host/cookie mismatch, one-use entry tickets, revoked long-lived streams, first-password gates, proxy credential filtering, egress address policy and worker restrictions. `web:verify` creates an isolated temporary team service and two real Docker environments, checks file separation, network/admin denial, native DSH Web, team model transport, hard disk-full rejection, and restart persistence. It leaves its test backing disks for inspection; they are separate from the local experience deployment. Results are written under the workspace's `.build/menta-web/`.
+The headless tests exercise real team-server identity, CSRF, tenant path/cookie mismatch, revoked long-lived streams, first-password gates, proxy credential filtering, egress address policy and worker restrictions. `web:verify` creates an isolated temporary team service and two real Docker environments, checks file separation, network/admin denial, native DSH Web, team model transport, hard disk-full rejection, and restart persistence. It leaves its test backing disks for inspection; they are separate from the local experience deployment. Results are written under the workspace's `.build/menta-web/`.
 
 For a browser check against synthetic accounts only, run `MENTA_VERIFY_KEEP=1 corepack yarn web:verify`. The fixture uses port 4321 and prints its temporary credentials. Stop it with SIGTERM after browser verification. No real team provider is called by this fixture.
 

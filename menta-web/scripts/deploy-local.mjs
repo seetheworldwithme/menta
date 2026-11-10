@@ -1,13 +1,13 @@
 /** Deploy isolated, reviewable releases to this user's macOS LaunchAgents. */
 import { execFileSync } from 'node:child_process'
-import { mkdir,readFile,writeFile,cp,chmod } from 'node:fs/promises'
+import { mkdir,readFile,writeFile,cp,chmod,rm } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { resolve,join,dirname } from 'node:path'
-import { createHash } from 'node:crypto'
+import { resolve,join } from 'node:path'
 if(process.platform!=='darwin')throw new Error('This installer targets the local macOS experience service.')
 const root=resolve(import.meta.dirname,'../..'),userHome=homedir(),domain='gui/'+process.getuid()
 const run=(cmd,args,extra={})=>execFileSync(cmd,args,{encoding:'utf8',stdio:['ignore','pipe','pipe'],...extra}).trim()
 if(run('git',['status','--porcelain','--','menta-web','menta-server/src'],{cwd:root}))throw new Error('Commit the tested Web and team changes before local deployment.')
+const address=run('ipconfig',['getifaddr','en0'])
 const commit=run('git',['rev-parse','--short=12','HEAD'],{cwd:root}),image=run('docker',['image','inspect','menta-web:local','--format','{{.Id}}'])
 const teamRoot=join(userHome,'Library/Application Support/Menta Team Local'),webRoot=join(userHome,'Library/Application Support/Menta Web Local')
 const agents=join(userHome,'Library/LaunchAgents'),logs=join(userHome,'Library/Logs/Menta Web Local')
@@ -22,7 +22,10 @@ const teamRelease=join(teamRoot,'releases','web-'+commit),webRelease=join(webRoo
 await cp(oldTeam.WorkingDirectory,teamRelease,{recursive:true});await cp(join(root,'menta-server/src'),join(teamRelease,'src'),{recursive:true})
 await mkdir(webRelease,{recursive:true});for(const part of ['src','public','package.json'])await cp(join(root,'menta-web',part),join(webRelease,part),{recursive:true})
 const envFile=join(webRoot,'web.env')
-let env=await readFile(envFile,'utf8').catch(()=>readFile(join(root,'menta-web/deploy/local.env.example'),'utf8'))
+const previousEnv=await readFile(envFile,'utf8').catch(()=>undefined)
+if(previousEnv!==undefined)await writeFile(join(backup,'web.env'),previousEnv,{mode:0o600})
+let env=previousEnv??await readFile(join(root,'menta-web/deploy/local.env.example'),'utf8')
+env=env.replace(/^MENTA_WEB_URL=.*$/m,'MENTA_WEB_URL=http://'+address+':4320').replace(/^MENTA_WEB_ALLOWED_HOSTS=.*$/m,'MENTA_WEB_ALLOWED_HOSTS=localhost:4320,127.0.0.1:4320').replace(/^MENTA_WEB_HOST=.*$/m,'MENTA_WEB_HOST=0.0.0.0')
 env=env.replace(/^MENTA_WEB_IMAGE=.*$/m,'MENTA_WEB_IMAGE='+image)
 await writeFile(envFile,env,{mode:0o600});await chmod(envFile,0o600)
 const nextTeam={...oldTeam,ProgramArguments:oldTeam.ProgramArguments.map(v=>typeof v==='string'?v.replace(oldTeam.WorkingDirectory,teamRelease):v),WorkingDirectory:teamRelease}
@@ -33,10 +36,12 @@ const health=async url=>{for(let i=0;i<30;i++){try{if((await fetch(url,{signal:A
 try{
  unload(nextTeam.Label);plist(teamPlist,nextTeam);run('launchctl',['bootstrap',domain,teamPlist]);await health('http://127.0.0.1:4317/healthz')
  unload(web.Label);plist(webPlist,web);run('launchctl',['bootstrap',domain,webPlist]);await health('http://localhost:4320/healthz')
- await writeFile(join(webRelease,'RELEASE.json'),JSON.stringify({commit,image,backup,teamRelease,source:root,deployedAt:new Date().toISOString(),publicUrl:'http://localhost:4320'},null,2)+'\n')
- console.log('Menta Web local: http://localhost:4320');console.log('Release: '+webRelease);console.log('Rollback backup: '+backup)
+ await writeFile(join(webRelease,'RELEASE.json'),JSON.stringify({commit,image,backup,teamRelease,source:root,deployedAt:new Date().toISOString(),publicUrl:'http://'+address+':4320'},null,2)+'\n')
+ console.log('Menta Web local: http://'+address+':4320');console.log('Release: '+webRelease);console.log('Rollback backup: '+backup)
 }catch(error){
  unload(web.Label);unload(nextTeam.Label);await writeFile(teamPlist,previousTeam);run('launchctl',['bootstrap',domain,teamPlist])
+ if(previousEnv!==undefined)await writeFile(envFile,previousEnv,{mode:0o600});else await rm(envFile,{force:true})
  if(previousWeb){await writeFile(webPlist,previousWeb);run('launchctl',['bootstrap',domain,webPlist])}
+ else await rm(webPlist,{force:true})
  throw error
 }
