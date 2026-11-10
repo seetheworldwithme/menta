@@ -4,6 +4,7 @@ import type { Policy, Resource, User } from '../src/types.ts'
 import './style.css'
 import { configuredModels } from '../src/model-config.ts'
 import { ModelFields } from './model-fields.tsx'
+import { BrandWave, MotionControl, ResourceDistribution } from './team-visuals.tsx'
 
 type Row = Record<string, any>
 let csrf = ''
@@ -58,6 +59,7 @@ function App() {
   const [query, setQuery] = useState(''), [filter, setFilter] = useState(''), [offset, setOffset] = useState(0)
   const [loading, setLoading] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('')
   const [editing, setEditing] = useState<Row | null>(null), [detail, setDetail] = useState<Row | null>(null), [passwordOpen, setPasswordOpen] = useState(false)
+  const [motionPaused, setMotionPaused] = useState(false)
   const admin = me && ['owner', 'admin'].includes(me.user.role), auditor = me && ['owner', 'admin', 'auditor'].includes(me.user.role)
   const resourcePage = ['plugin', 'skill', 'mcp', 'model'].includes(page)
   useEffect(() => { api('/auth/me').then(result => { csrf = result.csrf; setMe(result); setPage(['owner', 'admin', 'auditor'].includes(result.user.role) ? 'overview' : 'catalog') }).catch(() => {}).finally(() => setReady(true)) }, [])
@@ -86,22 +88,22 @@ function App() {
     setPage(['owner', 'admin', 'auditor'].includes(state.user.role) ? 'overview' : 'catalog')
   }
   if (!ready) return <div className="boot">正在连接 Menta 团队服务</div>
-  if (!me) return <Login onLogin={login}/>
+  if (!me) return <Login onLogin={login} motionPaused={motionPaused} toggleMotion={() => setMotionPaused(!motionPaused)}/>
   const filtered = Array.isArray(data) ? data.filter((r: Row) => (!resourcePage || r.kind === page)
     && (!query || [r.name, r.username, r.description, r.config?.packageName].filter(Boolean).join(' ').toLowerCase().includes(query.toLowerCase()))
     && (!filter || (r.active ?? r.enabled) === (filter === 'active'))) : []
   const pages = [{ label: '团队', items: [...(auditor ? ['overview'] : []), ...(admin ? ['users', 'groups'] : []), 'catalog'] },
     ...(admin ? [{ label: '共享能力', items: ['plugin', 'skill', 'mcp', 'model'] }] : []),
     ...(auditor ? [{ label: '管控与记录', items: [...(admin ? ['policies'] : []), 'audits', 'uploads'] }] : [])]
-  return <div className="shell">
+  return <div className="shell" data-motion={motionPaused ? 'paused' : 'running'}>
     <aside className="sidebar"><div className="brand"><Mark/><span>Menta<small>团队管理</small></span></div>
       <div className="organization"><span className="org-avatar">{me.organization.slice(0, 1)}</span><div><strong>{me.organization}</strong><small>团队工作空间</small></div></div>
       <nav aria-label="主导航">{pages.map(group => <div className="nav-group" key={group.label}><p>{group.label}</p>{group.items.map(id => <button key={id} className={page === id ? 'active' : ''} onClick={() => nav(id)} title={names[id]} aria-current={page === id ? 'page' : undefined}><Icon id={id}/>{names[id]}</button>)}</div>)}</nav>
       <div className="sidebar-foot"><div className="user-line"><span className="avatar">{me.user.name.slice(0, 1)}</span><div><strong>{me.user.name}</strong><small>{roleNames[me.user.role]}</small></div></div><div className="account-actions"><button onClick={() => setPasswordOpen(true)}>修改密码</button><button onClick={() => void api('/auth/logout', 'POST').then(() => { ++requestRevision.current; csrf = ''; setMe(null); setData(null); setError(''); setNotice('') }).catch(e => setError(e.message))}>退出登录</button></div></div>
     </aside>
-    <div className="workspace"><header className="topbar"><span>Menta / <strong>{names[page]}</strong></span><span className="workspace-label"><i/>团队服务</span></header>
+    <div className={'workspace' + (loading ? ' refreshing' : '')}><header className="topbar"><span>团队工作空间<span className="breadcrumb-divider">/</span><strong>{names[page]}</strong></span><div className="workspace-tools"><MotionControl paused={motionPaused} onToggle={() => setMotionPaused(!motionPaused)}/><span className="workspace-label"><i/>已登录</span></div></header>
     <main><div className="page-heading"><div><h1>{names[page]}</h1><p>{descriptions[page]}</p></div><div className="actions">
-      <button disabled={loading} onClick={() => void load()}>刷新</button>
+      <button className="refresh-button" disabled={loading} onClick={() => void load()}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 6M4 12l2 6a7 7 0 0 0 12-1"/></svg>{loading ? '刷新中' : '刷新'}</button>
       {(resourcePage || page === 'users' || page === 'groups') && <button className="primary" onClick={() => setEditing({})}>新增{resourcePage ? kindNames[page] : page === 'users' ? '成员' : '用户组'}</button>}
       {page === 'audits' && <button onClick={() => void act(async () => { const result = await api('/admin/audits/verify'); if (!result.valid) throw new Error('记录链校验失败，序号 ' + result.failedAt); setDetail({ title: '审计链校验', payload: result }) }, '记录链连续，摘要校验通过')}>校验记录链</button>}
     </div></div>
@@ -153,32 +155,35 @@ function App() {
   </div>
 }
 function download(name: string, value: unknown) { const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000) }
-function Login({ onLogin }: { onLogin(username: string, password: string): Promise<void> }) {
+function Login({ onLogin, motionPaused, toggleMotion }: { onLogin(username: string, password: string): Promise<void>; motionPaused: boolean; toggleMotion(): void }) {
   const [error, setError] = useState(''), [busy, setBusy] = useState(false), [visible, setVisible] = useState(false)
-  return <div className="login-page"><header className="login-brand"><Mark/><strong>Menta</strong><span>团队管理</span></header>
-    <div className="login-content"><section className="login-context"><p className="login-caption">团队工作空间</p><h1>团队资源<br/>与访问管理</h1><p>在 Menta 中共享能力，<br/>在这里管理成员、权限与使用记录</p>
-      <div className="login-directory">{[
-        ['users', '成员与权限', '按团队、用户组和成员分配访问权限'],
-        ['catalog', '团队资源', '统一发布插件、Skills、MCP 与模型'],
-        ['audits', '策略与审计', '配置使用规则，查看操作与会话记录'],
-      ].map(([id, title, detail]) => <div key={id}><Icon id={id!}/><div><strong>{title}</strong><small>{detail}</small></div></div>)}</div>
-      <div className="login-context-foot"><Mark/><span>Menta Desktop 的团队管理入口</span></div>
+  const usernameInput = useRef<HTMLInputElement>(null)
+  return <div className="login-page" data-motion={motionPaused ? 'paused' : 'running'}>
+    <section className="login-context"><BrandWave/><header className="login-brand"><Mark/><div><strong>Menta</strong><small>团队管理</small></div></header>
+      <div className="login-story"><p className="login-caption">Menta Desktop<span>/</span>团队工作空间</p><h1>团队资源，<br/><span>有序共享。</span></h1><p>将插件、Skills、MCP 与模型共享给团队<br/>在同一处管理成员、权限与使用记录</p>
+        <div className="login-directory"><span>成员与权限</span><span>团队资源</span><span>策略与审计</span></div>
+      </div>
+      <div className="login-context-foot"><div className="login-start-row"><div><strong>开始管理你的团队</strong><p>开通账户或重置密码，请联系团队管理员</p></div><button type="button" className="login-start" onClick={() => usernameInput.current?.focus()}>开始登录<span aria-hidden="true">→</span></button></div><MotionControl paused={motionPaused} onToggle={toggleMotion}/></div>
     </section>
+    <div className="login-entry">
     <form className="login-card" aria-busy={busy} onSubmit={async e => { e.preventDefault(); const fd = new FormData(e.currentTarget); setBusy(true); setError(''); try { await onLogin(String(fd.get('username')), String(fd.get('password'))) } catch (e) { setError((e as Error).message) } finally { setBusy(false) } }}>
-      <div className="login-form-heading"><h2>登录管理台</h2><p>使用管理员分配的用户名和密码</p></div>
-      <Field label="用户名"><input name="username" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required maxLength={32} autoFocus placeholder="输入用户名"/></Field>
-      <Field label="密码"><span className="login-password"><input name="password" type={visible ? 'text' : 'password'} autoComplete="current-password" required maxLength={256} placeholder="输入密码"/><button type="button" aria-label={visible ? '隐藏密码' : '显示密码'} aria-pressed={visible} onClick={() => setVisible(!visible)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>{visible && <path d="m3 3 18 18"/>}</svg></button></span></Field>
+      <div className="login-form-heading"><h2>登录管理台</h2><p>使用团队账户继续管理成员与资源</p></div>
+      <Field label="用户名"><span className="login-input"><svg className="credential-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2z"/></svg><input ref={usernameInput} name="username" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required maxLength={32} placeholder="请输入用户名"/></span></Field>
+      <Field label="密码"><span className="login-input login-password"><svg className="credential-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><input name="password" type={visible ? 'text' : 'password'} autoComplete="current-password" required maxLength={256} placeholder="请输入密码"/><button type="button" aria-label={visible ? '隐藏密码' : '显示密码'} aria-pressed={visible} onClick={() => setVisible(!visible)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>{visible && <path d="m3 3 18 18"/>}</svg></button></span></Field>
       {error && <div role="alert" className="login-error">{error}</div>}
-      <button className="primary" disabled={busy}>{busy ? '正在登录…' : '登录'}<span aria-hidden="true">→</span></button>
-      <div className="login-help"><strong>需要账户帮助？</strong><p>联系团队管理员开通账户或重置密码</p></div>
-    </form></div><footer><span>Menta · 团队协作</span><span>成员 / 资源 / 策略 / 审计</span></footer></div>
+      <button className="primary" disabled={busy}>{busy ? '正在登录…' : '登录'}</button>
+      <p className="login-help">账户由团队管理员分配与管理</p>
+    </form></div></div>
 }
 function Overview({ data, navigate }: { data: Row; navigate(id: string): void }) {
-  return <><div className="stats">{[['启用成员', data.members, '团队账户'], ['共享能力', data.resources, '已启用资源'], ['桌面登录', data.devices, '有效登录会话'], ['审计内容', data.collected, '会话与记忆记录']].map(([label, n, caption]) => <div key={label}><span>{label}</span><strong>{Number(n).toLocaleString('zh-CN')}</strong><small>{caption}</small></div>)}</div>
-    <div className="overview-grid"><section className="panel activity"><div className="panel-title"><h2>团队最近的变化</h2><button className="text-button" onClick={() => navigate('audits')}>查看全部记录</button></div>
-      {data.recent.length ? <div className="activity-list">{data.recent.map((r: Row) => <div key={r.id} className="activity-row"><span className={'event-dot ' + (r.outcome === 'denied' || r.outcome === 'failure' ? 'denied' : '')}/><div><strong>{r.actor_name}</strong><span>{r.action}</span><small>记录 #{r.seq} · {short(r.target)}</small></div><time>{fmt(r.at)}</time></div>)}</div> : <Empty/>}
-    </section><div className="overview-side"><section className="panel"><div className="panel-title"><h2>共享能力目录</h2></div>{Object.entries(data.kinds).map(([kind, n]) => <div className="resource-count" key={kind}><Icon id={kind}/><span>{names[kind]}</span><strong>{String(n)}</strong></div>)}</section>
-    <section className="panel"><div className="panel-title"><h2>组织默认策略</h2></div><div className="policy-summary"><p><span>自定义模型</span><strong>{data.policy.allowCustomModels ? '允许' : '禁止'}</strong></p><p><span>会话采集</span><Pill good={data.policy.uploadSessions}>{data.policy.uploadSessions ? '开启' : '关闭'}</Pill></p><p><span>记忆采集</span><strong>{data.policy.uploadMemories ? '开启' : '关闭'}</strong></p><p><span>内容保留</span><strong>{data.policy.retentionDays} 天</strong></p></div></section></div></div></>
+  return <div className="overview-content"><div className="stats">{[['启用成员', data.members, '团队账户'], ['共享能力', data.resources, '已启用资源'], ['桌面登录', data.devices, '有效登录会话'], ['审计内容', data.collected, '会话与记忆记录']].map(([label, n, caption]) => <div key={label}><span>{label}</span><strong>{Number(n).toLocaleString('zh-CN')}</strong><small>{caption}</small></div>)}</div>
+    <div className="overview-grid">
+      <section className="panel resources-panel"><div className="panel-title"><div><h2>共享能力目录</h2><p>按类型查看已启用的团队资源</p></div><button className="text-button" onClick={() => navigate('catalog')}>查看目录 <span aria-hidden="true">↗</span></button></div><ResourceDistribution kinds={data.kinds}/><div className="resource-panel-foot"><span className="diagram-key"/>按成员与用户组授权<span>模型 / 插件 / Skills / MCP</span></div></section>
+      <section className="panel policy-panel"><div className="panel-title"><div><h2>组织默认策略</h2><p>团队使用与采集规则</p></div><Icon id="policies"/></div><div className="policy-summary"><p><span>自定义模型</span><strong>{data.policy.allowCustomModels ? '允许' : '禁止'}</strong></p><p><span>会话采集</span><Pill good={data.policy.uploadSessions}>{data.policy.uploadSessions ? '开启' : '关闭'}</Pill></p><p><span>记忆采集</span><strong>{data.policy.uploadMemories ? '开启' : '关闭'}</strong></p><p><span>内容保留</span><strong>{data.policy.retentionDays}<small>天</small></strong></p></div></section>
+      <section className="panel activity"><div className="panel-title"><div><h2>团队最近的变化</h2><p>最近 {data.recent.length} 条操作记录</p></div><button className="text-button" onClick={() => navigate('audits')}>查看全部记录 <span aria-hidden="true">↗</span></button></div>
+        {data.recent.length ? <div className="activity-list">{data.recent.map((r: Row) => <div key={r.id} className="activity-row"><span className={'event-dot ' + (r.outcome === 'denied' || r.outcome === 'failure' ? 'denied' : '')}/><div className="activity-person"><strong>{r.actor_name}</strong><small>记录 #{r.seq}</small></div><div className="activity-event"><code>{r.action}</code><small>目标 {short(r.target)}</small></div><Pill good={r.outcome === 'success' ? true : ['denied', 'failure'].includes(r.outcome) ? false : undefined}>{({ success: '成功', failure: '失败', denied: '拒绝', started: '已开始' } as Row)[r.outcome] ?? r.outcome}</Pill><time>{fmt(r.at)}</time></div>)}</div> : <Empty/>}
+      </section>
+    </div></div>
 }
 const policyLabels: Record<string, [string, string]> = {
   allowCustomModels: ['允许自定义模型', '关闭后，Menta 的模型调用仅允许团队模型'],
