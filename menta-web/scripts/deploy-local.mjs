@@ -32,16 +32,18 @@ const nextTeam={...oldTeam,ProgramArguments:oldTeam.ProgramArguments.map(v=>type
 const web={Label:'com.megavector.menta-web.local',RunAtLoad:true,KeepAlive:true,ThrottleInterval:10,WorkingDirectory:webRelease,EnvironmentVariables:{PATH:'/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin'},ProgramArguments:[process.execPath,'--env-file='+envFile,'--experimental-strip-types',join(webRelease,'src/main.ts')],StandardOutPath:join(logs,'web.log'),StandardErrorPath:join(logs,'web.error.log')}
 const plist=(path,value)=>run('plutil',['-convert','xml1','-o',path,'-'],{input:JSON.stringify(value)})
 const unload=label=>{try{run('launchctl',['bootout',domain+'/'+label])}catch{}}
+// launchd may return from bootout before the old job has fully deregistered.
+const bootstrap=async path=>{let error;for(let i=0;i<20;i++){try{run('launchctl',['bootstrap',domain,path]);return}catch(e){error=e}await new Promise(r=>setTimeout(r,500))}throw error}
 const health=async url=>{for(let i=0;i<30;i++){try{if((await fetch(url,{signal:AbortSignal.timeout(1000)})).ok)return}catch{}await new Promise(r=>setTimeout(r,500))}throw new Error('Local service did not become healthy: '+url)}
 try{
- unload(nextTeam.Label);plist(teamPlist,nextTeam);run('launchctl',['bootstrap',domain,teamPlist]);await health('http://127.0.0.1:4317/healthz')
- unload(web.Label);plist(webPlist,web);run('launchctl',['bootstrap',domain,webPlist]);await health('http://localhost:4320/healthz')
+ unload(nextTeam.Label);plist(teamPlist,nextTeam);await bootstrap(teamPlist);await health('http://127.0.0.1:4317/healthz')
+ unload(web.Label);plist(webPlist,web);await bootstrap(webPlist);await health('http://localhost:4320/healthz')
  await writeFile(join(webRelease,'RELEASE.json'),JSON.stringify({commit,image,backup,teamRelease,source:root,deployedAt:new Date().toISOString(),publicUrl:'http://'+address+':4320'},null,2)+'\n')
  console.log('Menta Web local: http://'+address+':4320');console.log('Release: '+webRelease);console.log('Rollback backup: '+backup)
 }catch(error){
- unload(web.Label);unload(nextTeam.Label);await writeFile(teamPlist,previousTeam);run('launchctl',['bootstrap',domain,teamPlist])
+ unload(web.Label);unload(nextTeam.Label);await writeFile(teamPlist,previousTeam);await bootstrap(teamPlist)
  if(previousEnv!==undefined)await writeFile(envFile,previousEnv,{mode:0o600});else await rm(envFile,{force:true})
- if(previousWeb){await writeFile(webPlist,previousWeb);run('launchctl',['bootstrap',domain,webPlist])}
+ if(previousWeb){await writeFile(webPlist,previousWeb);await bootstrap(webPlist)}
  else await rm(webPlist,{force:true})
  throw error
 }
