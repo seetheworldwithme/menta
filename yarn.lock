@@ -13594,6 +13594,31 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@michengai/dsh-codex-ui@file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.7.tgz::locator=menta-web%40workspace%3Amenta-web":
+  version: 2.0.19-menta.54c9b676a457.7
+  resolution: "@michengai/dsh-codex-ui@file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.7.tgz#../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.7.tgz::hash=3d7bf1&locator=menta-web%40workspace%3Amenta-web"
+  dependencies:
+    lucide-react: "npm:^1.39.0"
+  peerDependencies:
+    "@deepseek-ai/cordis": ">=4.0.2 <5.0.0"
+    "@deepseek-ai/dsh-client-connection": ">=0.2.0-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-client-locale": ">=0.2.0-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-client-ui-conversation": ">=0.2.0-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-client-ui-input-trigger": ">=0.2.0-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-client-ui-layout": ">=0.2.0-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-client-ui-primitives": ">=0.2.0-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-client-ui-settings": ">=0.2.0-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-client-ui-settings-general": ">=0.2.0-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-client-ui-sidebar": ">=0.2.0-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-client-ui-slots": ">=0.2.0-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-client-ui-theme": ">=0.2.0-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-client-ui-workspace": ">=0.2.0-rc.1 <0.3.0-0"
+    react: ^18.2.0
+    react-dom: ^18.2.0
+  checksum: 10c0/059d307fc96d8183119394be2ef1ce4c47e2c5a3fb9eb8b58cccc605232970e8d857d2bdb4423f696ecbd037fbedfe1c447dc768a7d521f63ae5d2dae0c599e9
+  languageName: node
+  linkType: hard
+
 "@michengai/dsh-skills-manager@npm:1.2.35":
   version: 1.2.35
   resolution: "@michengai/dsh-skills-manager@npm:1.2.35"
@@ -19108,6 +19133,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"ipaddr.js@npm:2.2.0":
+  version: 2.2.0
+  resolution: "ipaddr.js@npm:2.2.0"
+  checksum: 10c0/e4ee875dc1bd92ac9d27e06cfd87cdb63ca786ff9fd7718f1d4f7a8ef27db6e5d516128f52d2c560408cbb75796ac2f83ead669e73507c86282d45f84c5abbb6
+  languageName: node
+  linkType: hard
+
 "ipaddr.js@npm:^2.5.0":
   version: 2.5.0
   resolution: "ipaddr.js@npm:2.5.0"
@@ -20040,21 +20072,21 @@ __metadata:
   languageName: node
   linkType: hard
 
+"lucide-react@npm:1.33.0, lucide-react@npm:^1.33.0":
+  version: 1.33.0
+  resolution: "lucide-react@npm:1.33.0"
+  peerDependencies:
+    react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
+  checksum: 10c0/b0aae7a46611211251748da141cc0cd8c3107e49e1c26833962d54779b60e0c8f97e21a6a71e658aadc5131551d9c08f7721dc22d7abee779d057e794d277451
+  languageName: node
+  linkType: hard
+
 "lucide-react@npm:1.41.0":
   version: 1.41.0
   resolution: "lucide-react@npm:1.41.0"
   peerDependencies:
     react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
   checksum: 10c0/28e1ac1087c153e7adfa007daa39d738e23372eb35d78cf93c4f91bfe44457a3d1b3e9e2a83ad62f9552206a37fbdf36a3255459bfb06ef2b1e7746c3ef65868
-  languageName: node
-  linkType: hard
-
-"lucide-react@npm:^1.33.0":
-  version: 1.33.0
-  resolution: "lucide-react@npm:1.33.0"
-  peerDependencies:
-    react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
-  checksum: 10c0/b0aae7a46611211251748da141cc0cd8c3107e49e1c26833962d54779b60e0c8f97e21a6a71e658aadc5131551d9c08f7721dc22d7abee779d057e794d277451
   languageName: node
   linkType: hard
 
@@ -20321,7 +20353,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"menta-plugin-exploration@npm:0.1.0-dev.0, menta-plugin-exploration@workspace:menta-plugin-exploration":
+"menta-plugin-exploration@npm:0.1.0-dev.0, menta-plugin-exploration@workspace:*, menta-plugin-exploration@workspace:menta-plugin-exploration":
   version: 0.0.0-use.local
   resolution: "menta-plugin-exploration@workspace:menta-plugin-exploration"
   dependencies:
@@ -20382,6 +20414,220 @@ __metadata:
     "@types/react-dom": "npm:18.3.7"
     react: "npm:18.3.1"
     react-dom: "npm:18.3.1"
+    typescript: "npm:6.0.3"
+    vite: "npm:8.2.1"
+  languageName: unknown
+  linkType: soft
+
+"menta-web@workspace:menta-web":
+  version: 0.0.0-use.local
+  resolution: "menta-web@workspace:menta-web"
+  dependencies:
+    "@deepseek-ai/cordis": "npm:4.1.0"
+    "@deepseek-ai/cordis-plugin-group": "npm:1.1.0"
+    "@deepseek-ai/cordis-plugin-include": "npm:1.1.0"
+    "@deepseek-ai/cordis-plugin-loader": "npm:1.1.0"
+    "@deepseek-ai/cordis-plugin-timer": "npm:1.2.0"
+    "@deepseek-ai/dsh": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-agent": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-agent-default-model": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-agent-instructions": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-agent-loop": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-agent-preset-registry": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-agent-tool-presentation": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-anonymous-user-id": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-api-gateway": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-api-remote-access": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-api-remotes": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-api-session-controller": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-api-settings-controller": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-api-workspace-controller": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-app-boot": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-atomic-write": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-attachment": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-authorization": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-base": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-bash-local": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-brand": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-connection": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-file-upload": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-locale": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-modules": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-shortcuts": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-store": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-approval": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-attachment": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-chat": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-commands": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-conversation": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-directory-picker-browse": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-directory-picker-native": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-input-trigger": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-layout": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-model-selection": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-plugin-manager": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-primitives": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-renderer": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-secret-mask": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-session": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-settings": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-settings-account": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-settings-general": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-sidebar": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-slots": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-theme": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-tool": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-trajectory": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-client-ui-workspace": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-cmdline": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-command-feedback": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-commands": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-compaction": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-compaction-image-offload": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-computer-use": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-cordis-client-runner": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-cordis-host-runner": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-credentials": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-cua-bundle": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-deepseek-account": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-deepseek-llm-api-extensions": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-experimental-agent-team": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-experimental-agent-team-profile": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-experimental-auto-review": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-experimental-badge-skill-bundle": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-experimental-computer-use-cua-driver-native": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-experimental-cot-translation-bundle": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-experimental-forge-bundle": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-experimental-inspector": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-experimental-inspector-profile": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-experimental-liveshare": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-experimental-plugin-market-bundle": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-experimental-ralph-bundle": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-experimental-session-search": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-experimental-session-titles-bundle": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-experimental-subagent-oar": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-experimental-terminal-bundle": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-experimental-tool-subagent-oar": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-experimental-tool-worktree": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-experimental-translator": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-experimental-voice-input-bundle": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-experimental-worktree": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-file-reference": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-fs": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-fs-local": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-goal": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-goal-round-driver": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-harness-dev-context": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-home-paths": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-hook-protocol": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-host-directory-picker": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-host-directory-picker-browse": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-host-directory-picker-native": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-host-plugin-inventory": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-host-webserver": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-http-proxy": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-jobs": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-jobs-local": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-launch-environment": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-llm": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-llm-deepseek": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-llm-deepseek-account": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-llm-deepseek-api-key": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-llm-retry": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-mcp-client": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-message-feedback": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-native-command": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-official-bundles": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-output-retention": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-permission-presets": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-persona": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-personalized-recommendations": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-plan-mode": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-plugin-manager": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-ptc-runtime": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-pwsh-local": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-pwsh-sandbox": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-sandbox": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-sandbox-local": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-sandbox-policy": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-sandbox-windows-acl": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-scope": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-sdk-protocol": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-session": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-session-persistence": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-session-persistence-jsonl": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-session-projection": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-session-projection-cache": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-session-query": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-session-reference": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-session-stats": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-session-telemetry": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-session-title": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-session-title-llm": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-settings": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-shell": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-shell-env": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-skill": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-skill-filesystem": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-skill-office": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-spill": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-spill-local": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-storage": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-storage-domain": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-subagent": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-subprocess": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-subprocess-local": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-system-prompt": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-terminal": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-terminal-bash": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-timeout": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-token-meter": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-tool-ask-user": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-tool-bash": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-tool-bash-persistent": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-tool-cordis": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-tool-goal": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-tool-jobs": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-tool-pwsh-persistent": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-tool-skill": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-tool-todo": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-tool-workflow": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-tool-workspace-dependencies": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-tools": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-typert-protocol": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-typert-registry": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-user-approval": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-user-questions": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-util-crypto": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-util-file-drag": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-util-time": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-util-values": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-util-workspace-path": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-web": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-web-app": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-web-frontend": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-webhook": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-workflow": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-working-directory": "npm:0.2.2-rc.1"
+    "@deepseek-ai/dsh-workspace": "npm:0.2.2-rc.1"
+    "@deepseek-ai/schemastery": "npm:^3.19.0"
+    "@fooxe/dsh-memory": "npm:0.13.10"
+    "@guowenzhang/dsh-mcp-manager": "npm:1.7.1"
+    "@michengai/dsh-archive-manager": "npm:1.2.8"
+    "@michengai/dsh-codex-ui": "file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.7.tgz"
+    "@michengai/dsh-skills-manager": "npm:1.2.35"
+    "@types/node": "npm:22.20.1"
+    "@types/react": "npm:18.3.31"
+    "@types/react-dom": "npm:18.3.7"
+    "@vitejs/plugin-react": "npm:^6"
+    dsh-usage-guard: "npm:0.1.1"
+    ipaddr.js: "npm:2.2.0"
+    lucide-react: "npm:1.33.0"
+    menta-plugin-exploration: "workspace:*"
+    pnpm: "npm:11.28.5"
+    react: "npm:18.3.1"
+    react-dom: "npm:18.3.1"
+    tsdown: "npm:0.22.2"
     typescript: "npm:6.0.3"
     vite: "npm:8.2.1"
   languageName: unknown

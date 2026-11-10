@@ -13,7 +13,8 @@
     "dsh-community-fabric",
     "dsh-community-market",
     "menta-plugin-exploration",
-    "menta-server"
+    "menta-server",
+    "menta-web"
   ],
   "resolutions": {
     "@agents-anywhere/dsh-bridge-next": "file:vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.cd2cc51d90a64.rc2b11bfc.tgz",
@@ -1500,15 +1501,15 @@
   },
   "scripts": {
     "build": "yarn market:prepare && yarn workspace dsh-community-market build && yarn workspace dsh-plugin-desktop-beta build",
-    "typecheck": "yarn workspace dsh-plugin-desktop-beta typecheck && yarn workspace dsh-community-market typecheck && yarn workspace menta-plugin-exploration typecheck && yarn workspace menta-server typecheck",
-    "test": "yarn workspace dsh-plugin-desktop-beta test && yarn workspace dsh-community-market test && yarn test:stable-shared && yarn workspace menta-plugin-exploration test && yarn workspace menta-server test",
+    "typecheck": "yarn workspace dsh-plugin-desktop-beta typecheck && yarn workspace dsh-community-market typecheck && yarn workspace menta-plugin-exploration typecheck && yarn workspace menta-server typecheck && yarn workspace menta-web typecheck",
+    "test": "yarn workspace dsh-plugin-desktop-beta test && yarn workspace dsh-community-market test && yarn test:stable-shared && yarn workspace menta-plugin-exploration test && yarn workspace menta-server test && yarn workspace menta-web test",
     "test:bilingual-docs": "node --test scripts/bilingual-docs.test.mjs",
     "check:bilingual-docs": "yarn test:bilingual-docs && node scripts/verify-bilingual-docs.mjs",
     "test:architecture-gates": "node --test scripts/market-dependency-direction.test.mjs",
     "check:architecture": "yarn test:architecture-gates && node scripts/verify-market-dependency-direction.mjs",
     "check:vendored-runtime": "node scripts/sync-vendored-runtime.mjs --check --channel beta",
     "check:layout": "node scripts/run-parallel.mjs \"node --test scripts/prepare-dsh-market.test.mjs scripts/agents-anywhere-release-policy.test.mjs scripts/bilingual-docs.test.mjs scripts/market-dependency-direction.test.mjs scripts/inspector-compat.test.mjs scripts/conversation-draft-compat.test.mjs scripts/storage-json-compat.test.mjs scripts/test-stable-shared.test.mjs scripts/classify-ci-changes.test.mjs scripts/session-reference-compat.test.mjs scripts/pwsh-encoding-compat.test.mjs scripts/windows-acl-console-compat.test.mjs scripts/windows-acl-program-directory-compat.test.mjs scripts/meshcall-call-rejection-compat.test.mjs scripts/listed-bundles-compat.test.mjs scripts/plugin-detail-compat.test.mjs scripts/schedule-window-drag-compat.test.mjs scripts/export-app-icons.test.mjs\" \"node scripts/verify-bilingual-docs.mjs\" \"node scripts/verify-market-dependency-direction.mjs\" \"node scripts/sync-vendored-runtime.mjs --check --channel beta\" \"node scripts/verify-single-desktop.mjs\" \"node scripts/export-app-icons.mjs --check\" \"node scripts/verify-layout.mjs\"",
-    "check": "yarn team:check && yarn check:brand && yarn menta:ui:check && yarn workspace dsh-community-market check && yarn check:exploration && node scripts/run-parallel.mjs \"yarn check:beta\" \"yarn test:stable-shared\" \"yarn check:layout\" \"yarn test:aa-connector\" \"yarn workspace dsh-community-fabric check\"",
+    "check": "yarn web:check && yarn team:check && yarn check:brand && yarn menta:ui:check && yarn workspace dsh-community-market check && yarn check:exploration && node scripts/run-parallel.mjs \"yarn check:beta\" \"yarn test:stable-shared\" \"yarn check:layout\" \"yarn test:aa-connector\" \"yarn workspace dsh-community-fabric check\"",
     "check:beta": "yarn workspace dsh-plugin-desktop-beta check",
     "dev": "yarn market:prepare && yarn aa:prepare-release && yarn workspace dsh-community-market build && yarn workspace dsh-plugin-desktop-beta dev",
     "start": "yarn market:prepare && yarn workspace dsh-plugin-desktop-beta start",
@@ -1556,6 +1557,12 @@
     "team:check": "yarn workspace menta-server check",
     "team:backup": "yarn workspace menta-server backup",
     "check:desktop": "node scripts/verify-single-desktop.mjs",
-    "verify:models:ui": "node scripts/verify-team-models.mjs"
+    "verify:models:ui": "node scripts/verify-team-models.mjs",
+    "web:start": "yarn workspace menta-web start",
+    "web:build": "yarn workspace menta-web build",
+    "web:check": "yarn workspace menta-web check",
+    "web:image": "docker build -f menta-web/Dockerfile -t menta-web:local .",
+    "web:verify": "yarn workspace menta-web verify:docker",
+    "web:deploy:local": "node menta-web/scripts/deploy-local.mjs"
   }
 }

@@ -37,6 +37,7 @@ if (JSON.stringify(workspace.workspaces) !== JSON.stringify([
   'dsh-community-market',
   'menta-plugin-exploration',
   'menta-server',
+  'menta-web',
 ])) {
   fail('the root Yarn workspace must contain the desktop, community-fabric, community-market, and native exploration packages')
 }

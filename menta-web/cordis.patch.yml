@@ -1,0 +1,13 @@
+- insert:
+    - id: menta-web-team
+      name: menta-web
+# Use the same product-owned presentation as Beta, including its brand slots.
+- id: ui-brand-official
+  disabled: true
+- id: desktop-product-telemetry
+  disabled: true
+- id: product-analytics
+  disabled: true
+- id: ui-theme
+  config:
+    codeFontSize: 12
