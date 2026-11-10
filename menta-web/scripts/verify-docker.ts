@@ -49,6 +49,12 @@ try{
  assert.equal(privateCall,'403');results.privateNetworkBlocked=true
  const admin=await docker('exec',worker(aid),'curl','-s','-o','/dev/null','-w','%{http_code}','http://relay:4317/api/admin/users');assert.equal(admin,'403');results.adminDenied=true
  const direct=await docker('exec',worker(aid),'bash','-lc','curl --noproxy "*" --max-time 3 -s http://1.1.1.1 >/dev/null && echo escaped || echo blocked');assert.equal(direct,'blocked')
+ if(process.env.MENTA_VERIFY_HTTP_URL){
+   const url=new URL(process.env.MENTA_VERIFY_HTTP_URL);assert.equal(url.protocol,'http:')
+   const status=await docker('exec',worker(aid),'curl','-sS','--max-time','20','-o','/dev/null','-w','%{http_code}',url.href)
+   assert.equal(status,'200');results.publicHttpTarget={url:url.href,status:Number(status)}
+   log('Public HTTP custom-port request passed from isolated worker')
+ }
  const dsh=await fetch('http://127.0.0.1:'+ar.port+'/',{headers:{'x-menta-runtime-key':ar.key,'x-menta-dsh-cookie':ar.cookie}});assert.equal(dsh.status,200);assert.match(await dsh.text(),/DSH|harness|html/i);results.nativeWeb=true
  assert.equal((await fetch('http://127.0.0.1:'+br.port+'/')).status,403)
  const calls=await docker('exec',worker(aid),'node','-e',`fetch('http://127.0.0.1:4317/api/models/${resource.id}/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:[{role:'user',content:'test'}],model:'web-verification',stream:true})}).then(async r=>{if(!r.ok)process.exit(1);console.log(await r.text())})`)
