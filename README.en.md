@@ -4,13 +4,13 @@ Menta is an AI agent desktop workspace for individuals and teams. Built on the D
 
 [中文](README.md) · English
 
-This is the private development repository for [cnrstar/menta](https://github.com/cnrstar/menta). New features are developed and validated in Beta first. Use packages actually published in this repository's [Releases](https://github.com/cnrstar/menta/releases), or build from source.
+This is the private development repository for [cnrstar/menta](https://github.com/cnrstar/menta). Menta Beta is the only desktop product entry point. Use packages actually published in this repository's [Releases](https://github.com/cnrstar/menta/releases), or build from source.
 
 ## Current capabilities
 
 - **Personal workspace**: agent sessions, projects and working directories, model configuration, tools and plugins. Personal API keys, local features and personal plugins remain available without team sign-in.
-- **Desktop integration**: native windows, tray, terminal, Profiles, data-directory selection and recovery. Beta / Next include an embedded browser and browser tools.
-- **Exploration workbench**: task-based planning, Worker dispatch, execution sessions, an exploration graph, assets, HTTP evidence, findings, retests and reports, with pause, resume and independent Q&A. Currently bundled with Beta / Next.
+- **Desktop integration**: native windows, tray, terminal, Profiles, data-directory selection and recovery. Beta include an embedded browser and browser tools.
+- **Exploration workbench**: task-based planning, Worker dispatch, execution sessions, an exploration graph, assets, HTTP evidence, findings, retests and reports, with pause, resume and independent Q&A. Currently bundled with Beta.
 - **Team resources**: username/password sign-in to an independent Menta team service, with authorized access to team plugins, Skills, remote MCP and shared models. Team identity is separate from DeepSeek accounts.
 - **Team administration**: members, groups, roles, resource grants, model and plugin policies, and policy-controlled session/memory collection, audit queries and exports.
 
@@ -33,12 +33,10 @@ For an existing checkout, initialize the pinned upstream submodule first:
 git submodule update --init --recursive
 ```
 
-Launch each desktop channel explicitly:
+The default entry launches Menta Beta; the `dev:beta` alias remains available:
 
 ```sh
-corepack yarn dev        # Stable
-corepack yarn dev:beta   # Beta, the current feature development channel
-corepack yarn dev:next   # Next, the experimental channel
+corepack yarn dev
 ```
 
 These commands open the desktop application. Builds, type checks, unit tests and Host / Loader checks remain headless.
@@ -68,13 +66,12 @@ The default local administration URL is `http://127.0.0.1:4317`. There is no def
 
 Connect through the desktop's team account entry, or set `MENTA_SERVER_URL` to fix the server address. Model and MCP credentials stay on the server; the desktop uses authorized proxy endpoints.
 
-Shared models currently support OpenAI Chat Completions-compatible text, tool calls and streaming. Team MCP uses remote Streamable HTTP, and Skills distribute a single Markdown document. SQLite supports one writing instance; a PostgreSQL driver is not implemented. Deployment, backups, permissions, collection and operational boundaries are covered in the [English guide](menta-server/README.md) and [Chinese guide](menta-server/README.zh.md).
+Shared models support DeepSeek, Zhipu, Qwen, Kimi and MiniMax presets, API model discovery, and OpenAI Chat Completions / Anthropic Messages text, tool calls and streaming. The client selects a provider before a model. Team MCP uses remote Streamable HTTP, and Skills distribute a single Markdown document. SQLite supports one writing instance; a PostgreSQL driver is not implemented. Deployment, backups, permissions, collection and operational boundaries are covered in the [English guide](menta-server/README.md) and [Chinese guide](menta-server/README.zh.md).
 
 ## Repository layout
 
 - [`dsh-plugin-desktop-beta/`](dsh-plugin-desktop-beta/): Menta Beta, the current entry point for product development and validation.
-- [`dsh-plugin-desktop/`](dsh-plugin-desktop/): Menta Stable, including desktop Host / Client plugins, Electron bootstrap and packaging.
-- [`dsh-desktop-next/`](dsh-desktop-next/): Menta Next, the separate experimental desktop shell.
+- [`dsh-plugin-desktop/`](dsh-plugin-desktop/): private shared source, native components and packaging helpers used by Beta, with no standalone product entry.
 - [`menta-plugin-exploration/`](menta-plugin-exploration/): the TypeScript exploration workbench, using the host's Agent, tool, approval and storage contracts.
 - [`menta-server/`](menta-server/): team identity, resource authorization, model / MCP proxies, policies and audit.
 - [`deepseek-harness/`](deepseek-harness/): the pinned upstream Git submodule, kept unchanged on desktop feature branches.
@@ -93,13 +90,13 @@ corepack yarn typecheck               # Type checking
 corepack yarn test                    # Unit and integration tests
 corepack yarn check                   # Complete headless gate
 corepack yarn check:bilingual-docs     # Bilingual documentation consistency
-corepack yarn check:desktop-variants   # Desktop variant consistency
+corepack yarn check:desktop            # Single Beta product boundary
 corepack yarn check:exploration        # Exploration workbench checks
 corepack yarn team:check               # Team service checks and admin build
 corepack yarn build                   # Desktop builds
 ```
 
-Develop and validate desktop features in Beta first, then synchronize shared changes under the repository rules while preserving declared channel differences. [upstream.json](upstream.json) records the Stable, Beta and Next runtime versions independently; each package's `package.json` owns its product version.
+Develop and validate desktop features in Beta. Stable and Next no longer have standalone interfaces or build entries. [upstream.json](upstream.json) records the Beta runtime and historical runtime provenance needed by shared modules; Beta's `package.json` owns the product version.
 
 Packaging entry points include `package:dir:beta`, `dist:mac:beta` and `dist:win:beta`. A source build does not establish platform acceptance, signing or notarization; consult the relevant package README and packaging scripts. Before a release, run `corepack yarn aa:prepare-release` and commit Market / Agents Anywhere versions, artifacts, provenance, compatibility patches and lockfile changes.
 
@@ -110,7 +107,6 @@ Upstream retains its own pnpm workspace. Run upstream operations through the roo
 - [Exploration workbench: tasks, execution boundaries, evidence and reports](menta-plugin-exploration/README.md)
 - [Team service: operation, administration and deployment](menta-server/README.md)
 - [Beta development](dsh-plugin-desktop-beta/README.md)
-- [Next desktop structure and maintenance](dsh-desktop-next/README.md)
 - [Architecture](docs/architecture.en.md)
 - [Plugin development](docs/plugin-development.en.md)
 - [Documentation index](docs/README.en.md)

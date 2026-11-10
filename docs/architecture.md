@@ -1,5 +1,7 @@
 # Menta 架构
 
+本页记录原 Stable 桌面架构，作为历史参考。自 2026-11-10 起仅维护 Menta Beta；当前入口、模块职责及验证流程见 [Beta 说明](../dsh-plugin-desktop-beta/README.zh.md)与 [AGENTS.md](../AGENTS.md)。下文旧通道及插件导出描述不再是当前开发约定。
+
 ## 总览
 
 Menta 是一个薄的 Electron 宿主。它在 Electron main 进程中启动官方 Menta Host，Host 再通过 HTTP/WebSocket Web carrier 提供普通 Web UI；carrier 默认只监听回环地址，也可在用户明确确认风险后向局域网开放。Desktop 没有另造一条 renderer IPC 插件系统，也不把 Electron API 暴露给页面。

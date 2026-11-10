@@ -8,14 +8,11 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(import.meta.dirname, '..')
 export const ICON_PACKAGES = Object.freeze({
-  stable: 'dsh-plugin-desktop',
   beta: 'dsh-plugin-desktop-beta',
-  next: 'dsh-desktop-next',
 })
 /** hicolor theme sizes up to the theme's 512px maximum; Linux packages install each PNG under hicolor/<size>x<size>/apps. */
 export const LINUX_ICON_SIZES = Object.freeze([16, 22, 24, 32, 48, 64, 128, 256, 512])
-// Stable is frozen and keeps the Linux set it committed before these exports covered Linux.
-const LINUX_ICON_CHANNELS = new Set(['beta', 'next'])
+const LINUX_ICON_CHANNELS = new Set(['beta'])
 // electron-builder's Linux targets install every file in the set directory named like this.
 const LINUX_SIZED_ICON = /^\d+(?:x\d+)?\.png$/i
 const outputs = ['app-icon.png', 'app-icon-mac.png', 'app-icon.ico', 'app-icon.icns']
@@ -85,7 +82,7 @@ async function generateLinuxIconSet(source, directory) {
   }
 }
 
-/** Serialize the resource record; Beta and Next also record their Linux set. */
+/** Serialize the resource record; Beta also records its Linux set. */
 function resourceRecord(buildDirectory, sourceSha256, channel, designGeneration = 27) {
   const linux = LINUX_ICON_CHANNELS.has(channel)
   return `${JSON.stringify({
@@ -127,7 +124,7 @@ async function main() {
   if (args.includes('--linux')) {
     // Derives only the Linux set from the committed Composer export, so no Xcode is needed.
     const linuxSelected = selected.filter(([channel]) => LINUX_ICON_CHANNELS.has(channel))
-    if (linuxSelected.length === 0) throw new Error('--linux exports the Beta and Next sets; Stable keeps its committed one')
+    if (linuxSelected.length === 0) throw new Error('--linux exports the Beta icon set')
     for (const [channel, name] of linuxSelected) {
       const build = join(root, name, 'build')
       checkIconResources(build)

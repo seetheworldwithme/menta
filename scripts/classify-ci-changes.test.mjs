@@ -21,7 +21,7 @@ test('skips the product gate only for documentation-only changes', () => {
 })
 
 test('runs the product gate for source, workflow, license and empty changes', () => {
-  assert.equal(classify(['README.md', 'dsh-desktop-next/src/main.ts']), 'true')
+  assert.equal(classify(['README.md', 'dsh-plugin-desktop-beta/src/main.ts']), 'true')
   assert.equal(classify(['.github/workflows/ci.yml']), 'true')
   assert.equal(classify(['THIRD_PARTY_NOTICES.md']), 'true')
   assert.equal(classify([]), 'true')

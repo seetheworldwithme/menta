@@ -17,10 +17,10 @@ const workspacePath = join(root, 'package.json')
 const mode = process.argv[2]
 const channelFlag = process.argv.indexOf('--channel')
 const requestedChannel = channelFlag === -1 ? undefined : process.argv[channelFlag + 1]
-const CHANNELS = ['stable', 'beta', 'next']
+const CHANNELS = ['beta']
 
 if (mode !== '--write' && mode !== '--check') {
-  throw new Error('usage: node scripts/sync-vendored-runtime.mjs <--write|--check> [--channel stable|beta|next]')
+  throw new Error('usage: node scripts/sync-vendored-runtime.mjs <--write|--check> [--channel beta]')
 }
 
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'))
@@ -43,16 +43,15 @@ const channelVersions = CHANNELS.map((name) => {
   if (!isSafeVersion(sourceVersion)) fail(`unsafe ${name} source version ${JSON.stringify(sourceVersion)}`)
   return sourceVersion
 })
-const otherVersions = CHANNELS.flatMap((name, index) => name === channel ? [] : [channelVersions[index]])
+const otherVersions = [upstreamDocument.sharedRuntime?.sourceVersion].filter(Boolean)
 const marketPath = join(root, 'dsh-community-market', 'package.json')
 const pluginPaths = [
   join(root, upstream.package, 'package.json'),
   ...(channel === 'beta' ? [marketPath] : []),
 ]
-// Every channel loads the market bundle, and dsh 0.2 refuses a bundle whose
-// dsh peers exclude the running runtime, so its peers accept every channel's
-// version while its build dependencies follow Beta.
-const marketPeerRange = [...new Set(channelVersions)].join(' || ')
+// Preserve compatibility with the historical shared runtime in the private market
+// manifest while the only runnable product and build dependencies follow Beta.
+const marketPeerRange = [...new Set([...otherVersions, ...channelVersions])].join(' || ')
 const expectedRange = (path, field) => path === marketPath && field === 'peerDependencies' ? marketPeerRange : version
 const version = upstream.sourceVersion
 if (!isSafeVersion(version)) {

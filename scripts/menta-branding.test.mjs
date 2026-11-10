@@ -7,9 +7,7 @@ import { test } from 'node:test'
 
 const root = resolve(import.meta.dirname, '..')
 const variants = [
-  ['dsh-plugin-desktop', 'Menta', 'menta'],
   ['dsh-plugin-desktop-beta', 'Menta Beta', 'menta-beta'],
-  ['dsh-desktop-next', 'Menta Next', 'menta-next'],
 ]
 
 for (const [directory, product, executable] of variants) {

@@ -17,11 +17,11 @@ it('declares every official optional bundle as a discoverable, version-aligned i
   }
 })
 
-it('archives the application like upstream Desktop while keeping fuses and native inventory aligned with Stable', () => {
-  const next = read('../package.json'); const stable = read('../../dsh-plugin-desktop/package.json')
+it('archives the application like upstream Desktop with the required fuses and native inventory', () => {
+  const next = read('../package.json')
   expect(next.version).toBe('2.0.22-beta.7')
   expect(next.desktopName).toBe(`${next.build.linux.executableName}.desktop`)
-  expect(next.repository).toEqual({ type: 'git', url: stable.repository.url, directory: 'dsh-plugin-desktop-beta' })
+  expect(next.repository).toMatchObject({ type: 'git', directory: 'dsh-plugin-desktop-beta' })
   expect(next.build.appId).toBe('com.megavector.menta.desktop.beta')
   expect(next.build.asar).toBe(true)
   for (const platform of ['mac', 'win', 'linux']) expect(next.build[platform].asar, platform).toBeUndefined()
@@ -49,13 +49,17 @@ it('archives the application like upstream Desktop while keeping fuses and nativ
   expect(next.build.asarUnpack.every((pattern: string) => pattern.startsWith('**/') || pattern.startsWith('.desktop-build/payload/'))).toBe(true)
   expect(next.build.afterPack).toBe('./scripts/verify-packaged.ts')
   expect(next.build.afterAllArtifactBuild).toBe('./scripts/verify-fuses.ts')
-  expect(next.build.electronFuses).toEqual(stable.build.electronFuses)
-  // Stable's rule already keeps the interpreter payloads and the wheels' .dylibs directories, identical across the two
-  // CPU builds. Next adds its own per-CPU native packages, pnpm's reflink addons from its bundled dist/node_modules
-  // and the terminal helpers of `@earendil-works/pi-tui`, which Beta's OAR subagents depend on; both CPU builds carry
-  // these for both CPUs.
-  expect(next.build.mac.x64ArchFiles).toBe(stable.build.mac.x64ArchFiles
-    .replace('sherpa-onnx-darwin-*/**}', 'sherpa-onnx-darwin-*/**,@trycua/cua-driver-darwin-*/**,@ubjs/node-darwin-*/**,@reflink/reflink-darwin-*/**,@earendil-works/pi-tui/native/darwin/prebuilds/**}'))
+  expect(next.build.electronFuses).toEqual({
+    enableEmbeddedAsarIntegrityValidation: false, onlyLoadAppFromAsar: false,
+    resetAdHocDarwinSignature: true, runAsNode: true,
+  })
+  // Universal archives must retain the interpreter and every per-CPU native payload.
+  for (const pattern of ['node-pty/prebuilds/darwin-*/**', '@dataiku/uv-darwin-*/**',
+    '@deepseek-ai/node-addon-system-darwin-*/**', '@trycua/cua-driver-darwin-*/**',
+    '@ubjs/node-darwin-*/**', '@reflink/reflink-darwin-*/**',
+    '@earendil-works/pi-tui/native/darwin/prebuilds/**', 'Contents/Resources/runtime/**']) {
+    expect(next.build.mac.x64ArchFiles).toContain(pattern)
+  }
   // Both CPU payloads ride beside the archive as extra resources; electron-builder must not re-sign the pre-signed payloads.
   // macOS also carries the manifest copy the updaters shipped in 2.0.14-beta.1 through 2.0.17-beta.1 read beside the archive.
   expect(next.build.mac.extraResources).toEqual([{ from: '.desktop-build/runtime', to: 'runtime' }, { from: '.desktop-build/payload/package.json', to: 'app/package.json' }])

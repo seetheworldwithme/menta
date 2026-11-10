@@ -4,6 +4,10 @@ Status: implemented
 
 English | [中文](2026-08-15-pinned-upstream-and-isolated-yarn-workspace.zh.md)
 
+## Current product ownership (2026-11-10)
+
+Menta Beta (`dsh-plugin-desktop-beta/`) is now the only desktop product. The former Stable workspace is private shared source and packaging tooling with no standalone UI, bootstrap, package exports or build entry. Next and the mirror gate are removed. Root launch/build/package commands target Beta; `check:desktop` guards this boundary and the full Beta suite remains enabled. The upstream submodule and the Yarn/pnpm separation in this decision remain unchanged. Earlier channel descriptions below are historical.
+
 ## Problem
 
 DSH Desktop needs the exact official DeepSeek Harness source for review while the desktop product evolves independently. Tracking that source as ordinary files lets desktop commits rewrite upstream implementation and obscures ownership. A shared package-manager graph would also mix upstream pnpm rules with the desktop product's Yarn release.

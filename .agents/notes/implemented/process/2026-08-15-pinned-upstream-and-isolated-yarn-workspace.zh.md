@@ -4,6 +4,10 @@ Status: implemented
 
 [English](2026-08-15-pinned-upstream-and-isolated-yarn-workspace.md) | 中文
 
+## 当前产品职责（2026-11-10）
+
+Menta Beta（`dsh-plugin-desktop-beta/`）是唯一桌面产品。原 Stable workspace 仅作为私有共享源码及打包工具，不提供独立界面、启动、包导出或构建入口。Next 与镜像同步检查已移除。根启动、构建和打包命令均指向 Beta；`check:desktop` 检查该边界，完整 Beta 测试继续启用。此决策中的上游子模块及 Yarn/pnpm 隔离保持不变，下文原通道描述作为历史记录保留。
+
 ## Problem
 
 DSH Desktop 需要保留可供审查的 DeepSeek Harness 官方精确源码，同时让桌面产品独立演进。若把上游源码作为普通文件跟踪，桌面提交就能改写上游实现，代码归属也会变得模糊。共享同一个包管理图还会把上游的 pnpm 规则与桌面产品的 Yarn 发行流程混在一起。

@@ -21,7 +21,7 @@ team:dev 重载服务端；yarn workspace menta-server admin:dev 开启前端开
 
 ## 接入桌面端
 
-Beta 与 Next 的默认账户入口为“登录团队”。填写服务地址、用户名和密码后，从头像菜单的“团队资源”或设置中的“团队账户”查看授权资源、安装插件和查看采集策略。Stable 在扩展/高级模式提供同一入口，兼容模式保留原有上游界面。
+Menta Beta 是唯一桌面产品，默认账户入口为“登录团队”。填写服务地址、用户名和密码后，从头像菜单的“团队资源”或设置中的“团队账户”查看授权资源、安装插件和查看采集策略。
 
 团队安装可在启动 Desktop 的环境中固定服务地址：
 
@@ -98,8 +98,8 @@ Desktop 是运行在成员设备上的可扩展软件。此实现控制 Menta �
 
 - corepack yarn team:check：类型检查、真实 HTTP/SQLite 集成测试、管理端生产构建
 - corepack yarn workspace dsh-plugin-desktop-beta exec vitest run tests/team.spec.ts：Host 连接、队列、授权和 SSE 转换
-- corepack yarn workspace dsh-plugin-desktop-beta verify:team（先 build）：真实上游 Host 登录、插件安装/撤销、共享模型/Skill 与会话采集；Next 提供同名检查
-- 仓库原有的 check:desktop-variants、受影响 Desktop 包检查及根 check 仍适用
+- corepack yarn workspace dsh-plugin-desktop-beta verify:team（先 build）：真实上游 Host 登录、插件安装/撤销、共享模型/Skill 与会话采集
+- 运行 check:desktop、完整 Beta 检查及根 check 验证产品边界与功能
 
 管理界面以 Menta 的中性灰、细线标识和系统字体为基础。采用 4px 间距体系、240px 级侧栏、对齐表格、单一低饱和蓝色操作强调、可见键盘焦点和会话时间线；没有生成图片或无意义动画。设计过程参考 **unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir))，CC BY 4.0**。
 

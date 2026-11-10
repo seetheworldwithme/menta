@@ -26,7 +26,7 @@ The default local URL is http://127.0.0.1:4317. Bootstrap runs only against an e
 
 Model and MCP secrets stay encrypted in the server. Each resource request checks the authenticated user's current permissions. MCP sessions are scoped to the desktop login, resource and upstream session. Provider error bodies are not forwarded.
 
-The desktop team adapter is present in Beta and Next and in Stable's extended/advanced modes; compatibility mode keeps the upstream presentation. Set MENTA_SERVER_URL to fix the team server address. Signed-out users can use their own model API keys, local features and personal plugins without contacting the team server. Team plugins, Skills, MCP and shared models require an authorized login. Policies apply while signed in; logout or expired credentials restore personal use, stop new session/memory collection and withdraw team resources. Network failure does not bypass policies for a still-active login. Personal plugins previously disabled by team policy can be re-enabled manually after logout.
+The desktop team adapter is part of Menta Beta, the only desktop product. Set MENTA_SERVER_URL to fix the team server address. Signed-out users can use their own model API keys, local features and personal plugins without contacting the team server. Team plugins, Skills, MCP and shared models require an authorized login. Policies apply while signed in; logout or expired credentials restore personal use, stop new session/memory collection and withdraw team resources. Network failure does not bypass policies for a still-active login. Personal plugins previously disabled by team policy can be re-enabled manually after logout.
 
 Enrollment remembers the server address per Profile after logout; the legacy MENTA_TEAM_REQUIRED=1 flag only preserves this address-binding marker and no longer gates personal use. Private credentials stay in .menta-team/account.json and never reach the Renderer. To change the bound service, stop Desktop, back up that file, revoke the old server session, then remove the file and any fixed launch address. The interface displays collection policies and pending uploads. Sessions are renewed by signing in again after their absolute expiry.
 
@@ -48,7 +48,7 @@ SQLite supports a single writing instance. PostgreSQL is a future migration targ
 
 ## Build and verify
 
-corepack yarn team:check runs TypeScript, HTTP/SQLite integration tests and the production frontend build. Desktop integration tests live in the supported variants' tests/team.spec.ts. After building, the Beta and Next verify:team scripts exercise the real upstream Host, plugin installation/unload, shared models/Skills, policies and session uploads. Existing desktop-variant and root headless gates remain applicable.
+corepack yarn team:check runs TypeScript, HTTP/SQLite integration tests and the production frontend build. Desktop integration tests live in the Beta's tests/team.spec.ts. After building, the Beta verify:team script exercise the real upstream Host, plugin installation/unload, shared models/Skills, policies and session uploads. The single-desktop and root headless gates remain applicable.
 
 Build the container from the repository root with docker build -f menta-server/Dockerfile -t menta-team . Persist /data, supply a secret environment file, set MENTA_HOST=0.0.0.0, MENTA_DB=/data/menta.sqlite and an HTTPS MENTA_PUBLIC_URL, and place it behind a TLS reverse proxy. /healthz reports process readiness, not upstream model health.
 
