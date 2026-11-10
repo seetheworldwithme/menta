@@ -19,7 +19,7 @@ The default local URL is http://127.0.0.1:4317. Bootstrap runs only against an e
 
 - Users, groups, owner/admin/auditor/member roles, suspension, forced password changes, resets and login revocation
 - Versioned team plugin artifacts with package identity, bundle declaration, path and SHA-256 checks
-- Shared Markdown Skills, remote Streamable HTTP MCP endpoints and OpenAI-compatible text/tool streaming models
+- Shared Markdown Skills, remote Streamable HTTP MCP endpoints and OpenAI Chat Completions and Anthropic Messages text/tool streaming models
 - Explicit user/group allow and deny grants, with deny precedence
 - Organization/group/user policies for custom models, personal plugins, session collection, memory collection and retention
 - Administrative audit logs, immutable/idempotent session event ingestion, grouped session timelines, memory snapshots and JSON exports
@@ -30,7 +30,7 @@ The desktop team adapter is present in Beta and Next and in Stable's extended/ad
 
 Enrollment remembers the server address per Profile after logout; the legacy MENTA_TEAM_REQUIRED=1 flag only preserves this address-binding marker and no longer gates personal use. Private credentials stay in .menta-team/account.json and never reach the Renderer. To change the bound service, stop Desktop, back up that file, revoke the old server session, then remove the file and any fixed launch address. The interface displays collection policies and pending uploads. Sessions are renewed by signing in again after their absolute expiry.
 
-Shared models use OpenAI Chat Completions, including text, reasoning deltas and tool calls. Image/audio input and the Responses API are not declared. Skills currently distribute one Markdown body; package supporting assets as a team plugin. MCP uses remote HTTP; the backend does not execute distributed stdio commands.
+Shared models support OpenAI Chat Completions and Anthropic Messages, including text, reasoning deltas and tool calls. Native Messages thinking signatures are retained for same-route tool conversations. Image/audio input and the Responses API are not declared. The admin form includes DeepSeek, Zhipu, Qwen, Kimi, MiniMax, OpenAI, Anthropic and custom provider presets, editable base URLs and Bearer/x-api-key authentication. “Fetch models from API” reads the provider directory on the server; it supports OpenAI model lists, Anthropic pagination and the Qwen workspace model directory. Providers without a listing endpoint remain manually configurable. Discovery uses no inference tokens and does not grant resources automatically. Select a model, review its limits and grant access before saving. Models are grouped by the configured supplier display name; the product composer first shows suppliers, then only the selected supplier’s models. Existing configurations default to OpenAI and the legacy team group. Skills currently distribute one Markdown body; package supporting assets as a team plugin. MCP uses remote HTTP; the backend does not execute distributed stdio commands.
 
 ## Operations and trust
 
@@ -57,3 +57,5 @@ The administration UI uses Menta's neutral surfaces, aligned tables, a 4px spaci
 ## Username migration
 
 Version 3 migrates existing email identities to case-insensitive usernames without changing user IDs, password hashes, sessions, grants or resource configuration. It uses the former local part, normalizes unsupported characters, and adds a numeric suffix for collisions; administrators can review and edit usernames in User management. Login, member forms and API responses no longer collect or expose email. Historical audit entries remain unchanged to preserve the audit chain. New deployments use MENTA_ADMIN_USERNAME. Usernames are 3–32 ASCII letters, digits, dots, underscores or hyphens, starting with a letter or digit.
+
+Provider endpoint references (checked 2026-11-10): [DeepSeek](https://api-docs.deepseek.com/api/create-message/), [Zhipu](https://docs.bigmodel.cn/cn/guide/develop/openai/introduction), [Qwen](https://help.aliyun.com/zh/model-studio/anthropic-api-messages), [Qwen model directory](https://help.aliyun.com/zh/model-studio/list-models), [Kimi](https://platform.kimi.ai/docs/api/messages), [MiniMax](https://platform.minimax.cn/docs/api-reference/text-anthropic-api). Region and subscription endpoints may differ; edit the preset for the account in use.

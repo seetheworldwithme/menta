@@ -258,3 +258,66 @@ test('failed login is rate limited and resource address validation rejects crede
     assert.throws(() => f.service.upstream('https://other.example/v1'))
   } finally { await f.close() }
 })
+
+test('model discovery is admin-only, deduplicated, paginated and never moves a saved credential to a new endpoint', async () => {
+  const f = await fixture(), calls: { url: string; auth?: string; key?: string }[] = []
+  const upstream = createServer((req, res) => {
+    calls.push({ url: req.url!, auth: req.headers.authorization, key: req.headers['x-api-key'] as string })
+    if (req.url === '/error/models') { res.writeHead(401); res.end('secret-should-not-escape'); return }
+    res.setHeader('content-type', 'application/json')
+    res.end(JSON.stringify(req.url?.includes('after_id=') ? { data: [{ id: 'model-b', display_name: '模型 B' }], has_more: false } : {
+      data: [{ id: 'model-a', name: '模型 A', context_window: 131072, max_output_tokens: 16384 }, { id: 'model-a', name: '模型 A' }, { id: null }],
+      ...(req.url?.startsWith('/anthropic/') ? { has_more: true, last_id: 'model-a' } : {}),
+    }))
+  })
+  await new Promise<void>(r => upstream.listen(0, '127.0.0.1', r))
+  const baseUrl = 'http://127.0.0.1:' + (upstream.address() as any).port
+  try {
+    const member = await f.createMember()
+    const config = { baseUrl: baseUrl + '/v1/chat/completions', model: 'model-a', provider: 'deepseek', providerName: '公司 DeepSeek' }
+    const resource = await f.call('/admin/resources', { token: f.owner.token, body: { kind: 'model', name: '模型 A', config, secret: 'private-provider-key', grants: { everyone: true } } })
+    assert.equal(resource.status, 201); assert.equal(resource.data.config.baseUrl, baseUrl + '/v1')
+    const body = { config, resourceId: resource.data.id }
+    assert.equal((await f.call('/admin/models/discover', { token: member.token, body })).status, 403)
+    const result = await f.call('/admin/models/discover', { token: f.owner.token, body })
+    assert.equal(result.status, 200); assert.deepEqual(result.data.models.map((m: any) => m.id), ['model-a'])
+    assert.equal(calls.at(-1)?.auth, 'Bearer private-provider-key')
+    const count = calls.length
+    assert.equal((await f.call('/admin/models/discover', { token: f.owner.token, body: { ...body, config: { ...config, baseUrl: baseUrl + '/other' } } })).status, 400)
+    assert.equal(calls.length, count)
+    const pages = await f.call('/admin/models/discover', { token: f.owner.token, body: { config: { baseUrl: baseUrl + '/anthropic', protocol: 'anthropic' }, secret: 'new-private-key' } })
+    assert.equal(pages.status, 200); assert.equal(pages.data.models.length, 2); assert.equal(calls.at(-1)?.url, '/anthropic/v1/models?after_id=model-a'); assert.equal(calls.at(-1)?.key, 'new-private-key')
+    const error = await f.call('/admin/models/discover', { token: f.owner.token, body: { config: { baseUrl: baseUrl + '/error' } } })
+    assert.equal(error.status, 502); assert(!JSON.stringify(error.data).includes('secret-should-not-escape'))
+    const catalog = (await f.call('/catalog', { token: member.token })).data
+    assert.equal(catalog.resources[0].config.providerName, '公司 DeepSeek')
+    assert(!JSON.stringify(catalog).includes(baseUrl)); assert(!JSON.stringify(catalog).includes('private-provider-key'))
+    assert(!JSON.stringify(f.service.audits(f.service.authenticate(f.owner.token), new URLSearchParams())).includes('private-provider-key'))
+  } finally { await new Promise<void>(r => upstream.close(() => r())); await f.close() }
+})
+
+test('Messages proxy preserves native blocks, enforces format and output cap, and revokes access', async () => {
+  const f = await fixture(); let observed: any
+  const upstream = createServer(async (req, res) => {
+    let raw = ''; for await (const chunk of req) raw += chunk
+    observed = { headers: req.headers, url: req.url, body: JSON.parse(raw) }
+    res.setHeader('content-type', 'text/event-stream'); res.end('event: message_stop\ndata: {"type":"message_stop"}\n\n')
+  })
+  await new Promise<void>(r => upstream.listen(0, '127.0.0.1', r))
+  try {
+    const member = await f.createMember(), other = await f.createMember('outsider')
+    const r = await f.call('/admin/resources', { token: f.owner.token, body: { kind: 'model', name: 'MiniMax', secret: 'messages-secret', grants: { users: [member.user.id] },
+      config: { provider: 'minimax', protocol: 'anthropic', baseUrl: 'http://127.0.0.1:' + (upstream.address() as any).port + '/anthropic', model: 'real-model', maxTokens: 1024 } } })
+    assert.equal(r.status, 201)
+    const messages = [{ role: 'assistant', content: [{ type: 'thinking', thinking: 'plan', signature: 'opaque-signature' }, { type: 'tool_use', id: 't1', name: 'lookup', input: { id: 1 } }] }, { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: 'found' }] }]
+    const body = { model: 'override', messages, system: 'help', stream: true, max_tokens: 9000, base_url: 'https://evil.example', tools: [{ name: 'lookup', input_schema: { type: 'object' } }] }
+    const path = '/models/' + r.data.id + '/v1/'
+    assert.equal((await f.call(path + 'messages', { token: other.token, body })).status, 403)
+    assert.equal((await f.call(path + 'chat/completions', { token: member.token, body })).status, 400)
+    assert.equal((await f.call(path + 'messages', { token: member.token, body })).status, 200)
+    assert.equal(observed.url, '/anthropic/v1/messages'); assert.equal(observed.headers['x-api-key'], 'messages-secret'); assert.equal(observed.headers['anthropic-version'], '2023-06-01'); assert.equal(observed.headers.authorization, undefined)
+    assert.equal(observed.body.model, 'real-model'); assert.equal(observed.body.max_tokens, 1024); assert.equal(observed.body.base_url, undefined); assert.deepEqual(observed.body.messages, messages)
+    await f.call('/admin/resources/' + r.data.id, { token: f.owner.token, method: 'PATCH', body: { version: 1, enabled: false } })
+    assert.equal((await f.call(path + 'messages', { token: member.token, body })).status, 403)
+  } finally { await new Promise<void>(r => upstream.close(() => r())); await f.close() }
+})

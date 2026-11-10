@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto'
+import { modelBaseUrl, modelProtocols, modelProviders, modelAuth, modelHeaders, modelDiscoveryTarget, type ModelProtocol, type DiscoveredModel } from './model-config.ts'
 import { gunzipSync } from 'node:zlib'
 import { Database } from './database.ts'
 import { hash, passwordHash, redact, token, Vault, verifyPassword } from './security.ts'
-import { assert, bool, canUse, DEFAULT_POLICY, integer, list, object, policy, string, type Grant, type Policy, type Principal, type Resource, type ResourceKind, type Role, type User } from './types.ts'
+import { HttpError, assert, bool, canUse, DEFAULT_POLICY, integer, list, object, policy, string, type Grant, type Policy, type Principal, type Resource, type ResourceKind, type Role, type User } from './types.ts'
 
 type Row = Record<string, any>
 const now = () => new Date().toISOString()
@@ -227,7 +228,9 @@ export class TeamService {
     return r
   }
   upstream(value: unknown): string {
-    const address = string(value, '服务地址', 2000), url = new URL(address)
+    const address = string(value, '服务地址', 2000)
+    let url: URL
+    try { url = new URL(address) } catch { throw new HttpError(400, '服务地址无效') }
     assert(url.protocol === 'https:' || (this.allowHttp && url.protocol === 'http:'), 400, '服务地址必须使用 HTTPS')
     assert(!url.username && !url.password && !url.hash && !url.search, 400, '地址不能包含凭证、片段或查询参数')
     assert(this.upstreamOrigins.length === 0 || this.upstreamOrigins.includes(url.origin), 400, '地址未在 MENTA_UPSTREAM_ORIGINS 中授权')
@@ -238,7 +241,7 @@ export class TeamService {
   validateConfig(kind: ResourceKind, input: unknown): Record<string, unknown> {
     const c = object(input)
     if (kind === 'skill') return { slug: this.slug(c.slug), content: string(c.content, 'Skill 内容', 200_000) }
-    if (kind === 'model') return { baseUrl: this.upstream(c.baseUrl), model: string(c.model, '模型标识', 200), contextWindow: integer(c.contextWindow ?? 65536, 4096, 2_000_000), maxTokens: integer(c.maxTokens ?? 8192, 256, 131072) }
+    if (kind === 'model') return { ...this.modelConnection(c), model: string(c.model, '模型标识', 200), contextWindow: integer(c.contextWindow ?? 65536, 4096, 2_000_000), maxTokens: integer(c.maxTokens ?? 8192, 256, 131072) }
     if (kind === 'mcp') return { url: this.upstream(c.url), serverName: this.slug(c.serverName).slice(0, 32) }
     const packageName = string(c.packageName, '包名称', 214), version = string(c.version, '包版本', 100)
     assert(/^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/.test(packageName), 400, 'npm 包名称无效')
@@ -246,6 +249,78 @@ export class TeamService {
     return { packageName, version }
   }
   slug(value: unknown) { const v = string(value, '标识', 64); assert(/^[a-z0-9][a-z0-9_-]{0,63}$/.test(v), 400, '标识使用小写字母、数字、下划线或连字符'); return v }
+  modelConnection(c: Row) {
+    const protocol = (c.protocol ?? 'openai') as ModelProtocol
+    assert(modelProtocols.includes(protocol), 400, 'API 格式无效')
+    const provider = String(c.provider ?? 'custom'), preset = modelProviders.find(p => p.id === provider)
+    assert(preset, 400, '模型厂商无效')
+    const baseUrl = modelBaseUrl(this.upstream(c.baseUrl), protocol)
+    const authType = c.authType ?? modelAuth(protocol, provider)
+    assert(authType === 'bearer' || authType === 'api-key', 400, '认证方式无效')
+    return { authType, provider, providerName: string(c.providerName ?? (provider === 'custom' ? '团队模型' : preset.name), '供应商名称', 100), protocol, baseUrl }
+  }
+  async discoverModels(p: Principal, body: Row, ip: string) {
+    this.requireAdmin(p); this.throttle('model-discovery:' + p.user.id, 20, 60_000)
+    const connection = this.modelConnection(object(body.config))
+    let secret = body.secret === undefined ? '' : string(body.secret, '密钥', 16000, 0)
+    if (!secret && body.resourceId) {
+      const previous = this.resource(string(body.resourceId, '资源 ID'))
+      assert(previous.kind === 'model', 400, '资源类型无效')
+      const saved = this.modelConnection(previous.config)
+      assert(saved.baseUrl === connection.baseUrl && saved.protocol === connection.protocol && saved.authType === connection.authType, 400, '地址或格式已更改，请重新输入访问密钥后获取模型')
+      secret = this.secret(previous.id)
+    }
+    const target = modelDiscoveryTarget(connection)
+    const headers = { accept: 'application/json', ...modelHeaders({ ...connection, ...target }, secret) }
+    const models = new Map<string, DiscoveredModel>()
+    let after: string | undefined, seen = 0
+    const deadline = AbortSignal.timeout(20_000)
+    try {
+      for (let page = 0; page < 20; page++) {
+        const url = new URL(target.url)
+        if (target.dashscope) { url.searchParams.set('page_no', String(page + 1)); url.searchParams.set('page_size', '100'); url.searchParams.set('capabilities', 'TG') }
+        if (after) url.searchParams.set('after_id', after)
+        const response = await fetch(url, { headers, redirect: 'error', signal: deadline })
+        if (!response.ok) {
+          await response.body?.cancel()
+          throw new HttpError(502, response.status === 401 || response.status === 403 ? '模型列表鉴权失败，请检查访问密钥与服务地址' : '服务未提供可用的模型列表接口（HTTP ' + response.status + '），可手动填写模型标识')
+        }
+        // Bound both streamed and declared response sizes before parsing provider data.
+        assert(Number(response.headers.get('content-length') ?? 0) <= 2 * 1024 * 1024, 502, '模型目录响应过大')
+        const reader = response.body?.getReader(); assert(reader, 502, '模型目录为空')
+        const chunks: Uint8Array[] = []; let size = 0
+        try { while (true) { const { done, value } = await reader.read(); if (done) break; size += value.length; assert(size <= 2 * 1024 * 1024, 502, '模型目录响应过大'); chunks.push(value) } }
+        finally { await reader.cancel().catch(() => {}); reader.releaseLock() }
+        const data = JSON.parse(Buffer.concat(chunks).toString())
+        const entries = target.dashscope ? data.output?.models : data.data
+        assert(Array.isArray(entries), 502, '服务返回的模型目录格式不受支持，可手动填写模型标识')
+        seen += entries.length
+        for (const entry of entries) {
+          const item = target.dashscope ? { ...entry, id: entry.model, ...entry.model_info } : entry
+          if (!item || typeof item.id !== 'string' || !item.id.trim() || item.id.length > 200) continue
+          const model: DiscoveredModel = { id: item.id, name: String(item.display_name ?? item.name ?? item.id).slice(0, 200) }
+          if (Number.isSafeInteger(item.context_window) && item.context_window >= 4096 && item.context_window <= 2_000_000) model.contextWindow = item.context_window
+          if (Number.isSafeInteger(item.max_output_tokens) && item.max_output_tokens >= 256 && item.max_output_tokens <= 131072) model.maxTokens = item.max_output_tokens
+          models.set(model.id, model)
+        }
+        assert(models.size <= 5000, 502, '模型目录条目过多')
+        if (target.dashscope) {
+          assert(Number.isSafeInteger(data.output?.total) && data.output.total >= 0, 502, '模型目录总数无效')
+          if (seen >= data.output.total) break
+          assert(entries.length > 0 && page < 19, 502, '模型目录分页不完整，请手动填写模型标识'); continue
+        }
+        if (!data.has_more) break
+        assert(target.protocol === 'anthropic' && typeof data.last_id === 'string' && data.last_id !== after && page < 19, 502, '模型目录分页不完整，请手动填写模型标识')
+        after = data.last_id
+      }
+      this.audit(p.user, 'model.discover', String(body.resourceId ?? connection.provider), 'success', ip, { count: models.size })
+      return { models: [...models.values()].sort((a, b) => a.id.localeCompare(b.id)) }
+    } catch (error) {
+      this.audit(p.user, 'model.discover', String(body.resourceId ?? connection.provider), 'failure', ip, {})
+      if (error instanceof HttpError) throw error
+      throw new HttpError(502, '无法获取模型列表，请检查服务地址、密钥和网络，也可手动填写模型标识')
+    }
+  }
   async saveResource(p: Principal, id: string | undefined, body: Row, ip: string) {
     this.requireAdmin(p)
     const previous = id ? this.resource(id) : undefined
@@ -306,7 +381,8 @@ export class TeamService {
       organization: this.setting('organization', 'Menta 团队'), user: p.user, policy: this.effectivePolicy(p.user),
       resources: this.resources().filter(r => canUse(p.user, r)).map(r => {
         const artifact = this.db.get<Row>('SELECT sha256, length(bytes) AS size FROM artifacts WHERE resource_id=?', r.id)
-        const config = r.kind === 'model' ? { contextWindow: r.config.contextWindow, maxTokens: r.config.maxTokens }
+        const config = r.kind === 'model' ? { contextWindow: r.config.contextWindow, maxTokens: r.config.maxTokens,
+          provider: r.config.provider ?? 'custom', providerName: r.config.providerName ?? '团队模型', protocol: r.config.protocol ?? 'openai' }
           : r.kind === 'mcp' ? { serverName: r.config.serverName } : r.config
         return { ...r, grants: undefined, hasSecret: undefined, config, ...(artifact ? { artifact } : {}) }
       }),

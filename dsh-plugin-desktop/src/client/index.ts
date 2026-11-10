@@ -1,3 +1,4 @@
+import { registerProviderModelPicker } from './model-picker.tsx'
 import { registerTeam } from './team.tsx'
 import { registerOpenmemfitAccount, OPENMEMFIT_ACCOUNT_STYLES } from './openmemfit-account.tsx'
 import { installUiDiagnostics } from './ui-diagnostics.ts'
@@ -136,6 +137,7 @@ export function apply(ctx: ClientContext): void {
   if (!environment) return
   if (environment.mode !== 'compatibility') {
     registerTeam(ctx)
+    registerProviderModelPicker(ctx)
     registerOpenmemfitAccount(ctx)
     ctx.effect(() => {
       const style = document.createElement('style')

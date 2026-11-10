@@ -33,7 +33,9 @@ MENTA_SERVER_URL=https://menta.company.example
 
 MENTA_SERVER_URL 固定服务器。首次成功登录会为当前 Profile 保留团队地址绑定；退出登录不清除该地址。旧版 MENTA_TEAM_REQUIRED=1 仅兼容地址绑定标记，不再要求个人功能先登录。服务地址和登录凭证保存在 Profile 的 .menta-team/account.json（私有文件），凭证不会下发给 Renderer。切换绑定服务时，先停止 Desktop、备份该文件并撤销原服务端会话，再移除该文件及启动环境中的固定地址配置。
 
-团队模型出现在官方模型选择器的“团队模型”提供方下。当前支持 OpenAI Chat Completions 兼容的**文本、工具调用与流式响应**；模型服务基础地址一般包含 /v1。此通道不声明图像、音频或 Responses API 支持。
+团队模型支持 OpenAI Chat Completions 和 Anthropic Messages 的文本、思考增量、工具调用与流式响应；Messages 的原生思考签名会保留，用于同一模型路由的工具对话。此通道不声明图像、音频或 Responses API 支持。后台提供 DeepSeek、智谱、千问、Kimi、MiniMax、OpenAI、Anthropic 和自定义厂商预设，可修改基础地址与 Bearer/x-api-key 认证方式。
+
+“从 API 获取模型”由服务端读取模型目录，支持 OpenAI 列表、Anthropic 分页和千问业务空间模型目录；没有列表接口的服务可以手动填写模型 ID。获取列表不调用推理接口，也不会自动授权资源。选择模型、核对上下文与输出上限并设置授权后保存。客户端按供应商显示名称分组，先选择供应商，再查看该供应商的模型。旧配置默认使用 OpenAI 格式和原“团队模型”分组。
 
 ## 管理功能
 
@@ -104,3 +106,5 @@ Desktop 是运行在成员设备上的可扩展软件。此实现控制 Menta �
 ## 用户名迁移
 
 版本 3 将已有邮箱身份迁移为不区分大小写的用户名，用户 ID、密码摘要、登录会话、授权和资源配置保持不变。默认取原邮箱前缀，规范化不支持的字符，重名时追加数字后缀；管理员可在用户管理中查看和修改。登录、成员表单和 API 响应不再采集或返回邮箱。既有审计记录保持原样，以维持审计链的完整性。新部署使用 MENTA_ADMIN_USERNAME。用户名为 3–32 位字母、数字、点、下划线或短横线，并以字母或数字开头。
+
+厂商地址参考（2026-11-10 核对）：[DeepSeek](https://api-docs.deepseek.com/api/create-message/)、[智谱](https://docs.bigmodel.cn/cn/guide/develop/openai/introduction)、[千问](https://help.aliyun.com/zh/model-studio/anthropic-api-messages)、[千问模型目录](https://help.aliyun.com/zh/model-studio/list-models)、[Kimi](https://platform.kimi.ai/docs/api/messages)、[MiniMax](https://platform.minimax.cn/docs/api-reference/text-anthropic-api)。不同地域与订阅套餐的地址可能不同，请按实际账户修改预设。

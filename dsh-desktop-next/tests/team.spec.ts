@@ -82,7 +82,7 @@ it('keeps personal use independent of team login, enforces signed-in policies, a
   const runner = { run: spawn, runPlugin: spawn }
   try {
     ctx.provide('connection', { fetch: { register: (r: any) => { route = r } } } as any)
-    ctx.provide('llm', { registerAdapter: (_: unknown, value: TeamModelAdapter) => { adapter = value } } as any)
+    ctx.provide('llm', { registerAdapter: (_: unknown, value: TeamModelAdapter) => { adapter = value; return Object.assign(() => {}, { replace: vi.fn() }) } } as any)
     ctx.provide('skills', { registerProvider: (create: any) => { skillProvider = create({ invalidate() {}, signal: new AbortController().signal }) } } as any)
     ctx.provide('sessions', { list: () => [] } as any)
     ctx.provide('pluginManager', manager as any)

@@ -15,7 +15,7 @@ import { resolveProjectScope } from '@fooxe/dsh-memory'
 import { privateDirectory } from '../private-files.ts'
 import { TEAM_ROUTE, type TeamResource } from '../team-contract.ts'
 import { TeamClient } from './team-client.ts'
-import { TEAM_PROVIDER, TeamModelAdapter } from './team-model.ts'
+import { TEAM_PROVIDER, TeamModelAdapter, isTeamProvider, teamProvider } from './team-model.ts'
 
 export function installTeamSupport(ctx: Context, directory: string): void {
   const client = new TeamClient(directory)
@@ -60,7 +60,7 @@ export function installTeamSupport(ctx: Context, directory: string): void {
     const memoryHashes = new Map<string, string>()
     let invalidateSkills: (() => void) | undefined
     const adapter = new TeamModelAdapter(client)
-    inner.llm.registerAdapter([TEAM_PROVIDER], adapter)
+    const modelRegistration = inner.llm.registerAdapter([TEAM_PROVIDER], adapter)
     const skill = (r: TeamResource) => ({
       name: 'team-' + r.config.slug, description: r.description || r.name,
       source: 'team', provider: 'menta-team', invocation: { modelInvocable: true, userInvocable: true },
@@ -111,6 +111,7 @@ export function installTeamSupport(ctx: Context, directory: string): void {
             toolCallTimeoutMs: 60_000, failOnStartupError: false })
           mcps.set(r.id, { version: r.version, token: client.stored.token!, fiber })
         }
+        modelRegistration.replace([...new Set([TEAM_PROVIDER, ...resources.filter(r => r.kind === 'model').map(teamProvider)])])
         invalidateSkills?.(); inner.emit('llm/adapters-updated')
         await enforcePlugins()
       })().finally(() => { reconcilePromise = undefined })
@@ -152,9 +153,9 @@ export function installTeamSupport(ctx: Context, directory: string): void {
           if (client.signedIn) throw new LlmError(error instanceof Error ? error.message : '团队同步失败', 'TEAM_SYNC_FAILED')
         }
         if (auditFailure && client.catalog?.policy.uploadSessions) throw new LlmError(auditFailure, 'TEAM_AUDIT_UNAVAILABLE')
-        if (options.provider !== TEAM_PROVIDER && client.catalog && !client.catalog.policy.allowCustomModels) throw new LlmError('团队策略禁止自定义模型，请选择团队模型', 'TEAM_POLICY_DENIED')
+        if (!isTeamProvider(options.provider) && client.catalog && !client.catalog.policy.allowCustomModels) throw new LlmError('团队策略禁止自定义模型，请选择团队模型', 'TEAM_POLICY_DENIED')
       }
-      if (options.provider === TEAM_PROVIDER && !client.signedIn) throw new LlmError('请先登录团队账户后使用团队模型', 'TEAM_LOGIN_REQUIRED')
+      if (isTeamProvider(options.provider) && !client.signedIn) throw new LlmError('请先登录团队账户后使用团队模型', 'TEAM_LOGIN_REQUIRED')
       yield* next()
     })
     inner.on('session/event', (session, event) => {
