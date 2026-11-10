@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, type FormEvent, type ReactNode } fr
 import { createRoot } from 'react-dom/client'
 import type { Policy, Resource, User } from '../src/types.ts'
 import './style.css'
+import { configuredModels } from '../src/model-config.ts'
 import { ModelFields } from './model-fields.tsx'
 
 type Row = Record<string, any>
@@ -119,7 +120,7 @@ function App() {
         <span className="table-count">{Array.isArray(data) ? filtered.length : data?.total ?? 0} 条记录</span>
       </form>
       {resourcePage && <Table headings={['资源', '版本 / 配置', '授权范围', '状态', '更新时间', '操作']}>{filtered.map((r: Resource) => <tr key={r.id}>
-        <td><strong>{r.name}</strong><small>{r.description || '暂无说明'}</small></td><td><code>{r.kind === 'plugin' ? r.config.packageName + '@' + r.config.version : r.kind === 'model' ? r.config.model as string : r.kind === 'skill' ? r.config.slug as string : r.config.serverName as string}</code><small>{r.kind === 'model' ? String(r.config.providerName ?? '团队模型') + ' · ' + (r.config.protocol === 'anthropic' ? 'Messages' : 'OpenAI') + ' · ' : ''}修订 {r.version}{r.hasSecret ? ' · 凭证已配置' : ''}</small></td>
+        <td><strong>{r.name}</strong><small>{r.description || '暂无说明'}</small></td><td><code>{r.kind === 'plugin' ? r.config.packageName + '@' + r.config.version : r.kind === 'model' ? configuredModels(r.config).map(m => m.id).join(' · ') : r.kind === 'skill' ? r.config.slug as string : r.config.serverName as string}</code><small>{r.kind === 'model' ? String(r.config.providerName ?? '团队模型') + ' · ' + (r.config.protocol === 'anthropic' ? 'Messages' : 'OpenAI') + ' · ' : ''}修订 {r.version}{r.hasSecret ? ' · 凭证已配置' : ''}</small></td>
         <td><span className="scope">{r.grants.everyone ? '全体成员' : r.grants.users.length + ' 名成员 · ' + r.grants.groups.length + ' 个用户组'}</span>{(r.grants.denyUsers.length + r.grants.denyGroups.length > 0) && <small>含排除规则</small>}</td>
         <td><Pill good={r.enabled}>{r.enabled ? '已启用' : '已停用'}</Pill></td><td className="meta">{fmt(r.updatedAt)}</td>
         <td><div className="row-actions"><button onClick={() => setEditing(r)}>编辑</button>{r.kind === 'plugin' && <label className="link-button">上传包<input type="file" accept=".tgz" hidden onChange={e => { const file = e.target.files?.[0]; if (file) void act(() => api('/admin/resources/' + r.id + '/artifact', 'PUT', file), '安装包已发布'); e.target.value = '' }}/></label>}

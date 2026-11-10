@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { modelBaseUrl, modelProtocols, modelProviders, modelAuth, modelHeaders, modelDiscoveryTarget, type ModelProtocol, type DiscoveredModel } from './model-config.ts'
+import { configuredModels, discoverModelLimits, DEFAULT_CONTEXT_WINDOW, DEFAULT_MAX_TOKENS, MAX_MODEL_TOKENS, modelBaseUrl, modelProtocols, modelProviders, modelAuth, modelHeaders, modelDiscoveryTarget, type ModelProtocol, type DiscoveredModel } from './model-config.ts'
 import { gunzipSync } from 'node:zlib'
 import { Database } from './database.ts'
 import { hash, passwordHash, redact, token, Vault, verifyPassword } from './security.ts'
@@ -241,7 +241,20 @@ export class TeamService {
   validateConfig(kind: ResourceKind, input: unknown): Record<string, unknown> {
     const c = object(input)
     if (kind === 'skill') return { slug: this.slug(c.slug), content: string(c.content, 'Skill 内容', 200_000) }
-    if (kind === 'model') return { ...this.modelConnection(c), model: string(c.model, '模型标识', 200), contextWindow: integer(c.contextWindow ?? 65536, 4096, 2_000_000), maxTokens: integer(c.maxTokens ?? 8192, 256, 131072) }
+    if (kind === 'model') {
+      assert(c.models === undefined || Array.isArray(c.models), 400, '模型列表无效')
+      const raw = c.models ?? [{ id: c.model, contextWindow: c.contextWindow, maxTokens: c.maxTokens }]
+      assert(raw.length > 0 && raw.length <= 200, 400, '请选择 1–200 个模型')
+      const models = raw.map((input: unknown) => {
+        const m = object(input), id = string(m.id, '模型标识', 200)
+        const contextWindow = integer(m.contextWindow ?? DEFAULT_CONTEXT_WINDOW, 4096, MAX_MODEL_TOKENS)
+        const maxTokens = integer(m.maxTokens ?? Math.min(DEFAULT_MAX_TOKENS, contextWindow), 256, contextWindow)
+        return { id, name: string(m.name ?? id, '模型名称', 200), contextWindow, maxTokens }
+      })
+      assert(new Set(models.map((m: DiscoveredModel) => m.id)).size === models.length, 400, '模型标识不能重复')
+      const primary = models.find((m: DiscoveredModel) => m.id === c.model) ?? models[0]!
+      return { ...this.modelConnection(c), model: primary.id, contextWindow: primary.contextWindow, maxTokens: primary.maxTokens, models }
+    }
     if (kind === 'mcp') return { url: this.upstream(c.url), serverName: this.slug(c.serverName).slice(0, 32) }
     const packageName = string(c.packageName, '包名称', 214), version = string(c.version, '包版本', 100)
     assert(/^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/.test(packageName), 400, 'npm 包名称无效')
@@ -298,9 +311,7 @@ export class TeamService {
         for (const entry of entries) {
           const item = target.dashscope ? { ...entry, id: entry.model, ...entry.model_info } : entry
           if (!item || typeof item.id !== 'string' || !item.id.trim() || item.id.length > 200) continue
-          const model: DiscoveredModel = { id: item.id, name: String(item.display_name ?? item.name ?? item.id).slice(0, 200) }
-          if (Number.isSafeInteger(item.context_window) && item.context_window >= 4096 && item.context_window <= 2_000_000) model.contextWindow = item.context_window
-          if (Number.isSafeInteger(item.max_output_tokens) && item.max_output_tokens >= 256 && item.max_output_tokens <= 131072) model.maxTokens = item.max_output_tokens
+          const model: DiscoveredModel = { id: item.id, name: String(item.display_name ?? item.name ?? item.id).slice(0, 200), ...discoverModelLimits(item) }
           models.set(model.id, model)
         }
         assert(models.size <= 5000, 502, '模型目录条目过多')
@@ -381,7 +392,7 @@ export class TeamService {
       organization: this.setting('organization', 'Menta 团队'), user: p.user, policy: this.effectivePolicy(p.user),
       resources: this.resources().filter(r => canUse(p.user, r)).map(r => {
         const artifact = this.db.get<Row>('SELECT sha256, length(bytes) AS size FROM artifacts WHERE resource_id=?', r.id)
-        const config = r.kind === 'model' ? { contextWindow: r.config.contextWindow, maxTokens: r.config.maxTokens,
+        const config = r.kind === 'model' ? { model: r.config.model, models: configuredModels(r.config), contextWindow: r.config.contextWindow, maxTokens: r.config.maxTokens,
           provider: r.config.provider ?? 'custom', providerName: r.config.providerName ?? '团队模型', protocol: r.config.protocol ?? 'openai' }
           : r.kind === 'mcp' ? { serverName: r.config.serverName } : r.config
         return { ...r, grants: undefined, hasSecret: undefined, config, ...(artifact ? { artifact } : {}) }

@@ -175,7 +175,7 @@ test('encrypted model secret, authorized streaming proxy and immediate revocatio
     assert.equal(r.status, 201)
     assert(!JSON.stringify(r.data).includes('provider-test-secret'))
     assert(!String(f.db.get<any>('SELECT secret FROM resources WHERE id=?', r.data.id)!.secret).includes('provider-test-secret'))
-    const path = '/models/' + r.data.id + '/v1/chat/completions', body = { model: 'override-attempt', messages: [{ role: 'user', content: '你好' }], stream: true, max_tokens: 9000 }
+    const path = '/models/' + r.data.id + '/v1/chat/completions', body = { model: r.data.id, messages: [{ role: 'user', content: '你好' }], stream: true, max_tokens: 9000 }
     assert.equal((await f.call(path, { token: other.token, body })).status, 403)
     const response = await f.call(path, { token: member.token, body }); assert.equal(response.status, 200); assert.match(response.data, /团队响应/)
     assert.equal(observed.auth, 'Bearer provider-test-secret'); assert.equal(observed.body.model, 'private-model'); assert.equal(observed.body.max_tokens, 512)
@@ -310,7 +310,7 @@ test('Messages proxy preserves native blocks, enforces format and output cap, an
       config: { provider: 'minimax', protocol: 'anthropic', baseUrl: 'http://127.0.0.1:' + (upstream.address() as any).port + '/anthropic', model: 'real-model', maxTokens: 1024 } } })
     assert.equal(r.status, 201)
     const messages = [{ role: 'assistant', content: [{ type: 'thinking', thinking: 'plan', signature: 'opaque-signature' }, { type: 'tool_use', id: 't1', name: 'lookup', input: { id: 1 } }] }, { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: 'found' }] }]
-    const body = { model: 'override', messages, system: 'help', stream: true, max_tokens: 9000, base_url: 'https://evil.example', tools: [{ name: 'lookup', input_schema: { type: 'object' } }] }
+    const body = { model: r.data.id, messages, system: 'help', stream: true, max_tokens: 9000, base_url: 'https://evil.example', tools: [{ name: 'lookup', input_schema: { type: 'object' } }] }
     const path = '/models/' + r.data.id + '/v1/'
     assert.equal((await f.call(path + 'messages', { token: other.token, body })).status, 403)
     assert.equal((await f.call(path + 'chat/completions', { token: member.token, body })).status, 400)
@@ -319,5 +319,44 @@ test('Messages proxy preserves native blocks, enforces format and output cap, an
     assert.equal(observed.body.model, 'real-model'); assert.equal(observed.body.max_tokens, 1024); assert.equal(observed.body.base_url, undefined); assert.deepEqual(observed.body.messages, messages)
     await f.call('/admin/resources/' + r.data.id, { token: f.owner.token, method: 'PATCH', body: { version: 1, enabled: false } })
     assert.equal((await f.call(path + 'messages', { token: member.token, body })).status, 403)
+  } finally { await new Promise<void>(r => upstream.close(() => r())); await f.close() }
+})
+
+test('one team connection persists two models and forwards only the selected authorized model with its own capacity', async () => {
+  const f = await fixture(), calls: any[] = []
+  const upstream = createServer(async (req, res) => {
+    let raw = ''; for await (const chunk of req) raw += chunk
+    calls.push({ url: req.url, body: JSON.parse(raw) }); res.setHeader('content-type', 'application/json'); res.end('{}')
+  })
+  await new Promise<void>(r => upstream.listen(0, '127.0.0.1', r))
+  try {
+    const member = await f.createMember()
+    for (const protocol of ['openai', 'anthropic']) {
+      const config = { provider: 'zhipu', providerName: '智谱 Coding', protocol, baseUrl: 'http://127.0.0.1:' + (upstream.address() as any).port + '/v1',
+        models: [{ id: 'glm-5.3', contextWindow: 1000000, maxTokens: 128000 }, { id: 'glm-5.3-flash' }] }
+      const resource = await f.call('/admin/resources', { token: f.owner.token, body: { kind: 'model', name: '智谱 Coding', config, secret: 'private-key', grants: { users: [member.user.id] } } })
+      assert.equal(resource.status, 201)
+      const id = resource.data.id, catalog = (await f.call('/catalog', { token: member.token })).data
+      const publicModel = catalog.resources.find((r: any) => r.id === id)
+      assert.deepEqual(publicModel.config.models.map((m: any) => m.id), ['glm-5.3', 'glm-5.3-flash'])
+      assert(!JSON.stringify(publicModel).includes('private-key')); assert(!JSON.stringify(publicModel).includes(config.baseUrl))
+      assert.equal(publicModel.config.models[1].contextWindow, 128000); assert.equal(publicModel.config.models[1].maxTokens, 32000)
+      const path = '/models/' + id + '/v1/' + (protocol === 'openai' ? 'chat/completions' : 'messages')
+      for (const [model, cap] of [['glm-5.3', 128000], ['glm-5.3-flash', 32000]] as const) {
+        const r = await f.call(path, { token: member.token, body: { model, messages: [], max_tokens: 200000 } })
+        assert.equal(r.status, 200); assert.equal(calls.at(-1).body.model, model); assert.equal(calls.at(-1).body.max_tokens, cap)
+      }
+      const before = calls.length
+      assert.equal((await f.call(path, { token: member.token, body: { model: 'unapproved', messages: [] } })).status, 403)
+      assert.equal(calls.length, before)
+      // Legacy session routes still select the original primary model.
+      assert.equal((await f.call(path, { token: member.token, body: { model: id, messages: [] } })).status, 200)
+      assert.equal(calls.at(-1).body.model, 'glm-5.3')
+      assert.equal((await f.call('/admin/resources/' + id, { token: f.owner.token, method: 'PATCH', body: { version: 1, config: { ...config, models: [config.models[0]] } } })).status, 200)
+      assert.equal((await f.call(path, { token: member.token, body: { model: 'glm-5.3-flash', messages: [] } })).status, 403)
+      for (const models of [[], [{ id: 'a' }, { id: 'a' }], [{ id: 'a', contextWindow: 4096, maxTokens: 8192 }]]) {
+        assert.equal((await f.call('/admin/resources', { token: f.owner.token, body: { kind: 'model', name: 'invalid', config: { ...config, models } } })).status, 400)
+      }
+    }
   } finally { await new Promise<void>(r => upstream.close(() => r())); await f.close() }
 })

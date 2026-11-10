@@ -12,6 +12,27 @@ export const modelProviders = [
   { id: 'anthropic', name: 'Anthropic', openai: '', anthropic: 'https://api.anthropic.com/v1' },
 ] as const
 export interface DiscoveredModel { id: string; name: string; contextWindow?: number; maxTokens?: number }
+export const DEFAULT_CONTEXT_WINDOW = 128000
+export const DEFAULT_MAX_TOKENS = 32000
+export const MAX_MODEL_TOKENS = 2_000_000
+export interface ConfiguredModel { id: string; name: string; contextWindow: number; maxTokens: number }
+/** A missing models array denotes the original single-model record. An empty array stays empty. */
+export function configuredModels(config: Record<string, any>): ConfiguredModel[] {
+  if (Array.isArray(config.models)) return config.models
+  if (!config.model) return []
+  return [{ id: config.model, name: config.model, contextWindow: config.contextWindow ?? DEFAULT_CONTEXT_WINDOW,
+    maxTokens: config.maxTokens ?? Math.min(DEFAULT_MAX_TOKENS, config.contextWindow ?? DEFAULT_CONTEXT_WINDOW) }]
+}
+/** Read actual token limits, not max_tokens (which can be a request default) or input-only lengths. */
+export function discoverModelLimits(item: Record<string, any>): Pick<DiscoveredModel, 'contextWindow' | 'maxTokens'> {
+  const number = (values: unknown[], min: number) => values.map(v => typeof v === 'string' && /^\d+$/.test(v) ? Number(v) : v)
+    .find((v): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= min && v <= MAX_MODEL_TOKENS)
+  const contextWindow = number([item.context_window, item.context_length, item.max_context_length, item.contextWindow,
+    item.limits?.context_window, item.limits?.context_length, item.architecture?.context_length], 4096)
+  const maxTokens = number([item.max_output_tokens, item.max_completion_tokens, item.maxOutputTokens,
+    item.limits?.max_output_tokens, item.top_provider?.max_completion_tokens], 256)
+  return { ...(contextWindow ? { contextWindow } : {}), ...(maxTokens && (!contextWindow || maxTokens <= contextWindow) ? { maxTokens } : {}) }
+}
 
 export function modelAuth(protocol: ModelProtocol, provider: string): 'bearer' | 'api-key' {
   return protocol === 'openai' || ['zhipu', 'kimi'].includes(provider) ? 'bearer' : 'api-key'

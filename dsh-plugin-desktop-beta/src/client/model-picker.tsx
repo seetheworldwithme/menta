@@ -13,6 +13,11 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
   interface LocaleNamespaceMap { 'menta-models': 'language' }
 }
 
+function ModelIcon({ team = false }: { team?: boolean }) {
+  return <svg className={team ? 'mentaTeamIcon' : undefined} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+    {team ? <><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v2"/></> : <path d="m12 3 9 5v9l-9 5-9-5V8Zm0 10v9M3 8l9 5 9-5M7 5l10 6v5"/>}
+  </svg>
+}
 type Props = ModelSelectInjected & Pick<PropsRuntime<'conversation.input.model'>, 'locked'> & { zh: boolean; resolveText(text: LocalizedText): string }
 export function ProviderModelPicker({ locked, available, directory, load, select, resolveText, zh }: Props) {
   const state = useSyncExternalStore(fn => directory.subscribe(fn), () => directory.getSnapshot())
@@ -20,7 +25,9 @@ export function ProviderModelPicker({ locked, available, directory, load, select
   const trigger = useRef<HTMLButtonElement>(null), panel = useRef<HTMLDivElement>(null), id = useId()
   const t = (cn: string, en: string) => zh ? cn : en
   const badge = (model: unknown) => (model as { badge?: { text: LocalizedText } }).badge
-  const currentGroup = state.groups.find(g => g.id === state.current?.provider)
+  const currentTeam = state.current?.provider.startsWith('menta-team') ?? false
+  const currentGroup = state.groups.find(g => g.id === state.current?.provider && g.models.some(m => m.id === state.current?.model))
+    ?? (currentTeam ? state.groups.find(g => g.id.startsWith('menta-team') && g.models.some(m => m.id === state.current?.model)) : undefined)
   const currentModel = currentGroup?.models.find(m => m.id === state.current?.model)
   const group = state.groups.find(g => g.id === provider)
   const busy = state.status === 'selecting', disabled = locked || busy
@@ -67,28 +74,28 @@ export function ProviderModelPicker({ locked, available, directory, load, select
   return <><button ref={trigger} className="mentaModelTrigger" type="button" disabled={disabled} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => {
     if (open) { close(); return }
     setProvider(currentGroup?.id ?? null); setQuery(''); setError(''); setOpen(true); load()
-  }}>{currentModel?.name ?? state.current?.model ?? t('选择模型', 'Select model')}<span aria-hidden="true">⌄</span></button>
+  }}>{currentTeam && <ModelIcon team/>}{currentModel?.name ?? state.current?.model ?? t('选择模型', 'Select model')}<span aria-hidden="true">⌄</span></button>
     {open && createPortal(<div id={id} ref={panel} role="dialog" aria-label={t('选择供应商和模型', 'Select provider and model')} className="mentaModelPicker" style={position ?? { visibility: 'hidden' }} onKeyDown={keyboard} onBlur={event => {
       if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node) && event.relatedTarget !== trigger.current) close()
     }}>
       <div className="mentaModelProviders" data-picker-list><div className="mentaModelHeading">{t('供应商', 'Providers')}</div><div className="mentaModelScroll">
         {state.groups.map(g => <button type="button" key={g.id} disabled={busy} aria-pressed={group?.id === g.id} onClick={() => { setProvider(g.id); setQuery(''); setError('') }}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m12 3 9 5v9l-9 5-9-5V8Zm0 10v9M3 8l9 5 9-5M7 5l10 6v5"/></svg>
-          <span>{g.name}</span><small>{g.id.startsWith('menta-team') ? t('团队', 'Team') : g.id.endsWith('-account') ? t('个人', 'Personal') : 'API'}</small><i aria-hidden="true">{state.current?.provider === g.id ? '✓' : '›'}</i>
+          <ModelIcon team={g.id.startsWith('menta-team')}/>
+          <span>{g.name}</span><small>{g.id.startsWith('menta-team') ? t('团队', 'Team') : g.id.endsWith('-account') ? t('个人', 'Personal') : 'API'}</small><i aria-hidden="true">{currentGroup?.id === g.id ? '✓' : '›'}</i>
         </button>)}
         {!state.groups.length && <p>{state.status === 'loading' ? t('加载中…', 'Loading…') : t('暂无可用供应商', 'No providers available')}</p>}
       </div><button type="button" className="mentaModelRefresh" disabled={busy || state.status === 'loading'} onClick={load}>{state.status === 'loading' ? t('加载中…', 'Loading…') : t('刷新模型', 'Refresh models')}</button></div>
       <div className="mentaModelDetail"><div className="mentaModelHeading">{group?.name ?? t('请选择供应商', 'Choose a provider')}{group && <small>{group.models.length} {t('个模型', 'models')}</small>}</div>
         {group && <input className="mentaModelSearch" aria-label={t('搜索此供应商的模型', 'Search this provider’s models')} placeholder={t('搜索模型', 'Search models')} value={query} onChange={e => setQuery(e.target.value)}/>}
         <div className="mentaModelOptions mentaModelScroll" data-picker-list>
-          {models.map(model => <button type="button" key={model.id} disabled={disabled} aria-pressed={state.current?.provider === group?.id && state.current?.model === model.id} onClick={() => void choose(model, state.current?.provider === group?.id && state.current?.model === model.id ? state.current.reasoningEffort : model.reasoning?.defaultEffort)}>
-            <span>{model.name}{badge(model) && <small>{resolveText(badge(model)!.text)}</small>}</span><i aria-hidden="true">{state.current?.provider === group?.id && state.current?.model === model.id ? '✓' : ''}</i>
+          {models.map(model => <button type="button" key={model.id} disabled={disabled} aria-pressed={currentGroup?.id === group?.id && state.current?.model === model.id} onClick={() => void choose(model, currentGroup?.id === group?.id && state.current?.model === model.id ? state.current.reasoningEffort : model.reasoning?.defaultEffort)}>
+            {group?.id.startsWith('menta-team') && <ModelIcon team/>}<span>{model.name}{badge(model) && <small>{resolveText(badge(model)!.text)}</small>}</span><i aria-hidden="true">{currentGroup?.id === group?.id && state.current?.model === model.id ? '✓' : ''}</i>
           </button>)}
           {!models.length && <p>{group ? t('没有匹配的模型', 'No matching models') : t('选择左侧供应商后查看模型', 'Select a provider to see its models')}</p>}
         </div>
         {group?.id === currentGroup?.id && currentModel?.reasoning && <label className="mentaModelEffort"><span>{t('思考强度', 'Reasoning effort')}</span><select aria-label={t('思考强度', 'Reasoning effort')} disabled={disabled} value={state.current?.reasoningEffort ?? currentModel.reasoning.defaultEffort ?? ''} onChange={e => void choose(currentModel, e.target.value)}><option value="">{t('供应商默认', 'Provider default')}</option>{currentModel.reasoning.efforts.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</select></label>}
         {(error || state.error) && <p role="alert" className="mentaModelError">{error || state.error}</p>}
-        {state.routable === false && <p className="mentaModelError">{t('原模型当前不可用，请重新选择', 'The saved model is unavailable. Choose another model.')}</p>}
+        {state.routable === false && !currentModel && <p className="mentaModelError">{t('原模型当前不可用，请重新选择', 'The saved model is unavailable. Choose another model.')}</p>}
         {state.failures.map(f => <p className="mentaModelError" key={f.id}>{f.name}：{f.message}</p>)}
       </div>
     </div>, document.body)}
@@ -114,6 +121,8 @@ export function registerProviderModelPicker(ctx: Context) {
 }
 
 export const MODEL_PICKER_STYLES = `
+.mentaModelTrigger>svg{width:16px;height:16px;flex-shrink:0}.mentaModelPicker .mentaTeamIcon,.mentaModelTrigger .mentaTeamIcon{color:#3b82f6}
+
 .mentaModelTrigger{display:inline-flex;align-items:center;gap:8px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;border-radius:8px;padding:6px 10px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:13px;cursor:pointer}
 .mentaModelTrigger:hover{background:var(--dsw-alias-interactive-bg-hover)}.mentaModelTrigger:disabled{opacity:.5;cursor:default}
 .mentaModelPicker,.mentaModelPicker *{box-sizing:border-box}.mentaModelPicker{position:fixed;z-index:1000;display:grid;grid-template-columns:minmax(150px,220px) minmax(200px,300px);width:540px;max-width:min(calc(100vw - 24px),var(--dsh-anchored-max-width,540px));max-height:min(480px,var(--dsh-anchored-max-height,480px));overflow:auto;gap:0;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);box-shadow:0 4px 16px #0002;font-size:14px}

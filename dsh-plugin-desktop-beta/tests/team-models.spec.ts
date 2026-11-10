@@ -60,3 +60,27 @@ it('groups authorized resources by supplier while keeping the legacy route calla
   expect((await adapter.resolveModel('menta-team', 'a')).id).toBe('a')
   await expect(adapter.resolveModel(teamProvider(c), 'a')).rejects.toThrow('不可用')
 })
+it('lists and routes each model under one connection by its real ID, preserving legacy session selection', async () => {
+  const r: TeamResource = { id: 'connection', name: '智谱 Coding', description: '', enabled: true, version: 1, kind: 'model', config: {
+    providerName: '智谱 Coding', model: 'glm-5.3', models: [
+      { id: 'glm-5.3', contextWindow: 1000000, maxTokens: 128000 }, { id: 'glm-5.3-flash', contextWindow: 128000, maxTokens: 32000 },
+    ],
+  } }
+  const calls: any[] = []
+  const client = { signedIn: true, catalog: { resources: [r] }, refresh: async () => client.catalog,
+    request: async (path: string, init: RequestInit) => { calls.push({ path, body: JSON.parse(String(init.body)) }); return new Response('data: {"choices":[{"delta":{"content":"ok"},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n') } }
+  const adapter = new TeamModelAdapter(client as unknown as TeamClient), provider = teamProvider(r)
+  const models = await adapter.listModels(provider)
+  expect(models.map(m => m.name)).toEqual(['glm-5.3', 'glm-5.3-flash'])
+  expect(new Set(models.map(m => m.id)).size).toBe(2)
+  expect(await adapter.resolveModel(provider, models[1]!.id)).toMatchObject({ name: 'glm-5.3-flash', context: { contextWindow: 128000 }, defaultMaxTokens: 32000 })
+  expect(await adapter.resolveModel('menta-team', r.id)).toMatchObject({ name: 'glm-5.3', defaultMaxTokens: 128000 })
+  for (const model of models) {
+    for await (const chunk of adapter.stream({ provider, model: model.id, messages: [] })) void chunk
+  }
+  expect(calls.map(c => c.path)).toEqual(['/api/models/connection/v1/chat/completions', '/api/models/connection/v1/chat/completions'])
+  expect(calls.map(c => c.body.model)).toEqual(['glm-5.3', 'glm-5.3-flash'])
+  r.config.models = (r.config.models as any[]).slice(0, 1)
+  await expect(adapter.resolveModel(provider, models[1]!.id)).rejects.toThrow('不可用')
+  await expect(adapter.stream({ provider, model: models[1]!.id, messages: [] })[Symbol.asyncIterator]().next()).rejects.toThrow('无权')
+})
