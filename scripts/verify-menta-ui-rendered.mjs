@@ -50,7 +50,7 @@ try {
       assert.doesNotMatch(text, /OpenMemfit|DeepSeek Harness|(?<![\w@/.-])DSH(?![\w/-]|\.[\w])/)
     }
     await page.goto(origin)
-    await page.locator('.openmemfitAccount').getByRole('button', { name: language === 'zh' ? '登录' : 'Sign in', exact: true }).waitFor()
+    await page.locator('.openmemfitAccount').getByRole('button', { name: '登录团队', exact: true }).waitFor()
     const workbench = page.getByRole('button', { name: language === 'zh' ? '探索工作台' : 'Exploration workbench', exact: true })
     await workbench.waitFor()
     const market = page.getByRole('button', { name: language === 'zh' ? '插件市场' : 'Plugin marketplace', exact: true })
@@ -68,6 +68,19 @@ try {
     await settings.waitFor()
     await branded()
     await page.screenshot({ path: join(screenshots, `settings-${language}.png`) })
+    assert.equal(await settings.locator('nav').getByRole('button', { name: 'Codex UI', exact: true }).count(), 0)
+    await settings.locator('nav').getByRole('button', { name: language === 'zh' ? '关于 Menta' : 'About Menta', exact: true }).click()
+    await page.locator('.mentaProductInfo').waitFor()
+    const product = page.locator('.mentaProductInfo')
+    assert.match(await product.innerText(), language === 'zh' ? /面向团队的 AI 智能体工作台/ : /AI agent workspace for teams/)
+    assert.equal(await product.locator('a[href*="github.com"]').count(), 0)
+    assert.equal(await product.locator('button').filter({ hasText: /GitHub|检查更新|Check for updates/ }).count(), 0)
+    await page.screenshot({ path: join(screenshots, `about-${language}.png`) })
+    await product.locator('summary').filter({ hasText: language === 'zh' ? '界面偏好' : 'Interface preferences' }).click()
+    await product.locator('.dcu-theme-settings').waitFor()
+    await product.locator('.dcu-composer-settings').waitFor()
+    await product.locator('summary').filter({ hasText: language === 'zh' ? '第三方软件声明' : 'Third-party software notices' }).click()
+    assert.match(await product.innerText(), /DeepSeek Harness · MichengAI\/dsh-codex-ui/)
     await settings.locator('nav').getByRole('button', { name: language === 'zh' ? '外观' : 'Appearance', exact: true }).click()
     await branded()
     await settings.getByRole('button', { name: language === 'zh' ? '关闭' : 'Close', exact: true }).click()
@@ -79,9 +92,54 @@ try {
     assert.deepEqual(errors, [])
     await context.close()
   }
-  console.log('Menta rendered branding passed: Chinese/English, light/dark, home, settings, appearance and shipped workbench; no model requests.')
+  await verifyNativePresentation(browser)
+  console.log('Menta rendered branding passed: Chinese/English, light/dark, home, settings, product information, preferences, attribution, workbench, native onboarding and local recovery diagnostics; no model requests.')
 } finally {
   await browser?.close()
   await host.stop().catch(() => {})
   rmSync(home, { recursive: true, force: true })
+}
+
+/** Exercise the built native pages without opening Electron or touching user profiles. */
+async function verifyNativePresentation(browser) {
+  for (const locale of ['zh', 'en']) {
+    const context = await browser.newContext({ viewport: { width: 1180, height: 800 }, reducedMotion: 'reduce' })
+    const commands = [], errors = []
+    await context.exposeFunction('__nativeCommand', command => { commands.push(command) })
+    await context.addInitScript(() => {
+      window.desktopNext = {
+        state: async () => ({ selected: 'desktop', profiles: ['desktop'], unavailableProfiles: [],
+          features: { market: false, remoteControl: false }, preferences: { browserAccess: false, networkExposure: 'loopback' },
+          phase: 'starting', busy: false, failure: '', safeMode: false, onboarding: true, onboardingComputerUse: false,
+          home: '/temporary/menta', logs: '', platform: 'darwin' }),
+        command: value => globalThis.__nativeCommand(value),
+      }
+    })
+    await context.route('http://menta-native.test/**', async route => {
+      const response = await serveWebDocument(new Request(route.request().url()), join(directory, 'lib/native-ui'), false)
+      await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers), body: Buffer.from(await response.arrayBuffer()) })
+    })
+    const page = await context.newPage()
+    page.on('pageerror', error => errors.push(error.message))
+    await page.goto(`http://menta-native.test/?locale=${locale}&platform=darwin&frame=true#onboarding`)
+    for (let step = 0; step < 6; step++) {
+      const slide = page.locator(`[data-page="${step}"]`)
+      await slide.waitFor()
+      assert.doesNotMatch(await slide.innerText(), /DSH|社区|community|Agents Anywhere|更多可能|Keep going/i)
+      assert.equal(await slide.locator('img').count(), 0, 'No upstream promotional device screenshots')
+      if ([0, 1, 2].includes(step)) await page.screenshot({ path: join(screenshots, `onboarding-${step}-${locale}.png`) })
+      if (step < 5) await page.getByRole('button', { name: locale === 'zh' ? '下一步' : 'Continue', exact: true }).click()
+      else await page.getByRole('button', { name: locale === 'zh' ? '完成并开始' : 'Finish and start', exact: true }).click()
+    }
+    assert.deepEqual(commands, [{ type: 'onboarding-complete', profile: 'desktop', browserAccess: false,
+      networkExposure: 'loopback', computerUse: false, features: { market: false, dshMarket: false, remoteControl: false } }])
+    await page.goto(`http://menta-native.test/?locale=${locale}&platform=darwin&frame=true#recovery`)
+    await page.locator('[data-recovery-support-action]').click()
+    assert.equal(await page.getByRole('tab', { name: locale === 'zh' ? '诊断' : 'Diagnostics', exact: true }).getAttribute('aria-selected'), 'true')
+    assert.equal(await page.locator('a[href*="github.com"]').count(), 0)
+    assert.equal(commands.length, 1, 'Viewing diagnostics does not upload data or run a native command')
+    await page.screenshot({ path: join(screenshots, `recovery-${locale}.png`) })
+    assert.deepEqual(errors, [])
+    await context.close()
+  }
 }

@@ -372,8 +372,8 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
         <div className="dshNextMarketSourceNoticeCopy">
           <IconWarningOutlineRegular size={14} aria-hidden="true" />
           <span>{t(
-            '“快速配置”会自动开启官方的“自定义插件市场”插件，直接配置下方已适配官方索引格式的内置社区插件市场默认源，并将其同步为选中源。',
-            '"Quick configuration" automatically enables the official "Custom Plugin Market" plugin, configures the default source of the adapted built-in plugin market below, and syncs it as the selected source.',
+            '“快速配置”会自动开启内置的“自定义插件市场”插件，直接配置下方已适配官方索引格式的内置默认第三方索引源，并将其同步为选中源。',
+            '"Quick configuration" automatically enables the built-in "Custom Plugin Market" plugin, configures the default source of the adapted built-in plugin market below, and syncs it as the selected source.',
           )}</span>
         </div>
         <Button variant="primary" size="sm" disabled={importing} onClick={() => { void handleImport() }}>
@@ -392,8 +392,8 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
           {officialEnabled ? (
             <span className="dshNextPermissionStatus" role="status">
               <StateDot state="done" />
-              {t(`已开启官方“自定义插件市场”插件（已配置 ${String(configuredUrls.length)} 个索引源）`,
-                `Official "Custom Plugin Market" plugin enabled (${String(configuredUrls.length)} index sources configured)`)}
+              {t(`已开启内置“自定义插件市场”插件（已配置 ${String(configuredUrls.length)} 个索引源）`,
+                `Built-in "Custom Plugin Market" plugin enabled (${String(configuredUrls.length)} index sources configured)`)}
             </span>
           ) : !resolution.enabled ? (
             <p className="dshDesktopSettingsHint">
@@ -418,8 +418,8 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
                   'Adds a Discover tab to Plugins for browsing and installing bundles from plugin market indexes you add.',
                 )
                 : t(
-                  '开启右侧开关或点击上方“快速配置”以启用官方“自定义插件市场”，启用后可在下方配置与管理内置插件源。',
-                  'Turn on the switch on the right or click "Quick configuration" above to enable the official "Custom Plugin Market" and manage built-in sources below.',
+                  '开启右侧开关或点击上方“快速配置”以启用内置“自定义插件市场”，启用后可在下方配置与管理内置插件源。',
+                  'Turn on the switch on the right or click "Quick configuration" above to enable the built-in "Custom Plugin Market" and manage built-in sources below.',
                 )}
             </p>
           </div>
@@ -431,7 +431,7 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
       </div>
       {officialEnabled && <div className="dshNextMarketSourceSectionHeader">
         <div className="dshNextMarketSourceHeaderMain">
-          <strong>{t('可供官方“自定义插件市场”配置的插件源', 'Plugin sources available for the official Custom Plugin Market')}</strong>
+          <strong>{t('可供内置“自定义插件市场”配置的插件源', 'Plugin sources available for the official Custom Plugin Market')}</strong>
         </div>
       </div>}
       {officialEnabled && OFFICIAL_CONFIGURABLE_MARKET_SOURCES.map(marketDef => {
@@ -444,7 +444,7 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
               <div className="dshNextMarketSourceHeaderMain">
                 <div className="dshNextMarketSourceTitle">
                   <strong>{zh ? marketDef.title.zh : marketDef.title.en}</strong>
-                  <Tag>{marketDef.bundle === COMMUNITY ? t('社区插件市场', 'Community Market') : t('社区插件市场', 'Community Plugin Market')}</Tag>
+                  <Tag>{t('第三方来源', 'Third-party source')}</Tag>
                   {marketDef.bundle === COMMUNITY && <Tag>Beta</Tag>}
                   {isCurrentMarket && <Tag tone="info">{t('当前使用', 'In use')}</Tag>}
                   {isMarketConfigured && <Tag tone="success">{t('已配置', 'Configured')}</Tag>}
@@ -494,7 +494,7 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
 }
 
 const remoteDescription = (t: Translate): string => t(
-  '通过 Agents Anywhere 从手机或其他设备连接。启用后，在侧边栏的“远程控制”中完成配对。',
+  '从手机或其他设备连接工作台。请先确认团队允许使用所连接的远程服务，再在“远程控制”中完成配对。',
   'Connect from your phone or another device with Agents Anywhere. After enabling, pair it from Remote Control in the sidebar.',
 )
 

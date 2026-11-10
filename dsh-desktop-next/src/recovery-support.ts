@@ -1,10 +1,9 @@
-/** Recovery feedback opens the issue page without attaching logs automatically. */
+/** Enterprise support starts with local diagnostics; no public issue tracker or upload. */
 export function recoverySupport(locale: 'zh' | 'en') {
   return {
-    href: 'https://github.com/anywhere-labs/dsh-desktop/issues',
-    label: locale === 'zh' ? '联系我们' : 'Contact us',
+    label: locale === 'zh' ? '查看诊断' : 'View diagnostics',
     hint: locale === 'zh'
-      ? '反馈问题时，请提供下方完整报错和“诊断”中的相关日志，避免只截取最后一行。分享前请检查并隐藏密钥、令牌等敏感信息。'
-      : 'When reporting a problem, include the full error below and relevant logs from Diagnostics, not just the last line. Review and redact API keys, tokens and other sensitive information before sharing.',
+      ? '如需协助，请联系团队管理员或运维人员，并提供完整报错及相关日志。分享前请检查并隐藏密钥、令牌等敏感信息。'
+      : 'Contact your team administrator or IT support with the full error and relevant logs. Review and redact API keys, tokens and other sensitive information before sharing.',
   }
 }

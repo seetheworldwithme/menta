@@ -57,24 +57,6 @@ import {
 
 type MarketItem = CatalogSnapshot['items'][number]
 export type MarketView = 'discover' | 'installable' | 'installed' | 'sources'
-const INSTALL_REQUIREMENTS_DOCS = {
-  en: 'https://github.com/anywhere-labs/deepseek-harness-desktop/blob/master/dsh-community-market/docs/install-and-uninstall.md',
-  zh: 'https://github.com/anywhere-labs/deepseek-harness-desktop/blob/master/dsh-community-market/docs/install-and-uninstall.zh.md',
-} as const
-const CATALOG_ADAPTER_GUIDE_DOCS = {
-  en: 'https://github.com/anywhere-labs/deepseek-harness-desktop/blob/master/dsh-community-market/docs/catalog-adapter-guide.md',
-  zh: 'https://github.com/anywhere-labs/deepseek-harness-desktop/blob/master/dsh-community-market/docs/catalog-adapter-guide.zh.md',
-} as const
-const DSH_DESKTOP_ISSUES_URL = 'https://github.com/anywhere-labs/deepseek-harness-desktop/issues'
-
-function installRequirementsUrl(locale: string): string {
-  return locale.toLowerCase().startsWith('zh') ? INSTALL_REQUIREMENTS_DOCS.zh : INSTALL_REQUIREMENTS_DOCS.en
-}
-
-function catalogAdapterGuideUrl(locale: string): string {
-  return locale.toLowerCase().startsWith('zh') ? CATALOG_ADAPTER_GUIDE_DOCS.zh : CATALOG_ADAPTER_GUIDE_DOCS.en
-}
-
 interface VisibleItem {
   readonly item: MarketItem
   readonly source: MarketSourceView
@@ -1225,7 +1207,6 @@ export function MarketSurface({ initialView = 'installable', readLocale, t, show
             catalog={catalog}
             error={mutationError}
             pending={mutationPending}
-            adapterGuideHref={catalogAdapterGuideUrl(readLocale())}
             onMutation={mutation => { void mutate(mutation) }}
             onAddStandard={() => setAddOpen(true)}
             t={t}
@@ -1250,7 +1231,6 @@ export function MarketSurface({ initialView = 'installable', readLocale, t, show
           toggleError={toggleError}
           updateCheck={selectedInstallation === undefined ? undefined : updateChecks[selectedInstallation.packageName]}
           canOpenTerminal={state?.desktopActions.openTerminal === true}
-          verificationHelpHref={installRequirementsUrl(readLocale())}
           onClose={closeItem}
           onConfirm={() => { void executePreview() }}
           onOpenTerminal={() => { void openTerminal() }}
@@ -1875,12 +1855,11 @@ function ItemSourceRow({ source, t }: {
   )
 }
 
-function SourcesView({ state, catalog, error, pending, adapterGuideHref, onMutation, onAddStandard, t }: {
+function SourcesView({ state, catalog, error, pending, onMutation, onAddStandard, t }: {
   state?: MarketStateResponse | undefined
   catalog?: MarketCatalogResponse | undefined
   error?: string | undefined
   pending: boolean
-  adapterGuideHref: string
   onMutation: (mutation: MarketSourceMutation) => void
   onAddStandard: () => void
   t: MarketSettingsTabProps['t']
@@ -1896,10 +1875,7 @@ function SourcesView({ state, catalog, error, pending, adapterGuideHref, onMutat
       <div className="dshMarketBanner dshMarketSourceGuide">
         <IconGlobeOutlineRegular size={14} />
         <span>
-          {t('sourcePartnershipBefore')}
-          <a href={DSH_DESKTOP_ISSUES_URL} target="_blank" rel="noopener noreferrer">{t('sourcePartnershipContact')}</a>
-          {t('sourcePartnershipAfter')}{' '}
-          <a href={adapterGuideHref} target="_blank" rel="noopener noreferrer">{t('sourcePartnershipGuide')}</a>
+          {t('sourceTeamGuidance')}
         </span>
       </div>
       {error !== undefined && <div className="dshMarketBanner" role="alert"><StateDot state="error" />{error}</div>}
@@ -2129,7 +2105,7 @@ function OperationConfirmModal({ preview, pending, error, failure, onCancel, onC
             <StateDot state="warning" size={12} />
             <span>
               {t('operationRiskBeforeContact')}
-              <a href={DSH_DESKTOP_ISSUES_URL} target="_blank" rel="noopener noreferrer">{t('contactUs')}</a>
+              {t('contactUs')}
               {t('operationRiskAfterContact')}
             </span>
           </div>
@@ -2164,7 +2140,6 @@ function ItemActionModal({
   toggleError,
   updateCheck,
   canOpenTerminal,
-  verificationHelpHref,
   onClose,
   onConfirm,
   onOpenTerminal,
@@ -2190,7 +2165,6 @@ function ItemActionModal({
   toggleError?: string | undefined
   updateCheck?: UpdateCheckState | undefined
   canOpenTerminal: boolean
-  verificationHelpHref: string
   onClose: () => void
   onConfirm: () => void
   onOpenTerminal: () => void
@@ -2290,7 +2264,7 @@ function ItemActionModal({
               <StateDot state="warning" size={12} />
               <span>
                 {t('operationRiskBeforeContact')}
-                <a href={DSH_DESKTOP_ISSUES_URL} target="_blank" rel="noopener noreferrer">{t('contactUs')}</a>
+                {t('contactUs')}
                 {t('operationRiskAfterContact')}
               </span>
             </div>
@@ -2339,9 +2313,10 @@ function ItemActionModal({
               <div className="dshMarketBanner" role="alert">
                 <StateDot state="warning" />
                 <span>{operationError}</span>
-                <a href={verificationHelpHref} target="_blank" rel="noopener noreferrer">
-                  {t('verificationDetails')} <IconRightUpOutlineRegular size={12} />
-                </a>
+                <details>
+                  <summary>{t('verificationDetails')}</summary>
+                  <p>{t('verificationHelp')}</p>
+                </details>
               </div>
             )}
             {installation === undefined && !inventoryLoading && inventoryError === undefined && !checking && manualInstall !== undefined ? (
@@ -2360,7 +2335,7 @@ function ItemActionModal({
                   <StateDot state="warning" size={12} />
                   <span>
                     {t('operationRiskBeforeContact')}
-                    <a href={DSH_DESKTOP_ISSUES_URL} target="_blank" rel="noopener noreferrer">{t('contactUs')}</a>
+                    {t('contactUs')}
                     {t('operationRiskAfterContact')}
                   </span>
                 </div>

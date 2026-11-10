@@ -42,10 +42,10 @@ export const BUILT_IN_MARKET_SOURCES: readonly BuiltInMarketDefinition[] = [
     key: 'dsh-1024store',
     bundle: COMMUNITY_MARKET,
     providerId: 'com.deepseek1024.catalog',
-    title: { zh: 'Menta 1024Store（社区插件市场）', en: 'Menta 1024Store (Community Market)' },
+    title: { zh: '1024Store（第三方来源）', en: '1024Store (third-party source)' },
     description: {
-      zh: '社区插件市场内置源，提供经过策展的插件目录与版本索引。',
-      en: 'Built-in Community Market provider with curated plugin listings and version metadata.',
+      zh: '第三方插件目录，提供插件列表与版本信息。请按团队要求选用。',
+      en: 'Third-party plugin catalog with listings and version information. Follow your team’s requirements when choosing extensions.',
     },
     homepage: 'https://deepseek1024.com',
     defaultSyncUrl: 'https://deepseek1024.com/api/v2/plugins',
@@ -55,7 +55,7 @@ export const BUILT_IN_MARKET_SOURCES: readonly BuiltInMarketDefinition[] = [
         label: { zh: '1024Store V2 插件目录源', en: '1024Store V2 catalog endpoint' },
         tags: [
           { zh: '默认源', en: 'Default' },
-          { zh: '社区市场 V2', en: 'Community V2' },
+          { zh: '目录 V2', en: 'Catalog V2' },
         ],
       },
       {
@@ -72,10 +72,10 @@ export const BUILT_IN_MARKET_SOURCES: readonly BuiltInMarketDefinition[] = [
     key: 'dshfind',
     bundle: COMMUNITY_MARKET,
     providerId: 'com.dshfind.catalog',
-    title: { zh: 'dshfind（社区插件市场）', en: 'dshfind (Community Market)' },
+    title: { zh: 'dshfind（第三方来源）', en: 'dshfind (third-party source)' },
     description: {
-      zh: '社区插件市场内置源，提供标准市场目录、Manifest 与全量快照源。',
-      en: 'Built-in Community Market provider with standard market catalog, manifest, and full snapshot endpoints.',
+      zh: '第三方插件目录，提供标准市场目录、Manifest 与全量快照源。',
+      en: 'Third-party catalog provider with standard market catalog, manifest, and full snapshot endpoints.',
     },
     homepage: 'https://dshfind.com',
     defaultSyncUrl: 'https://api.dshfind.com/market/v1/plugins',
@@ -118,7 +118,7 @@ export const BUILT_IN_MARKET_SOURCES: readonly BuiltInMarketDefinition[] = [
     sources: [
       {
         url: 'https://cdn.jsdelivr.net/gh/realguan/dsh-plugin-market@dist/dsh-index.json',
-        label: { zh: '社区插件索引源（jsDelivr CDN 国内加速）', en: 'community plugin index source (jsDelivr CDN China mirror)' },
+        label: { zh: '第三方索引（国内镜像）', en: 'Third-party index (China mirror)' },
         tags: [
           { zh: '国内推荐', en: 'China CDN' },
           { zh: 'format 1', en: 'format 1' },
@@ -128,7 +128,7 @@ export const BUILT_IN_MARKET_SOURCES: readonly BuiltInMarketDefinition[] = [
       },
       {
         url: 'https://realguan.github.io/dsh-plugin-market/dsh-index.json',
-        label: { zh: '社区插件索引源（GitHub Pages 国际源）', en: 'community plugin index source (GitHub Pages Global)' },
+        label: { zh: '第三方索引（国际源）', en: 'Third-party index (global)' },
         tags: [
           { zh: '国际源 Global', en: 'Global' },
           { zh: 'format 1', en: 'format 1' },
