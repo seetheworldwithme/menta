@@ -77,7 +77,8 @@ try {
   await admin.close()
 
   const profiles = new NextProfiles(home); profiles.ensure('desktop'); profiles.setFeatures('desktop', { market: false, remoteControl: false })
-  writeFileSync(join(profiles.directory('desktop'), 'onboarding.json'), '{"done":true}')
+  profiles.finishOnboarding('desktop'); profiles.dismissAccountSetup('desktop')
+  const workspace = join(home, 'model-selection-workspace'); mkdirSync(workspace)
   host = new DesktopHostProcess(process.execPath, directory, profiles.directory('desktop'), undefined,
     { ...process.env, DSH_HOME: home, DSH_TELEMETRY_DISABLED: '1' }, undefined, undefined, undefined, join(directory, 'lib/host.js'))
   const ready = await host.start(), origin = new URL(ready.url).origin, cookie = await authenticateWebHost(ready.url), separator = cookie.indexOf('=')
@@ -90,9 +91,28 @@ try {
   await context.addCookies([{ url: origin, name: cookie.slice(0, separator), value: cookie.slice(separator + 1) }])
   await context.route(origin + '/', route => route.fulfill({ contentType: 'text/html', body: document }))
   await context.exposeFunction('__boot', async () => ({ injections: await host.collectInjections(), streamBaseUrl: origin }))
-  await context.addInitScript(() => { globalThis.dshDesktop = { protocolVersion: 1 }; globalThis.dshDesktopBoot = { ready: () => globalThis.__boot(), failed: message => console.error(message) } })
+  await context.addInitScript(path => {
+    globalThis.dshDesktop = { protocolVersion: 1 }
+    globalThis.dshDesktopBoot = { ready: () => globalThis.__boot(), failed: message => console.error(message) }
+    globalThis.__DSH_DIRECTORY_PICKER__ = { pick: async () => path }
+  }, workspace)
   page = await context.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message))
   await page.goto(origin)
+  const workspacePicker = page.getByRole('button', { name: /^(选择工作区|Select workspace)$/ })
+  await workspacePicker.waitFor({ timeout: 60_000 })
+  const welcome = page.getByRole('button', { name: /^(继续|Continue)$/ })
+  if (await welcome.isVisible()) await welcome.click()
+  // Model selection belongs to a session. Adopt a fixture workspace instead of relying on
+  // a machine's existing default workspace to create the initial blank session.
+  await workspacePicker.click()
+  const createProject = page.getByRole('dialog', { name: /^(创建项目|Create project)$/ })
+  const addWorkspace = page.getByRole('menuitem', { name: /添加工作区|Add workspace/ })
+  await createProject.or(addWorkspace).waitFor()
+  if (await addWorkspace.isVisible()) await addWorkspace.click()
+  await createProject.getByRole('button', { name: /^(选择文件夹|Choose folder)$/ }).click()
+  await createProject.getByLabel(/^(项目名称|Project name)$/).fill('Model selection fixture')
+  await createProject.getByRole('button', { name: /^(创建项目|Create project)$/ }).click()
+  await createProject.waitFor({ state: 'hidden' })
   await page.locator('.mentaModelTrigger').waitFor({ timeout: 60_000 })
   await page.locator('.mentaModelTrigger').click()
   const picker = page.locator('.mentaModelPicker')
@@ -132,7 +152,11 @@ try {
   await context.close()
   console.log('team-models UI passed: multi-model discovery/save/reopen, API/default/manual capacities, real IDs, team icon, persisted model switching, Escape/focus; screenshots: output/playwright/team-models')
 } catch (error) {
-  if (page && !page.isClosed()) { await page.screenshot({ path: join(shots, 'failure.png') }).catch(() => {}); writeFileSync(join(shots, 'failure.txt'), await page.locator('body').innerText().catch(() => '')) }
+  if (page && !page.isClosed()) {
+    await page.screenshot({ path: join(shots, 'failure.png') }).catch(() => {})
+    const body = await page.locator('body').innerText().catch(() => '')
+    writeFileSync(join(shots, 'failure.txt'), body); console.error('Model smoke UI at failure:', body.slice(0, 6000))
+  }
   throw error
 } finally {
   await browser?.close(); await host?.stop().catch(() => {})
