@@ -9,6 +9,7 @@ import { DockerRuntimes,docker } from '../src/runtime-manager.ts'
 import { TeamApi,tenantId } from '../src/common.ts'
 import { createGateway } from '../src/gateway.ts'
 process.chdir(new URL('../..',import.meta.url).pathname)
+const publicUrl=process.env.MENTA_VERIFY_PUBLIC_URL??'http://localhost:4321'
 const db=new Database(':memory:'),service=new TeamService(db,'25'.repeat(32),{allowHttp:true}),password='Web-Verification-2026!'
 await service.bootstrap('owner',password,'Verification owner','Menta Web verification')
 const owner=await service.login({username:'owner',password,kind:'desktop'},'')
@@ -25,10 +26,10 @@ service.putArtifact(service.authenticate(owner.token),plugin.id,gzipSync(Buffer.
 ])), '')
 const backend=createTeamServer(service,{publicUrl:'http://localhost:4317'});await new Promise<void>(r=>backend.listen(0,'0.0.0.0',r))
 const backendPort=(backend.address()as any).port,teamUrl='http://127.0.0.1:'+backendPort
-const manager=new DockerRuntimes({portalUrl:'http://localhost:4321',deployment:'menta-web-test',image:'menta-web:local',teamUrl:'http://host.docker.internal:'+backendPort,maxUsers:2,cpus:1,memoryMiB:1536,pids:128,volumeDriver:'menta-ext4',volumeOptions:{},quotaVerified:false,diskMiB:1024})
+const manager=new DockerRuntimes({portalUrl:publicUrl,deployment:'menta-web-test',image:'menta-web:local',teamUrl:'http://host.docker.internal:'+backendPort,maxUsers:2,cpus:1,memoryMiB:1536,pids:128,volumeDriver:'menta-ext4',volumeOptions:{},quotaVerified:false,diskMiB:1024})
 await manager.recover()
-const app=createGateway(new TeamApi(teamUrl),manager,{publicUrl:'http://localhost:4321',teamUrl,publicDir:new URL('../public',import.meta.url).pathname,idleMs:3600_000})
-await new Promise<void>(r=>app.server.listen(4321,'127.0.0.1',r))
+const app=createGateway(new TeamApi(teamUrl),manager,{publicUrl,allowedHosts:['localhost:4321'],allowHttp:true,teamUrl,publicDir:new URL('../public',import.meta.url).pathname,idleMs:3600_000})
+await new Promise<void>(r=>app.server.listen(4321,process.env.MENTA_VERIFY_PUBLIC_URL?'0.0.0.0':'127.0.0.1',r))
 const results:Record<string,unknown>={startedAt:new Date().toISOString(),runtimeVersion:'0.2.2-rc.1'}
 const log=(s:string)=>console.log('[web verification] '+s)
 try{
@@ -64,8 +65,8 @@ try{
  results.auditIntegrity=service.verifyAudit().valid
  log('Container, network, model proxy, hard disk quota and restart checks passed')
  if(process.env.MENTA_VERIFY_KEEP==='1'){
-   log('Browser fixture ready at http://localhost:4321 (alice / Web-Verification-2026!)')
-   await mkdir('.build/menta-web',{recursive:true});await writeFile('.build/menta-web/browser-fixture.json',JSON.stringify({portal:'http://localhost:4321',username:'alice',password,aid,bid}))
+   log('Browser fixture ready at '+publicUrl+' (alice / Web-Verification-2026!)')
+   await mkdir('.build/menta-web',{recursive:true});await writeFile('.build/menta-web/browser-fixture.json',JSON.stringify({portal:publicUrl,username:'alice',password,aid,bid}))
    await new Promise<void>(resolve=>{process.once('SIGTERM',()=>resolve());process.once('SIGINT',()=>resolve())})
  }
 }catch(e){
