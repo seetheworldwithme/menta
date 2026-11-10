@@ -15,17 +15,15 @@ const workspace = readJson('package.json')
 const upstream = readJson('upstream.json')
 const stablePlugin = readJson('dsh-plugin-desktop/package.json')
 const betaPlugin = readJson('dsh-plugin-desktop-beta/package.json')
-const nextDesktop = readJson('dsh-desktop-next/package.json')
-const nextReference = readJson('dsh-desktop-next/upstream-reference.json')
 const fabric = readJson('dsh-community-fabric/package.json')
 const market = readJson('dsh-community-market/package.json')
 const exploration = readJson('menta-plugin-exploration/package.json')
 const teamServer = readJson('menta-server/package.json')
 const upstreamPackage = readJson('deepseek-harness/package.json')
 
-if (stablePlugin.name !== 'dsh-plugin-desktop') fail('the stable Desktop workspace must retain dsh-plugin-desktop')
+if (stablePlugin.name !== 'dsh-plugin-desktop') fail('the private shared Desktop workspace must retain dsh-plugin-desktop')
 if (betaPlugin.name !== 'dsh-plugin-desktop-beta') fail('the Beta Desktop workspace must publish as dsh-plugin-desktop-beta')
-if (!['stable', 'beta', 'next'].includes(upstream.activeChannel)) fail('the pinned upstream checkout must follow a declared release channel')
+if (upstream.activeChannel !== 'beta') fail('the pinned upstream checkout must follow a declared release channel')
 const activeUpstream = upstream.channels?.[upstream.activeChannel]
 if (activeUpstream === undefined) fail('the active upstream channel is missing')
 
@@ -35,7 +33,6 @@ if (workspace.packageManager !== 'yarn@4.18.0') {
 if (JSON.stringify(workspace.workspaces) !== JSON.stringify([
   'dsh-plugin-desktop',
   'dsh-plugin-desktop-beta',
-  'dsh-desktop-next',
   'dsh-community-fabric',
   'dsh-community-market',
   'menta-plugin-exploration',
@@ -46,7 +43,6 @@ if (JSON.stringify(workspace.workspaces) !== JSON.stringify([
 for (const [name, manifest] of [
   ['dsh-plugin-desktop', stablePlugin],
   ['dsh-plugin-desktop-beta', betaPlugin],
-  ['dsh-desktop-next', nextDesktop],
   ['dsh-community-fabric', fabric],
   ['dsh-community-market', market],
   ['menta-plugin-exploration', exploration],
@@ -100,7 +96,6 @@ for (const [owner, manifest] of [
   ['root', workspace],
   ['stable desktop', stablePlugin],
   ['beta desktop', betaPlugin],
-  ['next desktop', nextDesktop],
   ['fabric', fabric],
   ['market', market],
   ['exploration', exploration],
@@ -111,7 +106,7 @@ for (const [owner, manifest] of [
       if (typeof range !== 'string') continue
       if (/^(?:workspace|portal|link):/u.test(range)
         || (range.startsWith('file:') && range.includes('deepseek-harness'))) {
-        fail(`${owner} ${field}.${name} bypasses the published Menta package boundary`)
+        fail(`${owner} ${field}.${name} bypasses the published upstream package boundary`)
       }
     }
   }
@@ -134,23 +129,14 @@ if (run('git', ['remote', 'get-url', 'origin'], upstreamDir) !== upstream.reposi
 if (upstreamPackage.version !== activeUpstream.sourceVersion) {
   fail('deepseek-harness package version differs from upstream.json')
 }
-for (const [channel, plugin] of [['stable', stablePlugin], ['beta', betaPlugin], ['next', nextDesktop]]) {
-  const metadata = upstream.channels?.[channel]
+for (const [channel, plugin] of [['shared', stablePlugin], ['beta', betaPlugin]]) {
+  const metadata = channel === 'shared' ? upstream.sharedRuntime : upstream.channels?.[channel]
   if (metadata?.package !== plugin.name) fail(`${channel} upstream metadata points at the wrong package`)
   for (const name of Object.keys(plugin.dependencies).filter(name => name === '@deepseek-ai/dsh' || name.startsWith('@deepseek-ai/dsh-'))) {
     if (plugin.dependencies[name] !== metadata.runtimePackageVersion) {
-      fail(`${plugin.name} ${name} must use the recorded ${channel} Menta runtime package family`)
+      fail(`${plugin.name} ${name} must use the recorded ${channel} upstream runtime package family`)
     }
   }
 }
 
-if (nextDesktop.name !== 'dsh-desktop-next' || nextDesktop.private !== true) fail('Next must remain a private experimental package')
-const nextChannel = upstream.channels.next
-if (nextChannel.commit !== nextReference.commit || nextChannel.sourceVersion !== nextReference.version) {
-  fail('the next upstream channel differs from the Next upstream reference')
-}
-for (const [name, version] of Object.entries(nextDesktop.dependencies)) {
-  if ((name === '@deepseek-ai/dsh' || name.startsWith('@deepseek-ai/dsh-')) && version !== nextReference.version) fail(`Next ${name} must match the pinned upstream family`)
-}
-
-process.stdout.write(`verify-layout: Desktop workspaces including Next and upstream ${activeUpstream.commit.slice(0, 10)} are consistent\n`)
+process.stdout.write(`verify-layout: Menta Beta, shared modules and upstream ${activeUpstream.commit.slice(0, 10)} are consistent\n`)

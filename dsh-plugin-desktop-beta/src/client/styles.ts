@@ -10,7 +10,12 @@ html[data-next-material='off'][data-platform='darwin'] :has(> [data-shell-overla
   background: var(--dsw-alias-bg-base);
 }
 
-/* Keep Settings nav items at their 40x164 geometry and scroll with the official l2 gutter. */
+/* Modal backdrops must subtract the header's drag region, including under the presentation skin. */
+html[data-platform='darwin'] body > [role='presentation']:has([aria-modal='true']) {
+  -webkit-app-region: no-drag !important;
+}
+
+/* Keep Settings nav items from shrinking and scroll with the official l2 gutter. */
 body [data-shortcut-modal='settings'] > nav {
   min-height: 0;
 }

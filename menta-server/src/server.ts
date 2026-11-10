@@ -4,6 +4,7 @@ import { resolve, extname, sep } from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { randomUUID } from 'node:crypto'
+import { configuredModels, modelHeaders } from './model-config.ts'
 import { TeamService } from './service.ts'
 import { assert, HttpError, object, type Principal } from './types.ts'
 export interface ServerOptions { publicUrl: string; staticDir?: string; secureCookie?: boolean }
@@ -87,20 +88,25 @@ export function createTeamServer(service: TeamService, options: ServerOptions) {
         res.writeHead(200, { 'content-type': 'application/gzip', 'content-disposition': 'attachment; filename="plugin.tgz"', 'x-content-sha256': artifact.sha256 })
         res.end(artifact.bytes); return
       }
-      match = /^\/api\/models\/([^/]+)\/v1\/chat\/completions$/.exec(path)
+      match = /^\/api\/models\/([^/]+)\/v1\/(chat\/completions|messages)$/.exec(path)
       if (match && method === 'POST') {
         service.throttle('model:' + p.user.id, 120, 60_000)
         const r = service.authorize(p, match[1]!, 'model'), body = await readJson(req)
+        const model = configuredModels(r.config).find(m => m.id === (body.model === undefined || body.model === r.id ? r.config.model : body.model))
+        assert(model, 403, '此模型未在团队配置中授权')
+        const anthropic = r.config.protocol === 'anthropic'
+        assert(match[2] === (anthropic ? 'messages' : 'chat/completions'), 400, '模型 API 格式与配置不一致')
         assert(Array.isArray(body.messages) && body.messages.length <= 5000, 400, '消息列表无效')
         assert(body.stream === true || body.stream === false || body.stream === undefined, 400, 'stream 值无效')
-        const allowed = ['messages', 'stream', 'tools', 'tool_choice', 'temperature', 'top_p', 'stop', 'response_format', 'stream_options', 'parallel_tool_calls']
+        const allowed = anthropic ? ['messages', 'system', 'stream', 'tools', 'tool_choice', 'temperature', 'top_p', 'top_k', 'stop_sequences']
+          : ['messages', 'stream', 'tools', 'tool_choice', 'temperature', 'top_p', 'stop', 'response_format', 'stream_options', 'parallel_tool_calls']
         const forwarded = Object.fromEntries(Object.entries(body).filter(([key]) => allowed.includes(key)))
-        const max = Number(body.max_tokens ?? body.max_completion_tokens ?? r.config.maxTokens)
+        const max = Number(body.max_tokens ?? body.max_completion_tokens ?? model.maxTokens)
         assert(Number.isSafeInteger(max) && max > 0, 400, '输出长度无效')
-        forwarded.model = r.config.model; forwarded.max_tokens = Math.min(max, Number(r.config.maxTokens))
-        service.audit(p.user, 'model.call', r.id, 'started', ip, { stream: body.stream === true, model: r.config.model })
-        await proxy(req, res, service.upstream(r.config.baseUrl) + '/chat/completions', {
-          method: 'POST', body: JSON.stringify(forwarded), headers: { 'content-type': 'application/json', authorization: 'Bearer ' + service.secret(r.id) },
+        forwarded.model = model.id; forwarded.max_tokens = Math.min(max, model.maxTokens)
+        service.audit(p.user, 'model.call', r.id, 'started', ip, { stream: body.stream === true, model: model.id })
+        await proxy(req, res, service.upstream(r.config.baseUrl) + (anthropic ? '/messages' : '/chat/completions'), {
+          method: 'POST', body: JSON.stringify(forwarded), headers: { 'content-type': 'application/json', ...modelHeaders(service.modelConnection(r.config), service.secret(r.id)) },
         }, status => service.audit(p.user, 'model.result', r.id, status < 400 ? 'success' : 'failure', ip, { status }))
         return
       }
@@ -143,6 +149,7 @@ export function createTeamServer(service: TeamService, options: ServerOptions) {
       if (match && method === 'GET') { json(res, 200, service.uploadDetail(p, match[1]!, ip)); return }
       if (match && method === 'DELETE') { service.deleteUpload(p, match[1]!, ip); json(res, 200, { ok: true }); return }
       service.requireAdmin(p)
+      if (path === '/api/admin/models/discover' && method === 'POST') { json(res, 200, await service.discoverModels(p, await readJson(req), ip)); return }
       if (path === '/api/admin/users' && method === 'GET') { json(res, 200, service.users()); return }
       if (path === '/api/admin/users' && method === 'POST') { json(res, 201, await service.saveUser(p, undefined, await readJson(req), ip)); return }
       match = /^\/api\/admin\/users\/([^/]+)(\/revoke)?$/.exec(path)

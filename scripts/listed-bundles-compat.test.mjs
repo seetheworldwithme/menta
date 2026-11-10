@@ -83,7 +83,7 @@ function gatewayEnvironment(method, electron) {
 }
 
 // Stable is frozen on 0.2.1-rc.3, which hides none of these bundles and has no LiveShare.
-for (const workspace of ['dsh-plugin-desktop-beta', 'dsh-desktop-next']) {
+for (const workspace of ['dsh-plugin-desktop-beta']) {
   const manifest = JSON.parse(readFileSync(resolve(workspace, 'package.json'), 'utf8'))
   const require = createRequire(resolve(workspace, 'package.json'))
   const catalog = installed(require, '@deepseek-ai/dsh-official-bundles')

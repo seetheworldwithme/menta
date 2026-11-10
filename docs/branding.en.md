@@ -2,15 +2,13 @@
 
 English · [中文](branding.md)
 
-The desktop product is named **Menta**, with the channel names Menta, Menta Beta and Menta Next.
+The desktop product is named **Menta**, with Menta Beta as the only desktop product entry.
 
 | Channel | System application ID | Linux executable and deb package | Default data directory |
 | --- | --- | --- | --- |
-| Stable | `com.megavector.menta.desktop` | `menta` | `~/.menta` |
 | Beta | `com.megavector.menta.desktop.beta` | `menta-beta` | `~/.menta-desktop-beta` |
-| Next | `com.megavector.menta.desktop.next` | `menta-next` | `~/.menta-desktop-next` |
 
-This is a fresh product identity; test data from previous brands is not migrated. Beta and Next accept `MENTA_BETA_HOME` and `MENTA_NEXT_HOME` respectively. A directory chosen in the application still takes precedence over the environment variable.
+This is a fresh product identity; test data from previous brands is not migrated. Beta accepts `MENTA_BETA_HOME`. A directory chosen in the application still takes precedence over the environment variable.
 
 Branding covers application names, window and page titles, sidebar, onboarding, settings, tray, notifications, recovery, error messages, terminal welcome text, installers and shortcuts, system permission descriptions, exported certificates and diagnostics, user documentation and home screenshots. Icons use the product-owned M monogram. The macOS permission helper is **Menta Computer Use**, with the separate ID `com.megavector.menta.computer-use`.
 
@@ -24,14 +22,14 @@ Run the following checks:
 corepack yarn check:brand
 corepack yarn menta:ui:check
 corepack yarn icons:check
-corepack yarn check:desktop-variants
+corepack yarn check:desktop
 corepack yarn verify:brand:ui
 corepack yarn check
 ```
 
 `verify:brand:ui` starts the real Host and a headless browser with disposable data, checking Chinese/English, light/dark themes, home, settings and appearance without model calls. README home images are actual screenshots from this workflow; banners are separate vector branding assets.
 
-Beta and Next ship and enable the exploration workbench by default: package `menta-plugin-exploration`, service `mentaExploration`, panel `menta-exploration`, tool prefix `menta_`, and route `/api/menta-exploration/action`. Existing Menta Profiles receive the bundle once; subsequent plugin-manager choices remain authoritative.
+Beta ships and enable the exploration workbench by default: package `menta-plugin-exploration`, service `mentaExploration`, panel `menta-exploration`, tool prefix `menta_`, and route `/api/menta-exploration/action`. Existing Menta Profiles receive the bundle once; subsequent plugin-manager choices remain authoritative.
 
 ## Product presentation for teams
 
@@ -43,4 +41,4 @@ Menta is an AI agent workspace for teams. Everyday screens use product capabilit
 - View diagnostics in the recovery assistant opens local diagnostics without uploading logs. Support instructions direct users to their team administrator or IT support.
 - A separate collapsible third-party notice retains attribution and license information. The upstream submodule, runtime identifiers, personal models and team authorization retain their existing boundaries. Compatibility mode continues to use the upstream default interface.
 
-Beta native pages are synchronized to Next; shared settings and recovery components are synchronized to Stable. `verify:brand:ui` also checks Chinese/English product information, expandable preferences and attribution, all six first-run pages, and local recovery diagnostics. The UI source patch can be reapplied to the recorded source snapshot. Its PNG icon is copied from the existing repository asset recorded under provenance `assetOverrides`.
+Beta owns its native pages and imports private shared settings and recovery components. There is no channel mirroring. `verify:brand:ui` also checks Chinese/English product information, expandable preferences and attribution, all six first-run pages, and local recovery diagnostics. The UI source patch can be reapplied to the recorded source snapshot. Its PNG icon is copied from the existing repository asset recorded under provenance `assetOverrides`.

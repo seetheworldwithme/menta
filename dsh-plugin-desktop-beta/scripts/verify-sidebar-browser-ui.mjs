@@ -117,8 +117,8 @@ export async function verifySidebarBrowser(page, fixture, screenshots) {
   await page.screenshot({ path: `${screenshots}/sidebar-native-browser.png`, animations: 'disabled' })
   // A retained Sidebar body keeps its guest across ordinary layout changes.
   await page.evaluate(() => window.__nextTestOpenSettings('general'))
-  await page.getByRole('dialog', { name: /^(设置|Settings)$/ }).waitFor()
-  await page.getByRole('dialog', { name: /^(设置|Settings)$/ }).press('Escape')
+  await page.locator('[data-shortcut-modal="settings"][role="dialog"]').waitFor()
+  await page.locator('[data-shortcut-modal="settings"][role="dialog"]').press('Escape')
   await page.getByRole('button', { name: /^(收起右侧边栏|Collapse right sidebar)$/ }).click()
   await page.getByRole('button', { name: /^(打开右侧边栏|Open right sidebar)$/ }).click()
   assert.equal(fixture.leases.filter(item => !item.released).length, 1, 'Hiding the Sidebar must not drop the guest')
@@ -145,7 +145,7 @@ export async function verifySidebarBrowser(page, fixture, screenshots) {
 }
 
 export async function verifyWebBrowserFallback(page) {
-  await page.getByRole('button', { name: /^(新建会话|New session)$/i }).last().click()
+  await page.getByRole('button', { name: /^(新建任务|New task|新建会话|New session)$/i }).last().click()
   const workspace = page.getByRole('button', { name: /^(选择工作区|Select workspace)$/ })
   if (await workspace.isVisible()) await workspace.click()
   await page.getByRole('button', { name: /^(打开右侧边栏|Open right sidebar)$/ }).click()

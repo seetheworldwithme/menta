@@ -1,175 +1,21 @@
 {
   "name": "dsh-plugin-desktop",
   "version": "2.0.18",
-  "description": "Menta desktop application",
-  "desktopName": "menta.desktop",
+  "description": "Private shared desktop modules, native components and packaging helpers used by Menta Beta",
   "license": "MIT",
-  "publishConfig": {
-    "registry": "https://registry.npmjs.org"
-  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/anywhere-labs/deepseek-harness-desktop.git",
     "directory": "dsh-plugin-desktop"
   },
   "type": "module",
-  "main": "lib/main.js",
-  "types": "lib/types/index.d.ts",
-  "bin": {
-    "dsh-desktop": "lib/bin.js",
-    "dsh-plugin-desktop": "lib/bin.js",
-    "menta": "lib/bin.js"
-  },
-  "exports": {
-    ".": {
-      "types": "./lib/types/index.d.ts",
-      "default": "./lib/index.js"
-    },
-    "./profile": {
-      "types": "./lib/types/profile.d.ts",
-      "default": "./lib/profile.js"
-    },
-    "./client": {
-      "types": "./lib/types/client/index.d.ts",
-      "default": "./lib/client.js"
-    },
-    "./webserver": {
-      "types": "./lib/types/webserver.d.ts",
-      "default": "./lib/webserver.js"
-    },
-    "./windows-pwsh-sandbox": {
-      "types": "./lib/types/windows-pwsh-sandbox.d.ts",
-      "default": "./lib/windows-pwsh-sandbox.js"
-    },
-    "./terminal": {
-      "types": "./lib/types/terminal.d.ts",
-      "default": "./lib/terminal.js"
-    },
-    "./pnpm": {
-      "types": "./lib/types/pnpm.d.ts",
-      "default": "./lib/pnpm.js"
-    },
-    "./profile-service": {
-      "types": "./lib/types/profile-service.d.ts",
-      "default": "./lib/profile-service.js"
-    },
-    "./desktop-plugins": {
-      "types": "./lib/types/desktop-plugins.d.ts",
-      "default": "./lib/desktop-plugins.js"
-    },
-    "./profiles": {
-      "types": "./lib/types/profiles.d.ts",
-      "default": "./lib/profiles.js"
-    },
-    "./diagnostics": {
-      "types": "./lib/types/diagnostics.d.ts",
-      "default": "./lib/diagnostics.js"
-    },
-    "./notifications": {
-      "types": "./lib/types/notifications.d.ts",
-      "default": "./lib/notifications.js"
-    },
-    "./updates": {
-      "types": "./lib/types/updates.d.ts",
-      "default": "./lib/updates.js"
-    },
-    "./package.json": "./package.json",
-    "./locale/*.json": "./locale/*.json"
-  },
-  "files": [
-    "build/app-icon.ico",
-    "build/app-icon.png",
-    "build/app-icon-mac.png",
-    "build/tray-icon.svg",
-    "build/tray-icon*.png",
-    "cordis.patch.yml",
-    "docs/**",
-    "lib/**/*.js",
-    "lib/**/*.map",
-    "lib/native-ui/**",
-    "lib/types/**/*.d.ts",
-    "README.md",
-    "README.zh.md",
-    "README.i18n.yaml",
-    "THIRD_PARTY_NOTICES.md",
-    "build/app-icon.icon/**",
-    "build/app-icon.icns",
-    "build/app-icon.resources.json",
-    "build/icons/**",
-    "locale"
-  ],
   "engines": {
     "node": "^22.19.0 || >=24.0.0"
   },
-  "dsh": {
-    "optionalBundles": [
-      "dsh-community-market",
-      "dshmarket",
-      "@agents-anywhere/dsh-bridge-next",
-      "@michengai/dsh-codex-ui",
-      "@michengai/dsh-skills-manager",
-      "@michengai/dsh-archive-manager",
-      "dsh-browser-playwright-codex",
-      "@fooxe/dsh-memory",
-      "@guowenzhang/dsh-mcp-manager",
-      "dsh-usage-guard"
-    ],
-    "exclusiveBundles": [
-      [
-        "dsh-community-market",
-        "dshmarket"
-      ]
-    ],
-    "client": {
-      "inject": [
-        "@deepseek-ai/dsh-api-remotes",
-        "@deepseek-ai/dsh-client-connection",
-        "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-ui-renderer",
-        "@deepseek-ai/dsh-client-ui-settings",
-        "@deepseek-ai/dsh-client-ui-theme",
-        "@deepseek-ai/dsh-client-ui-workspace"
-      ],
-      "platform": "web"
-    },
-    "bundle": {
-      "patch": "./cordis.patch.yml"
-    }
-  },
   "scripts": {
-    "build": "node scripts/clean.mjs && node ../scripts/run-parallel.mjs \"tsdown\" \"vite build --config vite.client.config.ts\" \"vite build --config vite.native-ui.config.ts\" \"tsc -p tsconfig.json --emitDeclarationOnly\" \"tsc -p tsconfig.client.json --emitDeclarationOnly\"",
-    "typecheck": "node ../scripts/run-parallel.mjs \"tsc -p tsconfig.native-ui.json --noEmit\" \"tsc -p tsconfig.tests.json --noEmit\" \"tsc -p tsconfig.tests.client.json --noEmit\"",
-    "test": "vitest run",
-    "verify:closure": "node --test scripts/runtime-closure.spec.mjs && node scripts/verify-runtime-closure.mjs",
-    "verify:cli": "node scripts/verify-cli-runtime.mjs",
-    "verify:loader": "node scripts/verify-loader-boot.mjs",
-    "verify:profile": "node scripts/verify-profile-boot.mjs",
-    "verify:licenses": "node scripts/verify-licenses.mjs",
-    "verify:operations": "node scripts/verify-operation-reliability.mjs",
-    "verify:notices": "node scripts/verify-licenses.mjs --notices THIRD_PARTY_NOTICES.md",
-    "check": "yarn run build && node ../scripts/run-parallel.mjs \"yarn run verify:loader\" \"yarn run verify:profile\" \"yarn run test\" \"yarn run typecheck\" \"yarn run verify:closure\" \"yarn run verify:cli\" \"true && yarn run verify:aa\" \"yarn run verify:licenses\" \"yarn run verify:operations\"",
-    "check:win-package": "yarn run check:win-package:platform && yarn run typecheck",
-    "check:win-package:platform": "yarn workspace dsh-community-market build && yarn run build && vitest run tests/package.spec.ts tests/package-win.spec.ts tests/desktop-installer-quit.spec.ts tests/installer-nsh.spec.ts tests/update-checker.spec.ts tests/update-download.spec.ts tests/verify-win-installer.spec.ts tests/verify-win-portable.spec.ts tests/verify-packaged-runtime.spec.ts tests/windows-pwsh-sandbox.spec.ts tests/windows-volume-diagnostics.spec.ts tests/window-options.spec.ts tests/safe-mode.spec.ts && yarn run verify:closure",
-    "check:mac-package": "yarn run check:mac-package:platform && yarn run typecheck",
-    "check:mac-package:platform": "yarn workspace dsh-community-market build && yarn run build && vitest run tests/package.spec.ts tests/package-mac.spec.ts tests/verify-mac-smoke.spec.ts tests/verify-mac-release.spec.ts tests/mac-entitlements.spec.ts tests/verify-packaged-runtime.spec.ts tests/mac-universal.spec.ts && yarn run verify:closure",
-    "check:linux-package": "yarn run check:linux-package:platform && yarn run typecheck",
-    "check:linux-package:platform": "yarn workspace dsh-community-market build && yarn run build && vitest run tests/package.spec.ts tests/package-linux.spec.ts tests/verify-linux-artifacts.spec.ts tests/verify-packaged-runtime.spec.ts && yarn run verify:closure",
-    "start": "yarn run prepare:runtime && node lib/bin.js",
-    "dev": "yarn run build && yarn run prepare:electron-native && yarn run prepare:runtime && node lib/bin.js",
-    "package:dir": "yarn run build && yarn run prepare:electron-native && yarn run prepare:runtime && node scripts/package-dir.mjs",
-    "dist:mac": "node scripts/release-mac.ts",
-    "dist:mac-smoke": "node scripts/package-mac.ts",
-    "dist:win": "node scripts/package-win.ts",
-    "dist:win-portable": "node scripts/package-win-portable.ts",
-    "dist:linux": "node scripts/package-linux.ts",
-    "prepack": "yarn run check",
-    "verify:aa": "node ../scripts/prepare-agents-anywhere-runtime.mjs && DSH_VERIFY_AA=1 node scripts/verify-profile-boot.mjs",
-    "prepare:electron-native": "node scripts/prepare-fs-ext.ts",
-    "prepare:runtime": "node scripts/prepare-runtime.ts",
-    "icons:export": "node ../scripts/export-app-icons.mjs --channel stable"
+    "test": "node ../scripts/test-stable-shared.mjs"
   },
   "dependencies": {
-    "@agents-anywhere/dsh-bridge-next": "file:../vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.c8fef5e3b967d.r5dbd817f.tgz",
     "@deepseek-ai/cordis": "4.0.5",
     "@deepseek-ai/cordis-plugin-group": "1.0.5",
     "@deepseek-ai/cordis-plugin-include": "1.0.10",
@@ -349,14 +195,10 @@
     "@deepseek-ai/schemastery": "^3.18.5",
     "@fooxe/dsh-memory": "0.13.10",
     "@guowenzhang/dsh-mcp-manager": "1.7.1",
-    "@michengai/dsh-archive-manager": "1.2.8",
-    "@michengai/dsh-codex-ui": "file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.7.tgz",
-    "@michengai/dsh-skills-manager": "1.2.35",
     "adm-zip": "^0.6.0",
     "dsh-browser-playwright-codex": "0.7.7",
     "dsh-community-market": "0.1.0-dev.0",
     "dsh-usage-guard": "0.1.1",
-    "dshmarket": "1.73.17",
     "fs-ext": "2.1.1",
     "koffi": "3.1.1",
     "node-addon-require-builtin": "^0.1.9",
@@ -408,144 +250,5 @@
     "vite": "8.2.1",
     "vitest": "4.1.8"
   },
-  "build": {
-    "appId": "com.megavector.menta.desktop",
-    "productName": "Menta",
-    "asar": false,
-    "afterPack": "./scripts/verify-packaged-runtime.ts",
-    "afterAllArtifactBuild": "./scripts/verify-electron-fuses.ts",
-    "electronFuses": {
-      "enableEmbeddedAsarIntegrityValidation": false,
-      "onlyLoadAppFromAsar": false,
-      "resetAdHocDarwinSignature": true,
-      "runAsNode": true
-    },
-    "directories": {
-      "output": "dist",
-      "buildResources": "build"
-    },
-    "toolsets": {
-      "nsis": "1.2.1"
-    },
-    "files": [
-      "build/app-icon.ico",
-      "build/app-icon.png",
-      "build/app-icon-mac.png",
-      "build/tray-icon.svg",
-      "build/tray-icon*.png",
-      "cordis.patch.yml",
-      "lib/**",
-      "package.json",
-      "!node_modules/node-pty/build/**",
-      "!node_modules/fs-ext/build/**"
-    ],
-    "mac": {
-      "target": [
-        "dir"
-      ],
-      "category": "public.app-category.developer-tools",
-      "extendInfo": {
-        "CFBundleAllowMixedLocalizations": true,
-        "CFBundleDevelopmentRegion": "en",
-        "NSMicrophoneUsageDescription": "Menta uses the microphone for voice input.",
-        "CFBundleLocalizations": [
-          "en",
-          "zh_CN"
-        ]
-      },
-      "hardenedRuntime": true,
-      "entitlements": "../deepseek-harness/apps/desktop/scripts/macos-entitlements.plist",
-      "entitlementsInherit": "../deepseek-harness/apps/desktop/scripts/macos-entitlements.plist",
-      "extraResources": [
-        {
-          "from": ".desktop-build/runtime",
-          "to": "runtime"
-        }
-      ],
-      "icon": "build/app-icon.icon",
-      "mergeASARs": false,
-      "notarize": true,
-      "signIgnore": [
-        "\\.(?:pak|dat|wasm)$",
-        "/Contents/Resources/runtime/(?:arm64|x64)/primary-runtime(?:/|$)"
-      ],
-      "x64ArchFiles": "{**/node_modules/{@dataiku/uv-darwin-*/**,@deepseek-ai/node-addon-system-darwin-*/**,node-pty/prebuilds/darwin-*/**,fs-ext/prebuilds/darwin-*/**,node-addon-require-builtin-darwin-*/**,@vscode/ripgrep-darwin-*/**,@img/sharp-darwin-*/**,@img/sharp-libvips-darwin-*/**,@koromix/koffi-darwin-*/**,@deepseek-ai/libreoffice-kit-darwin-*/**,meshcall-router-darwin-*/**,sherpa-onnx-darwin-*/**},Contents/Resources/runtime/**,Contents/Resources/runtime/**/.*/**}",
-      "asar": false
-    },
-    "win": {
-      "asar": false,
-      "compression": "normal",
-      "extraResources": [
-        {
-          "from": ".desktop-build/runtime",
-          "to": "runtime"
-        }
-      ],
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "artifactName": "Menta-${version}-${arch}-Portable.${ext}",
-      "icon": "build/app-icon.ico"
-    },
-    "nsis": {
-      "include": "installer.nsh",
-      "installerIcon": "build/app-icon.ico",
-      "license": "THIRD_PARTY_NOTICES.md",
-      "oneClick": false,
-      "perMachine": false,
-      "allowElevation": true,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "differentialPackage": false,
-      "shortcutName": "Menta",
-      "uninstallerIcon": "build/app-icon.ico",
-      "useZip": false,
-      "artifactName": "Menta-${version}-${arch}-Setup.${ext}"
-    },
-    "linux": {
-      "target": [
-        {
-          "target": "AppImage",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "deb",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "icon": "build/icons",
-      "artifactName": "Menta-${version}-${arch}.${ext}",
-      "category": "Development",
-      "synopsis": "Menta AI workspace",
-      "maintainer": "MegaVector",
-      "executableName": "menta",
-      "syncDesktopName": true,
-      "asar": false,
-      "extraResources": [
-        {
-          "from": ".desktop-build/runtime",
-          "to": "runtime"
-        }
-      ]
-    },
-    "deb": {
-      "packageName": "menta",
-      "packageCategory": "devel",
-      "priority": "optional"
-    },
-    "npmRebuild": false,
-    "dmg": {
-      "icon": "build/app-icon.icns"
-    }
-  }
+  "private": true
 }

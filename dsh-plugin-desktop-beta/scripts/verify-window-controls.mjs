@@ -275,14 +275,14 @@ try {
   await page.screenshot({ path: join(screenshots, 'new-session-collapsed.png'), animations: 'disabled' })
   // A tray/shortcut request activates the official Settings trigger even with the sidebar collapsed.
   await page.evaluate(() => window.__nextTestOpenSettings('general'))
-  await page.getByRole('dialog', { name: /^(设置|Settings)$/ }).waitFor()
+  await page.locator('[data-shortcut-modal="settings"][role="dialog"]').waitFor()
   assert.equal(await context.pages().length, 1, 'Settings must stay inside the existing app window')
   await page.evaluate(() => window.__nextTestOpenSettings('general'))
-  assert.equal(await page.getByRole('dialog', { name: /^(设置|Settings)$/ }).count(), 1)
+  assert.equal(await page.locator('[data-shortcut-modal="settings"][role="dialog"]').count(), 1)
   // Simulate many registered Settings sections and verify the left nav scrolls without squishing items.
   const settingsNavScroll = await page.locator('[data-shortcut-modal="settings"] > nav').evaluate(nav => {
-    const title = nav.firstElementChild
-    const list = nav.lastElementChild
+    const title = nav.parentElement.querySelector(':scope > [class*="navTitle"]') ?? nav.firstElementChild
+    const list = nav.querySelector('[class*="navList"]')
     const template = list.querySelector('button')
     const baseRect = template.getBoundingClientRect()
     const titleTopBefore = title.getBoundingClientRect().top
@@ -326,11 +326,10 @@ try {
   assert.equal(settingsNavScroll.overflowY, 'auto')
   assert.equal(settingsNavScroll.overscrollBehaviorY, 'contain')
   assert.equal(settingsNavScroll.scrollbarGutter, 'stable')
-  assert.equal(settingsNavScroll.paddingBottom, '12px')
-  assert.equal(settingsNavScroll.baseWidth, 164)
-  assert.equal(settingsNavScroll.baseHeight, 40)
-  assert.ok(settingsNavScroll.buttons.every(box => box.width === 164 && box.height === 40),
-    `Settings nav items must keep 164x40 geometry when overflowing: ${JSON.stringify(settingsNavScroll.buttons)}`)
+  assert.ok(Number.parseFloat(settingsNavScroll.paddingBottom) >= 12, 'The scrolling list keeps space below its final item')
+  assert.ok(settingsNavScroll.baseWidth >= 32 && settingsNavScroll.baseHeight >= 32)
+  assert.ok(settingsNavScroll.buttons.every(box => box.width === settingsNavScroll.baseWidth && box.height === settingsNavScroll.baseHeight),
+    `Settings nav items must retain their rendered size when overflowing: ${JSON.stringify(settingsNavScroll)}`)
   assert.ok(settingsNavScroll.scrollHeight > settingsNavScroll.clientHeight,
     `Settings nav list must overflow vertically: ${JSON.stringify(settingsNavScroll)}`)
   assert.ok(settingsNavScroll.scrollTop > 0,
@@ -341,7 +340,7 @@ try {
   await expand()
 
   // The official Plugins header owns its own draggable geometry.
-  await page.getByRole('button', { name: /^(插件|Plugins)$/ }).click()
+  await page.locator('button[data-dcu-panel-id="plugins"]').click()
   await page.locator('[data-plugin-panel]').waitFor({ state: 'visible' })
   const controls = page.locator('[data-next-plugin-controls]')
   await controls.waitFor({ state: 'visible' })
@@ -351,8 +350,8 @@ try {
   assert.equal(await page.locator('[data-plugin-item="desktop-next-computer-use"]').count(), 0)
   const markets = controls.getByRole('radiogroup', { name: /插件市场|Plugin market/ })
   assert.equal(await markets.getByRole('radio').count(), 2)
-  const communityChoice = markets.getByRole('radio', { name: /dsh-community-market/ })
-  const dshChoice = markets.getByRole('radio', { name: /dsh-market/ })
+  const communityChoice = markets.getByRole('radio', { name: /Menta 插件目录|Menta plugin catalog/ })
+  const dshChoice = markets.getByRole('radio', { name: /第三方插件目录|Third-party plugin catalog/ })
   const assertMarketStyles = async stage => {
     assert.equal(await page.locator('#dsh-desktop-settings-styles').getAttribute('data-plugin'), 'dsh-plugin-desktop-beta',
       `Shared settings CSS belongs to Next ${stage}, never to whichever optional plugin loads next`)
@@ -365,8 +364,8 @@ try {
       `Market choices retain their stylesheet ${stage}`)
   }
   await assertMarketStyles('on initial load')
-  await communityChoice.getByText('Menta 内置的开放插件市场，支持添加和选择自定义插件数据源。').waitFor()
-  assert.equal(await dshChoice.getByRole('link', { name: 'awesome-dsh-plugin', exact: true }).count(), 1)
+  await communityChoice.getByText('浏览可用扩展，按团队要求配置插件来源。').waitFor()
+  await dshChoice.getByText('浏览第三方维护的扩展目录。安装前请确认来源及适用范围。').waitFor()
   const waitSelected = async choice => {
     await page.waitForFunction(selector => {
       const choice = document.querySelector(selector)
@@ -500,8 +499,8 @@ try {
     await cuaSwitch.click()
     await checkCuaStatus(/^(运行中|Running)$/)
     assert.equal(await cuaSwitch.isChecked(), true)
-    await page.getByRole('button', { name: /^(新建会话|New session)$/i }).last().click()
-    await page.getByRole('button', { name: /^(插件|Plugins)$/ }).click()
+    await page.getByRole('button', { name: /^(新建任务|New task|新建会话|New session)$/i }).last().click()
+    await page.locator('button[data-dcu-panel-id="plugins"]').click()
     await checkCuaStatus(/^(运行中|Running)$/)
     assert.equal(await remote.isChecked(), true)
     assert.equal(await communityChoice.getAttribute('aria-checked'), 'true')
@@ -626,12 +625,21 @@ try {
   await expand()
   await page.setViewportSize({ width: 1280, height: 840 })
   // Re-entering the homepage must retain a working sidebar action after navigation.
-  await page.getByRole('button', { name: /^(新建会话|New session)$/i }).last().click()
+  await page.getByRole('button', { name: /^(新建任务|New task|新建会话|New session)$/i }).last().click()
   await collapse.click()
   await expand()
-  // Selecting a real temporary Workspace mounts the normal strict-Session header.
+  // Menta adopts a workspace through its named-project dialog and the native folder bridge.
   const emptyHeaderClass = await conversationHeader.getAttribute('class')
   await page.getByRole('button', { name: /^(选择工作区|Select workspace)$/ }).click()
+  const createProject = page.getByRole('dialog', { name: /^(创建项目|Create project)$/ })
+  // A Host with a default workspace opens the workspace menu first; an empty Host opens the flow directly.
+  const addWorkspace = page.getByRole('menuitem', { name: /添加工作区|Add workspace/ })
+  await createProject.or(addWorkspace).waitFor()
+  if (await addWorkspace.isVisible()) await addWorkspace.click()
+  await createProject.getByRole('button', { name: /^(选择文件夹|Choose folder)$/ }).click()
+  await createProject.getByLabel(/^(项目名称|Project name)$/).fill('Window controls fixture')
+  await createProject.getByRole('button', { name: /^(创建项目|Create project)$/ }).click()
+  await createProject.waitFor({ state: 'hidden' })
   await conversationHeader.waitFor()
   assert.equal(await conversationHeader.getAttribute('class'), emptyHeaderClass,
     'The unbound and blank Session states share the exact official header frame')
@@ -700,7 +708,7 @@ try {
   await pluginNotice.getByText('插件市场和远程控制设置已移至插件页面。', { exact: true }).waitFor()
   await page.screenshot({ path: join(screenshots, 'desktop-plugin-settings-notice.png'), animations: 'disabled' })
   await pluginNotice.getByRole('button', { name: /^(前往插件页面|Go to Plugins)$/ }).click()
-  await page.getByRole('dialog', { name: /^(设置|Settings)$/ }).waitFor({ state: 'hidden' })
+  await page.locator('[data-shortcut-modal="settings"][role="dialog"]').waitFor({ state: 'hidden' })
   await page.locator('[data-plugin-panel]').waitFor({ state: 'visible' })
   await controls.waitFor({ state: 'visible' })
   assert.equal(await context.pages().length, 1, 'Leaving Settings for Plugins must reuse the main window')
@@ -952,7 +960,7 @@ try {
   assert.equal(await webPage.evaluate(() => window.dshDesktop === undefined), true)
   assert.equal(await webPage.locator('#dsh-desktop-sidebar-footer-styles').count(), 0)
   await webPage.getByRole('button', { name: /^(关闭|Close)$/ }).click()
-  await webPage.getByRole('button', { name: /^(插件|Plugins)$/ }).click()
+  await webPage.locator('button[data-dcu-panel-id="plugins"]').click()
   await webPage.locator('[data-next-plugin-controls]').waitFor()
   await webPage.locator('[data-next-computer-use]').getByRole('button', { name: /^(权限设置|Permission settings)$/ }).click()
   await webPage.getByRole('dialog', { name: /^(系统权限|System permissions)$/ }).getByText(/请在运行 Menta 的桌面应用中管理系统权限/).waitFor()

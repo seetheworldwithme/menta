@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   DESKTOP_INSTALLER_QUIT_FLAG,
@@ -30,29 +28,4 @@ describe('Desktop installer quit request', () => {
     expect(isDesktopBackgroundNodeRequest(['Menta.exe', '--expose-internals', 'desktop-cli.js'])).toBe(true)
   })
 
-  it('handles first- and second-instance requests without showing a window', () => {
-    const main = readFileSync(join(process.cwd(), 'src', 'main.ts'), 'utf8')
-    const lock = main.indexOf('if (!app.requestSingleInstanceLock())')
-    const earlyQuit = main.indexOf(
-      'if (isDesktopInstallerQuitRequest(process.argv, process.platform))',
-    )
-    const startup = main.indexOf('let shutdown: DesktopShutdown')
-    const secondInstance = main.indexOf("app.on('second-instance', (_event, argv) => {")
-    const secondQuit = main.indexOf(
-      'if (isDesktopInstallerQuitRequest(argv, process.platform))',
-      secondInstance,
-    )
-    const backgroundNode = main.indexOf('if (isDesktopBackgroundNodeRequest(argv))', secondInstance)
-    const show = main.indexOf('if (!showPreHostSurface()) runtime.show()', secondInstance)
-
-    expect(lock).toBeGreaterThanOrEqual(0)
-    expect(earlyQuit).toBeGreaterThan(lock)
-    expect(earlyQuit).toBeLessThan(startup)
-    expect(secondInstance).toBeGreaterThan(startup)
-    expect(secondQuit).toBeGreaterThan(secondInstance)
-    expect(backgroundNode).toBeGreaterThan(secondQuit)
-    expect(show).toBeGreaterThan(backgroundNode)
-    expect(main.slice(secondQuit, backgroundNode)).toContain('requestQuit(0)')
-    expect(main.slice(backgroundNode, show)).toContain('return')
-  })
 })

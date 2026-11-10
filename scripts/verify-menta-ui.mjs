@@ -36,7 +36,7 @@ for (const [target, source] of Object.entries(provenance.assetOverrides ?? {})) 
 const manifest = JSON.parse(files.get('package/package.json').toString())
 assert.equal(manifest.version, provenance.version)
 assert.equal(manifest.license, 'Apache-2.0')
-for (const directory of ['dsh-plugin-desktop', 'dsh-plugin-desktop-beta', 'dsh-desktop-next']) {
+for (const directory of ['dsh-plugin-desktop-beta']) {
   const desktop = JSON.parse(readFileSync(resolve(root, directory, 'package.json'), 'utf8'))
   assert.equal(desktop.dependencies[manifest.name], `file:../vendor/menta/${provenance.artifact}`)
   for (const name of [manifest.name, '@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager']) {

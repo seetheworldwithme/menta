@@ -1,7 +1,7 @@
 /**
- * Run the Stable specs that test only modules Next and Beta ship.
+ * Run the Stable specs that test only modules Beta ships.
  *
- * Stable is frozen and CI no longer runs its suite, yet Next and Beta production code still imports
+ * The private legacy workspace has no product entry, but Beta production code still imports
  * many Stable modules. A Stable spec whose own imports of Stable code all lie in that closure tests
  * shipped code only, so the root check runs it. Specs that also exercise Stable-only modules stay out
  * with the rest of the frozen suite.
@@ -14,12 +14,12 @@ import { vitestEntry } from './vitest-entry.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const STABLE = 'dsh-plugin-desktop'
-const VARIANTS = ['dsh-desktop-next', 'dsh-plugin-desktop-beta']
+const VARIANTS = ['dsh-plugin-desktop-beta']
 const IMPORT_SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|\bimport\s*)['"]([^'"]+)['"]/gu
 const MODULE = /\.(?:[cm]?[jt]sx?)$/u
 const SPEC = /\.spec\.tsx?$/u
 const RESOLVED_SUFFIXES = ['', '.ts', '.tsx', '.mts', '.mjs', '.js', '/index.ts']
-// Builds its archive fixtures from Stable's own build output, which CI never produces. Next and Beta reach
+// Builds its archive fixtures from Stable's own build output, which CI never produces. Beta reaches
 // the module under test only through an import of verify-electron-fuses.ts, whose spec runs, and verify
 // their packaged archive with their own scripts.
 const NEEDS_STABLE_BUILD = new Set(['tests/verify-packaged-runtime.spec.ts'])
@@ -31,7 +31,7 @@ function resolveImport(from, specifier, files) {
 }
 
 /**
- * Select the Stable specs whose imports of Stable code all lie in the closure Next and Beta reach.
+ * Select the Stable specs whose imports of Stable code all lie in the closure Beta reaches.
  * @param {ReadonlyMap<string, string>} sources - Source text by repository-relative POSIX path.
  * @returns {string[]} Sorted spec paths relative to the Stable package.
  */
@@ -61,7 +61,7 @@ export function stableSharedSpecs(sources) {
 }
 
 /**
- * Read every tracked module of Stable, Next and Beta.
+ * Read every tracked module in the shared workspace and Beta.
  * @returns {Map<string, string>} Source text by repository-relative POSIX path.
  */
 export function trackedDesktopSources() {
@@ -72,9 +72,9 @@ export function trackedDesktopSources() {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const specs = stableSharedSpecs(trackedDesktopSources()).filter(spec => !NEEDS_STABLE_BUILD.has(spec))
-  // Next and Beta import dozens of Stable modules, so an empty selection means the analysis broke.
-  if (specs.length === 0) throw new Error('test-stable-shared: found no Stable spec of a module Next or Beta ships')
-  process.stdout.write(`test-stable-shared: running ${String(specs.length)} Stable specs that import only modules Next and Beta ship\n`)
+  // Beta imports dozens of Stable modules, so an empty selection means the analysis broke.
+  if (specs.length === 0) throw new Error('test-stable-shared: found no Stable spec of a module Beta ships')
+  process.stdout.write(`test-stable-shared: running ${String(specs.length)} Stable specs that import only modules Beta ships\n`)
   const stableRoot = join(root, STABLE)
   const result = spawnSync(process.execPath, [vitestEntry(stableRoot), 'run', ...process.argv.slice(2), ...specs], { cwd: stableRoot, stdio: 'inherit' })
   if (result.error) throw result.error

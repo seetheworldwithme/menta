@@ -4,13 +4,13 @@ Menta 是面向个人和团队的 AI Agent 桌面工作台。项目基于 DeepSe
 
 中文 · [English](README.en.md)
 
-本仓库为 [cnrstar/menta](https://github.com/cnrstar/menta) 私有开发仓库。当前以 Beta 通道开发和验证新功能；安装包以本仓库实际发布的 [Releases](https://github.com/cnrstar/menta/releases) 为准，也可以从源码构建。
+本仓库为 [cnrstar/menta](https://github.com/cnrstar/menta) 私有开发仓库。当前仅保留 Menta Beta 产品入口；安装包以本仓库实际发布的 [Releases](https://github.com/cnrstar/menta/releases) 为准，也可以从源码构建。
 
 ## 当前功能
 
 - **个人工作台**：Agent 会话、项目与工作目录、模型配置、工具和插件。未登录团队时，可以使用自己的模型 API Key、本地功能和个人插件。
-- **桌面集成**：原生窗口、托盘、终端、Profile 管理、数据目录选择和故障恢复。Beta / Next 集成内置浏览器与浏览器工具。
-- **探索工作台**：以任务为单位规划目标、分派 Worker、保存执行会话，管理探索图、资产、HTTP 证据、发现、复测和报告；支持暂停、恢复与独立问答。当前随 Beta / Next 提供。
+- **桌面集成**：原生窗口、托盘、终端、Profile 管理、数据目录选择和故障恢复。Beta 集成内置浏览器与浏览器工具。
+- **探索工作台**：以任务为单位规划目标、分派 Worker、保存执行会话，管理探索图、资产、HTTP 证据、发现、复测和报告；支持暂停、恢复与独立问答。当前随 Beta 提供。
 - **团队资源**：使用用户名和密码登录独立的 Menta 团队服务，按权限获取团队插件、Skills、远程 MCP 和共享模型。团队身份与 DeepSeek 账号独立。
 - **团队管理**：成员、用户组、角色、资源授权、模型与插件策略，以及按策略启用的会话和记忆采集、审计查询与导出。
 
@@ -33,12 +33,10 @@ corepack yarn dev:beta
 git submodule update --init --recursive
 ```
 
-桌面通道分别启动：
+默认入口启动 Menta Beta，原有 `dev:beta` 别名仍可用：
 
 ```sh
-corepack yarn dev        # Stable
-corepack yarn dev:beta   # Beta，当前功能开发通道
-corepack yarn dev:next   # Next，实验通道
+corepack yarn dev
 ```
 
 这些命令会打开桌面应用。构建、类型检查、单元测试和 Host / Loader 检查保持无图形界面运行。
@@ -68,13 +66,12 @@ corepack yarn team:start
 
 桌面端在团队账号入口连接服务；也可以通过 `MENTA_SERVER_URL` 固定服务地址。服务端保存模型和 MCP 凭证，桌面端使用受授权的代理接口。
 
-当前团队模型支持 OpenAI Chat Completions 兼容的文本、工具调用和流式响应；团队 MCP 使用远程 Streamable HTTP；Skills 以单个 Markdown 文档分发。SQLite 为单写入实例，PostgreSQL 驱动尚未实现。部署、备份、权限、内容采集和使用边界见[中文手册](menta-server/README.zh.md)与[英文手册](menta-server/README.md)。
+团队模型支持 DeepSeek、智谱、千问、Kimi、MiniMax 等供应商预设、API 模型发现，以及 OpenAI Chat Completions / Anthropic Messages 格式的文本、工具调用和流式响应；客户端先选供应商再选模型；团队 MCP 使用远程 Streamable HTTP；Skills 以单个 Markdown 文档分发。SQLite 为单写入实例，PostgreSQL 驱动尚未实现。部署、备份、权限、内容采集和使用边界见[中文手册](menta-server/README.zh.md)与[英文手册](menta-server/README.md)。
 
 ## 仓库结构
 
 - [`dsh-plugin-desktop-beta/`](dsh-plugin-desktop-beta/)：Menta Beta，当前产品功能开发与验证入口。
-- [`dsh-plugin-desktop/`](dsh-plugin-desktop/)：Menta Stable，桌面 Host / Client 插件、Electron 启动与打包。
-- [`dsh-desktop-next/`](dsh-desktop-next/)：Menta Next，独立的实验桌面壳。
+- [`dsh-plugin-desktop/`](dsh-plugin-desktop/)：Beta 依赖的私有共享源码、原生组件与打包工具，无独立产品入口。
 - [`menta-plugin-exploration/`](menta-plugin-exploration/)：TypeScript 探索工作台，复用宿主 Agent、工具、审批和存储接口。
 - [`menta-server/`](menta-server/)：团队身份、资源授权、模型 / MCP 代理、策略与审计。
 - [`deepseek-harness/`](deepseek-harness/)：固定版本的上游 Git 子模块，不在桌面功能分支中修改。
@@ -93,13 +90,13 @@ corepack yarn typecheck               # 类型检查
 corepack yarn test                    # 单元与集成测试
 corepack yarn check                   # 完整无图形界面检查
 corepack yarn check:bilingual-docs     # 双语文档一致性
-corepack yarn check:desktop-variants   # 桌面变体一致性
+corepack yarn check:desktop            # 单一 Beta 产品边界
 corepack yarn check:exploration        # 探索工作台检查
 corepack yarn team:check               # 团队服务检查与管理端构建
 corepack yarn build                   # 桌面构建
 ```
 
-新增桌面功能先在 Beta 开发和验证，再按仓库规则同步共享改动并保留声明的通道差异。Stable、Beta、Next 的运行时版本由 [upstream.json](upstream.json) 分别记录；产品版本以各包的 `package.json` 为准。
+桌面功能直接在 Beta 开发和验证，不再维护 Stable / Next 的独立界面与构建入口。[upstream.json](upstream.json) 记录 Beta 的运行时与共享模块所需的历史运行时来源；产品版本以 Beta 的 `package.json` 为准。
 
 打包入口包括 `package:dir:beta`、`dist:mac:beta` 和 `dist:win:beta` 等。源码构建不等同于完成平台验收、签名或公证；各平台要求见对应包的 README 与打包脚本。发布前运行 `corepack yarn aa:prepare-release`，并提交 Market / Agents Anywhere 的版本、产物、来源记录、兼容补丁和锁文件变更。
 
@@ -110,7 +107,6 @@ corepack yarn build                   # 桌面构建
 - [探索工作台：任务、执行边界、证据与报告](menta-plugin-exploration/README.md)
 - [团队服务：运行、管理与部署](menta-server/README.zh.md)
 - [Beta 开发说明](dsh-plugin-desktop-beta/README.md)
-- [Next 桌面结构与维护说明](dsh-desktop-next/README.zh.md)
 - [架构说明](docs/architecture.md)
 - [插件开发](docs/plugin-development.md)
 - [文档索引](docs/README.md)

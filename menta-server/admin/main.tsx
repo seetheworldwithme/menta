@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState, type FormEvent, type ReactNode } fr
 import { createRoot } from 'react-dom/client'
 import type { Policy, Resource, User } from '../src/types.ts'
 import './style.css'
+import { configuredModels } from '../src/model-config.ts'
+import { ModelFields } from './model-fields.tsx'
 
 type Row = Record<string, any>
 let csrf = ''
@@ -118,7 +120,7 @@ function App() {
         <span className="table-count">{Array.isArray(data) ? filtered.length : data?.total ?? 0} 条记录</span>
       </form>
       {resourcePage && <Table headings={['资源', '版本 / 配置', '授权范围', '状态', '更新时间', '操作']}>{filtered.map((r: Resource) => <tr key={r.id}>
-        <td><strong>{r.name}</strong><small>{r.description || '暂无说明'}</small></td><td><code>{r.kind === 'plugin' ? r.config.packageName + '@' + r.config.version : r.kind === 'model' ? r.config.model as string : r.kind === 'skill' ? r.config.slug as string : r.config.serverName as string}</code><small>修订 {r.version}{r.hasSecret ? ' · 凭证已配置' : ''}</small></td>
+        <td><strong>{r.name}</strong><small>{r.description || '暂无说明'}</small></td><td><code>{r.kind === 'plugin' ? r.config.packageName + '@' + r.config.version : r.kind === 'model' ? configuredModels(r.config).map(m => m.id).join(' · ') : r.kind === 'skill' ? r.config.slug as string : r.config.serverName as string}</code><small>{r.kind === 'model' ? String(r.config.providerName ?? '团队模型') + ' · ' + (r.config.protocol === 'anthropic' ? 'Messages' : 'OpenAI') + ' · ' : ''}修订 {r.version}{r.hasSecret ? ' · 凭证已配置' : ''}</small></td>
         <td><span className="scope">{r.grants.everyone ? '全体成员' : r.grants.users.length + ' 名成员 · ' + r.grants.groups.length + ' 个用户组'}</span>{(r.grants.denyUsers.length + r.grants.denyGroups.length > 0) && <small>含排除规则</small>}</td>
         <td><Pill good={r.enabled}>{r.enabled ? '已启用' : '已停用'}</Pill></td><td className="meta">{fmt(r.updatedAt)}</td>
         <td><div className="row-actions"><button onClick={() => setEditing(r)}>编辑</button>{r.kind === 'plugin' && <label className="link-button">上传包<input type="file" accept=".tgz" hidden onChange={e => { const file = e.target.files?.[0]; if (file) void act(() => api('/admin/resources/' + r.id + '/artifact', 'PUT', file), '安装包已发布'); e.target.value = '' }}/></label>}
@@ -220,8 +222,8 @@ function Editor({ page, initial, users, groups, owner, onSave }: { page: string;
         {page === 'plugin' && <><Field label="npm 包名称" hint="发布后上传与名称和版本一致的 .tgz 安装包"><input required value={value.config.packageName ?? ''} onChange={e => config('packageName', e.target.value)} placeholder="@team/plugin-name"/></Field><Field label="固定版本"><input required value={value.config.version ?? ''} onChange={e => config('version', e.target.value)} placeholder="1.0.0"/></Field></>}
         {page === 'skill' && <><Field label="Skill 标识"><input required value={value.config.slug ?? ''} onChange={e => config('slug', e.target.value)} placeholder="release-review"/></Field><Field label="Skill 内容"><textarea rows={12} className="code-input" required value={value.config.content ?? ''} onChange={e => config('content', e.target.value)} placeholder="填写团队工作方法和执行步骤"/></Field></>}
         {page === 'mcp' && <><Field label="服务标识"><input required value={value.config.serverName ?? ''} onChange={e => config('serverName', e.target.value)} placeholder="team-docs" maxLength={32}/></Field><Field label="Streamable HTTP 地址"><input type="url" required value={value.config.url ?? ''} onChange={e => config('url', e.target.value)} placeholder="https://mcp.company.com/mcp"/></Field></>}
-        {page === 'model' && <><Field label="OpenAI 兼容 API 地址" hint="填写包含 /v1 的基础地址；请求会追加 /chat/completions"><input type="url" required value={value.config.baseUrl ?? ''} onChange={e => config('baseUrl', e.target.value)} placeholder="https://api.company.com/v1"/></Field><Field label="模型标识"><input required value={value.config.model ?? ''} onChange={e => config('model', e.target.value)} placeholder="模型服务提供的 ID"/></Field><div className="form-grid"><Field label="上下文窗口"><input type="number" min={4096} max={2000000} value={value.config.contextWindow ?? 65536} onChange={e => config('contextWindow', Number(e.target.value))}/></Field><Field label="最大输出 Token"><input type="number" min={256} max={131072} value={value.config.maxTokens ?? 8192} onChange={e => config('maxTokens', Number(e.target.value))}/></Field></div></>}
-        {['model', 'mcp'].includes(page) && <Field label={initial.hasSecret ? '更新访问密钥（留空不修改）' : '访问密钥'} hint="密钥加密保存在团队服务中，不会下发给成员"><input type="password" value={value.secret ?? ''} onChange={e => change('secret', e.target.value)} autoComplete="new-password"/></Field>}
+        {page === 'model' && <ModelFields value={value} onChange={setValue} discover={body => api('/admin/models/discover', 'POST', body)}/>}
+        {page === 'mcp' && <Field label={initial.hasSecret ? '更新访问密钥（留空不修改）' : '访问密钥'} hint="密钥加密保存在团队服务中，不会下发给成员"><input type="password" value={value.secret ?? ''} onChange={e => change('secret', e.target.value)} autoComplete="new-password"/></Field>}
         <label className="check-line"><input type="checkbox" checked={value.enabled} onChange={e => change('enabled', e.target.checked)}/>启用此资源</label>
         <h3 className="form-section">授权范围</h3><label className="check-line"><input type="checkbox" checked={value.grants.everyone} onChange={e => grant('everyone', e.target.checked)}/>全体成员可用</label>
         <MultiSelect label="允许的用户组" rows={groups as any} value={value.grants.groups} onChange={v => grant('groups', v)}/>

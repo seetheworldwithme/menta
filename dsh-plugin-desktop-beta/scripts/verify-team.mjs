@@ -127,7 +127,7 @@ export function apply(ctx) {
   const called = await request('/api/team-host-probe', { action: 'mcp', toolName })
   assert.equal(called.status, 200, JSON.stringify(called)); assert.ok(JSON.stringify(called.value).includes('Team MCP connected'))
   assert.equal(inspected.status, 200, JSON.stringify(inspected))
-  assert.ok(inspected.value.models.some(r => r.id === model.id))
+  assert.ok(inspected.value.models.some(r => r.id === model.id && r.name === 'fixture-model'))
   assert.ok(inspected.value.skills.some(r => r.name === 'team-release-check'))
   const generated = await request('/api/team-host-probe', { provider: 'menta-team', model: model.id })
   assert.equal(generated.status, 200, JSON.stringify(generated))

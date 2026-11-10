@@ -25,7 +25,7 @@ function fixture(t, desktopVersion = version) {
     change(data)
     write(path, data)
   }
-  const runtimePeers = Object.fromEntries(AA_PEERS.map(name => [name, '0.1.5-rc.2 || 0.1.6-alpha.2']))
+  const runtimePeers = Object.fromEntries(AA_PEERS.map(name => [name, '0.1.5-rc.2']))
   write('package.json', { resolutions: { [AA_PACKAGE]: aaArtifactResolution(artifact) } })
   for (const [index, workspace] of AA_WORKSPACES.entries()) {
     write(`${workspace}/package.json`, {
@@ -44,7 +44,7 @@ function fixture(t, desktopVersion = version) {
   return { root, patch }
 }
 
-test('accepts the latest AA across Stable, Beta and Next runtime peers', t => {
+test('accepts the latest AA across Menta Beta runtime peers', t => {
   const { root } = fixture(t)
   assert.equal(assertPreparedAaRelease(root, commit).commit, commit)
 })
@@ -107,16 +107,10 @@ for (const [schemaVersion, cosmokitVersion] of [['3.18.2', '1.8.3'], ['3.18.4', 
   })
 }
 
-test('rejects the former stable-old/beta-new split even if the tarball is valid', t => {
+test('rejects a Beta manifest left on the old AA artifact', t => {
   const { root, patch } = fixture(t)
-  patch('dsh-plugin-desktop/package.json', data => { data.dependencies[AA_PACKAGE] = 'file:../vendor/agents-anywhere/old.tgz' })
-  assert.throws(() => assertPreparedAaRelease(root, commit), /dsh-plugin-desktop references a different AA artifact/)
-})
-
-test('rejects a Next install left on the old AA artifact', t => {
-  const { root, patch } = fixture(t)
-  patch('dsh-desktop-next/package.json', data => { data.dependencies[AA_PACKAGE] = 'file:../vendor/agents-anywhere/old.tgz' })
-  assert.throws(() => assertPreparedAaRelease(root, commit), /dsh-desktop-next references a different AA artifact/)
+  patch('dsh-plugin-desktop-beta/package.json', data => { data.dependencies[AA_PACKAGE] = 'file:../vendor/agents-anywhere/old.tgz' })
+  assert.throws(() => assertPreparedAaRelease(root, commit), /dsh-plugin-desktop-beta references a different AA artifact/)
 })
 
 test('rejects a prepared artifact after AA main advances', t => {
@@ -126,7 +120,7 @@ test('rejects a prepared artifact after AA main advances', t => {
 
 test('rejects stale installed code despite updated manifests and provenance', t => {
   const { root, patch } = fixture(t)
-  patch(`dsh-plugin-desktop/node_modules/${AA_PACKAGE}/package.json`, data => { data.version = '0.1.0-old' })
+  patch(`dsh-plugin-desktop-beta/node_modules/${AA_PACKAGE}/package.json`, data => { data.version = '0.1.0-old' })
   assert.throws(() => assertPreparedAaRelease(root, commit), /outdated installed AA package/)
 })
 
@@ -142,7 +136,7 @@ test('rejects corrupted or replaced vendor bytes', t => {
   assert.throws(() => assertPreparedAaRelease(root, commit), /checksum mismatch/)
 })
 
-test('repairs the 0644 uv payload for both Mac architectures in all channels', { skip: process.platform === 'win32' }, t => {
+test('repairs the 0644 uv payload for both Mac architectures in Beta', { skip: process.platform === 'win32' }, t => {
   const { root } = fixture(t)
   const files = AA_WORKSPACES.flatMap(workspace => ['arm64', 'x64'].map(arch =>
     join(root, workspace, 'node_modules', '@dataiku', `uv-darwin-${arch}`, 'bin', 'uv')))

@@ -1,5 +1,7 @@
 # Menta Architecture
 
+This page records the retired Stable architecture as historical reference. Since 2026-11-10, Menta Beta is the only maintained desktop product. See the [Beta guide](../dsh-plugin-desktop-beta/README.md) and [AGENTS.md](../AGENTS.md) for current entry points, ownership and checks. The former channel and plugin-export descriptions below are no longer development rules.
+
 ## Overview
 
 Menta is a thin Electron host. It starts the official Menta Host in Electron's main process; the Host exposes the ordinary Web UI over an HTTP/WebSocket Web carrier. The carrier listens on loopback by default and can be exposed to the LAN only after the user explicitly acknowledges the risk. Desktop does not create a second renderer IPC plugin system and does not expose raw Electron APIs to the page.

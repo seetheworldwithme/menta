@@ -1,42 +1,39 @@
 # Menta Beta
 
-本包拥有外层 Yarn 工作区中的 Beta 桌面产品。产品版本由 `package.json` 声明；
-`upstream.json` 选择其发布版 Menta 运行时族，与 Stable、Next 分别记录。
+中文 · [English](README.md)
 
-应用通过标准 Host / Client 插件图，组合官方 Menta Web 前端、Menta 界面、
-内置 Codex UI、原生桌面控件及由 Profile 管理的能力。桌面行为位于固定且未经修改的
-`deepseek-harness/` 子模块之外。
+Menta Beta 是本 Yarn workspace 唯一的桌面产品，基于发布版 DeepSeek Harness Web
+前端组合 Menta 界面、Codex UI、原生桌面控件、Profile、内置浏览器与探索工作台。
+固定的 `deepseek-harness/` 子模块保持不变。
 
 ## 开发
 
-使用 [AGENTS.md](../AGENTS.md) 规定的根目录 Node 与 Yarn 版本。在仓库根目录运行：
+使用 [AGENTS.md](../AGENTS.md) 指定的根目录 Node 与 Yarn 版本：
 
 ```sh
 corepack yarn install --immutable
-corepack yarn workspace dsh-plugin-desktop-beta build
-corepack yarn workspace dsh-plugin-desktop-beta typecheck
-corepack yarn workspace dsh-plugin-desktop-beta test
-corepack yarn check:desktop-variants
+corepack yarn build
+corepack yarn typecheck
+corepack yarn test
+corepack yarn check:desktop
+corepack yarn check
 ```
 
-`corepack yarn check` 执行完整无界面检查。显式使用 `corepack yarn dev:beta` 启动
-图形应用；构建、检查与 Loader 冒烟不得打开窗口。根目录开发与发布命令会执行已记录的
-Market 和 Agents Anywhere 准备策略。
+显式执行 `corepack yarn dev`（或 `dev:beta` 别名）打开应用。构建与检查保持无图形
+界面。根开发与发布命令继续遵守 Market 和 Agents Anywhere 的准备规则。
+打包入口为 `package:dir`、`dist:mac`、`dist:win` 和 `dist:linux`。
 
-Beta 默认使用 `~/.menta-desktop-beta`，该数据目录拥有自己的 Profile、会话和
-凭据。应用内的数据目录选择和 `MENTA_BETA_HOME` 可以指定其他位置。恢复与安全
-模式保留原 Profile，并独立于用户插件图保持可达。
+默认数据目录为 `~/.menta-desktop-beta`，可以通过应用内选择或 `MENTA_BETA_HOME`
+覆盖。Profile、会话和凭证保存在该目录，恢复与安全模式保留原始 Profile。
+移除旧产品入口不会迁移或删除用户数据。
 
-## 实现参考
+## 职责
 
-- [共享桌面壳](../dsh-desktop-next/README.zh.md)：Host 传输、Profile、恢复、原生设置、
-  打包布局与发布验证。
-- [Menta 实现与验证](../.agents/notes/implemented/architecture/2026-11-08-openmemfit-presentation.zh.md)：
-  界面、浏览器集成、项目创建及已测量的安装包变化。
-- [原生探索插件](../dsh-plugin-artex/README.md)：任务规划、有限并发 Worker、证据、审批
-  和 ZCode 风格工作台。
-- [Stable 插件接口](../dsh-plugin-desktop/docs/plugin-services.zh.md)：独立 Stable 桌面
-  实现的服务契约。
+- `src/`：产品 Host、Client、Electron 壳与团队模型选择器。
+- `scripts/`：运行时准备、打包与发布验证。
+- [共享模块](../dsh-plugin-desktop/README.zh.md)：原生组件与打包工具，无独立应用入口。
+- [探索工作台](../menta-plugin-exploration/README.md)：任务规划、执行、证据、审批与报告。
+- [团队服务](../menta-server/README.zh.md)：团队资源与模型代理。
 
-Beta / Next 共享改动必须通过 `check:desktop-variants`。运行时族 API 差异应保留在
-声明的 upstream-family 适配文件中。签名发布与各平台验收仍遵循所属打包脚本的要求。
+不再要求同步 Stable / Next。修改通过完整 Beta 检查及共享模块测试验证。
+签名发布与平台验收仍遵守对应打包脚本。

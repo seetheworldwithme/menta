@@ -21,7 +21,7 @@ team:dev 重载服务端；yarn workspace menta-server admin:dev 开启前端开
 
 ## 接入桌面端
 
-Beta 与 Next 的默认账户入口为“登录团队”。填写服务地址、用户名和密码后，从头像菜单的“团队资源”或设置中的“团队账户”查看授权资源、安装插件和查看采集策略。Stable 在扩展/高级模式提供同一入口，兼容模式保留原有上游界面。
+Menta Beta 是唯一桌面产品，默认账户入口为“登录团队”。填写服务地址、用户名和密码后，从头像菜单的“团队资源”或设置中的“团队账户”查看授权资源、安装插件和查看采集策略。
 
 团队安装可在启动 Desktop 的环境中固定服务地址：
 
@@ -33,7 +33,9 @@ MENTA_SERVER_URL=https://menta.company.example
 
 MENTA_SERVER_URL 固定服务器。首次成功登录会为当前 Profile 保留团队地址绑定；退出登录不清除该地址。旧版 MENTA_TEAM_REQUIRED=1 仅兼容地址绑定标记，不再要求个人功能先登录。服务地址和登录凭证保存在 Profile 的 .menta-team/account.json（私有文件），凭证不会下发给 Renderer。切换绑定服务时，先停止 Desktop、备份该文件并撤销原服务端会话，再移除该文件及启动环境中的固定地址配置。
 
-团队模型出现在官方模型选择器的“团队模型”提供方下。当前支持 OpenAI Chat Completions 兼容的**文本、工具调用与流式响应**；模型服务基础地址一般包含 /v1。此通道不声明图像、音频或 Responses API 支持。
+团队模型支持 OpenAI Chat Completions 和 Anthropic Messages 的文本、思考增量、工具调用与流式响应；Messages 的原生思考签名会保留，用于同一模型路由的工具对话。此通道不声明图像、音频或 Responses API 支持。后台提供 DeepSeek、智谱、千问、Kimi、MiniMax、OpenAI、Anthropic 和自定义厂商预设，可修改基础地址与 Bearer/x-api-key 认证方式。
+
+“从 API 获取模型”由服务端读取模型目录，支持 OpenAI 列表、Anthropic 分页和千问业务空间模型目录；没有列表接口的服务可以手动填写模型 ID。获取列表不调用推理接口，也不会自动授权资源。同一配置可多选模型；每个模型分别保存 ID、上下文与输出上限，再统一设置资源授权。新选择的模型优先读取目录中的容量元数据，未提供时默认 128,000 上下文 / 32,000 最大输出 Token，可按服务实际限制调整。刷新目录不会覆盖已保存的手动容量；可通过“应用 API 容量”显式更新。客户端按供应商显示名称分组，先选择供应商，再按真实模型 ID 逐项选择；团队模型使用蓝色团队图标，包括选中后的输入栏。旧配置默认使用 OpenAI 格式和原“团队模型”分组。
 
 ## 管理功能
 
@@ -41,7 +43,7 @@ MENTA_SERVER_URL 固定服务器。首次成功登录会为当前 Profile 保留
 - **团队插件**：资源 CRUD，精确 npm 版本，上传 .tgz（最多 32 MiB，展开最多 128 MiB），校验包名、版本、DSH bundle 声明与安全路径。成员经授权下载；Desktop 校验 SHA-256 后通过官方插件管理器安装。原有兼容性和构建脚本审批仍由官方管理器负责。更新需要管理员上传新包、成员明确执行更新，不在启动时热更新可执行插件。
 - **Skills**：维护标识、说明和 Markdown 内容；Desktop 以 team- 前缀注册虚拟 Skill，并在加载内容时重新检查授权。当前以单个 Markdown 为分发单位，附属脚本/素材请打包为团队插件。
 - **MCP**：共享 Streamable HTTP 服务，支持需要 Bearer 凭证的远程端点，代理隔离用户的 MCP 会话。当前不在服务端执行管理员上传的本地 stdio 命令。
-- **模型**：配置基础地址、模型 ID、上下文、最大输出和凭证；凭证加密保存在服务端。代理强制使用获授权模型，覆盖客户端传来的上游模型 ID，限制最大输出。
+- **模型**：配置基础地址、多个模型 ID、各自上下文与最大输出和凭证；凭证加密保存在服务端。代理仅接受此资源已选模型列表内的 ID，按所选模型限制最大输出；旧会话的资源 ID 路由继续指向原主模型。
 - **资源授权**：全体成员、指定用户组、指定成员和排除名单；排除优先。管理资源的权限与使用资源的权限分别检查。
 - **策略**：自定义模型、个人插件、会话上传、记忆上传、内容保留期。组织默认 + 用户组 + 成员同时适用：允许权限取交集，采集要求取并集，保留期取最短值。范围规则不能放宽组织限制。
 - **审计**：登录、失败登录、配置变更、资源下载、模型/MCP 调用及查看审计内容。会话事件不可覆盖，重复提交幂等；按成员、设备和会话归并成时间线。记忆以内容摘要区分版本。查看和删除审计内容也留痕。管理端支持搜索、分页、详情和当前页/完整轨迹 JSON 导出。
@@ -96,11 +98,15 @@ Desktop 是运行在成员设备上的可扩展软件。此实现控制 Menta �
 
 - corepack yarn team:check：类型检查、真实 HTTP/SQLite 集成测试、管理端生产构建
 - corepack yarn workspace dsh-plugin-desktop-beta exec vitest run tests/team.spec.ts：Host 连接、队列、授权和 SSE 转换
-- corepack yarn workspace dsh-plugin-desktop-beta verify:team（先 build）：真实上游 Host 登录、插件安装/撤销、共享模型/Skill 与会话采集；Next 提供同名检查
-- 仓库原有的 check:desktop-variants、受影响 Desktop 包检查及根 check 仍适用
+- corepack yarn workspace dsh-plugin-desktop-beta verify:team（先 build）：真实上游 Host 登录、插件安装/撤销、共享模型/Skill 与会话采集
+- 运行 check:desktop、完整 Beta 检查及根 check 验证产品边界与功能
 
 管理界面以 Menta 的中性灰、细线标识和系统字体为基础。采用 4px 间距体系、240px 级侧栏、对齐表格、单一低饱和蓝色操作强调、可见键盘焦点和会话时间线；没有生成图片或无意义动画。设计过程参考 **unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir))，CC BY 4.0**。
 
 ## 用户名迁移
 
 版本 3 将已有邮箱身份迁移为不区分大小写的用户名，用户 ID、密码摘要、登录会话、授权和资源配置保持不变。默认取原邮箱前缀，规范化不支持的字符，重名时追加数字后缀；管理员可在用户管理中查看和修改。登录、成员表单和 API 响应不再采集或返回邮箱。既有审计记录保持原样，以维持审计链的完整性。新部署使用 MENTA_ADMIN_USERNAME。用户名为 3–32 位字母、数字、点、下划线或短横线，并以字母或数字开头。
+
+厂商地址参考（2026-11-10 核对）：[DeepSeek](https://api-docs.deepseek.com/api/create-message/)、[智谱](https://docs.bigmodel.cn/cn/guide/develop/openai/introduction)、[千问](https://help.aliyun.com/zh/model-studio/anthropic-api-messages)、[千问模型目录](https://help.aliyun.com/zh/model-studio/list-models)、[Kimi](https://platform.kimi.ai/docs/api/messages)、[MiniMax](https://platform.minimax.cn/docs/api-reference/text-anthropic-api)。不同地域与订阅套餐的地址可能不同，请按实际账户修改预设。
+
+容量元数据参考：[DeepSeek 模型目录](https://api-docs.deepseek.com/api/list-models/)。

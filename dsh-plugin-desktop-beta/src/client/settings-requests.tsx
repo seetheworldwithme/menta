@@ -14,7 +14,7 @@ export function SettingsRequests({ t }: PropsLocale<'desktop-next'>) {
         return
       }
       setPermissionsOpen(false)
-      // Target the official slot identity, independent of locale or sidebar width.
+      // Target Menta's dedicated Settings button or the official slot, independent of locale or sidebar width.
       let menuOpened = false
       const open = (): void => {
         if (menuOpened) {
@@ -25,7 +25,7 @@ export function SettingsRequests({ t }: PropsLocale<'desktop-next'>) {
           entry.click()
           return
         }
-        const trigger = document.querySelector('[data-slot="settings.trigger"]')?.closest('button')
+        const trigger = document.querySelector('button[data-menta-settings-trigger], [data-slot="settings.trigger"]')?.closest('button')
         if (trigger) {
           observer?.disconnect()
           trigger.click()

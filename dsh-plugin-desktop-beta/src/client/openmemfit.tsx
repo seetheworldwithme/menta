@@ -1,4 +1,5 @@
 /** Menta presentation over the official Harness services and declared slots. */
+import { registerProviderModelPicker } from './model-picker.tsx'
 import { registerTeam } from './team.tsx'
 import { useCallback, useSyncExternalStore } from 'react'
 import { registerBrowserSettings } from './browser-settings.tsx'
@@ -120,6 +121,7 @@ function Appearance({ ctx }: { ctx: Context }) {
 /** Called only by the product presentation, never by Stable's compatibility mode. */
 export function registerOpenmemfit(ctx: Context): void {
   registerTeam(ctx)
+  registerProviderModelPicker(ctx)
   registerOpenmemfitAccount(ctx)
   registerToolDetailsClose(ctx)
   registerBrowserSettings(ctx)

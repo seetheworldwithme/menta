@@ -11,7 +11,7 @@ const probe = readFileSync(new URL('../dsh-plugin-desktop/src/renderer-surface-w
 assert.ok(probe)
 
 export async function verifyDesktopOnboardingBrowser({ url, cookie, headers }) {
-  const { chromium } = createRequire(new URL('../dsh-desktop-next/package.json', import.meta.url))('playwright')
+  const { chromium } = createRequire(new URL('../dsh-plugin-desktop-beta/package.json', import.meta.url))('playwright')
   const browser = await chromium.launch({ headless: true, ...(process.env.DSH_NEXT_TEST_BROWSER_CHANNEL ? { channel: process.env.DSH_NEXT_TEST_BROWSER_CHANNEL } : {}) })
   let page
   const errors = []
