@@ -1,1 +1,90 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Menta · 团队工作台</title><link rel="stylesheet" href="/portal.css"><main><div class="brand">Menta<span>团队工作台</span></div><section id="login"><h1>登录团队账户</h1><p>使用团队管理员分配的账户，进入你的工作环境。</p><form id="login-form"><label>用户名<input name="username" autocomplete="username" required maxlength="32" autofocus></label><label>密码<input name="password" type="password" autocomplete="current-password" required maxlength="256"></label><button>登录</button></form></section><section id="workspace" hidden><h1 id="greeting"></h1><p>任务、文件和运行环境保存在你的独立工作区。</p><div class="state" id="state"></div><div class="actions"><button id="enter">进入工作环境</button><button id="stop" class="secondary">停止环境</button></div><p class="hint">停止环境或退出登录会中断运行中的任务，文件和会话会保留。</p><details id="password-panel"><summary>修改密码</summary><form id="password-form"><label>当前密码<input name="currentPassword" type="password" autocomplete="current-password" required></label><label>新密码<input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="256"></label><button>保存密码</button></form></details><button id="logout" class="text">退出登录</button></section><p id="message" role="status" aria-live="polite"></p><footer>账户与权限由团队管理后台统一管理</footer></main><script src="/portal.js" defer></script></html>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10171d">
+    <title>Menta · 团队工作台</title>
+    <link rel="stylesheet" href="/portal.css">
+  </head>
+  <body>
+    <div class="login-screen" id="login">
+      <section class="login-story" aria-labelledby="story-title">
+        <a class="login-brand" href="/" aria-label="Menta 团队工作台">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none">
+              <path d="M4 21V7h4l6 7 6-7h4v14" />
+              <path class="brand-route" d="M4 21h8l2-3h10" />
+            </svg>
+          </span>
+          <span class="brand-name">Menta</span>
+          <span class="brand-divider" aria-hidden="true"></span>
+          <span class="brand-product">团队工作台</span>
+        </a>
+
+        <div class="story-content">
+          <h1 id="story-title">每位成员，都有自己的工作区</h1>
+          <p class="story-description">任务、文件和运行环境保存在你的独立工作区。</p>
+
+          <svg class="workspace-map" viewBox="0 0 620 322" role="img" aria-labelledby="map-title map-description">
+            <title id="map-title">从团队账户进入独立工作区</title>
+            <desc id="map-description">团队账户通过登录会话连接到专属工作区。</desc>
+            <g class="map-labels">
+              <text x="30" y="78">团队账户</text>
+              <text x="268" y="126">登录会话</text>
+              <text x="386" y="50">独立工作区</text>
+            </g>
+            <path class="route-base" d="M196 172h81m27 0h57" />
+            <path class="route-accent" d="M196 172h81m27 0h57" />
+            <circle class="route-point" cx="290" cy="172" r="15" />
+            <circle class="route-point-core" cx="290" cy="172" r="4" />
+            <rect class="map-account" x="30" y="126" width="166" height="92" rx="10" />
+            <circle class="account-avatar" cx="58" cy="158" r="10" />
+            <path class="account-avatar" d="M42 188c2-10 8-15 16-15s14 5 16 15" />
+            <path class="account-lines" d="M89 154h80M89 172h55M89 190h68" />
+            <rect class="map-workspace" x="361" y="82" width="229" height="180" rx="12" />
+            <path class="workspace-top" d="M361 119h229" />
+            <circle class="window-dot" cx="382" cy="101" r="3" />
+            <circle class="window-dot" cx="394" cy="101" r="3" />
+            <circle class="window-dot" cx="406" cy="101" r="3" />
+            <rect class="workspace-icon" x="385" y="143" width="42" height="42" rx="8" />
+            <path class="workspace-glyph" d="m398 164 6 6 11-13" />
+            <path class="workspace-lines" d="M442 151h124M442 166h88M385 207h181M385 222h130" />
+          </svg>
+
+          <div class="story-foot">
+            <span class="foot-rule" aria-hidden="true"></span>
+            <span>任务与文件保存在各自的工作区</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="login-panel" aria-labelledby="login-title">
+        <div class="login-form-wrap">
+          <h2 id="login-title">登录团队账户</h2>
+          <p class="form-description">使用团队管理员分配的账户，进入你的工作环境。</p>
+          <form id="login-form">
+            <label>用户名<input name="username" autocomplete="username" required maxlength="32" autofocus></label>
+            <label>密码<input name="password" type="password" autocomplete="current-password" required maxlength="256"></label>
+            <button>登录 <span aria-hidden="true">→</span></button>
+          </form>
+        </div>
+        <footer class="login-footer">账户与权限由团队管理后台统一管理</footer>
+      </section>
+    </div>
+
+    <main>
+      <section id="workspace" hidden>
+        <h1 id="greeting"></h1>
+        <p>任务、文件和运行环境保存在你的独立工作区。</p>
+        <div class="state" id="state"></div>
+        <div class="actions"><button id="enter">进入工作环境</button><button id="stop" class="secondary">停止环境</button></div>
+        <p class="hint">停止环境或退出登录会中断运行中的任务，文件和会话会保留。</p>
+        <details id="password-panel"><summary>修改密码</summary><form id="password-form"><label>当前密码<input name="currentPassword" type="password" autocomplete="current-password" required></label><label>新密码<input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="256"></label><button>保存密码</button></form></details>
+        <button id="logout" class="text">退出登录</button>
+      </section>
+      <p id="message" role="status" aria-live="polite"></p>
+    </main>
+    <script src="/portal.js" defer></script>
+  </body>
+</html>
