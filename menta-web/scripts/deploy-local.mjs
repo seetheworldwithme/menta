@@ -5,7 +5,7 @@ import { homedir } from 'node:os'
 import { resolve,join } from 'node:path'
 if(process.platform!=='darwin')throw new Error('This installer targets the local macOS experience service.')
 const root=resolve(import.meta.dirname,'../..'),userHome=homedir(),domain='gui/'+process.getuid()
-const run=(cmd,args,extra={})=>execFileSync(cmd,args,{encoding:'utf8',stdio:['ignore','pipe','pipe'],...extra}).trim()
+const run=(cmd,args,extra={})=>execFileSync(cmd,args,{encoding:'utf8',stdio:['pipe','pipe','pipe'],...extra}).trim()
 if(run('git',['status','--porcelain','--','menta-web','menta-server/src'],{cwd:root}))throw new Error('Commit the tested Web and team changes before local deployment.')
 const address=run('ipconfig',['getifaddr','en0'])
 const commit=run('git',['rev-parse','--short=12','HEAD'],{cwd:root}),image=run('docker',['image','inspect','menta-web:local','--format','{{.Id}}'])
