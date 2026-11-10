@@ -151,11 +151,24 @@ try {
     for (const rowId of rowIds) assert.ok(bundle.rows.some(row => row.rowId === rowId), JSON.stringify(bundle))
   }
   // Official packages the installation declares among its optional bundles (Beta's OAR subagents) start switched
-  // off, and switching one on starts every row its patch inserts.
+  // off, and switching one on starts every row its patch inserts on supported platforms.
   const installation = JSON.parse(readFileSync(NEXT_PACKAGE, 'utf8'))
   for (const name of installation.dsh.optionalBundles.filter(name => name.startsWith('@deepseek-ai/'))) {
     const bundle = (await rpc('listBundles')).find(row => row.name === name)
     assert.ok(bundle?.official && bundle.optional && !bundle.enabled && bundle.rows.length > 0, JSON.stringify(bundle))
+    const platforms = createRequire(NEXT_PACKAGE)(`${name}/package.json`).dsh.bundle.platforms
+    if (platforms !== undefined && !platforms.includes(process.platform)) {
+      assert.deepEqual(bundle.error, { code: 'unsupported-platform' }, JSON.stringify(bundle))
+      assert.equal(bundle.listedByDefault, false)
+      const manifestPath = join(manager.directory('desktop'), 'package.json')
+      const before = readFileSync(manifestPath, 'utf8')
+      const refused = await rpc('setBundleEnabled', { name, enabled: true })
+      assert.equal(refused.error?.code, 'unsupported-platform', JSON.stringify(refused))
+      assert.equal(readFileSync(manifestPath, 'utf8'), before, 'A platform refusal must not change the saved selection')
+      assert.equal((await rpc('listBundles')).find(row => row.name === name)?.enabled, false)
+      console.log(`verify-host: optional bundle ${name} correctly refused activation on ${process.platform}`)
+      continue
+    }
     assert.equal(bundle.error, undefined, JSON.stringify(bundle))
     const enabled = await rpc('setBundleEnabled', { name, enabled: true })
     assert.equal(enabled.application, 'applied', JSON.stringify(enabled))
