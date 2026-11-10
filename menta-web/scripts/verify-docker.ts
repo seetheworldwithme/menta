@@ -26,6 +26,9 @@ service.putArtifact(service.authenticate(owner.token),plugin.id,gzipSync(Buffer.
 ])), '')
 const backend=createTeamServer(service,{publicUrl:'http://localhost:4317'});await new Promise<void>(r=>backend.listen(0,'0.0.0.0',r))
 const backendPort=(backend.address()as any).port,teamUrl='http://127.0.0.1:'+backendPort
+const lan=createServer((_req,res)=>res.end('LAN business service reached'))
+await new Promise<void>(r=>lan.listen(0,'0.0.0.0',r))
+const lanHost=process.env.MENTA_VERIFY_LAN_HOST??'host.docker.internal',lanUrl='http://'+lanHost+':'+(lan.address()as any).port+'/'
 const manager=new DockerRuntimes({portalUrl:publicUrl,deployment:'menta-web-test',image:'menta-web:local',teamUrl:'http://host.docker.internal:'+backendPort,maxUsers:2,cpus:1,memoryMiB:1536,pids:128,volumeDriver:'menta-ext4',volumeOptions:{},quotaVerified:false,diskMiB:1024})
 await manager.recover()
 const app=createGateway(new TeamApi(teamUrl),manager,{publicUrl,allowedHosts:['localhost:4321'],allowHttp:true,teamUrl,publicDir:new URL('../public',import.meta.url).pathname,idleMs:3600_000})
@@ -46,8 +49,21 @@ try{
  assert.equal(await docker('exec',worker(bid),'bash','-lc','test ! -e /home/node/workspace/private-proof.txt && echo isolated'),'isolated')
  assert.equal(await docker('exec',worker(aid),'bash','-lc','test ! -S /var/run/docker.sock && test ! -e /opt/menta/menta-server && echo isolated'),'isolated')
  const privateCall=await docker('exec',worker(aid),'curl','-s','-o','/dev/null','-w','%{http_code}','--proxy','http://relay:3128','http://169.254.169.254/')
- assert.equal(privateCall,'403');results.privateNetworkBlocked=true
+ assert.equal(privateCall,'403');results.metadataBlocked=true
  const admin=await docker('exec',worker(aid),'curl','-s','-o','/dev/null','-w','%{http_code}','http://relay:4317/api/admin/users');assert.equal(admin,'403');results.adminDenied=true
+ const management=await docker('exec',worker(aid),'curl','-sS','--max-time','5','-o','/dev/null','-w','%{http_code}','http://'+lanHost+':'+backendPort+'/api/admin/users')
+ assert.equal(management,'403');results.directManagementBlocked=true
+ for(const tunnel of [false,true]){
+   const body=await docker('exec',worker(aid),'curl','-sS','--max-time','10',...(tunnel?['--proxytunnel']:[]),lanUrl)
+   assert.equal(body,'LAN business service reached')
+ }
+ results.lanHttpAndConnect={url:lanUrl,passed:true};log('LAN HTTP and CONNECT custom-port requests passed')
+ const peerNetwork=inspect[1].NetworkSettings.Networks['menta-web-test-'+bid+'-net']
+ const peer=await docker('exec',worker(aid),'bash','-c','curl -sS --max-time 3 -o /dev/null -w "%{http_code}" "$1" || true','proof','http://'+peerNetwork.IPAddress+':3080/')
+ assert.ok(['000','403'].includes(peer),peer)
+ const peerRelay=JSON.parse(await docker('inspect','menta-web-test-'+bid+'-relay'))[0].NetworkSettings.Networks.bridge.IPAddress
+ assert.equal(await docker('exec',worker(aid),'curl','-sS','--max-time','5','-o','/dev/null','-w','%{http_code}','http://'+peerRelay+':8080/'),'403')
+ results.peerNetworkBlocked=true
  const direct=await docker('exec',worker(aid),'bash','-lc','curl --noproxy "*" --max-time 3 -s http://1.1.1.1 >/dev/null && echo escaped || echo blocked');assert.equal(direct,'blocked')
  if(process.env.MENTA_VERIFY_HTTP_URL){
    const url=new URL(process.env.MENTA_VERIFY_HTTP_URL);assert.equal(url.protocol,'http:')
@@ -81,5 +97,5 @@ try{
 }finally{
  await mkdir('.build/menta-web',{recursive:true});await writeFile('.build/menta-web/docker-proof.json',JSON.stringify(results,null,2)+'\n')
  for(const r of manager.list())await manager.stop(r.tenant)
- app.server.closeAllConnections();app.server.close();backend.closeAllConnections();backend.close();model.closeAllConnections();model.close();db.close()
+ app.server.closeAllConnections();app.server.close();backend.closeAllConnections();backend.close();model.closeAllConnections();model.close();lan.closeAllConnections();lan.close();db.close()
 }

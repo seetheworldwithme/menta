@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
+import { networkInterfaces } from 'node:os'
 import { check, random } from './common.ts'
 const exec = promisify(execFile)
 export interface Runtime { tenant: string; port: number; key: string; cookie: string; userId: string; token: string; lastUsed: number; expiresAt?:number }
@@ -54,8 +55,9 @@ export class DockerRuntimes implements RuntimeManager {
         await docker('volume','create','--driver','local','--label','menta.web='+o.deployment,'--opt','type=ext4','--opt','device='+device,'--opt','o=rw,nosuid,nodev',n.volume)
       }else await docker('volume','create','--driver',o.volumeDriver,'--label','menta.web='+o.deployment,...Object.entries(o.volumeOptions).flatMap(([k,v])=>['--opt',k+'='+v.replaceAll('{tenant}',tenant)]),n.volume)
       await docker('network','create','--internal','--label','menta.web='+o.deployment,n.network)
+      const hostAddresses=Object.values(networkInterfaces()).flatMap(values=>(values??[]).map(v=>v.address))
       // Credentials exist only in this trusted relay, never in the task container or its filesystem.
-      await docker('create','--name',n.relay,'--label','menta.web='+o.deployment,'--network','bridge','--user','1000:1000','--read-only','--cap-drop=ALL','--security-opt=no-new-privileges','--cpus','0.5','--memory','256m','--memory-swap','256m','--pids-limit','64','--publish','127.0.0.1::8080','--log-driver','local','--log-opt','max-size=5m','--log-opt','max-file=2','-e','MENTA_TEAM_URL='+o.teamUrl,'-e','MENTA_TEAM_TOKEN='+token,'-e','MENTA_INGRESS_KEY='+key,o.image,'node','--experimental-strip-types','menta-web/src/relay.ts')
+      await docker('create','--name',n.relay,'--label','menta.web='+o.deployment,'--network','bridge','--user','1000:1000','--read-only','--cap-drop=ALL','--security-opt=no-new-privileges','--cpus','0.5','--memory','256m','--memory-swap','256m','--pids-limit','64','--publish','127.0.0.1::8080','--log-driver','local','--log-opt','max-size=5m','--log-opt','max-file=2','-e','MENTA_TEAM_URL='+o.teamUrl,'-e','MENTA_TEAM_TOKEN='+token,'-e','MENTA_INGRESS_KEY='+key,'-e','MENTA_WEB_PORTAL_URL='+(o.portalUrl??'http://localhost:4320'),'-e','MENTA_PLATFORM_HOST_ADDRESSES='+JSON.stringify(hostAddresses),o.image,'node','--experimental-strip-types','menta-web/src/relay.ts')
       await docker('network','connect','--alias','relay',n.network,n.relay)
       await docker('start',n.relay)
       await docker(...workerArgs(o,tenant,n.network,n.volume))

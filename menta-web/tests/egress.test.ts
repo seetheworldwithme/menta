@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createServer, request } from 'node:http'
 import { createServer as tcpServer } from 'node:net'
 import { once } from 'node:events'
-import { createEgressProxy, egressTarget } from '../src/relay.ts'
+import { createEgressProxy, createTargetResolver, egressTarget } from '../src/relay.ts'
 
 async function listen(server:import('node:net').Server){server.listen(0,'127.0.0.1');await once(server,'listening');return (server.address() as import('node:net').AddressInfo).port}
 async function close(server:import('node:net').Server){await new Promise<void>((resolve,reject)=>server.close(e=>e?reject(e):resolve()))}
@@ -36,13 +36,25 @@ test('CONNECT carries bytes to a nonstandard destination port',async()=>{
   assert.equal(response,'reply:custom-port-proof')
  }finally{await close(proxy);await close(target)}
 })
-test('nonstandard ports do not bypass private-address checks for HTTP or CONNECT',async()=>{
+test('nonstandard ports do not bypass special-use address checks for HTTP or CONNECT',async()=>{
  const proxy=createEgressProxy(),port=await listen(proxy)
  try{
-  for(const address of ['127.0.0.1','169.254.169.254','10.0.0.1','[::1]'])assert.equal((await get(port,'http://'+address+':28080/')).status,403)
+  for(const address of ['127.0.0.1','169.254.169.254','[::1]'])assert.equal((await get(port,'http://'+address+':28080/')).status,403)
   const status=await new Promise<number>((resolve,reject)=>{const req=request({hostname:'127.0.0.1',port,method:'CONNECT',path:'127.0.0.1:28443'});req.on('connect',(res,socket)=>{socket.destroy();resolve(res.statusCode!)});req.on('error',reject);req.end()})
   assert.equal(status,403)
  }finally{await close(proxy)}
+})
+test('LAN access preserves platform network and management endpoint isolation',async()=>{
+ const resolve=createTargetResolver({networks:['172.17.0.2/16','172.30.0.2/24'],managementAddresses:['192.168.1.20'],managementPorts:[4317,4320,2375,2376]})
+ for(const ip of ['192.168.1.21','172.24.0.152','10.1.2.3','fc00::1'])assert.equal((await resolve(ip,28080)).address,ip)
+ // Business applications on the platform host remain available on other ports.
+ assert.equal((await resolve('192.168.1.20',28080)).address,'192.168.1.20')
+ for(const ip of ['172.17.0.5','172.30.0.3','::ffff:172.17.0.5'])await assert.rejects(resolve(ip,28080),/容器网络/)
+ for(const port of [4317,4320,2375,2376])await assert.rejects(resolve('::ffff:192.168.1.20',port),/管理接口/)
+})
+test('mixed DNS answers cannot hide a protected platform address',async()=>{
+ const resolve=createTargetResolver({networks:['172.17.0.0/16']},async()=>[{address:'192.168.1.10',family:4},{address:'172.17.0.5',family:4}])
+ await assert.rejects(resolve('mixed.example',28080),/容器网络/)
 })
 test('proxy protocol and port validation rejects malformed targets',()=>{
  assert.equal(egressTarget('http://118.184.169.142:28080/',false).port,28080)

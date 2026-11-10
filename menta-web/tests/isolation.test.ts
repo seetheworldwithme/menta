@@ -1,10 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { publicAddress, teamRoute, publicTarget } from '../src/relay.ts'
+import { egressAddress, teamRoute, createTargetResolver } from '../src/relay.ts'
 import { workerArgs } from '../src/runtime-manager.ts'
-test('egress refuses loopback, private, metadata, mapped IPv6, link-local, multicast and reserved ranges',async()=>{
- for(const ip of ['127.0.0.1','10.0.0.1','172.16.0.1','192.168.0.1','169.254.169.254','0.0.0.0','100.64.0.1','::1','::ffff:127.0.0.1','fe80::1','fc00::1','224.1.2.3','192.0.2.1','255.255.255.255'])assert.equal(publicAddress(ip),false,ip)
- assert.equal(publicAddress('8.8.8.8'),true);await assert.rejects(publicTarget('localhost'))
+test('egress allows public and private business networks but rejects special-use addresses',async()=>{
+ for(const ip of ['127.0.0.1','169.254.169.254','0.0.0.0','100.64.0.1','::1','::ffff:127.0.0.1','fe80::1','224.1.2.3','192.0.2.1','255.255.255.255'])assert.equal(egressAddress(ip),false,ip)
+ for(const ip of ['8.8.8.8','10.0.0.1','172.16.0.1','172.31.255.254','192.168.0.1','::ffff:192.168.1.10','fc00::1'])assert.equal(egressAddress(ip),true,ip)
+ await assert.rejects(createTargetResolver()('localhost',28080))
 })
 test('runtime relay exposes no administration, identity mutation, URL normalization bypass or arbitrary upstream',()=>{
  for(const path of ['/api/admin/users','/api/auth/me','/api/auth/login','/api/auth/password','//evil.example/api/catalog','/api/catalog?x=1','/api/models/../admin/v1/messages','/api/%61dmin/users','/api/uploads/../admin/users'])assert.equal(teamRoute(path,'GET'),false,path)

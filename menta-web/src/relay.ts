@@ -2,17 +2,31 @@
 import { createServer, request } from 'node:http'
 import { connect } from 'node:net'
 import { lookup } from 'node:dns/promises'
+import { networkInterfaces } from 'node:os'
 import { Readable } from 'node:stream'
 import ipaddr from 'ipaddr.js'
 import { check, fail, json, WebError } from './common.ts'
 import { forward, upgrade } from './proxy.ts'
-export function publicAddress(address: string): boolean {
-  try { let parsed = ipaddr.parse(address); if (parsed.kind() === 'ipv6' && (parsed as ipaddr.IPv6).isIPv4MappedAddress()) parsed = (parsed as ipaddr.IPv6).toIPv4Address(); return parsed.range() === 'unicast' } catch { return false }
+const parseAddress=(address:string)=>ipaddr.process(address)
+export function egressAddress(address: string): boolean {
+  try { return ['unicast','private','uniqueLocal'].includes(parseAddress(address).range()) } catch { return false }
 }
-export async function publicTarget(hostname: string) {
-  const values = await lookup(hostname.replace(/^\[|\]$/g, ''), { all: true })
-  check(values.length && values.every(v => publicAddress(v.address)), 403, '禁止访问内部网络地址')
-  return values[0]!
+export interface EgressPolicy { networks?:string[]; managementAddresses?:string[]; managementPorts?:number[] }
+/** Check every DNS result and connect to the approved IP, including for CONNECT. */
+export function createTargetResolver(policy:EgressPolicy={},resolve:(hostname:string,options:{all:true})=>Promise<import('node:dns').LookupAddress[]>=lookup) {
+  const networks=(policy.networks??[]).map(cidr=>ipaddr.parseCIDR(cidr))
+  const management=new Set((policy.managementAddresses??[]).map(address=>parseAddress(address).toString()))
+  return async(hostname:string,port:number)=>{
+    const values=await resolve(hostname.replace(/^\[|\]$/g,''),{all:true})
+    for(const value of values){
+      check(egressAddress(value.address),403,'禁止访问回环、链路本地或保留地址')
+      const address=parseAddress(value.address)
+      check(!networks.some(([network,bits])=>address.kind()===network.kind()&&address.match(network,bits)),403,'禁止访问运行平台容器网络')
+      check(!(management.has(address.toString())&&policy.managementPorts?.includes(port)),403,'禁止直接访问运行平台管理接口')
+    }
+    check(values.length,502,'目标域名没有可用地址')
+    return values[0]!
+  }
 }
 export function teamRoute(path: string, method: string): boolean {
   return (path === '/api/catalog' && method === 'GET') || (path === '/api/uploads' && method === 'POST')
@@ -20,7 +34,7 @@ export function teamRoute(path: string, method: string): boolean {
     || (/^\/api\/mcp\/[a-zA-Z0-9-]+$/.test(path) && ['GET','POST','DELETE'].includes(method))
     || (/^\/api\/plugins\/[a-zA-Z0-9-]+\/download$/.test(path) && method === 'GET')
 }
-/** Validate proxy protocol and port independently from public-address policy. */
+/** Validate proxy protocol and port independently from address policy. */
 export function egressTarget(raw:string, tunnel:boolean):{url:URL;port:number} {
   let url:URL
   try { url=new URL(tunnel?'https://'+raw:raw) } catch { throw new WebError(400,'代理目标地址或端口无效') }
@@ -31,12 +45,11 @@ export function egressTarget(raw:string, tunnel:boolean):{url:URL;port:number} {
   check(Number.isInteger(port)&&port>=1&&port<=65535,400,'目标端口必须为 1–65535')
   return {url,port}
 }
-/** Resolver injection is only for local transport tests; deployed relays always use publicTarget. */
-export function createEgressProxy(resolveTarget:typeof publicTarget=publicTarget){
+export function createEgressProxy(resolveTarget=createTargetResolver()){
   const egress = createServer(async (req,res) => {
     try {
       const { url:u, port } = egressTarget(req.url!, false)
-      const destination = await resolveTarget(u.hostname)
+      const destination = await resolveTarget(u.hostname,port)
       const headers: import('node:http').OutgoingHttpHeaders = { ...req.headers, host:u.host }; delete headers['proxy-authorization']; delete headers['proxy-connection']; delete headers.connection
       const upstream = request({ hostname:destination.address, family:destination.family, port, path:u.pathname+u.search, method:req.method, headers, timeout:30_000 }, r => { res.writeHead(r.statusCode ?? 502,r.headers); r.pipe(res) })
       upstream.on('error',()=>res.destroy()); upstream.on('timeout',()=>upstream.destroy()); res.on('close',()=>upstream.destroy()); req.pipe(upstream)
@@ -45,7 +58,7 @@ export function createEgressProxy(resolveTarget:typeof publicTarget=publicTarget
   egress.on('connect',async(req,socket,head)=>{
     try {
       const { url:u, port }=egressTarget(req.url!, true)
-      const destination=await resolveTarget(u.hostname), peer=connect({host:destination.address,port,family:destination.family})
+      const destination=await resolveTarget(u.hostname,port), peer=connect({host:destination.address,port,family:destination.family})
       peer.setTimeout(120_000,()=>peer.destroy()); peer.on('connect',()=>{socket.write('HTTP/1.1 200 Connection Established\r\n\r\n');if(head.length)peer.write(head);peer.pipe(socket);socket.pipe(peer)})
       socket.on('error',()=>peer.destroy());socket.on('close',()=>peer.destroy());peer.on('error',()=>socket.destroy());peer.on('close',()=>socket.destroy())
     }catch{socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n')}
@@ -84,7 +97,15 @@ export async function startRelay(env = process.env) {
       res.writeHead(r.status, out); if (r.body) Readable.fromWeb(r.body as any).pipe(res); else res.end()
     } catch (e) { fail(res,e) }
   })
-  const egress = createEgressProxy()
+  const portal=new URL(env.MENTA_WEB_PORTAL_URL??'http://localhost:4320')
+  const hostAddresses=JSON.parse(env.MENTA_PLATFORM_HOST_ADDRESSES??'[]') as string[]
+  for(const name of [team.hostname,portal.hostname,'host.docker.internal','gateway.docker.internal']){
+    const addresses=await lookup(name.replace(/^\[|\]$/g,''),{all:true}).catch(()=>[])
+    hostAddresses.push(...addresses.map(v=>v.address))
+  }
+  const networks=Object.values(networkInterfaces()).flatMap(values=>(values??[]).filter(v=>!v.internal&&v.cidr).map(v=>v.cidr!))
+  const managementPorts=[Number(team.port||(team.protocol==='https:'?443:80)),Number(portal.port||(portal.protocol==='https:'?443:80)),2375,2376]
+  const egress = createEgressProxy(createTargetResolver({networks,managementAddresses:hostAddresses,managementPorts}))
   const privateAddress=(await lookup('relay')).address
   for(const [s,p] of [[ingress,8080],[teamServer,4317],[egress,3128]] as const){ s.maxConnections=256;s.headersTimeout=15_000;s.requestTimeout=600_000;s.listen(p,s===ingress?'0.0.0.0':privateAddress) }
   return {ingress,teamServer,egress}
