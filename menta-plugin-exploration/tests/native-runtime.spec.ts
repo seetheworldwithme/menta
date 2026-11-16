@@ -11,7 +11,7 @@ import AgentLoop from '@deepseek-ai/dsh-agent-loop'
 import SessionStore, { SessionId } from '@deepseek-ai/dsh-session'
 import SessionProjections from '@deepseek-ai/dsh-session-projection'
 import SessionProjectionCache from '@deepseek-ai/dsh-session-projection-cache'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import { createUserMessage, LlmError } from '@deepseek-ai/dsh-llm'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
 import { defineTool } from '@deepseek-ai/dsh-tools'
@@ -120,6 +120,20 @@ describe('published native Menta integration', () => {
       const other = newTask({ title: 'Other task', description: 'Independent task', goals: ['A goal'], cwd: root, scope: [] })
       await store.put(other)
       await expect(workbench.execute({ action: 'session', taskId: other.id, sessionId: task.plannerSessionId, offset: 0, limit: 10 })).rejects.toMatchObject({ code: 'SESSION_NOT_FOUND' })
+      // whenIdle() resolves even after a failed turn: retain the structured failure from its log.
+      adapter.beforeRequest = async () => { throw new LlmError('Owned provider refused request', 'AUTH', { status: 401 }) }
+      await workbench.runner.start(other.id); await workbench.runner.wait(other.id)
+      const failed = store.get(other.id)
+      expect(failed.status).toBe('failed')
+      expect(failed.error).toContain('认证失败')
+      expect(failed.error).toContain('Owned provider refused request · AUTH · 401')
+      expect(failed.error).toContain(failed.plannerSessionId)
+      const failureLog = await workbench.execute({ action: 'session', taskId: other.id, sessionId: failed.plannerSessionId, offset: 0, limit: 100 })
+      expect(JSON.stringify(failureLog)).toContain('Owned provider refused request')
+      expect(ctx.agents.list()).toHaveLength(0)
+      adapter.beforeRequest = undefined
+      await workbench.runner.start(other.id); await workbench.runner.wait(other.id)
+      expect(store.get(other.id)).toMatchObject({ status: 'completed', error: undefined })
       await plugin.dispose(); workbench = undefined
       const reopened = new DomainTaskStore(await ctx.storageDomain.open(explorationDomain))
       expect(reopened.get(task.id).status).toBe('completed')

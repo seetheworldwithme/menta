@@ -3,6 +3,7 @@ import { isAbsolute } from 'node:path'
 import { MentaError, createTaskSchema, evidenceSchema, hotNodeIds, link, newNode, newTask,
   requireNode, addIntent, taskSessions, type GraphNode, type NodeId, type Task, type TaskId } from './domain/model.ts'
 import type { TaskStore } from './domain/store.ts'
+import { executionError } from './domain/execution-errors.ts'
 import { ExplorationRunner, type ExplorationDriver, type RunnerConfig } from './runtime/runner.ts'
 
 export interface WorkbenchConfig extends RunnerConfig {
@@ -237,7 +238,7 @@ export class ExplorationWorkbench {
         controller.signal.throwIfAborted()
         await this.store.change(id, task => { const row = task.questions.find(item => item.id === record.id); if (row) { row.answer = answer; row.status = 'done' } })
       } catch (error) {
-        await this.store.change(id, task => { const row = task.questions.find(item => item.id === record.id); if (row) { row.answer = active.answer; row.status = controller.signal.aborted ? 'interrupted' : 'failed'; row.error = error instanceof Error ? error.message : String(error) } })
+        await this.store.change(id, task => { const row = task.questions.find(item => item.id === record.id); if (row) { row.answer = active.answer; row.status = controller.signal.aborted ? 'interrupted' : 'failed'; row.error = executionError(error) } })
       }
     })().finally(() => this.questions.delete(id))
     // Admission is durable before the RPC returns; model generation continues independently.

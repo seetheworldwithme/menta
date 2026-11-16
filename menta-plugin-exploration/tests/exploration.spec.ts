@@ -31,6 +31,23 @@ class FixtureDriver implements ExplorationDriver {
 }
 
 describe('native exploration state and runtime', () => {
+  it.each([0, 30])('continues beyond 30 planning rounds from round %s, ignoring legacy profile caps', async initialRound => {
+    const store = new MemoryTaskStore(), task = makeTask(), driver = new FixtureDriver()
+    task.round = initialRound
+    await store.put(task)
+    driver.plan = async (snapshot, tools) => {
+      driver.plans++
+      const facts = snapshot.nodes.filter(node => node.kind === 'fact')
+      if (facts.length === 40) await tools.proveGoal(snapshot.nodes[0]!.id, facts.map(node => node.id))
+      else await tools.addIntent(`Observe property ${facts.length}`, [snapshot.nodes[0]!.id], 5)
+    }
+    const runner = new ExplorationRunner(store, driver, { ...config, maxPlannerRounds: 1 })
+    try {
+      await runner.start(task.id); await runner.wait(task.id)
+      expect(store.get(task.id)).toMatchObject({ status: 'completed', round: initialRound + 41, error: undefined })
+      expect(store.get(task.id).nodes.filter(node => node.kind === 'fact')).toHaveLength(40)
+    } finally { await runner.close() }
+  })
   it('continues planning after partial goal progress until every goal is settled', async () => {
     const store = new MemoryTaskStore(); const task = makeTask(); task.nodes.push(newNode(task, 'goal', 'Independently summarize all observed properties')); await store.put(task)
     const runner = new ExplorationRunner(store, new FixtureDriver(), config)
@@ -108,7 +125,8 @@ describe('native exploration state and runtime', () => {
     const driver = new FixtureDriver(); driver.plan = async () => { throw new Error('Fixture planner failure') }
     const runner = new ExplorationRunner(store, driver, config)
     await runner.start(task.id); await runner.wait(task.id)
-    expect(store.get(task.id)).toMatchObject({ status: 'failed', error: 'Fixture planner failure' })
+    expect(store.get(task.id)).toMatchObject({ status: 'failed', error: expect.stringContaining('Fixture planner failure') })
+    expect(store.get(task.id).error).toContain('打开任务会话')
     await runner.close()
   })
   it('completes a deterministic planning/worker/replanning loop with bounded workers and idempotent writes', async () => {

@@ -63,7 +63,11 @@ export function apply(ctx) {
     await ordinary.agent.whenIdle();await ctx.sessions.flush(ordinary.agent.session);const ordinaryId=ordinary.agent.session.id;await ordinary.dispose();
     adapter.readOnlyDelayMs=1200;adapter.readOnlyText=${JSON.stringify(fixtureAnswer)};
     await ctx.mentaExploration.attach(task.id,{name:'旧版 HTTP 证据',mime:'application/json',source:'legacy fixture',content:Buffer.from(JSON.stringify({url:origin+'/legacy',method:'GET',status:200,headers:[['content-type','text/plain; charset=utf-8']],bodyBase64:Buffer.from('旧版中文正文').toString('base64'),truncated:true})).toString('base64')});
-    await writeFile(${JSON.stringify(resultFile)},JSON.stringify({taskId:task.id,planner:task.plannerSessionId,workers:result.nodes.filter(n=>n.sessionId).map(n=>({id:n.sessionId,title:n.title})),ordinaryId,received,approvals,nativeFiles,imageBlocks,nativeTools:nativeWorkers.map(n=>n.nativeTools)}));
+    const graphTask=await ctx.mentaExploration.execute({action:'create',input:{title:'探索图交互验证',description:'Owned tall graph fixture',goals:Array.from({length:40},(_,i)=>'图节点 '+(i+1)),cwd:${JSON.stringify(base)},scope:[]}});
+    const failedTask=await ctx.mentaExploration.execute({action:'create',input:{title:'任务错误提示验证',description:'Owned failed model fixture',goals:['Read provider failure'],cwd:${JSON.stringify(base)},scope:[]}});
+    adapter.beforeRequest=async()=>{throw new Error('Invalid API key (401)')};
+    await ctx.mentaExploration.runner.start(failedTask.id);await ctx.mentaExploration.runner.wait(failedTask.id);adapter.beforeRequest=undefined;
+    await writeFile(${JSON.stringify(resultFile)},JSON.stringify({graphTaskId:graphTask.id,failedTaskId:failedTask.id,taskId:task.id,planner:task.plannerSessionId,workers:result.nodes.filter(n=>n.sessionId).map(n=>({id:n.sessionId,title:n.title})),ordinaryId,received,approvals,nativeFiles,imageBlocks,nativeTools:nativeWorkers.map(n=>n.nativeTools)}));
   }catch(error){await writeFile(${JSON.stringify(resultFile)},JSON.stringify({error:String(error)}))}};
   ctx.effect(()=>{const timer=setTimeout(()=>void run(),200);return()=>{clearTimeout(timer);server.closeAllConnections();server.close()}})
 }
@@ -128,6 +132,59 @@ try {
   await page.screenshot({path:join(screenshots,'task-sessions-light.png'),animations:'disabled'})
   await page.emulateMedia({colorScheme:'dark'});await page.screenshot({path:join(screenshots,'task-sessions-dark.png'),animations:'disabled'})
   await page.emulateMedia({colorScheme:'light'})
+  await page.getByRole('button',{name:'任务错误提示验证',exact:false}).click()
+  const taskError=page.locator('.axTaskError')
+  await taskError.getByText('模型服务认证失败',{exact:false}).waitFor()
+  assert.match(await taskError.innerText(),/Invalid API key \(401\)/)
+  assert.match(await taskError.innerText(),/会话：/)
+  await page.screenshot({path:join(screenshots,'task-error-chinese.png'),animations:'disabled'})
+  await taskError.getByRole('button',{name:'任务会话',exact:true}).click()
+  await page.locator('.axSessionReader').getByText('Invalid API key (401)',{exact:false}).waitFor({state:'attached'})
+  await page.getByRole('button',{name:'探索图交互验证',exact:false}).click()
+  await page.getByRole('tab',{name:'探索图',exact:true}).click()
+  const graph=page.locator('.axGraphViewport'),canvas=page.locator('.axGraphCanvas'),scale=page.getByLabel('缩放比例',{exact:true})
+  const transform=()=>canvas.evaluate(element=>{const m=new DOMMatrix(getComputedStyle(element).transform);return {x:m.e,y:m.f,scale:m.a}})
+  await page.waitForFunction(()=>Number.parseInt(document.querySelector('.axGraphScale')?.textContent)<100)
+  assert.ok((await graph.boundingBox()).height<700,'Tall graphs use a bounded canvas')
+  const contained=await canvas.evaluate(element=>{const bounds=element.getBoundingClientRect(),viewport=element.parentElement.getBoundingClientRect();return bounds.left>=viewport.left&&bounds.top>=viewport.top&&bounds.right<=viewport.right&&bounds.bottom<=viewport.bottom})
+  assert.ok(contained,'Fit to window shows every node without scrolling')
+  await page.screenshot({path:join(screenshots,'graph-fit-light.png'),animations:'disabled'})
+  await page.getByRole('button',{name:'重置为 100%',exact:true}).click();assert.equal(await scale.innerText(),'100%')
+  await page.getByRole('button',{name:'放大',exact:true}).click();assert.equal(await scale.innerText(),'125%')
+  await page.getByRole('button',{name:'缩小',exact:true}).click();assert.equal(await scale.innerText(),'100%')
+  const bounds=await graph.boundingBox(),anchor={x:bounds.x+bounds.width-45,y:bounds.y+95}
+  const wheelBefore=await transform()
+  await page.mouse.move(anchor.x,anchor.y);await page.mouse.wheel(0,-120)
+  await page.waitForFunction(()=>Number.parseInt(document.querySelector('.axGraphScale')?.textContent)>100)
+  const wheelAfter=await transform()
+  assert.ok(Math.abs((anchor.x-bounds.x-wheelBefore.x)/wheelBefore.scale-(anchor.x-bounds.x-wheelAfter.x)/wheelAfter.scale)<1,'Wheel zoom remains anchored under the pointer')
+  assert.ok(Math.abs((anchor.y-bounds.y-wheelBefore.y)/wheelBefore.scale-(anchor.y-bounds.y-wheelAfter.y)/wheelAfter.scale)<1)
+  const panBefore=await transform()
+  await page.mouse.move(anchor.x,anchor.y);await page.mouse.down();await page.mouse.move(anchor.x-70,anchor.y+50,{steps:8});await page.mouse.up()
+  const panAfter=await transform()
+  assert.ok(Math.abs(panAfter.x-panBefore.x+70)<1&&Math.abs(panAfter.y-panBefore.y-50)<1,'Pointer drag pans the graph')
+  assert.equal(await graph.getAttribute('data-dragging'),'false')
+  await page.waitForTimeout(2200)
+  assert.deepEqual(await transform(),panAfter,'Polling preserves manual pan and zoom')
+  await page.getByRole('button',{name:'重置为 100%',exact:true}).click()
+  const firstNode=page.getByRole('button',{name:'目标: 图节点 1',exact:true})
+  const nodeBounds=await firstNode.boundingBox()
+  await page.mouse.move(nodeBounds.x+35,nodeBounds.y+35);await page.mouse.down();await page.mouse.move(nodeBounds.x+95,nodeBounds.y+65,{steps:8});await page.mouse.up()
+  assert.equal(await firstNode.getAttribute('aria-pressed'),'false','Dragging a node does not select it')
+  await firstNode.click();assert.equal(await firstNode.getAttribute('aria-pressed'),'true','A click after dragging still selects the node')
+  await page.locator('.axGraphInspector h3').getByText('图节点 1',{exact:true}).waitFor()
+  await graph.focus();const keyboardBefore=await transform();await page.keyboard.press('ArrowRight')
+  assert.equal((await transform()).x,keyboardBefore.x-60)
+  await page.keyboard.press('+');assert.ok((await transform()).scale>keyboardBefore.scale)
+  await page.keyboard.press('0');assert.ok((await transform()).scale<1)
+  await page.emulateMedia({colorScheme:'dark'});await page.screenshot({path:join(screenshots,'graph-fit-dark.png'),animations:'disabled'})
+  await page.emulateMedia({colorScheme:'light'})
+  await page.setViewportSize({width:900,height:800})
+  await page.getByRole('button',{name:'适应窗口',exact:true}).click()
+  assert.ok(await graph.evaluate(element=>element.scrollWidth<=element.clientWidth+1&&element.scrollHeight<=element.clientHeight+1),'Canvas stays bounded at a compact width')
+  await page.screenshot({path:join(screenshots,'graph-compact.png'),animations:'disabled'})
+  await page.setViewportSize({width:1500,height:980})
+  await page.getByRole('button',{name:'网络与会话验证',exact:false}).click()
   await page.getByRole('tab',{name:'资产与证据',exact:true}).click()
   assert.equal(await page.locator('.axAssetGroup').count(),1,'Same origin is grouped once')
   await page.locator('.axAssetGroup>summary').click()
@@ -189,8 +246,8 @@ try {
   await page.waitForFunction(()=>document.querySelector('.axSettingsBody input[type="checkbox"]')?.checked===false)
   await page.keyboard.press('Escape')
   assert.deepEqual(errors,[])
-  await writeFile(join(screenshots,'verification.json'),JSON.stringify({...result,sidebarOwnedRows:0,ordinaryRowVisible:true,fixedNavigation:true,inlineSessionReader:true,collapsedSidebarClearance:true,groupedAssets:true,realNativeTools:true,httpPreview:true,legacyEvidence:true,markdown:true,questionStreaming:true,isolatedCancellation:true,acceptedMs},null,2)+'\n')
-  console.log('verify-workbench-ui: navigation, HTTP/legacy evidence, Markdown, streaming questions, cancellation, and responsive layout passed; admission '+acceptedMs+' ms')
+  await writeFile(join(screenshots,'verification.json'),JSON.stringify({...result,sidebarOwnedRows:0,ordinaryRowVisible:true,fixedNavigation:true,inlineSessionReader:true,chineseAgentError:true,graphPanZoom:true,graphFit:true,graphKeyboard:true,graphViewPreserved:true,collapsedSidebarClearance:true,groupedAssets:true,realNativeTools:true,httpPreview:true,legacyEvidence:true,markdown:true,questionStreaming:true,isolatedCancellation:true,acceptedMs},null,2)+'\n')
+  console.log('verify-workbench-ui: graph pan/zoom, Chinese failures, navigation, HTTP/legacy evidence, Markdown, streaming questions, cancellation, and responsive layout passed; admission '+acceptedMs+' ms')
 } finally {
   await browser?.close();await host?.stop();await rm(base,{recursive:true,force:true})
 }

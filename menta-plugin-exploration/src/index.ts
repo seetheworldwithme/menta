@@ -15,7 +15,8 @@ export const name = 'menta-exploration'
 export const inject = ['agents', 'sessions', 'tools', 'systemPrompt', 'storageDomain', 'agentDefaultModel', 'sessionPersistence', 'sessionProjections', 'sessionProjectionCache']
 export const Config = z.object({
   workerConcurrency: z.natural().min(1).max(16).default(2),
-  maxPlannerRounds: z.natural().min(1).default(30),
+  // Legacy profile compatibility: accepted but ignored by the runner.
+  maxPlannerRounds: z.natural().default(0),
   runTimeoutMs: z.natural().min(1).default(300000),
   maxAgentSteps: z.natural().min(1).default(50),
   workerNativeTools: z.array(z.string()).default([...workerNativeTools]),
