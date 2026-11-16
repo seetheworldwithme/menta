@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { z } from 'zod'
 import type { GraphNode, Task, NodeId } from '../domain/model.ts'
 import type { Action } from '../protocol.ts'
@@ -34,11 +34,26 @@ export function NodeInspector({ task, node, t, openSession, call }: Pick<Section
   return <div className="axInspectorContent"><div className="axRow"><span className="axEyebrow">{t(`kind_${node.kind}`)}</span><Status value={node.state} node t={t}/></div><h3>{node.title}</h3><Markdown text={node.detail || t('noDetails')} t={t}/>{node.error && <p className="axFailureText">{executionError(node.error)}</p>}{node.sessionId && <button onClick={() => openSession(node.sessionId!)}><Icon name="external"/>{t('openSession')}</button>}{parents.length > 0 && <div className="axRailSection"><span className="axEyebrow">{t('source')}</span>{parents.map(parent => <p key={parent!.id}>{parent!.title}</p>)}</div>}<div className="axRailSection"><EvidenceReferences {...{task,t,call}} ids={node.evidenceIds}/></div></div>
 }
 export function GraphPanel({ task, t, busy, perform, openSession, call }: SectionProps) {
-  const [selected, setSelected] = useState<NodeId>()
+  const [selected, setSelected] = useState<NodeId>(), [expanded, setExpanded] = useState(false)
+  const panel = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!expanded) return
+    const previous = document.activeElement
+    panel.current?.querySelector<HTMLElement>('.axGraphViewport')?.focus({ preventScroll: true })
+    return () => { if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true }) }
+  }, [expanded])
   const kinds = (['goal','intent','fact','finding','hint','digest'] as const).filter(kind => task.nodes.some(node => node.kind === kind))
   const positions = new Map(task.nodes.map(node => { const column = kinds.indexOf(node.kind); const row = task.nodes.filter(item => item.kind === node.kind).findIndex(item => item.id === node.id); return [node.id, { x: column * 224 + 20, y: row * 116 + 44 }] }))
   const width = Math.max(440, kinds.length * 224 + 20), height = Math.max(440, ...kinds.map(kind => task.nodes.filter(node => node.kind === kind).length * 116 + 64))
-  return <div className="axGraphPanel"><div className="axSectionIntro"><div><h2>{t('graph')}</h2><p>{t('graphHelp')}</p></div><button disabled={busy} onClick={() => { void perform({ action:'compact', taskId:task.id }).catch(ignore) }}><Icon name="branch"/>{t('compact')}</button></div><div className="axGraphLayout"><GraphViewport {...{width,height,t}}><svg width={width} height={height} aria-hidden="true">{task.edges.map((edge,index) => { const from=positions.get(edge.from),to=positions.get(edge.to); if(!from || !to) return null; return <path key={index} d={`M${from.x + 188},${from.y + 43} C${from.x+210},${from.y+43} ${to.x-28},${to.y+43} ${to.x},${to.y+43}`} data-selected={edge.from === selected || edge.to === selected}/> })}</svg>{kinds.map((kind,index) => <span className="axGraphColumn" style={{left:index*224+20}} key={kind}>{t(`kind_${kind}`)} <span>{task.nodes.filter(node => node.kind === kind).length}</span></span>)}{task.nodes.map(node => <button className={`axGraphNode axGraphNode-${node.kind}`} key={node.id} aria-label={`${t(`kind_${node.kind}`)}: ${node.title}`} aria-pressed={selected === node.id} style={{left:positions.get(node.id)!.x,top:positions.get(node.id)!.y}} onClick={() => setSelected(node.id)}><span><Icon name={node.kind === 'goal' ? 'target' : node.kind === 'finding' ? 'shield' : 'branch'} size={13}/>{t(`state_${node.state}`)}</span><strong>{node.title}</strong></button>)}</GraphViewport><aside className="axGraphInspector"><NodeInspector {...{task,t,openSession,call}} node={task.nodes.find(node => node.id === selected)}/></aside></div></div>
+  return <div ref={panel} className="axGraphPanel" data-expanded={expanded} role={expanded ? 'dialog' : undefined} aria-modal={expanded || undefined} aria-label={expanded ? t('graph') : undefined} onKeyDown={event => {
+    if (!expanded) return
+    if (event.key === 'Escape') { event.stopPropagation(); setExpanded(false); return }
+    if (event.key !== 'Tab') return
+    const controls = [...(panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), a[href], summary, [tabindex="0"]') ?? [])]
+    const first = controls[0], last = controls.at(-1)
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus() }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus() }
+  }}><div className="axSectionIntro"><div><h2>{t('graph')}</h2><p>{t('graphHelp')}</p></div><button disabled={busy} onClick={() => { void perform({ action:'compact', taskId:task.id }).catch(ignore) }}><Icon name="branch"/>{t('compact')}</button></div><div className="axGraphLayout"><GraphViewport {...{width,height,t,expanded}} toggleExpanded={() => setExpanded(value => !value)}><svg width={width} height={height} aria-hidden="true">{task.edges.map((edge,index) => { const from=positions.get(edge.from),to=positions.get(edge.to); if(!from || !to) return null; return <path key={index} d={`M${from.x + 188},${from.y + 43} C${from.x+210},${from.y+43} ${to.x-28},${to.y+43} ${to.x},${to.y+43}`} data-selected={edge.from === selected || edge.to === selected}/> })}</svg>{kinds.map((kind,index) => <span className="axGraphColumn" style={{left:index*224+20}} key={kind}>{t(`kind_${kind}`)} <span>{task.nodes.filter(node => node.kind === kind).length}</span></span>)}{task.nodes.map(node => <button className={`axGraphNode axGraphNode-${node.kind}`} key={node.id} aria-label={`${t(`kind_${node.kind}`)}: ${node.title}`} aria-pressed={selected === node.id} style={{left:positions.get(node.id)!.x,top:positions.get(node.id)!.y}} onClick={() => setSelected(node.id)}><span><Icon name={node.kind === 'goal' ? 'target' : node.kind === 'finding' ? 'shield' : 'branch'} size={13}/>{t(`state_${node.state}`)}</span><strong>{node.title}</strong></button>)}</GraphViewport><aside className="axGraphInspector"><NodeInspector {...{task,t,openSession,call}} node={task.nodes.find(node => node.id === selected)}/></aside></div></div>
 }
 
 export function Findings({ task, t, busy, perform, openSession, call }: SectionProps) {

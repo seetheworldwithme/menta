@@ -6,7 +6,7 @@ interface View { x: number; y: number; scale: number }
 const minScale = 0.02, maxScale = 3
 const clampScale = (scale: number) => Math.max(minScale, Math.min(maxScale, scale))
 
-export function GraphViewport({ width, height, t, children }: { width: number; height: number; t: T; children: ReactNode }) {
+export function GraphViewport({ width, height, t, expanded, toggleExpanded, children }: { width: number; height: number; t: T; expanded: boolean; toggleExpanded(): void; children: ReactNode }) {
   const viewport = useRef<HTMLDivElement>(null)
   const [view, setView] = useState<View>({ x: 20, y: 20, scale: 1 })
   const [dragging, setDragging] = useState(false)
@@ -57,6 +57,7 @@ export function GraphViewport({ width, height, t, children }: { width: number; h
       <button className="axIconButton" aria-label={t('graphZoomIn')} title={t('graphZoomIn')} disabled={view.scale >= maxScale} onClick={() => zoom(1.25)}><Icon name="plus" size={14}/></button>
       <button onClick={() => { autoFit.current = true; fit() }}>{t('graphFit')}</button>
       <button onClick={() => { autoFit.current = false; setView({ x: 20, y: 20, scale: 1 }) }}>{t('graphReset')}</button>
+      <button className="axGraphExpand" aria-expanded={expanded} onClick={toggleExpanded}><Icon name={expanded ? 'collapse' : 'expand'} size={14}/>{t(expanded ? 'graphCollapse' : 'graphExpand')}</button>
     </div>
     <div ref={viewport} className="axGraphViewport" data-dragging={dragging} role="region" aria-label={t('graph')} tabIndex={0}
       onPointerDown={event => {
