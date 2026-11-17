@@ -21,6 +21,7 @@ import { requestEvidence } from './http.ts'
 import { decodeText, httpEvidenceSchema } from '../domain/http-evidence.ts'
 import { instructions, taskBoundary } from './prompts.ts'
 import { selectWorkerTools } from './capabilities.ts'
+import { agentFailure } from '../domain/execution-errors.ts'
 
 declare module '@deepseek-ai/dsh-llm' {
   interface MessageSourceMap { 'menta-exploration': { kind: 'menta-exploration'; taskId: string; role: string } & ContextFormed }
@@ -149,15 +150,15 @@ export class MentaExplorationDriver implements ExplorationDriver {
       handle.agent.followup(createUserMessage({ content: [{ type: 'text', text: JSON.stringify(input) }], source: { kind: 'menta-exploration', taskId: task.id, role } }))
       await handle.agent.whenIdle()
       signal.throwIfAborted()
-      if (exceeded) throw new MentaError('AGENT_STEP_BUDGET', 'Agent step budget exhausted')
       const events = handle.agent.session.snapshotEvents()
+      await this.ctx.sessions.flush(handle.agent.session)
+      if (exceeded) throw new MentaError('AGENT_STEP_BUDGET', `本次 Agent 会话达到 ${this.config.maxAgentSteps} 步的执行上限。请查看会话是否反复调用工具，补充明确提示后重试。\n会话：${sessionId}`)
       const failures = events.filter(event => event.type === 'turn/end').at(-1)
       // Turn errors remain failures even when whenIdle() itself settles successfully.
-      if (failures?.type === 'turn/end' && failures.data.reason.kind !== 'completed') throw new MentaError('AGENT_FAILED', `Menta Agent ended with ${failures.data.reason.kind}; inspect its session log`)
+      if (failures?.type === 'turn/end' && failures.data.reason.kind !== 'completed') throw new MentaError('AGENT_FAILED', agentFailure(failures.data.reason, role, sessionId))
       const last = events.filter(event => event.type === 'assistant/message').at(-1)
       const text = last?.type === 'assistant/message' ? last.data.message.content.flatMap(block => block.type === 'text' ? [block.text] : []).join('\n') : ''
-      if ((role === 'summary' || role === 'question') && !text.trim()) throw new MentaError('EMPTY_ANSWER', 'Menta Agent produced no answer')
-      await this.ctx.sessions.flush(handle.agent.session)
+      if ((role === 'summary' || role === 'question') && !text.trim()) throw new MentaError('EMPTY_ANSWER', `模型未返回可读取的回答。请检查模型服务或打开任务会话查看记录后重试。\n会话：${sessionId}`)
       return text
     } finally {
       signal.removeEventListener('abort', abort)

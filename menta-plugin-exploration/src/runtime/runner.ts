@@ -3,6 +3,7 @@ import { addIntent, MentaError, link, newNode, requireNode, requireRun, validate
   type GraphNode, type NodeId, type Task, type TaskId } from '../domain/model.ts'
 import type { TaskStore } from '../domain/store.ts'
 import type { SessionPage } from '../protocol.ts'
+import { executionError } from '../domain/execution-errors.ts'
 
 export interface RunTools {
   addIntent(title: string, parents: NodeId[], priority: number, detail?: string, dependsOn?: NodeId[]): Promise<string>
@@ -21,7 +22,12 @@ export interface ExplorationDriver {
   session?(sessionId: string, offset: number, limit: number): Promise<SessionPage>
   close(): Promise<void>
 }
-export interface RunnerConfig { workerConcurrency: number; maxPlannerRounds: number; runTimeoutMs: number }
+export interface RunnerConfig {
+  workerConcurrency: number
+  /** Accepted for existing profiles only; planning rounds are no longer limited. */
+  maxPlannerRounds?: number
+  runTimeoutMs: number
+}
 interface ActiveRun {
   controller: AbortController
   done: Promise<void>
@@ -37,7 +43,7 @@ export class ExplorationRunner {
   private workerSlots = 0
   constructor(readonly store: TaskStore, readonly driver: ExplorationDriver, readonly config: RunnerConfig) {
     if (!Number.isInteger(config.workerConcurrency) || config.workerConcurrency < 1 || config.workerConcurrency > 16) throw new Error('Invalid worker concurrency')
-    if (!Number.isInteger(config.maxPlannerRounds) || config.maxPlannerRounds < 1 || config.runTimeoutMs < 1) throw new Error('Invalid task execution budget')
+    if (!Number.isFinite(config.runTimeoutMs) || config.runTimeoutMs < 1) throw new Error('Invalid task execution timeout')
   }
   async recover(): Promise<void> {
     for (const task of this.store.list()) {
@@ -66,7 +72,7 @@ export class ExplorationRunner {
         if (current.status !== 'running' || current.epoch !== task.epoch) return
         await this.store.change(id, draft => {
           if (draft.epoch !== task.epoch || draft.status !== 'running') return
-          draft.status = 'failed'; draft.epoch++; draft.error = error instanceof Error ? error.message : String(error)
+          draft.status = 'failed'; draft.epoch++; draft.error = executionError(error)
           for (const node of draft.nodes) if (node.state === 'running') node.state = 'paused'
         })
       }).finally(() => { if (this.active.get(id) === run) this.active.delete(id) })
@@ -223,7 +229,6 @@ export class ExplorationRunner {
         if (task.status !== 'running' || task.epoch !== epoch) break
         if (run.dirty) {
           run.dirty = false
-          if (task.round >= this.config.maxPlannerRounds) throw new MentaError('PLANNING_BUDGET', 'Planner round budget exhausted')
           task = await this.store.change(id, draft => { requireRun(draft, epoch); draft.round++ })
           const openGoals = task.nodes.filter(node => node.kind === 'goal' && node.state === 'open').length
           await this.driver.plan(task, this.tools(id, epoch), AbortSignal.any([run.controller.signal, AbortSignal.timeout(this.config.runTimeoutMs)]))
@@ -291,7 +296,7 @@ export class ExplorationRunner {
       if (node.runId !== intent.runId || node.state !== 'running') return
       node.state = timeout.aborted ? 'exhausted' : error ? 'blocked' : node.result?.outcome ?? 'blocked'
       if (node.retestOf && !node.retestOutcome) node.retestOutcome = 'inconclusive'
-      node.error = error instanceof Error ? error.message : error ? String(error) : !node.result ? '执行者未提交明确结论；不能视为方向完成' : node.result.outcome === 'blocked' ? node.result.summary : undefined
+      node.error = error ? executionError(error) : !node.result ? '执行者未提交明确结论；不能视为方向完成' : node.result.outcome === 'blocked' ? node.result.summary : undefined
       node.updatedAt = Date.now(); node.lastRound = draft.round
     })
   }

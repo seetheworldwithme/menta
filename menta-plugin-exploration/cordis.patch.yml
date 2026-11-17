@@ -3,6 +3,5 @@
       name: menta-plugin-exploration
       config:
         workerConcurrency: 2
-        maxPlannerRounds: 30
         runTimeoutMs: 300000
         requireNetworkApproval: false
