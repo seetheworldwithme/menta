@@ -17449,7 +17449,7 @@ __metadata:
     dsh-browser-playwright-codex: "npm:0.7.7"
     dsh-community-market: "npm:0.1.0-dev.0"
     dsh-usage-guard: "npm:0.1.1"
-    dshmarket: "npm:1.73.17"
+    dshmarket: "npm:1.73.20"
     electron: "npm:44.7.0"
     electron-builder: "npm:26.15.7"
     extract-zip: "npm:2.0.1"
@@ -17741,9 +17741,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"dshmarket@npm:1.73.17":
-  version: 1.73.17
-  resolution: "dshmarket@npm:1.73.17"
+"dshmarket@npm:1.73.20":
+  version: 1.73.20
+  resolution: "dshmarket@npm:1.73.20"
   dependencies:
     js-yaml: "npm:^4.3.2"
     undici: "npm:^7.29.1"
@@ -17756,13 +17756,13 @@ __metadata:
       optional: true
     "@deepseek-ai/schemastery":
       optional: true
-  checksum: 10c0/23b5fd08f5694f579a50b763f9380503186dc6dbedd35417b2309a5c3c3d559f1923131d4b74708c985b45523c13faee22c713e48d5ab1c420886f3243ab8884
+  checksum: 10c0/91d798efc16da286df1f32a4c529ac98ee0e8f6ba1ae1fe83b9d5462a1c03bdaf498f94bdde6123996492f6907b6b226808c06bf5495831603c816413a212e0a
   languageName: node
   linkType: hard
 
-"dshmarket@patch:dshmarket@npm%3A1.73.17#./.yarn/patches/dshmarket-desktop.patch::locator=deepseek-harness-desktop%40workspace%3A.":
-  version: 1.73.17
-  resolution: "dshmarket@patch:dshmarket@npm%3A1.73.17#./.yarn/patches/dshmarket-desktop.patch::version=1.73.17&hash=3c591f&locator=deepseek-harness-desktop%40workspace%3A."
+"dshmarket@patch:dshmarket@npm%3A1.73.20#./.yarn/patches/dshmarket-desktop.patch::locator=deepseek-harness-desktop%40workspace%3A.":
+  version: 1.73.20
+  resolution: "dshmarket@patch:dshmarket@npm%3A1.73.20#./.yarn/patches/dshmarket-desktop.patch::version=1.73.20&hash=459f05&locator=deepseek-harness-desktop%40workspace%3A."
   dependencies:
     js-yaml: "npm:^4.3.2"
     undici: "npm:^7.29.1"
@@ -17775,7 +17775,7 @@ __metadata:
       optional: true
     "@deepseek-ai/schemastery":
       optional: true
-  checksum: 10c0/ef35eb225421717c44309bdfea93d090a498962163473847f444dfd049adff9d74629dbc8be83e09abe31936165194c59d9cd548be4104e2b2c4581d8e0553b7
+  checksum: 10c0/3e62dccc5faee4ebd562d0515edf446526196e25f8055579548ae41b1e612788373278fe72d8f67db408c25d8ea23dd0d74c3904e8341c3d8fe17e6303bb6d3a
   languageName: node
   linkType: hard
 
