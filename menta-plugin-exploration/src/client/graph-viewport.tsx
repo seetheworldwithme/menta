@@ -44,7 +44,9 @@ export function GraphViewport({ width, height, t, expanded, toggleExpanded, chil
       event.preventDefault()
       const rect = element.getBoundingClientRect()
       const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientHeight : 1)
-      zoom(Math.exp(-Math.max(-400, Math.min(400, delta)) * 0.002), { x: event.clientX - rect.left, y: event.clientY - rect.top })
+      // Trackpad pinch arrives as Ctrl+wheel with much smaller deltas than a mouse wheel.
+      const sensitivity = event.ctrlKey ? 0.012 : 0.006
+      zoom(Math.exp(-Math.max(-400, Math.min(400, delta)) * sensitivity), { x: event.clientX - rect.left, y: event.clientY - rect.top })
     }
     // React's delegated wheel listener is passive; local registration keeps zoom inside the graph.
     element.addEventListener('wheel', wheel, { passive: false })
