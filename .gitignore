@@ -34,3 +34,4 @@ output/playwright/
 menta-web/lib/
 menta-web/data/
 menta-web/.env
+win-installer-artifact/

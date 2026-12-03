@@ -10,7 +10,6 @@ import type { DesktopBridge, DesktopPreferences, DesktopState } from '../desktop
 import { installPluginControlsStyles } from '../client/plugin-controls-styles.ts'
 import { OFFICIAL_PLUGIN_INDEX } from '../upstream-family-labels.ts'
 import './onboarding.css'
-import brandArtwork from '../../build/app-icon.icon/Assets/Menta.svg'
 type Market = 'community' | 'dsh'
 // Keep official dialog dependencies out of recovery and the earlier setup pages.
 const DesktopPermissionsButton = lazy(() => import('../client/permissions.tsx').then(module => ({ default: module.DesktopPermissionsButton })))
@@ -138,7 +137,7 @@ export function Onboarding({ state, locale, bridge }: { state: Pick<DesktopState
         </section>
         <aside className="next-onboarding-panel next-onboarding-reveal" aria-label={steps[page]}>
           {page === 0 && <div className="next-onboarding-wordmark" aria-hidden="true">
-            <span className="next-onboarding-whale" style={{ maskImage: `url("${brandArtwork}")` }} /><span>BETA</span>
+            <span>BETA</span>
           </div>}
           {page === 1 && <div className="grid w-full gap-3" aria-label={t('扩展功能', 'Extensions')}>
             <RadioGroup aria-label={t('内置插件市场', 'Built-in plugin markets')} className="next-onboarding-choice-group" value={market} disabled={disabled || !marketEnabled} onValueChange={value => { if (marketEnabled) setMarket(value as Market) }}>
