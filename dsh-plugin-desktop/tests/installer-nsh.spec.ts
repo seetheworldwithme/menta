@@ -53,7 +53,8 @@ describe('Windows NSIS running-app handoff', () => {
 
 describe('Windows assisted installer messages', () => {
   it('sets a clearer message for the slow install stage', () => {
-    const messages = parse(readFileSync(join(process.cwd(), 'build', 'assistedMessages.yml'), 'utf8')) as {
+    // Beta owns the only shipped installer; this private shared workspace retains historical resources.
+    const messages = parse(readFileSync(join(process.cwd(), '..', 'dsh-plugin-desktop-beta', 'build', 'assistedMessages.yml'), 'utf8')) as {
       installing?: Record<string, string>
     }
 
