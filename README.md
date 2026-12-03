@@ -100,6 +100,10 @@ corepack yarn build                   # 桌面构建
 
 打包入口包括 `package:dir:beta`、`dist:mac:beta` 和 `dist:win:beta` 等。源码构建不等同于完成平台验收、签名或公证；各平台要求见对应包的 README 与打包脚本。发布前运行 `corepack yarn aa:prepare-release`，并提交 Market / Agents Anywhere 的版本、产物、来源记录、兼容补丁和锁文件变更。
 
+每次向任意分支 push，或在 GitHub Actions 手动运行 `CI`，都会在 Windows x64 runner 上构建安装包。完整产品检查、激活/续期测试及 Windows 打包校验通过后，在该次运行的 Summary 中点击下载链接，或从 Artifacts 下载 `windows-x64-installer-<commit>`；解压后运行 `LocalBuddy-<version>-x64-Setup.exe`。产物保留 14 天，是未签名安装包，不会自动发布为 GitHub Release。Pull Request 只做构建校验，不上传安装包。
+
+CI 复用 Electron、运行时及 Yarn 下载缓存。push 前运行 `corepack yarn market:prepare` 和 `corepack yarn aa:prepare-release` 并提交生成的改动；CI 会以只读方式检查最新 Market / Agents Anywhere，不会偷偷更新安装包中的可执行插件。若上游有更新，先重新准备、提交后再 push。本地可执行 `corepack yarn test:windows-ci` 验证工作流规则。
+
 上游保留自己的 pnpm workspace，相关操作通过根目录的 `upstream:*` 脚本执行。完整开发约定见 [AGENTS.md](AGENTS.md)。
 
 ## 文档

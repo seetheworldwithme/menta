@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main, master]
   push:
-    branches: [main, master]
+    branches: ['**']
   workflow_dispatch:
 
 permissions:
@@ -145,9 +145,11 @@ jobs:
   # Windows on a real runner: the upstream toolchain smoke, then unsigned NSIS and portable builds.
   # The package gate runs once; both artifacts reuse its build output.
   desktop-windows:
-    needs: changes
-    if: needs.changes.outputs.product == 'true'
+    needs: [changes, check]
+    # Every branch push produces a downloadable installer, including documentation-only pushes.
+    if: github.event_name != 'pull_request' || needs.changes.outputs.product == 'true'
     runs-on: windows-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6
         with:
@@ -157,6 +159,7 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22.23.2
+          architecture: x64
       - run: corepack enable
       # The portable-shell upstream scripts must resolve the pinned submodule's own pnpm release on Windows.
       - name: Resolve the upstream toolchain
@@ -195,28 +198,57 @@ jobs:
         with:
           path: ${{ steps.yarn-cache-dir.outputs.dir }}
           key: ${{ steps.yarn-cache.outputs.cache-primary-key }}
-      # Typecheck is platform-neutral and already gated by `check`.
+      - name: Test Windows installer workflow and license renewal
+        shell: bash
+        run: |
+          corepack yarn test:windows-ci
+          node --test dsh-plugin-desktop-beta/tests/license.node.test.ts
+      # Push artifacts use reviewed, committed dependencies. Do not refresh executable plugins
+      # silently inside CI; a stale release must be prepared and committed before pushing again.
+      - name: Verify committed Market and Agents Anywhere release freshness
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          corepack yarn market:check
+          corepack yarn aa:prepare-release --verify-release
+      # Typecheck and the full Beta suite are prerequisites in `check`.
       - run: yarn workspace dsh-plugin-desktop-beta check:win-package:platform
       - name: Build Windows installer
         env:
           DSH_PACKAGE_CHECK_ALREADY_RAN: '1'
-          # CI artifacts are never published; skipping compression saves minutes.
-          DSH_WINDOWS_PACKAGE_COMPRESSION: store
+          # Keep PR checks fast; downloadable push/manual installers use normal compression.
+          DSH_WINDOWS_PACKAGE_COMPRESSION: ${{ github.event_name == 'pull_request' && 'store' || 'normal' }}
         run: yarn workspace dsh-plugin-desktop-beta dist:win
       - name: Build Windows portable archive
         env:
           DSH_PACKAGE_CHECK_ALREADY_RAN: '1'
-          DSH_WINDOWS_PACKAGE_COMPRESSION: store
+          DSH_WINDOWS_PACKAGE_COMPRESSION: ${{ github.event_name == 'pull_request' && 'store' || 'normal' }}
           DSH_WINDOWS_REUSE_UNPACKED: '1'
         run: yarn workspace dsh-plugin-desktop-beta dist:win-portable
-      # Manual runs can download the installer; push runs stay gate-only and publish nothing.
+      # Publish a run artifact, not a GitHub Release. Fork pull requests never upload installers.
       - name: Upload Windows installer artifact
-        if: github.event_name == 'workflow_dispatch'
+        id: windows-installer
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
-          name: windows-installer
-          path: dsh-plugin-desktop-beta/dist/LocalBuddy-*-Setup.exe
+          name: windows-x64-installer-${{ github.sha }}
+          path: dsh-plugin-desktop-beta/dist/LocalBuddy-*-x64-Setup.exe
           if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+      - name: Show Windows installer download
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        env:
+          INSTALLER_ARTIFACT_URL: ${{ steps.windows-installer.outputs.artifact-url }}
+        run: |
+          @"
+          ### Windows x64 installer
+          [Download installer artifact]($env:INSTALLER_ARTIFACT_URL)
+
+          Extract the downloaded ZIP and run LocalBuddy-*-x64-Setup.exe.
+          Artifacts are retained for 14 days. This build is unsigned.
+          "@ >> $env:GITHUB_STEP_SUMMARY
       - name: Save primary runtime and Electron Builder downloads
         if: github.event_name != 'pull_request' && steps.packaging-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6

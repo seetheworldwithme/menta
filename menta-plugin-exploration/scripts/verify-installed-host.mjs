@@ -48,7 +48,9 @@ const env = { ...process.env, DSH_HOME:home, DSH_TELEMETRY_DISABLED:'1' }
 let child
 let logs = ''
 try {
-  execFileSync('corepack', ['yarn','pack','--out',archive], {cwd:workspace,stdio:'pipe'})
+  const yarnEntry = process.env.COREPACK_ROOT ? join(process.env.COREPACK_ROOT, 'dist', 'yarn.js') : process.env.npm_execpath
+  assert.ok(yarnEntry && /\.[cm]?js$/u.test(yarnEntry), 'Run installed Host verification through the root Yarn release')
+  execFileSync(process.execPath, [yarnEntry,'pack','--out',archive], {cwd:workspace,stdio:'pipe'})
   const entry=join(dirname(hostRequire.resolve('@deepseek-ai/dsh/package.json')),'lib/bin.js')
   const pnpm=join(desktop,'node_modules/pnpm/bin/pnpm.cjs')
   const installer=join(base,'installer.mjs')

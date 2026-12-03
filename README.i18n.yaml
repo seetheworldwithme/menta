@@ -1,5 +1,5 @@
 # Bilingual-pair consistency record: 42a407e509d639bbf29a543bb4dc8f3825cecd01
 # confirmed-consistent state. Both languages carry equal authority. Update both files
 # and re-record their hashes after editing either side.
-README.md: 5dbbfcb0d405494a429a26fe2552eb68693949d2
-README.en.md: 42a407e509d639bbf29a543bb4dc8f3825cecd01
+README.md: 46eb8ec5ad2c8b610c114f0879cd66b004af146c
+README.en.md: 647938b62f937db20e57ef0f40bb8ca23069c808

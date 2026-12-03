@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { join } from 'node:path'
 import { readFile } from 'node:fs/promises'
 import { Script } from 'node:vm'
 import { fileURLToPath } from 'node:url'
@@ -26,7 +27,10 @@ for (const locale of ['zh', 'en']) {
   assert.ok(resources.meta.title && resources.meta.description)
 }
 assert.match(await read('icon.svg'), /^<svg /)
-const packed = execFileSync('corepack', ['yarn', 'pack', '--dry-run', '--json'], { cwd: root, encoding: 'utf8' })
+// Launch the active root Yarn release through Node; Windows cannot exec a Corepack .cmd shim.
+const yarnEntry = process.env.COREPACK_ROOT ? join(process.env.COREPACK_ROOT, 'dist', 'yarn.js') : process.env.npm_execpath
+assert.ok(yarnEntry && /\.[cm]?js$/u.test(yarnEntry), 'Run package verification through the root Yarn release')
+const packed = execFileSync(process.execPath, [yarnEntry, 'pack', '--dry-run', '--json'], { cwd: root, encoding: 'utf8' })
 const files = packed.trim().split('\n').map(line => JSON.parse(line)).flatMap(item => item.location ? [item.location] : [])
 const expected = ['package.json', 'lib/index.js', 'lib/client.js', 'cordis.patch.yml', 'locale/zh.json', 'locale/en.json', 'icon.svg', 'LICENSE', 'README.md', 'docs/2026-11-09-workbench-review.md']
 assert.deepEqual([...files].sort(), expected.sort(), 'Only declared production artifacts may enter the bundle')

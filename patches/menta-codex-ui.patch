@@ -1489,7 +1489,7 @@ index 6d9de96..58239d5 100644
      return 'personal'
    }
 -  if (/^(通用|常规|偏好|general|preferences)/i.test(normalized)) {
-+  if (/^(通用|常规|偏好|外观|模型|桌面|浏览器|电脑|远程|键盘|general|preferences|appearance|models?|desktop|browser|computer|remote|keyboard)/i.test(normalized)) {
++  if (/^(通用|常规|偏好|激活|外观|模型|桌面|浏览器|电脑|远程|键盘|general|preferences|activation|appearance|models?|desktop|browser|computer|remote|keyboard)/i.test(normalized)) {
      return 'personal'
    }
  

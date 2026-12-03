@@ -2,9 +2,9 @@
   "repository": "https://github.com/MichengAI/dsh-codex-ui.git",
   "commit": "54c9b676a45718b63f0aa6d1b62bd230bd07b2bb",
   "sourceVersion": "2.0.19",
-  "version": "2.0.19-menta.54c9b676a457.8",
-  "artifact": "michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.8.tgz",
-  "sha256": "a00ccd9ba4b2eb2278c1275436acd3e207e65ba0d6d0081583bb382e9bdad4db",
+  "version": "2.0.19-menta.54c9b676a457.9",
+  "artifact": "michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.9.tgz",
+  "sha256": "b8c53e066548baffca288462ad860524250279a9037437e96cb960ebf9eea74b",
   "license": "Apache-2.0",
   "manifestChanges": [
     "Version includes the exact source commit and Menta patch revision.",
@@ -14,11 +14,12 @@
     "Exploration workbench stays fixed below Plugin marketplace, including existing sidebar layouts.",
     "Rebuilt product labels, package metadata, readmes and icon assets for Menta; upstream npm module identity is retained.",
     "Pinned navigation uses the Menta exploration panel identity.",
-    "About Menta replaces ecosystem promotion and independent dependency updates; local theme/input preferences and third-party attribution remain available."
+    "About Menta replaces ecosystem promotion and independent dependency updates; local theme/input preferences and third-party attribution remain available.",
+    "Activation is grouped under Basic settings in Chinese and English, following General and before Models."
   ],
   "files": {
     "LICENSE": "50e6751797c50dedd75ef1b8a0d9e42f5f8472e9fbce91f34718e9f97b0c780a",
-    "lib/client.js": "1e8dac1397a0dc22ebc24173e0848c07b38f9f9b2dbe02bb90e2427839454cc7",
+    "lib/client.js": "46f4ddb5568293254e51da6cc35119441c01e5727a554bf6164d29c817928c35",
     "locale/composer/en.json": "0b1591eccdeed7fe9158678d48a7a48b626747ad8aab00fb7a1fe6b7f5dbea65",
     "locale/desktop-menu/en.json": "37071d763ef5b644680e6b54300ce63f8a29efb3d2724cac2defd8602e52ee74",
     "locale/en.json": "ba95a87685db8c9f359e7ebd51c78a5f5aab99d2370d2fc076eca85dac8b6592",
@@ -26,7 +27,7 @@
     "locale/settings-skin/en.json": "5d802f35dafe83405e9f1838d465961f16d2698c7f65a54465511458e0247f6e",
     "locale/sidebar/en.json": "06e86aae02bcc83bb5966340fbf2c01df3daf0be986165cffcccca5d9aaeaec8",
     "locale/theme/en.json": "6379457d82e8217c78b8ce8a8a87ada9604813e31159430be5dbdb113beedd59",
-    "package.json": "027fba719540d8f7116c0cf537fdfa7b2cde76a7906352f088b8561c9d4a76f5",
+    "package.json": "7f77c99e340f7b5e5234247a88781b555ed7003e1c729d5c6603fd16f926c14b",
     "locale/composer/zh.json": "80c41fec6750a5e849863659d986aab8e31ee7113f8dbfb66adae8311af94e56",
     "locale/desktop-menu/zh.json": "e6261fb78693e572b243e9752f839914ee5dd6efb996ecfebac24ffc996a1225",
     "locale/session-title/zh.json": "afb8692ec6c3a4cd61322d99572bf48629fa988c2c0c8273106afa2eef3f48f1",
@@ -70,7 +71,7 @@
   "sourceArchive": "codex-ui-source-54c9b676a457.tar",
   "sourceSha256": "a6fe0537c7610397d640e71403899b83cc4cb99565233eda137552e81131bb42",
   "patch": "patches/menta-codex-ui.patch",
-  "patchSha256": "693abb3755a880dc102fbf8e657e2b06ca79def2ce0aae1e7f25ddfc0fee302b",
+  "patchSha256": "1629d06174a7b13c3768dd6dea53701e61819dc550e1b8cdda628621933b16a4",
   "assetOverrides": {
     "assets/icon.png": "dsh-plugin-desktop-beta/build/app-icon.png"
   }

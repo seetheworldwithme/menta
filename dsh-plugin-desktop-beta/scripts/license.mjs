@@ -28,7 +28,7 @@ try {
     if (createPublicKey(privateKey).export({ type: 'spki', format: 'pem' }) !== publicKey) throw new Error('The signing key does not match this application')
     const grant = { version: 1, product: 'localbuddy', device, id: randomUUID(), startsAt, expiresAt: startsAt + days * 86_400_000 }
     const payload = Buffer.from(JSON.stringify(grant))
-    console.log(`Device: ${device}\nDuration: ${days} days\nStarts: ${new Date(startsAt).toISOString()}\nExpires: ${new Date(grant.expiresAt).toISOString()}\n`)
+    console.log(`Device: ${device}\nAdds: ${days} days (stacks with remaining access)\nRedeem from: ${new Date(startsAt).toISOString()}\nRedeem before: ${new Date(grant.expiresAt).toISOString()}\n`)
     console.log(`LB1.${payload.toString('base64url')}.${sign(null, payload, privateKey).toString('base64url')}`)
   } else throw new Error('Usage: node dsh-plugin-desktop-beta/scripts/license.mjs init | issue --device LB1-… --days 30 [--start ISO-date] [--key private.pem]')
 } catch (error) { console.error(error.message); process.exitCode = 1 }

@@ -28,7 +28,12 @@ export function verifyLicense(token: string, publicKey: string): LicenseGrant {
   return grant
 }
 
-interface RecordState { version: 1; mac: string; trialStartedAt: number; lastSeen: number; license?: string }
+interface RecordState {
+  version: 1; mac: string; trialStartedAt: number; lastSeen: number
+  /** Legacy absolute-expiry license, retained when an existing installation upgrades. */
+  license?: string
+  redemptions?: { token: string; redeemedAt: number }[]
+}
 interface LicenseOptions {
   file: string
   publicKey: string
@@ -45,10 +50,11 @@ export class DesktopLicense {
   private error = false
   private savedAt = 0
   private highWater = 0
+  private readonly grants = new Map<string, LicenseGrant>()
   constructor(options: LicenseOptions) {
     this.options = options
     try {
-      const stored = readPrivateFile(options.file, 32_768)
+      const stored = readPrivateFile(options.file, 4 * 1024 * 1024)
       const now = this.now()
       if (stored === undefined) {
         const mac = this.macs()[0]
@@ -57,7 +63,10 @@ export class DesktopLicense {
         const record = JSON.parse(options.decrypt(stored)) as RecordState
         if (record?.version !== 1 || !/^(?:[\da-f]{2}:){5}[\da-f]{2}$/.test(record.mac)
           || !Number.isSafeInteger(record.trialStartedAt) || record.trialStartedAt < 0 || !Number.isSafeInteger(record.lastSeen)
-          || record.lastSeen < record.trialStartedAt || (record.license !== undefined && typeof record.license !== 'string')) throw new Error('Invalid activation storage')
+          || record.lastSeen < record.trialStartedAt || (record.license !== undefined && typeof record.license !== 'string')
+          || (record.redemptions !== undefined && (!Array.isArray(record.redemptions) || record.redemptions.length > 512
+            || record.redemptions.some(entry => !entry || typeof entry.token !== 'string' || !Number.isSafeInteger(entry.redeemedAt)
+              || entry.redeemedAt < 0 || entry.redeemedAt > record.lastSeen)))) throw new Error('Invalid activation storage')
         this.record = record
       }
     } catch { this.error = true }
@@ -67,6 +76,31 @@ export class DesktopLicense {
   private save(): void {
     atomicText(this.options.file, this.options.encrypt(JSON.stringify(this.record)))
     this.savedAt = this.now()
+  }
+  private grant(token: string): LicenseGrant {
+    let grant = this.grants.get(token)
+    if (!grant) { grant = verifyLicense(token, this.options.publicKey); this.grants.set(token, grant) }
+    return grant
+  }
+  private entitlement(record: RecordState, device: string): { expiresAt: number; activated: boolean; used: Set<string> } {
+    let expiresAt = record.trialStartedAt === 0 ? 0 : record.trialStartedAt + 30 * DAY
+    let activated = false
+    const used = new Set<string>()
+    if (record.license) {
+      const grant = this.grant(record.license)
+      if (grant.device !== device) throw new Error('device-mismatch')
+      used.add(grant.id)
+      if (grant.expiresAt > expiresAt) { expiresAt = grant.expiresAt; activated = true }
+    }
+    for (const entry of record.redemptions ?? []) {
+      const grant = this.grant(entry.token)
+      if (grant.device !== device || used.has(grant.id) || entry.redeemedAt < grant.startsAt || entry.redeemedAt >= grant.expiresAt) throw new Error('Invalid redemption history')
+      used.add(grant.id)
+      expiresAt = Math.max(expiresAt, entry.redeemedAt) + grant.expiresAt - grant.startsAt
+      if (!Number.isSafeInteger(expiresAt) || expiresAt > 8_640_000_000_000_000) throw new Error('Invalid expiration')
+      activated = true
+    }
+    return { expiresAt, activated, used }
   }
   snapshot(): LicenseState {
     const now = this.now(), record = this.record
@@ -83,28 +117,30 @@ export class DesktopLicense {
     if (now - this.savedAt >= 60_000) {
       try { this.save() } catch { this.error = true; return result('storage-error') }
     }
-    let expiresAt = record.trialStartedAt === 0 ? 0 : record.trialStartedAt + 30 * DAY
-    let status: 'trial' | 'active' = 'trial'
-    if (record.license) {
-      try {
-        const grant = verifyLicense(record.license, this.options.publicKey)
-        if (grant.device !== device) return result('device-mismatch')
-        if (grant.startsAt <= now && grant.expiresAt > expiresAt) { expiresAt = grant.expiresAt; status = 'active' }
-      } catch { return result('storage-error') }
-    }
-    return result(now < expiresAt ? status : 'expired', expiresAt)
+    try {
+      const { expiresAt, activated } = this.entitlement(record, device)
+      return result(now < expiresAt ? activated ? 'active' : 'trial' : 'expired', expiresAt)
+    } catch { return result('storage-error') }
   }
   activate(token: string): void {
     const current = this.snapshot(), now = this.now()
     if (current.status === 'clock-error' || current.status === 'no-device' || current.status === 'device-mismatch') throw new Error(current.status)
-    const grant = verifyLicense(token, this.options.publicKey)
+    const grant = this.grant(token.trim())
     if (grant.device !== current.device) throw new Error('device-mismatch')
     if (grant.startsAt > now) throw new Error('not-started')
     if (grant.expiresAt <= now) throw new Error('expired-license')
-    if (current.allowed && grant.expiresAt <= (current.expiresAt ?? 0)) throw new Error('shorter-license')
     const previous = this.record
-    this.record = { version: 1, mac: previous?.mac ?? this.macs()[0]!, trialStartedAt: previous?.trialStartedAt ?? 0,
-      lastSeen: Math.max(now, previous?.lastSeen ?? 0), license: token.trim() }
+    if (previous) {
+      // A history we cannot validate must not be discarded to redeem spent codes again.
+      const entitlement = this.entitlement(previous, current.device)
+      if (entitlement.used.has(grant.id)) throw new Error('already-redeemed')
+    }
+    const redemptions = [...(previous?.redemptions ?? []), { token: token.trim(), redeemedAt: now }]
+    if (redemptions.length > 512) throw new Error('license-history-full')
+    const next: RecordState = { ...previous, version: 1, mac: previous?.mac ?? this.macs()[0]!, trialStartedAt: previous?.trialStartedAt ?? 0,
+      lastSeen: Math.max(now, previous?.lastSeen ?? 0), redemptions }
+    this.entitlement(next, current.device)
+    this.record = next
     try { this.save(); this.error = false } catch { this.record = previous; this.error = true; throw new Error('storage-error') }
   }
   assertAllowed(): void { if (!this.snapshot().allowed) throw new Error('activation-required') }

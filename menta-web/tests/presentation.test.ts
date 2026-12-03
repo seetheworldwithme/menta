@@ -3,11 +3,12 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, symlinkSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
 import { loadProfileDirectory, composeEntries } from '@deepseek-ai/dsh-app-boot'
 
 test('Web composes the shipped Menta interface and managers using the same corrected UI as Beta', () => {
-  const anchor = new URL('../package.json', import.meta.url).pathname
+  const anchor = fileURLToPath(new URL('../package.json', import.meta.url))
   const require = createRequire(anchor)
   const template = JSON.parse(readFileSync(new URL('../runtime-profile.json', import.meta.url), 'utf8'))
   const desktop = JSON.parse(readFileSync(new URL('../../dsh-plugin-desktop-beta/package.json', import.meta.url), 'utf8'))

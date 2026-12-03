@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { licenseRemainingTime } from '../license-time.ts'
 import { useDesktopState } from './desktop-state.ts'
 import type { NextSettingsAdapter } from './settings-adapter.ts'
 import './activation.css'
@@ -6,6 +7,14 @@ import './activation.css'
 export function ActivationSettings({ adapter, language }: { adapter: NextSettingsAdapter; language: string }) {
   const state = useDesktopState(adapter)
   const license = state?.license
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    setNow(Date.now())
+    if (!license?.allowed || license.expiresAt === null) return
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [license?.allowed, license?.expiresAt])
+  const remaining = license?.expiresAt == null ? undefined : licenseRemainingTime(license.expiresAt, now)
   const zh = language.startsWith('zh'), t = (cn: string, en: string) => zh ? cn : en
   const [token, setToken] = useState(''), [busy, setBusy] = useState(false), [message, setMessage] = useState(''), [failure, setFailure] = useState('')
   const [copied, setCopied] = useState(false)
@@ -19,7 +28,8 @@ export function ActivationSettings({ adapter, language }: { adapter: NextSetting
     'device-mismatch': t('设备不匹配，请使用为当前设备签发的激活码，并检查绑定网卡是否启用。', 'The device does not match. Use a license for this device and enable its bound network adapter.'),
     'expired-license': t('此激活码已过期。', 'This license has expired.'),
     'not-started': t('此激活码尚未到生效时间。', 'This license is not valid yet.'),
-    'shorter-license': t('此激活码的到期时间未超过当前授权，无需重复激活。', 'This license does not extend your current access.'),
+    'already-redeemed': t('此激活码已使用，不能重复增加时间。', 'This license has already been redeemed and cannot add time again.'),
+    'license-history-full': t('激活记录已达上限，请联系管理员。', 'The activation history is full. Contact the license issuer.'),
     'clock-error': t('系统时间异常，请校准时间后重启应用。', 'Correct the system clock and restart the app.'),
     'storage-error': t('无法读取或保存激活信息。请检查系统密钥存储和目录权限，或重新输入有效激活码。', 'Activation storage is unavailable. Check system key storage and directory permissions, or enter a valid license.'),
     'no-device': t('未检测到可绑定的网卡，请启用物理网卡后重启。', 'Enable a network adapter and restart the app.'),
@@ -38,9 +48,13 @@ export function ActivationSettings({ adapter, language }: { adapter: NextSetting
   return <section className="localbuddyActivation" data-desktop-activation="">
     <h2>{t('激活', 'Activation')}</h2>
     <p>{t('首次启动可免费试用 30 天。试用或授权到期后，需要激活才能继续使用。', 'Your first launch starts a 30-day free trial. Activate after your trial or license expires to continue using the app.')}</p>
+    <p>{t('新激活码的时长会累加到当前剩余时间；已到期则从激活时起算。同一码只能使用一次。', 'A new license adds its duration to your remaining time, or starts now if access has expired. Each code can be redeemed once.')}</p>
     {!license ? <p role="status">{t('正在读取激活状态…', 'Loading activation status…')}</p> : <>
       <p role="status">{license.status === 'trial' ? t('免费试用中', 'Free trial') : license.status === 'active' ? t('已激活', 'Activated') : license.status === 'expired' ? t('已到期，请激活后继续使用', 'Access expired. Activate to continue.') : errors[license.status]}</p>
-      {license.expiresAt !== null && <p>{t('到期时间：', 'Expires: ')}{new Date(license.expiresAt).toLocaleString(zh ? 'zh-CN' : 'en-US')}{license.allowed && ` · ${t('剩余', 'Remaining')} ${license.remainingDays} ${t('天', 'days')}`}</p>}
+      {remaining && <p data-activation-remaining="">{license.status === 'trial' ? t('试用剩余时间：', 'Trial time remaining: ') : t('激活剩余时间：', 'License time remaining: ')}
+        {remaining.expired ? t('已到期', 'Expired') : `${remaining.days} ${t('天', 'days')} ${remaining.hours} ${t('小时', 'hours')} ${remaining.minutes} ${t('分钟', 'minutes')} ${remaining.seconds} ${t('秒', 'seconds')}`}
+      </p>}
+      {license.expiresAt !== null && <p>{t('到期时间：', 'Expires: ')}{new Date(license.expiresAt).toLocaleString(zh ? 'zh-CN' : 'en-US')}</p>}
       <label htmlFor="activation-device">{t('设备码（发送给管理员以获取激活码）', 'Device code (send to the license issuer)')}</label>
       <div className="localbuddyActivationCopyRow">
         <input id="activation-device" value={license.device} readOnly onFocus={event => event.target.select()} />

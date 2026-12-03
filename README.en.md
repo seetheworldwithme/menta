@@ -100,6 +100,10 @@ Develop and validate desktop features in Beta. Stable and Next no longer have st
 
 Packaging entry points include `package:dir:beta`, `dist:mac:beta` and `dist:win:beta`. A source build does not establish platform acceptance, signing or notarization; consult the relevant package README and packaging scripts. Before a release, run `corepack yarn aa:prepare-release` and commit Market / Agents Anywhere versions, artifacts, provenance, compatibility patches and lockfile changes.
 
+Every branch push, or a manual run of `CI` in GitHub Actions, builds an installer on a Windows x64 runner. After the full product checks, activation/renewal tests and Windows packaging verification pass, use the download link in that run's Summary or download `windows-x64-installer-<commit>` from Artifacts. Extract the ZIP and run `LocalBuddy-<version>-x64-Setup.exe`. Artifacts are retained for 14 days, are unsigned, and are not automatically published as GitHub Releases. Pull requests only run build checks and do not upload installers.
+
+CI reuses Electron, runtime and Yarn download caches. Before pushing, run `corepack yarn market:prepare` and `corepack yarn aa:prepare-release`, then commit the generated changes. CI checks the latest Market / Agents Anywhere in read-only mode instead of silently updating executable plugins in the installer. If upstream has changed, prepare again, commit and push. Run `corepack yarn test:windows-ci` locally to verify the workflow policy.
+
 Upstream retains its own pnpm workspace. Run upstream operations through the root `upstream:*` scripts. See [AGENTS.md](AGENTS.md) for the complete development rules.
 
 ## Documentation

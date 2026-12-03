@@ -35,3 +35,37 @@ This repository owns the desktop product around an unmodified DeepSeek Harness c
 - Keep graphical application launch explicit. Builds, typechecks, unit tests, and Loader smokes must remain headless-safe.
 - Commit before major changes of direction and keep the submodule pin update separate from desktop behavior changes.
 - Preserve the package-manager split described in the [owning Agent Note](.agents/notes/implemented/process/2026-08-15-pinned-upstream-and-isolated-yarn-workspace.md). Its historical channel layout is superseded by the single-Beta rules above.
+
+## Windows packaging: extract-zip workaround (2026-12-03)
+
+- Reproduced on Windows with Node 24.16.0: runtime preparation stops while `extract-zip@2.0.1` extracts the bundled Node archive's `LICENSE`, then reports `Detected unsettled top-level await` and exits with code 13. The cached archives passed their pinned SHA-256 checks; reinstalling dependencies or downloading them again did not resolve this extraction failure.
+- Use the opt-in, build-only loader `scripts/windows-runtime-zip-compat.mjs` to prepare the runtime with the installed `fflate`. It intercepts only desktop-owned `primary-runtime.ts` ZIP imports, preserves wheel-layout and path checks, and leaves the existing download-hash checks in place. Do not edit the upstream submodule or manually fabricate runtime manifests.
+- Run from the repository root in PowerShell. Clash was listening on `127.0.0.1:7890` on this machine; confirm the listening port before using it elsewhere. Proxy variables below affect this terminal and its children only.
+
+```powershell
+$env:HTTP_PROXY = 'http://127.0.0.1:7890'
+$env:HTTPS_PROXY = $env:HTTP_PROXY
+$env:ALL_PROXY = $env:HTTP_PROXY
+$env:YARN_HTTP_PROXY = $env:HTTP_PROXY
+$env:YARN_HTTPS_PROXY = $env:HTTP_PROXY
+$env:ELECTRON_GET_USE_PROXY = '1'
+$env:NODE_USE_ENV_PROXY = '1'
+corepack yarn install --immutable
+if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed' }
+$zipLoader = node -p 'require("node:url").pathToFileURL(require("node:path").resolve("scripts/windows-runtime-zip-compat.mjs")).href'
+$previousNodeOptions = $env:NODE_OPTIONS
+try {
+  $env:NODE_OPTIONS = "$previousNodeOptions --import=$zipLoader".Trim()
+  corepack yarn workspace dsh-plugin-desktop-beta prepare:runtime
+  if ($LASTEXITCODE -ne 0) { throw 'Runtime preparation or smoke test failed' }
+} finally {
+  $env:NODE_OPTIONS = $previousNodeOptions
+}
+corepack yarn dist:win
+if ($LASTEXITCODE -ne 0) { throw 'Windows packaging failed; inspect the complete log' }
+```
+
+- `dist:win` must still run market/AA freshness checks, the Windows build/frontend gate, payload/archive checks, packaged native-module and Host smokes, and the installer verifier. The verified `.desktop-build/runtime` cache is reused; do not set skip-check or reuse-unpacked flags after changing code or icons.
+- Verify the workaround with `node --test scripts/windows-runtime-zip-compat.test.mjs` and a native `prepare:runtime` run. The loader is scoped to native Node imports; Vitest's transformed module loader still exercises the original `extract-zip` and its existing large-wheel regression can time out on this host. This workaround does not claim to fix that dependency globally.
+- Expected output: `dsh-plugin-desktop-beta/dist/LocalBuddy-<version>-x64-Setup.exe`. The previous `Menta-Beta-...` artifact name disagreed with `verify-win-installer.ts`, causing a final `ENOENT` after successful packaging; Windows artifact names now use `LocalBuddy` in the build configuration. Keep `latest.yml` names and SHA-512 consistent with the final installer.
+- Windows ICO DIB frames use **bottom-up BGRA** rows with positive doubled height. The previously committed ICO had vertically reversed small frames although the source PNG was upright. Generate via `corepack yarn icons:export`, run `corepack yarn icons:check`, and commit the ICO and resource record together. Check the 16/32px frames with a native Windows decoder; a 256px PNG preview alone cannot detect this error. Taskbar/window and installer icons use `build/app-icon.ico`; tray images are separate upright PNGs in `assets/tray-icon-*.png`.

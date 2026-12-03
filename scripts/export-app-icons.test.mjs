@@ -4,7 +4,35 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { createRequire } from 'node:module'
 import { checkIconResources, iconSourceDigest, LINUX_ICON_SIZES } from './export-app-icons.mjs'
+
+test('committed Windows DIB frames keep the source artwork upright', async () => {
+  const sharp = createRequire(new URL('../dsh-plugin-desktop/package.json', import.meta.url))('sharp')
+  const source = new URL('../dsh-plugin-desktop-beta/build/app-icon.png', import.meta.url)
+  const ico = readFileSync(new URL('../dsh-plugin-desktop-beta/build/app-icon.ico', import.meta.url))
+  for (let index = 0; index < ico.readUInt16LE(4); index++) {
+    const entry = 6 + index * 16
+    const size = ico[entry] || 256
+    if (size === 256) continue // PNG frames do not have DIB's bottom-up row order.
+    const offset = ico.readUInt32LE(entry + 12)
+    assert.equal(ico.readInt32LE(offset + 8), size * 2)
+    let image = sharp(readFileSync(source)).resize({ width: size, height: size, fit: 'fill', kernel: sharp.kernel.lanczos3 })
+      .toColourspace('srgb').ensureAlpha()
+    if (size <= 96) image = image.sharpen({ sigma: size <= 32 ? 0.5 : 0.35 })
+    const expected = await image.raw({ depth: 'uchar' }).toBuffer()
+    const actual = Buffer.alloc(size * size * 4)
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const pixel = offset + 40 + ((size - 1 - y) * size + x) * 4
+      const output = (y * size + x) * 4
+      actual[output] = ico[pixel + 2]
+      actual[output + 1] = ico[pixel + 1]
+      actual[output + 2] = ico[pixel]
+      actual[output + 3] = ico[pixel + 3]
+    }
+    assert.ok(actual.equals(expected), `${size}px Windows icon differs from the upright source artwork`)
+  }
+})
 
 const recordFor = directory => JSON.stringify({
   source: 'app-icon.png', sourceSha256: iconSourceDigest(join(directory, 'app-icon.png')),
