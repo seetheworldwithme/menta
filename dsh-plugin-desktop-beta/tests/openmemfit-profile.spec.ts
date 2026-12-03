@@ -33,7 +33,7 @@ it('composes the complete shipped UI in a fresh Profile without installing or re
   } finally { rmSync(home, { recursive: true, force: true }) }
 })
 
-it('restores the shipped workbench to an existing Menta Profile once and respects later removal', () => {
+it('restores the shipped workbench to an existing 智能体 Profile once and respects later removal', () => {
   const home = mkdtempSync(join(tmpdir(), 'menta-workbench-default-'))
   try {
     const manager = new NextProfiles(home)
@@ -83,7 +83,7 @@ it('migrates the first preview once and preserves a disabled bundle through star
   } finally { rmSync(home, { recursive: true, force: true }) }
 })
 
-it('an Menta preview never queries or downloads a Menta release', async () => {
+it('an 智能体 preview never queries or downloads a 智能体 release', async () => {
   const request = vi.fn()
   const home = mkdtempSync(join(tmpdir(), 'openmemfit-no-vendor-update-'))
   try {
@@ -94,7 +94,7 @@ it('an Menta preview never queries or downloads a Menta release', async () => {
     await updates.download()
     expect(request).not.toHaveBeenCalled()
     expect(updateAction(updates.snapshot())).toBeUndefined()
-    expect(updateLabel(updates.snapshot(), 'zh')).toContain('Menta')
+    expect(updateLabel(updates.snapshot(), 'zh')).toContain('智能体')
     updates.dispose()
   } finally { rmSync(home, { recursive: true, force: true }) }
 })

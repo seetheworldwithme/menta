@@ -885,7 +885,7 @@ export function registerMarketRoutes(
     routes.push(
       ctx.webServer.register({ kind: 'exact', path: ROUTE_OPEN_TERMINAL, handler: async (req, res) => {
         if (req.method !== 'POST' || !mutationAllowed(req, expectedPort)) {
-          sendJson(res, 405, { error: 'opening Menta Terminal requires a local same-origin POST' })
+          sendJson(res, 405, { error: 'opening 智能体 Terminal requires a local same-origin POST' })
           return
         }
         const actions = desktopActionsProvider.get()

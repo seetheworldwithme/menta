@@ -378,7 +378,7 @@ function createWindow(preload: string, primary = false): BrowserWindow {
   if (primary) settledMainWindowState = restored
   const window = new BrowserWindow({ width: MAIN_WINDOW_WIDTH, height: MAIN_WINDOW_HEIGHT, minWidth: MAIN_WINDOW_MIN_WIDTH, minHeight: MAIN_WINDOW_MIN_HEIGHT,
     ...(restored?.bounds ?? {}),
-    show: false, title: 'Menta Beta',
+    show: false, title: '智能体 Beta',
     ...(process.platform !== 'darwin' ? { icon: unpackedPath(join(root, 'build', process.platform === 'win32' ? 'app-icon.ico' : 'app-icon.png')) } : {}),
     ...(!primary ? auxiliaryWindowChromeOptions() : {}),
     ...(process.platform === 'win32' && primary ? {
@@ -637,7 +637,7 @@ function raiseDialogOwner(): BrowserWindow | undefined {
 
 async function confirmed(message: string, detail = t('将停止当前 Host，正在运行的任务会被中断。', 'This stops the current Host and interrupts running tasks.')): Promise<boolean> {
   const owner = raiseDialogOwner()
-  const options = { type: 'question' as const, title: 'Menta Beta', message, detail,
+  const options = { type: 'question' as const, title: '智能体 Beta', message, detail,
     buttons: [t('继续', 'Continue'), t('取消', 'Cancel')], defaultId: 1, cancelId: 1 }
   const result = await (owner === undefined ? dialog.showMessageBox(options) : dialog.showMessageBox(owner, options))
   return result.response === 0 && !quitting
@@ -653,7 +653,7 @@ async function chooseAgain(purpose: ProgramDirectoryPurpose, overlap: ProgramDir
 /** Say where Profile repair saved the previous configuration before the relaunch opens Desktop setup. */
 async function announceRepair(backup: string): Promise<void> {
   const owner = raiseDialogOwner()
-  const options = { type: 'info' as const, title: 'Menta Beta', message: t('Profile 已修复', 'Profile repaired'),
+  const options = { type: 'info' as const, title: '智能体 Beta', message: t('Profile 已修复', 'Profile repaired'),
     detail: t(`修复前的配置已备份到：\n${backup}\n\n应用将重启并打开设置向导，请重新选择插件市场、远程控制等功能。如需撤销修复，可在恢复助手的“快速恢复”页恢复修复前的配置。`,
       `The previous configuration was backed up to:\n${backup}\n\nThe app will restart and open the setup wizard, where you can choose Market, remote control and other features again. To undo the repair, restore the previous configuration from Quick recovery in the recovery assistant.`),
     buttons: [t('重启', 'Restart'), t('在文件夹中显示', 'Show in Folder')], defaultId: 0, cancelId: 0 }
@@ -678,7 +678,7 @@ async function promptAvailableUpdate(): Promise<void> {
   const owner = raiseDialogOwner()
   const options = {
     type: 'info' as const,
-    title: 'Menta Beta',
+    title: '智能体 Beta',
     message: updateLabel(snapshot, windowsLanguage),
     buttons: [manual ? t('前往下载', 'Open download page') : t('下载更新', 'Download update'), t('稍后', 'Later')],
     defaultId: 0,
@@ -734,7 +734,7 @@ async function performCommand(input: Record<string, unknown>, type: string, sour
         if (snapshot.phase === 'available' && (snapshot.installable || process.platform === 'linux')) await promptAvailableUpdate()
         else {
           const owner = raiseDialogOwner()
-          const options = { type: 'info' as const, title: 'Menta Beta', message: updateLabel(snapshot, windowsLanguage) }
+          const options = { type: 'info' as const, title: '智能体 Beta', message: updateLabel(snapshot, windowsLanguage) }
           await (owner === undefined ? dialog.showMessageBox(options) : dialog.showMessageBox(owner, options))
         }
       }).catch(error => runtime.diagnostics.append(String(error), 'warn'))
@@ -783,7 +783,7 @@ async function performCommand(input: Record<string, unknown>, type: string, sour
     if (type === 'restart-app' || type === 'restart-recovery') {
       if (!await confirmed(type === 'restart-recovery'
         ? t('重启应用并进入恢复模式？', 'Restart the application in recovery mode?')
-        : t('现在重启 Menta Beta？', 'Restart Menta Beta now?'), type === 'restart-recovery'
+        : t('现在重启智能体 Beta？', 'Restart 智能体 Beta now?'), type === 'restart-recovery'
         ? t('应用将先打开恢复助手，暂不加载当前 Profile 和插件。正在运行的任务会中断。', 'The recovery assistant will open before loading the current Profile and plugins. Running tasks will be interrupted.')
         : undefined)) return
       relaunch = relaunchArguments(process.argv.slice(1), type === 'restart-recovery', runtime.safeMode)
@@ -978,7 +978,7 @@ async function recoveryAction(input: Record<string, unknown>): Promise<void> {
   const action = input.action
   recoveryNotice = undefined
   if (action === 'restart') {
-    if (!await confirmed(runtime.safeMode ? t('退出安全模式并重启？', 'Exit Safe Mode and restart?') : t('现在重启 Menta Beta？', 'Restart Menta Beta now?'),
+    if (!await confirmed(runtime.safeMode ? t('退出安全模式并重启？', 'Exit Safe Mode and restart?') : t('现在重启智能体 Beta？', 'Restart 智能体 Beta now?'),
       runtime.safeMode
         ? t('应用将返回原 Profile，并移除临时环境。临时数据不会保留，正在运行的任务会中断。', 'The app will return to the original Profile and remove the temporary environment. Temporary data will not be kept, and running tasks will be interrupted.')
         : t('应用将退出恢复助手，重新启动原 Profile。', 'The app will leave the recovery assistant and restart the original Profile.'))) return
@@ -1095,7 +1095,7 @@ async function confirmDataDirectory(): Promise<boolean> {
   // No window exists yet; a relaunched macOS app is not activated on its own.
   if (process.platform === 'darwin') app.focus({ steal: true })
   confirmingDataDirectory = true
-  const { response } = await dialog.showMessageBox({ type: 'warning', title: 'Menta Beta', noLink: true,
+  const { response } = await dialog.showMessageBox({ type: 'warning', title: '智能体 Beta', noLink: true,
     message: t('数据目录与上次不同', 'The data directory differs from the last launch'),
     detail: [
       t(`本次：${home}（${source}）`, `This launch: ${home} (${source})`),
@@ -1177,7 +1177,7 @@ async function backupDataDirectory(): Promise<void> {
   if (failure) throw new Error(t('备份未完成：', 'Backup failed: ') + failure.message)
   runtime.diagnostics.append(`Backed up the data directory to ${destination}`)
   const done = raiseDialogOwner()
-  const notice = { type: 'info' as const, title: 'Menta Beta', message: t('数据目录已备份', 'Data directory backed up'), detail: destination,
+  const notice = { type: 'info' as const, title: '智能体 Beta', message: t('数据目录已备份', 'Data directory backed up'), detail: destination,
     buttons: [t('在文件夹中显示', 'Show in folder'), t('完成', 'Done')], defaultId: 1, cancelId: 1, noLink: true }
   void (done === undefined ? dialog.showMessageBox(notice) : dialog.showMessageBox(done, notice))
     .then(result => { if (result.response === 0) shell.showItemInFolder(destination) })
@@ -1455,7 +1455,7 @@ async function main(): Promise<void> {
   native.createTray()
   updates.start()
   Menu.setApplicationMenu(process.platform === 'win32' ? null : Menu.buildFromTemplate([
-    { label: 'Menta Beta', submenu: native.items() }, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' },
+    { label: '智能体 Beta', submenu: native.items() }, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' },
   ]))
   if (process.platform === 'win32') {
     ipcMain.handle(IPC.windowsMenu, (event, name: unknown, x: unknown, y: unknown) => {

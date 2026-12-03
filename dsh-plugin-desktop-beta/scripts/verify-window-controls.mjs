@@ -350,7 +350,7 @@ try {
   assert.equal(await page.locator('[data-plugin-item="desktop-next-computer-use"]').count(), 0)
   const markets = controls.getByRole('radiogroup', { name: /插件市场|Plugin market/ })
   assert.equal(await markets.getByRole('radio').count(), 2)
-  const communityChoice = markets.getByRole('radio', { name: /Menta 插件目录|Menta plugin catalog/ })
+  const communityChoice = markets.getByRole('radio', { name: /智能体插件目录|智能体 plugin catalog/ })
   const dshChoice = markets.getByRole('radio', { name: /第三方插件目录|Third-party plugin catalog/ })
   const assertMarketStyles = async stage => {
     assert.equal(await page.locator('#dsh-desktop-settings-styles').getAttribute('data-plugin'), 'dsh-plugin-desktop-beta',
@@ -499,7 +499,7 @@ try {
     await cuaSwitch.click()
     await checkCuaStatus(/^(运行中|Running)$/)
     assert.equal(await cuaSwitch.isChecked(), true)
-    await page.getByRole('button', { name: /^(新建任务|New task|新建会话|New session)$/i }).last().click()
+    await page.getByRole('button', { name: /^(新建任务|新建研判|New task|新建会话|New session)$/i }).last().click()
     await page.locator('button[data-dcu-panel-id="plugins"]').click()
     await checkCuaStatus(/^(运行中|Running)$/)
     assert.equal(await remote.isChecked(), true)
@@ -625,7 +625,7 @@ try {
   await expand()
   await page.setViewportSize({ width: 1280, height: 840 })
   // Re-entering the homepage must retain a working sidebar action after navigation.
-  await page.getByRole('button', { name: /^(新建任务|New task|新建会话|New session)$/i }).last().click()
+  await page.getByRole('button', { name: /^(新建任务|新建研判|New task|新建会话|New session)$/i }).last().click()
   await collapse.click()
   await expand()
   // Menta adopts a workspace through its named-project dialog and the native folder bridge.
@@ -688,7 +688,7 @@ try {
   await openSettingsPanel()
   // Native shortcuts appear on every official Settings section, like the original Desktop.
   const actions = page.locator('.dshDesktopNativeActions[data-placement="settings"]')
-  await actions.getByRole('button', { name: /^(打开 Menta 终端|Open Menta Terminal)$/ }).click()
+  await actions.getByRole('button', { name: /^(打开智能体终端|Open 智能体 Terminal)$/ }).click()
   assert.equal(controlCommands.at(-1).type, 'terminal')
   const restartOptions = actions.getByRole('button', { name: /^(重启|Restart)$/ })
   await restartOptions.click()
@@ -703,7 +703,7 @@ try {
   assert.equal(await page.getByRole('button', { name: /^(桌面设置|Desktop settings)$/ }).locator('svg rect[width="13"][height="9"]').count(), 1)
   await page.getByRole('button', { name: /^(桌面设置|Desktop settings)$/ }).click()
   const settings = page.locator('[data-next-desktop-settings]')
-  await settings.getByRole('heading', { name: /^(Menta Beta 设置|Menta Beta settings)$/ }).waitFor()
+  await settings.getByRole('heading', { name: /^(智能体 Beta 设置|智能体 Beta settings)$/ }).waitFor()
   const pluginNotice = settings.locator('[data-next-plugin-settings-notice]')
   await pluginNotice.getByText('插件市场和远程控制设置已移至插件页面。', { exact: true }).waitFor()
   await page.screenshot({ path: join(screenshots, 'desktop-plugin-settings-notice.png'), animations: 'disabled' })
@@ -714,7 +714,7 @@ try {
   assert.equal(await context.pages().length, 1, 'Leaving Settings for Plugins must reuse the main window')
   await openSettingsPanel()
   await page.getByRole('button', { name: /^(桌面设置|Desktop settings)$/ }).click()
-  await settings.getByRole('heading', { name: /^(Menta Beta 设置|Menta Beta settings)$/ }).waitFor()
+  await settings.getByRole('heading', { name: /^(智能体 Beta 设置|智能体 Beta settings)$/ }).waitFor()
   assert.equal(await settings.locator('nav').count(), 0)
   const updateSection = settings.locator('[data-next-updates]')
   const releaseNotes = updateSection.getByRole('link', { name: /^(更新公告|Release notes)$/ })
@@ -809,9 +809,9 @@ try {
   // Windows offers no window material, so the material selector disappears entirely.
   assert.equal(await settings.locator('[data-desktop-material-row]').count(), 0)
   controlState.platform = 'linux'
-  await actions.getByRole('button', { name: /打开 Menta 终端|Open Menta Terminal/ }).waitFor({ state: 'hidden' })
+  await actions.getByRole('button', { name: /打开智能体终端|Open 智能体 Terminal/ }).waitFor({ state: 'hidden' })
   controlState.platform = 'darwin'
-  await actions.getByRole('button', { name: /打开 Menta 终端|Open Menta Terminal/ }).waitFor({ state: 'visible' })
+  await actions.getByRole('button', { name: /打开智能体终端|Open 智能体 Terminal/ }).waitFor({ state: 'visible' })
   // Each local/LAN login link has its own row and native open/copy target.
   const webSettings = settings.locator('section[aria-labelledby="dsh-desktop-web-title"]')
   const browserAccess = webSettings.getByRole('switch', { name: /允许在浏览器中打开|Allow opening this Profile in a browser/ })
@@ -963,7 +963,7 @@ try {
   await webPage.locator('button[data-dcu-panel-id="plugins"]').click()
   await webPage.locator('[data-next-plugin-controls]').waitFor()
   await webPage.locator('[data-next-computer-use]').getByRole('button', { name: /^(权限设置|Permission settings)$/ }).click()
-  await webPage.getByRole('dialog', { name: /^(系统权限|System permissions)$/ }).getByText(/请在运行 Menta 的桌面应用中管理系统权限/).waitFor()
+  await webPage.getByRole('dialog', { name: /^(系统权限|System permissions)$/ }).getByText(/请在运行智能体的桌面应用中管理系统权限/).waitFor()
   await webPage.getByRole('dialog', { name: /^(系统权限|System permissions)$/ }).press('Escape')
   await verifyWebBrowserFallback(webPage)
   await webContext.close()

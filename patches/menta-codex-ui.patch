@@ -1065,7 +1065,7 @@ index 7bcac96..0b7a571 100644
 +      .mentaProductInfo details>div{margin-top:16px}
 +    `}</style>
 +    <div className="mentaProductInfo">
-+      <h2>Menta</h2>
++      <h2>智能体</h2>
 +      <p>{t('product.positioning')}</p>
 +      <div className="dcu-section-card">
 +        <h3 className="dcu-section-title">{t('product.support')}</h3>

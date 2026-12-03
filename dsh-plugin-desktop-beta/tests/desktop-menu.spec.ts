@@ -16,7 +16,7 @@ it('keeps the original tray tool order, direct recovery actions and Profile crea
   const show = vi.fn()
   const menu = desktopMenu(state, 'zh-CN', show, run)
   expect(menu.filter(item => item.type !== 'separator').map(item => item.label)).toEqual([
-    '打开 Menta Beta', '重新加载界面', '退出并重启', '打开 Menta 终端', '导出诊断信息…', '进入安全模式…',
+    '打开智能体 Beta', '重新加载界面', '退出并重启', '打开智能体终端', '导出诊断信息…', '进入安全模式…',
     'Profile：desktop', '设置…', '恢复助手…', '退出',
   ])
   const profiles = menu.find(item => item.label === 'Profile：desktop')!.submenu
@@ -38,7 +38,7 @@ it('keeps the original tray tool order, direct recovery actions and Profile crea
 
 it('keeps valid escape routes during failure or safe mode and only advertises supported tools', () => {
   const menu = desktopMenu({ ...state, safeMode: true, busy: true, phase: 'error', platform: 'linux', updates: { phase: 'idle', installable: false } }, 'en', vi.fn(), vi.fn())
-  expect(menu.some(item => item.label === 'Open Menta Terminal')).toBe(false)
+  expect(menu.some(item => item.label === 'Open 智能体 Terminal')).toBe(false)
   expect(menu.find(item => item.label === 'Check for updates')!.enabled).toBe(false)
   expect(desktopMenu({ ...state, platform: 'darwin', updates: { phase: 'idle', installable: true } }, 'en', vi.fn(), vi.fn()).some(item => item.label === 'Check for updates')).toBe(true)
   expect(desktopMenu({ ...state, platform: 'freebsd', updates: { phase: 'idle', installable: false } }, 'en', vi.fn(), vi.fn()).some(item => item.label === 'Check for updates')).toBe(false)
@@ -68,7 +68,7 @@ it('preserves application arguments while replacing one-shot launch modes', () =
 })
 
 it('hands an AppImage relaunch to a detached shell instead of Electron\'s relauncher', () => {
-  const appImage = '/home/user/Apps/Menta-Beta.AppImage'
+  const appImage = '/home/user/Apps/智能体-Beta.AppImage'
   const relaunches: Array<{ args: string[] }> = []
   const spawns: unknown[][] = []
   const child = { on: vi.fn(), unref: vi.fn() }
@@ -88,7 +88,7 @@ it('hands an AppImage relaunch to a detached shell instead of Electron\'s relaun
 })
 
 it('waits for an extracting AppImage runtime and restarts extracted', () => {
-  const appImage = '/home/user/Apps/Menta-Beta.AppImage'
+  const appImage = '/home/user/Apps/智能体-Beta.AppImage'
   const spawns: unknown[][] = []
   const spawn = ((...call: unknown[]) => { spawns.push(call); return { on: vi.fn(), unref: vi.fn() } }) as unknown as RelaunchSpawn
   const env = { APPIMAGE: appImage, APPDIR: '/tmp/appimage_extracted_0123abcd' }
@@ -108,7 +108,7 @@ it('leaves search paths alone outside an AppImage mount', () => {
 })
 
 it('restarts a macOS app that LaunchServices started through LaunchServices once this process exits (#1515)', () => {
-  const executable = '/Applications/Menta Beta.app/Contents/MacOS/Menta Beta'
+  const executable = '/Applications/智能体 Beta.app/Contents/MacOS/智能体 Beta'
   const relaunches: Array<{ args: string[] }> = []
   const spawns: unknown[][] = []
   const child = { on: vi.fn(), unref: vi.fn() }
@@ -116,7 +116,7 @@ it('restarts a macOS app that LaunchServices started through LaunchServices once
   const app = { relaunch: (options: { args: string[] }) => { relaunches.push(options) } }
   const env = { __CFBundleIdentifier: 'com.megavector.menta.desktop.beta', PATH: '/usr/bin:/bin' }
   relaunchApp(app, ['--example=value'], { env, platform: 'darwin', pid: 42, executable, spawn })
-  expect(spawns).toEqual([['/bin/sh', ['-c', MAC_RELAUNCH_SCRIPT, '42', '/Applications/Menta Beta.app', executable, '--example=value'],
+  expect(spawns).toEqual([['/bin/sh', ['-c', MAC_RELAUNCH_SCRIPT, '42', '/Applications/智能体 Beta.app', executable, '--example=value'],
     { detached: true, stdio: 'ignore', env }]])
   expect(child.on).toHaveBeenCalledWith('error', expect.any(Function))
   expect(child.unref).toHaveBeenCalledOnce()

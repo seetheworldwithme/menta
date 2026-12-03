@@ -360,8 +360,8 @@ function parseState(text: string): ParsedUpdateState {
 
 function updateAvailableNotification(locale: DesktopLocale, version: string): DesktopNotification {
   return locale === 'zh'
-    ? { title: 'Menta 有可用更新', body: `版本 ${version} 已可下载。打开 Menta 即可继续。` }
-    : { title: 'Menta Update Available', body: `Version ${version} is ready to download. Open Menta to continue.` }
+    ? { title: '智能体有可用更新', body: `版本 ${version} 已可下载。打开智能体即可继续。` }
+    : { title: '智能体 Update Available', body: `Version ${version} is ready to download. Open 智能体 to continue.` }
 }
 
 async function readState(filename: string): Promise<string> {

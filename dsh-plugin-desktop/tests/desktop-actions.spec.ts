@@ -88,9 +88,9 @@ describe('desktop terminal Host plugin', () => {
     expect(name).toBe('desktop-terminal')
     expect(inject).toEqual(['desktopRuntime'])
     expect(trayItem).toMatchObject({ group: 'tools', order: 10 })
-    expect(trayItem?.label()).toBe('Open Menta Terminal')
+    expect(trayItem?.label()).toBe('Open 智能体 Terminal')
     locale = 'zh'
-    expect(trayItem?.label()).toBe('打开 Menta 终端')
+    expect(trayItem?.label()).toBe('打开智能体终端')
     trayItem?.invoke()
     expect(openTerminal).toHaveBeenCalledOnce()
 

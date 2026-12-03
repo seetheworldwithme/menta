@@ -209,6 +209,14 @@ jobs:
           DSH_WINDOWS_PACKAGE_COMPRESSION: store
           DSH_WINDOWS_REUSE_UNPACKED: '1'
         run: yarn workspace dsh-plugin-desktop-beta dist:win-portable
+      # Manual runs can download the installer; push runs stay gate-only and publish nothing.
+      - name: Upload Windows installer artifact
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: dsh-plugin-desktop-beta/dist/Menta-Beta-*-Setup.exe
+          if-no-files-found: error
       - name: Save primary runtime and Electron Builder downloads
         if: github.event_name != 'pull_request' && steps.packaging-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6

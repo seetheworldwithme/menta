@@ -55,7 +55,7 @@
     "verify:team": "node scripts/verify-team.mjs"
   },
   "dependencies": {
-    "@agents-anywhere/dsh-bridge-next": "file:../vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.c856026dd5e74.rc2b11bfc.tgz",
+    "@agents-anywhere/dsh-bridge-next": "file:../vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.c9f0d47637583.rc2b11bfc.tgz",
     "@deepseek-ai/cordis": "4.1.0",
     "@deepseek-ai/cordis-plugin-group": "1.1.0",
     "@deepseek-ai/cordis-plugin-include": "1.1.0",
@@ -242,12 +242,12 @@
     "@fooxe/dsh-memory": "0.13.10",
     "@guowenzhang/dsh-mcp-manager": "1.7.1",
     "@michengai/dsh-archive-manager": "1.2.8",
-    "@michengai/dsh-codex-ui": "file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.7.tgz",
+    "@michengai/dsh-codex-ui": "file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.8.tgz",
     "@michengai/dsh-skills-manager": "1.2.35",
     "dsh-browser-playwright-codex": "0.7.7",
     "dsh-community-market": "0.1.0-dev.0",
     "dsh-usage-guard": "0.1.1",
-    "dshmarket": "1.73.20",
+    "dshmarket": "1.86.0",
     "koffi": "3.1.1",
     "mdast-util-from-markdown": "^2.0.3",
     "mdast-util-gfm": "^3.1.0",

@@ -257,7 +257,7 @@ describe('Profile package operations through the official manager', () => {
       providerId: DSH_1024STORE_PROVIDER_ID,
       enabled: true,
       order: 0,
-      name: 'Menta 1024Store',
+      name: '智能体 1024Store',
       endpoint: 'https://deepseek1024.com/api/v2/plugins',
       partnership: true,
     }, page, ['dev', 'tools'], new AbortController().signal)
@@ -371,7 +371,7 @@ describe('Profile package operations through the official manager', () => {
 
     await expect(service.executePreview(preview.intent, new AbortController().signal)).rejects.toMatchObject({
       code: 'operation-failed',
-      message: `The plugin is not compatible with the running Menta version (${packageName}@${version}).`,
+      message: `The plugin is not compatible with the running 智能体 version (${packageName}@${version}).`,
     })
   })
 
@@ -731,7 +731,7 @@ describe('community plugin updates through the official manager', () => {
       [{
         from: '1.0.0', to: '1.2.0', step: 'check',
         result: failed(packageName, { error: { code: 'incompatible-version', incompatible: [incompatible('1.2.0')] } }),
-      }, 'refused', [`The plugin is not compatible with the running Menta version (${packageName}@1.2.0).`]],
+      }, 'refused', [`The plugin is not compatible with the running 智能体 version (${packageName}@1.2.0).`]],
       [{
         from: '1.0.0', to: '1.2.0', step: 'remove',
         result: failed(packageName, { stage: 'remove', error: { code: 'bundle-in-use', diagnostic: 'still running' } }),

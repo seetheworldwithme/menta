@@ -44,9 +44,9 @@ try {
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     const branded = async () => {
-      assert.equal(await page.title(), 'Menta')
+      assert.equal(await page.title(), '智能体')
       const text = await page.locator('body').innerText()
-      assert.match(text, /Menta/)
+      assert.match(text, /智能体/)
       assert.doesNotMatch(text, /OpenMemfit|DeepSeek Harness|(?<![\w@/.-])DSH(?![\w/-]|\.[\w])/)
     }
     await page.goto(origin)
@@ -69,7 +69,7 @@ try {
     await branded()
     await page.screenshot({ path: join(screenshots, `settings-${language}.png`) })
     assert.equal(await settings.locator('nav').getByRole('button', { name: 'Codex UI', exact: true }).count(), 0)
-    await settings.locator('nav').getByRole('button', { name: language === 'zh' ? '关于 Menta' : 'About Menta', exact: true }).click()
+    await settings.locator('nav').getByRole('button', { name: language === 'zh' ? '关于智能体' : 'About 智能体', exact: true }).click()
     await page.locator('.mentaProductInfo').waitFor()
     const product = page.locator('.mentaProductInfo')
     assert.match(await product.innerText(), language === 'zh' ? /面向团队的 AI 智能体工作台/ : /AI agent workspace for teams/)
@@ -86,7 +86,7 @@ try {
     await settings.getByRole('button', { name: language === 'zh' ? '关闭' : 'Close', exact: true }).click()
     await workbench.click()
     await page.locator('.axApp').waitFor()
-    await page.getByText(language === 'zh' ? '暂无任务。新建任务后可开始探索。' : 'No tasks yet. Create a task to start exploring.', { exact: true }).waitFor()
+    await page.getByText(language === 'zh' ? '暂无任务。新建研判后可开始探索。' : 'No tasks yet. Create a task to start exploring.', { exact: true }).waitFor()
     assert.equal(await page.locator('.axErrorBanner').count(), 0, 'Workbench reads the real Host without an error')
     await page.screenshot({ path: join(screenshots, `workbench-${language}.png`) })
     assert.deepEqual(errors, [])

@@ -65,7 +65,7 @@ function logTail(log: string): string {
  */
 export function renderFailureReport(input: FailureReportInput): string {
   const lines = [
-    'Menta Beta failure report',
+    '智能体 Beta failure report',
     'Review it before sharing: it can contain local paths and plugin output.',
     '',
     `time: ${input.time.toISOString()}`,

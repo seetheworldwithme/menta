@@ -9,11 +9,11 @@ diff --git a/dist/index.html b/dist/index.html
 +    <link rel="apple-touch-icon" href="./favicon.svg" />
      <meta name="mobile-web-app-capable" content="yes" />
 -    <meta name="apple-mobile-web-app-title" content="DSH" />
-+    <meta name="apple-mobile-web-app-title" content="Menta" />
++    <meta name="apple-mobile-web-app-title" content="智能体" />
      <link rel="icon" type="image/svg+xml" href="./favicon-dark.svg" media="(prefers-color-scheme: dark)" />
      <link rel="icon" type="image/svg+xml" href="./favicon.svg" media="(prefers-color-scheme: light)" />
 -    <title>DeepSeek Harness</title>
-+    <title>Menta</title>
++    <title>智能体</title>
      <script type="module" crossorigin src="./assets/index-BgUyXZcc.js"></script>
      <link rel="modulepreload" crossorigin href="./assets/vendor-BUMdD3V7.js">
      <link rel="stylesheet" crossorigin href="./assets/vendor-DV2921Zo.css">
@@ -24,8 +24,8 @@ diff --git a/dist/manifest.webmanifest b/dist/manifest.webmanifest
  {
 -  "name": "DeepSeek Harness",
 -  "short_name": "DSH",
-+  "name": "Menta",
-+  "short_name": "Menta",
++  "name": "智能体",
++  "short_name": "智能体",
    "start_url": "./",
    "scope": "./",
    "display": "standalone",

@@ -268,7 +268,7 @@ it.runIf(installFileActions)('accepts file actions only from the main applicatio
   } finally { vi.unstubAllEnvs(); rmSync(home, { recursive: true, force: true }) }
 })
 
-it.skipIf(installFileActions)('registers no file actions where the followed Menta release has no client for them', async () => {
+it.skipIf(installFileActions)('registers no file actions where the followed 智能体 release has no client for them', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-file-actions-'))
   vi.stubEnv('MENTA_BETA_HOME', home)
   try {
@@ -307,7 +307,7 @@ it.runIf(installDesktopFileDrag)('accepts file drags only from the main applicat
   } finally { vi.unstubAllEnvs(); rmSync(home, { recursive: true, force: true }) }
 })
 
-it.skipIf(installDesktopFileDrag)('registers no file drag where the followed Menta release drags no files natively', async () => {
+it.skipIf(installDesktopFileDrag)('registers no file drag where the followed 智能体 release drags no files natively', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-file-drag-'))
   vi.stubEnv('MENTA_BETA_HOME', home)
   try {
@@ -545,7 +545,7 @@ it('pops the official editing context menu with Windows labels in the applicatio
     ], { window })
     const sender = { sender: window.webContents, senderFrame: window.webContents.mainFrame }
     fixture.handlers.get('dsh-next:locale')!(sender, 'en')
-    window.webContents.emit('context-menu', {}, { isEditable: false, selectionText: 'Menta', editFlags })
+    window.webContents.emit('context-menu', {}, { isEditable: false, selectionText: '智能体', editFlags })
     expect(fixture.popup).toHaveBeenLastCalledWith([{ role: 'copy', enabled: true, label: 'Copy', accelerator: '' }], { window })
     window.webContents.emit('context-menu', {}, { isEditable: false, selectionText: '', editFlags })
     expect(fixture.popup).toHaveBeenCalledTimes(2)
@@ -664,7 +664,7 @@ it('explains the first Windows GPU launch failure in a native dialog, records it
     app.emit('child-process-gone', {}, gpu)
     expect(dialog.showMessageBoxSync).toHaveBeenCalledOnce()
     const options = vi.mocked(dialog.showMessageBoxSync).mock.calls[0]![0]
-    expect(options).toMatchObject({ type: 'error', title: 'Menta Beta 无法启动', buttons: ['退出'], noLink: true })
+    expect(options).toMatchObject({ type: 'error', title: '智能体 Beta 无法启动', buttons: ['退出'], noLink: true })
     expect(options.message).toContain('GPU 进程')
     expect(options.detail).toContain('以普通权限自动重新启动没有成功')
     expect(options.detail).toContain('「以管理员身份运行此程序」')
@@ -966,7 +966,7 @@ it('retains the Host when hiding to tray, restores the window, keeps failed-Host
     await vi.waitFor(() => expect(fixture.windows).toHaveLength(1))
     const window = fixture.windows[0]
     const tray = fixture.trays[0]
-    expect(tray.menu[0].label).toBe('打开 Menta Beta')
+    expect(tray.menu[0].label).toBe('打开智能体 Beta')
     expect(tray.menu.at(-1).accelerator).toBe('CmdOrCtrl+Q')
     expect(tray.menu.some((item: any) => item.accelerator === 'CmdOrCtrl+,')).toBe(true)
     const preventDefault = vi.fn()
@@ -1016,9 +1016,9 @@ it('retains the Host when hiding to tray, restores the window, keeps failed-Host
     expect(() => takeSettings({ sender: controls.webContents, senderFrame: controls.webContents.mainFrame })).toThrow('Rejected')
     fixture.phase = 'ready'
     fixture.handlers.get('dsh-next:locale')!({ ...sender, senderFrame: {} }, 'en')
-    expect(tray.menu[0].label).toBe('打开 Menta Beta')
+    expect(tray.menu[0].label).toBe('打开智能体 Beta')
     fixture.handlers.get('dsh-next:locale')!(sender, 'en')
-    expect(tray.menu[0].label).toBe('Open Menta Beta')
+    expect(tray.menu[0].label).toBe('Open 智能体 Beta')
     const { app, dialog, systemPreferences, desktopCapturer } = await import('electron')
     const previousUrl = controls.webContents.mainFrame.url
     expect((await fixture.onPermission!('query', 'screen')).status).not.toBe('granted')

@@ -145,7 +145,7 @@ export async function verifySidebarBrowser(page, fixture, screenshots) {
 }
 
 export async function verifyWebBrowserFallback(page) {
-  await page.getByRole('button', { name: /^(新建任务|New task|新建会话|New session)$/i }).last().click()
+  await page.getByRole('button', { name: /^(新建任务|新建研判|New task|新建会话|New session)$/i }).last().click()
   const workspace = page.getByRole('button', { name: /^(选择工作区|Select workspace)$/ })
   if (await workspace.isVisible()) await workspace.click()
   await page.getByRole('button', { name: /^(打开右侧边栏|Open right sidebar)$/ }).click()
