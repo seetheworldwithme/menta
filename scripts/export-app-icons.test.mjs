@@ -7,6 +7,19 @@ import { test } from 'node:test'
 import { createRequire } from 'node:module'
 import { checkIconResources, iconSourceDigest, LINUX_ICON_SIZES } from './export-app-icons.mjs'
 
+function assertArtworkUpright(actual, expected, size) {
+  let uprightError = 0, invertedError = 0
+  for (let y = 0; y < size; y++) for (let x = 0; x < size * 4; x++) {
+    const index = y * size * 4 + x
+    uprightError += Math.abs(actual[index] - expected[index])
+    invertedError += Math.abs(actual[index] - expected[(size - 1 - y) * size * 4 + x])
+  }
+  // libvips/SIMD rounding can differ by a few bytes between Windows and Linux.
+  // Keep a tight average error bound and require the upright match to win decisively.
+  assert.ok(uprightError / actual.length < 1 && uprightError * 10 < invertedError,
+    `${size}px Windows icon has incorrect artwork or orientation (upright=${uprightError}, inverted=${invertedError})`)
+}
+
 test('committed Windows DIB frames keep the source artwork upright', async () => {
   const sharp = createRequire(new URL('../dsh-plugin-desktop/package.json', import.meta.url))('sharp')
   const source = new URL('../dsh-plugin-desktop-beta/build/app-icon.png', import.meta.url)
@@ -30,7 +43,10 @@ test('committed Windows DIB frames keep the source artwork upright', async () =>
       actual[output + 2] = ico[pixel]
       actual[output + 3] = ico[pixel + 3]
     }
-    assert.ok(actual.equals(expected), `${size}px Windows icon differs from the upright source artwork`)
+    assertArtworkUpright(actual, expected, size)
+    const inverted = Buffer.alloc(actual.length)
+    for (let y = 0; y < size; y++) actual.copy(inverted, (size - 1 - y) * size * 4, y * size * 4, (y + 1) * size * 4)
+    assert.throws(() => assertArtworkUpright(inverted, expected, size), /incorrect artwork or orientation/)
   }
 })
 
