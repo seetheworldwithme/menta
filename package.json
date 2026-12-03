@@ -17,7 +17,7 @@
     "menta-web"
   ],
   "resolutions": {
-    "@agents-anywhere/dsh-bridge-next": "file:vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.c856026dd5e74.rc2b11bfc.tgz",
+    "@agents-anywhere/dsh-bridge-next": "file:vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.c9f0d47637583.rc2b11bfc.tgz",
     "@electron/osx-sign@npm:1.3.3": "patch:@electron/osx-sign@npm%3A1.3.3#./patches/@electron__osx-sign@1.3.3.patch",
     "app-builder-lib@npm:26.15.7": "patch:app-builder-lib@npm%3A26.15.7#./patches/app-builder-lib@26.15.7.patch",
     "open@npm:11.0.1": "patch:open@npm%3A11.0.1#./patches/open@11.0.1.patch",
@@ -1468,7 +1468,7 @@
     "@deepseek-ai/dsh-webhook-github@npm:^0.2.2-rc.1": "file:vendor/dsh-runtime/0.2.2-rc.1/deepseek-ai-dsh-webhook-github-0.2.2-rc.1.tgz",
     "dsh-browser-playwright-codex@npm:0.7.7": "patch:dsh-browser-playwright-codex@npm%3A0.7.7#.yarn/patches/openmemfit-browser.patch",
     "@fooxe/dsh-memory@npm:0.13.10": "patch:@fooxe/dsh-memory@npm%3A0.13.10#.yarn/patches/openmemfit-memory.patch",
-    "dshmarket@npm:1.73.20": "patch:dshmarket@npm%3A1.73.20#./.yarn/patches/dshmarket-desktop.patch"
+    "dshmarket@npm:1.86.0": "patch:dshmarket@npm%3A1.86.0#./.yarn/patches/dshmarket-desktop.patch"
   },
   "dependenciesMeta": {
     "@deepseek-ai/dsh-subprocess-local": {

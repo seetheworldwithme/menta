@@ -1,19 +1,19 @@
 {
   "repository": "https://github.com/anywhere-labs/Agents-Anywhere.git",
   "branch": "main",
-  "commit": "856026dd5e745bae1b5199f15b077a103a1a2392",
+  "commit": "9f0d47637583fcac817ad8bddd37ca16b53e6d2a",
   "packageDirectory": "dsh-bridge-next",
   "sourceVersion": "2.2.0",
-  "desktopVersion": "2.2.0-desktop.c856026dd5e74.rc2b11bfc",
-  "artifact": "agents-anywhere-dsh-bridge-next-2.2.0-desktop.c856026dd5e74.rc2b11bfc.tgz",
-  "sha256": "b84b225ebbff9e00e30d281b6c8b2c1562b88573b8288d373e6d16f4a56282c6",
+  "desktopVersion": "2.2.0-desktop.c9f0d47637583.rc2b11bfc",
+  "artifact": "agents-anywhere-dsh-bridge-next-2.2.0-desktop.c9f0d47637583.rc2b11bfc.tgz",
+  "sha256": "0aadd19a494e4dd47adfe9980e942596dafb387f80c3bf6c8e97421fd2fc2237",
   "runtimePeers": {
     "@deepseek-ai/dsh-typert-protocol": "0.2.2-rc.1",
     "@deepseek-ai/dsh-llm": "0.2.2-rc.1",
     "@deepseek-ai/dsh-session": "0.2.2-rc.1"
   },
   "manifestChanges": [
-    "version set to 2.2.0-desktop.c856026dd5e74.rc2b11bfc",
+    "version set to 2.2.0-desktop.c9f0d47637583.rc2b11bfc",
     "release staging removes prepack/postpack hooks; build, typecheck and check:build run explicitly",
     "release staging pins the AA build-time Menta type graph to the source devDependencies",
     "@deepseek-ai/dsh-typert-protocol peer accepts 0.2.2-rc.1",
