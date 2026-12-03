@@ -1,9 +1,9 @@
-# Menta Beta
+# LocalBuddy
 
 中文 · [English](README.md)
 
-Menta Beta 是本 Yarn workspace 唯一的桌面产品，基于发布版 DeepSeek Harness Web
-前端组合 Menta 界面、Codex UI、原生桌面控件、Profile、内置浏览器与探索工作台。
+LocalBuddy 是本 Yarn workspace 唯一的桌面产品，基于发布版 DeepSeek Harness Web
+前端组合 LocalBuddy 界面、Codex UI、原生桌面控件、Profile、内置浏览器与探索工作台。
 固定的 `deepseek-harness/` 子模块保持不变。
 
 ## 开发

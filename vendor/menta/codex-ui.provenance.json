@@ -4,7 +4,7 @@
   "sourceVersion": "2.0.19",
   "version": "2.0.19-menta.54c9b676a457.8",
   "artifact": "michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.8.tgz",
-  "sha256": "300c9bdb5bc9f5d94e8e42985143bd9e8119e009336701078d4c2aa2ab7e76c2",
+  "sha256": "a00ccd9ba4b2eb2278c1275436acd3e207e65ba0d6d0081583bb382e9bdad4db",
   "license": "Apache-2.0",
   "manifestChanges": [
     "Version includes the exact source commit and Menta patch revision.",
@@ -59,7 +59,7 @@
     "assets/screenshots/conversation-light.png": "c47ead215524abfb962b6f82f17194fbddd8053c08d395d4b8a802b82f428e91",
     "assets/screenshots/conversation.png": "313bed70c9f57301744bb50c0837208e3e8fb04b94d3a40c2bc0157fccef8d42",
     "assets/branding/dsh-banner.png": "24e91fea2ad1b1d099578cea621a694aefb6b349529cdd08e8758a52e383ba79",
-    "assets/icon.png": "969557b2c5f78a57a5e08ce56a168830dafc30d78f21408ac9475d023f40cec9",
+    "assets/icon.png": "8650f507895ea4786291d3e43c21c4bd7202005647aa57b30f1da6d88a34203a",
     "assets/screenshots/session-menu.png": "39bc2d53c947a08cea3aa52c10d53b4e205597c7b81c271a1a772c17954fee58",
     "assets/screenshots/settings-about.png": "f716f195c12d8ca71805bd4875d1b9c4165bf1667e075fc763b918e331c7469b",
     "assets/screenshots/sidebar-collapsed.png": "007d54873a6afcb6192db5e75c5e78716f0c89b830e9cf49a8b86c1769b4346d",
@@ -70,7 +70,7 @@
   "sourceArchive": "codex-ui-source-54c9b676a457.tar",
   "sourceSha256": "a6fe0537c7610397d640e71403899b83cc4cb99565233eda137552e81131bb42",
   "patch": "patches/menta-codex-ui.patch",
-  "patchSha256": "883f9e893c95e4f69bf338b23f452ed2b6da82cc99fe70850561a8dfa2bb2673",
+  "patchSha256": "693abb3755a880dc102fbf8e657e2b06ca79def2ce0aae1e7f25ddfc0fee302b",
   "assetOverrides": {
     "assets/icon.png": "dsh-plugin-desktop-beta/build/app-icon.png"
   }

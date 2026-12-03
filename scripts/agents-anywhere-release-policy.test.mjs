@@ -44,7 +44,7 @@ function fixture(t, desktopVersion = version) {
   return { root, patch }
 }
 
-test('accepts the latest AA across Menta Beta runtime peers', t => {
+test('accepts the latest AA across LocalBuddy runtime peers', t => {
   const { root } = fixture(t)
   assert.equal(assertPreparedAaRelease(root, commit).commit, commit)
 })

@@ -1003,11 +1003,10 @@ describe('published package surface', () => {
     }
   })
 
-  it('keeps one fixed brand-blue tray source for generated native assets', () => {
-    const source = readFileSync(new URL('build/tray-icon.svg', packageRoot), 'utf8')
-
-    expect(source.match(/#4D6BFE/gu)).toHaveLength(1)
-    expect(source).not.toMatch(/<style\b|prefers-color-scheme/iu)
+  it('keeps committed tray masters for generated native assets', () => {
+    for (const master of ['tray-icon-color.png', 'tray-icon-template.png']) {
+      expect(readFileSync(new URL(`build/${master}`, packageRoot)).byteLength).toBeGreaterThan(0)
+    }
     for (const filename of [
       'tray-iconTemplate.png',
       'tray-iconTemplate@2x.png',

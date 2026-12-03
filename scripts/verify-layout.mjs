@@ -140,4 +140,4 @@ for (const [channel, plugin] of [['shared', stablePlugin], ['beta', betaPlugin]]
   }
 }
 
-process.stdout.write(`verify-layout: Menta Beta, shared modules and upstream ${activeUpstream.commit.slice(0, 10)} are consistent\n`)
+process.stdout.write(`verify-layout: LocalBuddy, shared modules and upstream ${activeUpstream.commit.slice(0, 10)} are consistent\n`)

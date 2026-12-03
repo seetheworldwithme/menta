@@ -355,7 +355,7 @@ const spec: DesktopShellSpec = {
     value: Buffer.alloc(32, 9).toString('base64url'),
   },
   productName: 'Menta',
-  windowTitle: '智能体',
+  windowTitle: 'LocalBuddy',
   iconPath: '/tmp/app-icon.png',
   trayIcons: {
     templatePath: '/tmp/tray-iconTemplate.png',
@@ -384,7 +384,7 @@ describe('Electron desktop runtime', () => {
     updater.download.mockReset()
     updater.filename.mockReset()
     updater.filename.mockImplementation((platform: string, version: string) => (
-      `智能体-${version}-${platform === 'darwin' ? 'mac.dmg' : 'windows.exe'}`
+      `LocalBuddy-${version}-${platform === 'darwin' ? 'mac.dmg' : 'windows.exe'}`
     ))
     updater.pending.mockReset()
     updater.pending.mockResolvedValue(undefined)
@@ -508,7 +508,7 @@ describe('Electron desktop runtime', () => {
     expect(electron.chromeWebContents.loadFile).toHaveBeenCalledWith(expect.stringMatching(/compatibility-chrome\.html$/))
     expect(electron.webContents.loadURL).toHaveBeenCalledWith(spec.url)
     expect(electron.browserWindows[0]?.webContents).not.toBe(electron.webContents)
-    expect(electron.browserWindows[0]?.accessibleTitle).toBe('智能体')
+    expect(electron.browserWindows[0]?.accessibleTitle).toBe('LocalBuddy')
     expect(spec.readThemeSource).toHaveBeenCalledOnce()
     expect(electron.nativeTheme.themeSource).toBe('system')
     expect(electron.browserWindows[0]?.removeMenu).not.toHaveBeenCalled()
@@ -879,10 +879,10 @@ describe('Electron desktop runtime', () => {
     await runtime.mountScheduled()
 
     expect(electron.browserWindowOptions[0]).toEqual(expect.objectContaining({
-      title: '智能体',
+      title: 'LocalBuddy',
       autoHideMenuBar: true,
     }))
-    expect(electron.browserWindows[0]?.accessibleTitle).toBe('智能体')
+    expect(electron.browserWindows[0]?.accessibleTitle).toBe('LocalBuddy')
     expect(electron.browserWindows[0]?.removeMenu).toHaveBeenCalledOnce()
     expect(electron.app.dock.setIcon).not.toHaveBeenCalled()
     expect(electron.Menu.setApplicationMenu).not.toHaveBeenCalled()
@@ -1023,7 +1023,7 @@ describe('Electron desktop runtime', () => {
 
     expect(electron.dialog.showMessageBox).toHaveBeenCalledWith(expect.objectContaining({
       type: 'error',
-      buttons: ['Restart 智能体', 'Open 智能体 Terminal', 'Dismiss'],
+      buttons: ['Restart LocalBuddy', 'Open LocalBuddy Terminal', 'Dismiss'],
       defaultId: 0,
       cancelId: 2,
       detail: expect.stringContaining('0 / 0x00000000'),
@@ -2331,7 +2331,7 @@ describe('Electron desktop runtime', () => {
       expect(() => { runtime.openTerminal() }).not.toThrow()
       await vi.waitFor(() => { expect(electron.dialog.showMessageBox).toHaveBeenCalledWith(expect.objectContaining({
         type: 'error',
-        title: 'Unable to Open 智能体 Terminal',
+        title: 'Unable to Open LocalBuddy Terminal',
         detail: 'cannot create launcher',
       })) })
 
@@ -2341,7 +2341,7 @@ describe('Electron desktop runtime', () => {
       runtime.openTerminal()
       await vi.waitFor(() => { expect(electron.dialog.showMessageBox).toHaveBeenLastCalledWith(expect.objectContaining({
         type: 'error',
-        title: 'Unable to Open 智能体 Terminal',
+        title: 'Unable to Open LocalBuddy Terminal',
         detail: 'launcher exited with code 1',
       })) })
       expect(stderr).toHaveBeenCalledWith(expect.stringContaining('failed to open terminal'))
@@ -2376,7 +2376,7 @@ describe('Electron desktop runtime', () => {
       title: 'Plugin Load Failed',
       message: 'Some plugins could not be loaded.',
       detail: expect.stringContaining('dsh-vision-router'),
-      buttons: ['Open 智能体 Terminal', 'Restart 智能体', 'Dismiss'],
+      buttons: ['Open LocalBuddy Terminal', 'Restart LocalBuddy', 'Dismiss'],
     }))
     const recoveryCalls = electron.dialog.showMessageBox.mock.calls as unknown as Array<[{ detail?: string }]>
     expect(recoveryCalls[0]?.[0].detail).toContain('vision_crop')
@@ -2472,7 +2472,7 @@ describe('Electron desktop runtime', () => {
 
     expect(restart).not.toHaveBeenCalled()
     expect(electron.dialog.showMessageBox).toHaveBeenCalledWith(expect.objectContaining({
-      type: 'question', title: 'Restart 智能体', buttons: ['Restart', 'Cancel'], defaultId: 1, cancelId: 1,
+      type: 'question', title: 'Restart LocalBuddy', buttons: ['Restart', 'Cancel'], defaultId: 1, cancelId: 1,
     }))
 
     electron.dialog.showMessageBox.mockResolvedValueOnce({ response: 0, checkboxChecked: false })
@@ -2626,7 +2626,7 @@ describe('Electron desktop runtime', () => {
     expect(transitionNotice.open).toHaveBeenCalledWith('en', DESKTOP_RELEASE_CHANNEL, expect.any(Function))
     await runtime.updates.confirmDownload('2.0.20-next', 'stable')
     expect(electron.dialog.showMessageBox).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining({
-      detail: expect.stringContaining('智能体 Next'),
+      detail: expect.stringContaining('LocalBuddy Next'),
     }))
     await release()
   })
@@ -2635,7 +2635,7 @@ describe('Electron desktop runtime', () => {
     vi.spyOn(process, 'platform', 'get').mockReturnValue('darwin')
     const response = Response.json({ version: '2.1.0' })
     electron.net.fetch.mockResolvedValueOnce(response)
-    updater.download.mockResolvedValueOnce('/tmp/智能体-2.1.0-mac.dmg')
+    updater.download.mockResolvedValueOnce('/tmp/LocalBuddy-2.1.0-mac.dmg')
     const { ElectronDesktopRuntime } = await import('../src/electron-runtime.ts')
     const runtime = new ElectronDesktopRuntime(async () => {})
     const release = runtime.schedule(spec)
@@ -2661,7 +2661,7 @@ describe('Electron desktop runtime', () => {
     expect(electron.dialog.showMessageBox).toHaveBeenLastCalledWith(
       activeWindow,
       expect.objectContaining({
-        title: '智能体 Is Up to Date',
+        title: 'LocalBuddy Is Up to Date',
         detail: 'Installed version: 2.0.0',
         buttons: ['OK'],
       }),
@@ -2685,33 +2685,33 @@ describe('Electron desktop runtime', () => {
     const controller = new AbortController()
     electron.dialog.showSaveDialog.mockResolvedValueOnce({
       canceled: false,
-      filePath: '/tmp/Downloads/智能体-2.1.0-mac.dmg',
+      filePath: '/tmp/Downloads/LocalBuddy-2.1.0-mac.dmg',
     })
     await runtime.updates.downloadAndOpen('2.1.0', controller.signal)
     expect(electron.dialog.showSaveDialog).toHaveBeenCalledWith(
       activeWindow,
       expect.objectContaining({
-        defaultPath: join('/tmp/Downloads', '智能体-2.1.0-mac.dmg'),
+        defaultPath: join('/tmp/Downloads', 'LocalBuddy-2.1.0-mac.dmg'),
         filters: [{ name: 'Disk Image', extensions: ['dmg'] }],
       }),
     )
     expect(updater.download).toHaveBeenCalledWith({
       platform: 'darwin',
       version: '2.1.0',
-      destinationPath: '/tmp/Downloads/智能体-2.1.0-mac.dmg',
+      destinationPath: '/tmp/Downloads/LocalBuddy-2.1.0-mac.dmg',
       request: expect.any(Function),
       signal: controller.signal,
     })
-    expect(electron.shell.openPath).toHaveBeenCalledWith('/tmp/智能体-2.1.0-mac.dmg')
+    expect(electron.shell.openPath).toHaveBeenCalledWith('/tmp/LocalBuddy-2.1.0-mac.dmg')
     expect(updater.record).toHaveBeenCalledWith('/tmp/dsh-desktop-user-data', {
       platform: 'darwin',
       version: '2.1.0',
-      path: '/tmp/智能体-2.1.0-mac.dmg',
+      path: '/tmp/LocalBuddy-2.1.0-mac.dmg',
     })
     expect(electron.dialog.showMessageBox).toHaveBeenLastCalledWith(
       activeWindow,
       expect.objectContaining({
-        title: '智能体 Update Downloaded',
+        title: 'LocalBuddy Update Downloaded',
         buttons: ['OK'],
       }),
     )
@@ -2737,20 +2737,20 @@ describe('Electron desktop runtime', () => {
 
   it('starts the downloaded Windows installer visibly before requesting orderly exit', async () => {
     vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
-    updater.download.mockResolvedValueOnce('C:\\Updates\\智能体-2.1.0-windows.exe')
+    updater.download.mockResolvedValueOnce('C:\\Updates\\LocalBuddy-2.1.0-windows.exe')
     const requestQuit = vi.fn()
     const { ElectronDesktopRuntime } = await import('../src/electron-runtime.ts')
     const runtime = new ElectronDesktopRuntime(async () => {})
     runtime.schedule({ ...spec, requestQuit })
     electron.dialog.showSaveDialog.mockResolvedValueOnce({
       canceled: false,
-      filePath: 'C:\\Updates\\智能体-2.1.0-windows.exe',
+      filePath: 'C:\\Updates\\LocalBuddy-2.1.0-windows.exe',
     })
 
     const pending = runtime.updates.downloadAndOpen('2.1.0', new AbortController().signal)
     await vi.waitFor(() => { expect(childProcess.spawn).toHaveBeenCalledOnce() })
     expect(childProcess.spawn).toHaveBeenCalledWith(
-      'C:\\Updates\\智能体-2.1.0-windows.exe',
+      'C:\\Updates\\LocalBuddy-2.1.0-windows.exe',
       ['--updated', '--force-run'],
       {
         detached: true,
@@ -2767,21 +2767,21 @@ describe('Electron desktop runtime', () => {
     expect(updater.record).toHaveBeenCalledWith('/tmp/dsh-desktop-user-data', {
       platform: 'win32',
       version: '2.1.0',
-      path: 'C:\\Updates\\智能体-2.1.0-windows.exe',
+      path: 'C:\\Updates\\LocalBuddy-2.1.0-windows.exe',
     })
     expect(requestQuit).toHaveBeenCalledWith(0)
   })
 
   it('does not exit when the downloaded Windows installer fails to spawn', async () => {
     vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
-    updater.download.mockResolvedValueOnce('C:\\Updates\\智能体-2.1.0-windows.exe')
+    updater.download.mockResolvedValueOnce('C:\\Updates\\LocalBuddy-2.1.0-windows.exe')
     const requestQuit = vi.fn()
     const { ElectronDesktopRuntime } = await import('../src/electron-runtime.ts')
     const runtime = new ElectronDesktopRuntime(async () => {})
     runtime.schedule({ ...spec, requestQuit })
     electron.dialog.showSaveDialog.mockResolvedValueOnce({
       canceled: false,
-      filePath: 'C:\\Updates\\智能体-2.1.0-windows.exe',
+      filePath: 'C:\\Updates\\LocalBuddy-2.1.0-windows.exe',
     })
 
     const pending = runtime.updates.downloadAndOpen('2.1.0', new AbortController().signal)
@@ -2792,7 +2792,7 @@ describe('Electron desktop runtime', () => {
     expect(updater.record).toHaveBeenCalledWith('/tmp/dsh-desktop-user-data', {
       platform: 'win32',
       version: '2.1.0',
-      path: 'C:\\Updates\\智能体-2.1.0-windows.exe',
+      path: 'C:\\Updates\\LocalBuddy-2.1.0-windows.exe',
     })
     expect(updater.resolve).not.toHaveBeenCalled()
     expect(childProcess.child.unref).not.toHaveBeenCalled()
@@ -2801,13 +2801,13 @@ describe('Electron desktop runtime', () => {
 
   it('keeps a downloaded Windows installer idle when installation is deferred', async () => {
     vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
-    updater.download.mockResolvedValueOnce('C:\\Updates\\智能体-2.1.0-windows.exe')
+    updater.download.mockResolvedValueOnce('C:\\Updates\\LocalBuddy-2.1.0-windows.exe')
     electron.dialog.showMessageBox.mockResolvedValueOnce({ response: 1, checkboxChecked: false })
     const { ElectronDesktopRuntime } = await import('../src/electron-runtime.ts')
     const runtime = new ElectronDesktopRuntime(async () => {})
     electron.dialog.showSaveDialog.mockResolvedValueOnce({
       canceled: false,
-      filePath: 'C:\\Updates\\智能体-2.1.0-windows.exe',
+      filePath: 'C:\\Updates\\LocalBuddy-2.1.0-windows.exe',
     })
 
     await runtime.updates.downloadAndOpen('2.1.0', new AbortController().signal)
@@ -2818,12 +2818,12 @@ describe('Electron desktop runtime', () => {
 
   it('continues the update handoff when cleanup tracking cannot be persisted', async () => {
     vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
-    updater.download.mockResolvedValueOnce('C:\\Updates\\智能体-2.1.0-windows.exe')
+    updater.download.mockResolvedValueOnce('C:\\Updates\\LocalBuddy-2.1.0-windows.exe')
     updater.record.mockRejectedValueOnce(new Error('read-only user data'))
     electron.dialog.showMessageBox.mockResolvedValueOnce({ response: 1, checkboxChecked: false })
     electron.dialog.showSaveDialog.mockResolvedValueOnce({
       canceled: false,
-      filePath: 'C:\\Updates\\智能体-2.1.0-windows.exe',
+      filePath: 'C:\\Updates\\LocalBuddy-2.1.0-windows.exe',
     })
     const logger = { error: vi.fn(), errorCause: vi.fn(), info: vi.fn() }
     const { ElectronDesktopRuntime } = await import('../src/electron-runtime.ts')
@@ -2857,7 +2857,7 @@ describe('Electron desktop runtime', () => {
     const artifact = {
       platform: 'win32' as const,
       version: '2.0.1',
-      path: 'C:\\Updates\\智能体-2.0.1-windows.exe',
+      path: 'C:\\Updates\\LocalBuddy-2.0.1-windows.exe',
     }
     updater.pending.mockResolvedValueOnce(artifact)
     electron.dialog.showMessageBox.mockResolvedValueOnce({ response, checkboxChecked: false })
@@ -2881,13 +2881,13 @@ describe('Electron desktop runtime', () => {
 
   it('rejects a macOS handoff when the operating system cannot open the DMG', async () => {
     vi.spyOn(process, 'platform', 'get').mockReturnValue('darwin')
-    updater.download.mockResolvedValueOnce('/tmp/智能体-2.1.0-mac.dmg')
+    updater.download.mockResolvedValueOnce('/tmp/LocalBuddy-2.1.0-mac.dmg')
     electron.shell.openPath.mockResolvedValueOnce('Launch Services rejected the image')
     const { ElectronDesktopRuntime } = await import('../src/electron-runtime.ts')
     const runtime = new ElectronDesktopRuntime(async () => {})
     electron.dialog.showSaveDialog.mockResolvedValueOnce({
       canceled: false,
-      filePath: '/tmp/智能体-2.1.0-mac.dmg',
+      filePath: '/tmp/LocalBuddy-2.1.0-mac.dmg',
     })
 
     await expect(runtime.updates.downloadAndOpen('2.1.0', new AbortController().signal))
@@ -2897,7 +2897,7 @@ describe('Electron desktop runtime', () => {
 
   it('does not show macOS completion after the update generation is cancelled', async () => {
     vi.spyOn(process, 'platform', 'get').mockReturnValue('darwin')
-    updater.download.mockResolvedValueOnce('/tmp/智能体-2.1.0-mac.dmg')
+    updater.download.mockResolvedValueOnce('/tmp/LocalBuddy-2.1.0-mac.dmg')
     let finishOpen!: (result: string) => void
     electron.shell.openPath.mockImplementationOnce(async () => new Promise<string>(resolve => {
       finishOpen = resolve
@@ -2907,7 +2907,7 @@ describe('Electron desktop runtime', () => {
     const controller = new AbortController()
     electron.dialog.showSaveDialog.mockResolvedValueOnce({
       canceled: false,
-      filePath: '/tmp/智能体-2.1.0-mac.dmg',
+      filePath: '/tmp/LocalBuddy-2.1.0-mac.dmg',
     })
 
     const pending = runtime.updates.downloadAndOpen('2.1.0', controller.signal)
@@ -3099,7 +3099,7 @@ describe('desktop artifact request adapter', () => {
   }
 
   it('follows redirects with net.request and reports the settled final URL', async () => {
-    const mirror = 'https://modelscope.cn/models/t4wefan/deepseek-harness-desktop/resolve/master/智能体-2.1.0-universal.dmg'
+    const mirror = 'https://modelscope.cn/models/t4wefan/deepseek-harness-desktop/resolve/master/LocalBuddy-2.1.0-universal.dmg'
     const fake = fakeNetRequest([
       { redirect: [302, 'GET', mirror] },
       { status: 200, body: 'installer', headers: { 'content-type': 'application/octet-stream' } },

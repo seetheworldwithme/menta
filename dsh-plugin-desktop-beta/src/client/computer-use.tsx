@@ -201,7 +201,7 @@ export function ComputerUseSettings({ context, zh, mode = 'overview', product = 
         </ul>
       </section>
       {window.desktopNext?.permissions ? <PermissionDetails service={window.desktopNext.permissions} language={zh ? 'zh' : 'en'} />
-        : <p>{t('请在运行智能体的桌面应用中管理系统权限。', 'Manage system permissions in the desktop app running 智能体.')}</p>}
+        : <p>{t('请在运行 LocalBuddy 的桌面应用中管理系统权限。', 'Manage system permissions in the desktop app running LocalBuddy.')}</p>}
     </>}
     {notice && <Toast text={notice} onDone={() => { setNotice('') }} />}
     {error && <Toast text={error} onDone={() => { setError('') }} />}

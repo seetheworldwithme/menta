@@ -37,6 +37,16 @@ async function fixture(options: Partial<ConstructorParameters<typeof NextDesktop
   return { runtime, onFailure, history }
 }
 
+it.each([false, true])('rejects unauthorized Host creation including Safe Mode (%s)', async safeMode => {
+  const start = vi.spyOn(DesktopHostProcess.prototype, 'start').mockResolvedValue({ url: 'http://127.0.0.1:43120/', injections: [] })
+  const { runtime } = await fixture({ licenseExpiresAt: () => { throw new Error('activation-required') } })
+  runtime.safeMode = safeMode
+  await expect(runtime.start()).rejects.toThrow('activation-required')
+  expect(start).not.toHaveBeenCalled()
+  await expect(runtime.restart()).rejects.toThrow('activation-required')
+  expect(start).not.toHaveBeenCalled()
+})
+
 it('reports a Host that dies after readiness as a running Plugin Host failure, after its memory snapshot is on disk', async () => {
   let host: DesktopHostProcess | undefined
   vi.spyOn(DesktopHostProcess.prototype, 'stop').mockResolvedValue()
@@ -52,11 +62,11 @@ it('reports a Host that dies after readiness as a running Plugin Host failure, a
   // What the child's close handler does: observe the exit, then report the failure to the backend.
   const internals = host as unknown as { observer: DesktopHostObserver; onFailure(error: Error): void }
   internals.observer.exited!({ code: 3221225477, signal: null, expected: false }, 4242)
-  internals.onFailure(new DesktopHostExitError(3221225477, null, 'Menta Beta: outbound proxy = none'))
+  internals.onFailure(new DesktopHostExitError(3221225477, null, 'LocalBuddy: outbound proxy = none'))
   expect(onFailure).toHaveBeenCalledOnce()
   expect(snapshotOnDisk).toBe(true)
   const state = runtime.state()
-  expect(state).toMatchObject({ failureStage: 'host-runtime', failureExit: { code: 3221225477, signal: null, output: 'Menta Beta: outbound proxy = none' } })
+  expect(state).toMatchObject({ failureStage: 'host-runtime', failureExit: { code: 3221225477, signal: null, output: 'LocalBuddy: outbound proxy = none' } })
   expect(state.failure).toContain('exited with 0xC0000005 (3221225477, STATUS_ACCESS_VIOLATION)')
   expect(history().find(record => record.event === 'runtime.failed')?.fields).toEqual({ stage: 'host-runtime' })
   expect(history().find(record => record.event === 'memory.snapshot')?.fields).toMatchObject({ triggers: 'host unexpected 0xC0000005', samples: 1 })
@@ -128,8 +138,8 @@ it('passes the fatal line a Host exit carries to recovery, masked like its stder
 
 it('saves a masked report of the failure that opened recovery, with the Host diagnostic', async () => {
   vi.spyOn(DesktopHostProcess.prototype, 'stop').mockResolvedValue()
-  vi.spyOn(DesktopHostProcess.prototype, 'start').mockRejectedValueOnce(new DesktopHostFatalError('Menta Beta: startup failed',
-    'StartupError: Menta Beta: startup failed\nConfiguration file: /profiles/desktop/cordis.yml\nAuthorization: Bearer abcdef'))
+  vi.spyOn(DesktopHostProcess.prototype, 'start').mockRejectedValueOnce(new DesktopHostFatalError('LocalBuddy: startup failed',
+    'StartupError: LocalBuddy: startup failed\nConfiguration file: /profiles/desktop/cordis.yml\nAuthorization: Bearer abcdef'))
   const { runtime, onFailure } = await fixture()
   runtime.diagnostics.begin({ version: '2.0.21-beta.1', platform: 'darwin' })
   await expect(runtime.start()).rejects.toThrow('startup failed')
@@ -139,7 +149,7 @@ it('saves a masked report of the failure that opened recovery, with the Host dia
   expect(runtime.state().failureReport).toEqual({ status: 'saved', file })
   const text = readFileSync(file!, 'utf8')
   expect(text).toContain(`stage: host-boot\nrun: ${runtime.diagnostics.runId}\nversion: 2.0.21-beta.1\nplatform: darwin\narch: ${process.arch}\nprofile: desktop\n`)
-  expect(text).toContain('--- failure (as shown in the recovery assistant) ---\nMenta Beta: startup failed\n')
+  expect(text).toContain('--- failure (as shown in the recovery assistant) ---\nLocalBuddy: startup failed\n')
   expect(text).toContain('Configuration file: /profiles/desktop/cordis.yml\nAuthorization: Bearer ****\n')
   expect(text).not.toContain('--- error details ---')
 })

@@ -289,7 +289,7 @@ export class DesktopStartupRecoveryController {
         .some(bundle => bundle.packageName === preview.packageName)) {
         throw new DesktopStartupRecoveryControllerError(
           'operation-failed',
-          'The 智能体 plugin command completed, but the plugin remains in the current Profile.',
+          'The LocalBuddy plugin command completed, but the plugin remains in the current Profile.',
         )
       }
       return { action: 'uninstall', packageName: preview.packageName }

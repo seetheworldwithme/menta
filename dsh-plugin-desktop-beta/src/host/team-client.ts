@@ -52,7 +52,7 @@ export class TeamClient {
       user: this.stored.user, catalog: this.catalog, error: this.error, pendingUploads: readdirSync(this.queue).filter(n => n.endsWith('.json')).length, installed: this.stored.installed }
   }
   async request(path: string, init: RequestInit = {}): Promise<Response> {
-    if (!this.stored.serverUrl || !this.stored.token) throw new Error('请先登录智能体团队账户')
+    if (!this.stored.serverUrl || !this.stored.token) throw new Error('请先登录 LocalBuddy 团队账户')
     const token = this.stored.token
     const response = await fetch(this.stored.serverUrl + path, { ...init, redirect: 'error',
       headers: { ...init.headers, authorization: 'Bearer ' + token },
@@ -75,7 +75,7 @@ export class TeamClient {
     if (this.managed && this.stored.serverUrl && url !== this.stored.serverUrl) throw new Error('此 Profile 已加入团队，请由管理员解除绑定后切换服务')
     const revision = ++this.revision
     const response = await fetch(url + '/api/auth/login', { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30_000),
-      headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username, password, kind: 'desktop', device: '智能体 Desktop / ' + process.platform }) })
+      headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username, password, kind: 'desktop', device: 'LocalBuddy Desktop / ' + process.platform }) })
     const result = await response.json() as { token: string; user: TeamIdentity; error: string | undefined }
     if (!response.ok || !result.token) throw new Error(result.error ?? '团队登录失败')
     if (revision !== this.revision) throw new Error('登录操作已取消，请重新登录')

@@ -1,15 +1,12 @@
 {
-  "source": "app-icon.icon",
-  "sourceSha256": "f3552c098e42e3a1db0c23e3c928559f006e7878296d3f74bb34af158779bd5f",
+  "source": "app-icon.png",
+  "sourceSha256": "8650f507895ea4786291d3e43c21c4bd7202005647aa57b30f1da6d88a34203a",
   "mac": {
-    "input": "app-icon.icon",
-    "legacy": "app-icon.icns",
-    "catalogName": "Icon"
+    "input": "app-icon.icns"
   },
   "png": {
-    "platform": "macOS",
+    "platform": "cross-platform",
     "rendition": "Default",
-    "designGeneration": "tool-default",
     "size": 1024
   },
   "linux": {
@@ -27,18 +24,18 @@
     ]
   },
   "outputs": {
-    "app-icon.png": "969557b2c5f78a57a5e08ce56a168830dafc30d78f21408ac9475d023f40cec9",
-    "app-icon-mac.png": "185bc15e1939dff7d00530498f6f57822a7a4e18db9119b5294073e6c53a317f",
-    "app-icon.ico": "4290b69c863ce8645c2a771d41185dfd1faf5d6355d6d8c1198adfa1d170bd02",
-    "app-icon.icns": "af6b8f0b7e4ecc3340b414d5fe9701959969d7867bfc3998d689ede26bfdfc7b",
-    "icons/16x16.png": "b0d735bdb04e5d3ea55a092f8f8534acd5565a9939792f4db6d3483478bcb325",
-    "icons/22x22.png": "0cc24a8eea6e1683af07d2c00172c4e0d704f3c313b07042facf3c61ebfd003e",
-    "icons/24x24.png": "13e4c234db87d10e909ddb0eec6007294ca733603aa71e17f9d8616ef408d9bc",
-    "icons/32x32.png": "3becef99f2e7b6bb1392cdf24b66bdc20008e400a9e8139f52d999f106fda2b6",
-    "icons/48x48.png": "4be71630dbc0f21bc2b2e7961f976a80a0f14c5ba62bc27cf2722d2c8b352e25",
-    "icons/64x64.png": "2c6ade5d3a90c245fa24f34a2196f8fc63127112c55829520bbd2ae7bbd9acba",
-    "icons/128x128.png": "22eb0ef2147599d3b6baf4025c53d860bf79b2249598931ed0eb20d24f044308",
-    "icons/256x256.png": "7d2d496599c596666df29fe587378d1d6c21936ba9936f4d9dd1626eaf8ac43d",
-    "icons/512x512.png": "68e99e9baa43f4d54d60b69a9258c355197999fe255f6bb84d091fad194cbc31"
+    "app-icon.png": "8650f507895ea4786291d3e43c21c4bd7202005647aa57b30f1da6d88a34203a",
+    "app-icon-mac.png": "23c040fa639a561e8b4d392cf84fbf5db6fccc93a2ce97a573a34a1f71e2b2f0",
+    "app-icon.ico": "7e576b5c0a7fbe6c772e23b5e339abaaa788d2029aeed17d52a5e8682d731834",
+    "app-icon.icns": "607b70cf2dbd0b2c0641b471013aab8f18a171e104eef785e25169b3f20e44f6",
+    "icons/128x128.png": "1bc0e58b53a6fa497d41a65f5bd0030e7ef4c08232005117e618b559c297d2db",
+    "icons/16x16.png": "759c431b9cbaba4e1e0792fdb65639a61c6d65ccf4abbd54eb17bb4d0d9d93ba",
+    "icons/22x22.png": "5c817f0d8839467355039199bf8106aac73ff9599e04cdbf880fb9b6d7a4bdee",
+    "icons/24x24.png": "39e62b23d0eff5bf94292f24c77a13bbdadbfe3777a74713dab1c91c726c944d",
+    "icons/256x256.png": "debc11ebf94ef8d0366cd6c372bd745cb252c8b799703d7c507fba1c92254d95",
+    "icons/32x32.png": "3fda8a0fcda3f17dc841307f3d9d1496fbe9cd00f677e78c2516cbb41482564f",
+    "icons/48x48.png": "ef86a955e251e589fe9d15d37ad10e39c8e5b262b0a4739d24faf6a2809f1bcd",
+    "icons/512x512.png": "8e7ebb0fbabd72db7f315501b032299c46ba2edec508fdbe5afb45d933f8740b",
+    "icons/64x64.png": "71d5e866460570654dcde7b9f87527f23e750691d2231e2c3a2dbe4cb4b9a67d"
   }
 }

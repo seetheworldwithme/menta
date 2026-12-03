@@ -52,7 +52,7 @@ export class TeamClient {
       user: this.stored.user, catalog: this.catalog, error: this.error, pendingUploads: readdirSync(this.queue).filter(n => n.endsWith('.json')).length, installed: this.stored.installed }
   }
   async request(path: string, init: RequestInit = {}): Promise<Response> {
-    if (!this.stored.serverUrl || !this.stored.token) throw new Error('请先登录智能体团队账户')
+    if (!this.stored.serverUrl || !this.stored.token) throw new Error('请先登录 LocalBuddy 团队账户')
     const token = this.stored.token
     const response = await fetch(this.stored.serverUrl + path, { ...init, redirect: 'error',
       headers: { ...init.headers, authorization: 'Bearer ' + token },

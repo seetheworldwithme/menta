@@ -33,7 +33,7 @@ function takeDefaultProfile(environment: NodeJS.ProcessEnv): string | undefined 
     if (key.toUpperCase() !== DEFAULT_PROFILE) continue
     const value = environment[key]
     if (value !== undefined && profileName !== undefined && value !== profileName) {
-      throw new Error('Menta Beta: conflicting default profile environment values')
+      throw new Error('LocalBuddy: conflicting default profile environment values')
     }
     profileName ??= value
     delete environment[key]
@@ -70,7 +70,7 @@ export function desktopCliProfileManifestUrl(
   // check at the Desktop process boundary so an upstream contract regression
   // cannot turn a CLI flag into an arbitrary module-resolution anchor.
   if (dirname(profileDirectory) !== profileRoot) {
-    throw new Error(`Menta Beta: unsafe CLI profile path for ${JSON.stringify(profileName)}`)
+    throw new Error(`LocalBuddy: unsafe CLI profile path for ${JSON.stringify(profileName)}`)
   }
   return pathToFileURL(join(profileDirectory, 'package.json')).href
 }
@@ -117,7 +117,7 @@ function isDirectExecution(): boolean {
 
 if (isDirectExecution()) {
   void runDesktopDshCli().catch((cause: unknown) => {
-    process.stderr.write(`Menta Beta: failed to start packaged dsh: ${cause instanceof Error ? cause.stack ?? cause.message : String(cause)}\n`)
+    process.stderr.write(`LocalBuddy: failed to start packaged dsh: ${cause instanceof Error ? cause.stack ?? cause.message : String(cause)}\n`)
     process.exitCode = 1
   })
 }

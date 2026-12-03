@@ -1,4 +1,4 @@
-/** Guard the single Menta Beta product boundary; legacy modules are source-only. */
+/** Guard the single LocalBuddy product boundary; legacy modules are source-only. */
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
@@ -12,7 +12,7 @@ const shared = json('dsh-plugin-desktop/package.json')
 const upstream = json('upstream.json')
 assert.deepEqual(Object.keys(upstream.channels), ['beta'])
 assert.equal(upstream.activeChannel, 'beta')
-assert.equal(beta.build.productName, 'Menta Beta')
+assert.equal(beta.build.productName, 'LocalBuddy')
 assert.equal(shared.private, true)
 for (const field of ['main', 'bin', 'exports', 'dsh', 'build']) {
   assert.equal(shared[field], undefined, `shared modules must not declare ${field}`)
@@ -30,4 +30,4 @@ for (const path of ['src/main.ts', 'src/client/index.ts', 'tsdown.config.ts', 'v
 for (const path of ['src/main.ts', 'src/client/index.ts', 'src/client/model-picker.tsx', 'vite.client.config.ts']) {
   assert.ok(existsSync(resolve(root, 'dsh-plugin-desktop-beta', path)), `missing Beta entry: ${path}`)
 }
-console.log('verify-single-desktop: Menta Beta is the only runnable and packageable desktop product')
+console.log('verify-single-desktop: LocalBuddy is the only runnable and packageable desktop product')

@@ -26,7 +26,7 @@ export interface DesktopCliRequest {
 /** Human-readable launcher help. */
 export const DESKTOP_CLI_HELP = `Usage: menta [options] [folder]
 
-Launch 智能体 with the selected Web-capable profile.
+Launch LocalBuddy with the selected Web-capable profile.
 
 Arguments:
   folder                register the folder as a workspace and open it

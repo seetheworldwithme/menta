@@ -97,7 +97,7 @@ export class DesktopLanHttpsRuntime {
   attach(targetPort: number): void {
     if (this.targetPort !== undefined) {
       if (this.targetPort === targetPort) return
-      throw new Error('Menta Beta: LAN HTTPS runtime is already attached to another port')
+      throw new Error('LocalBuddy: LAN HTTPS runtime is already attached to another port')
     }
     this.targetPort = targetPort
     this.attachIngress()
@@ -126,7 +126,7 @@ export class DesktopLanHttpsRuntime {
   /** Hot-enable or disable the edge without rebuilding the Host generation. */
   async setEnabled(enabled: boolean): Promise<DesktopLanHttpsRuntimeSnapshot> {
     if (typeof enabled !== 'boolean') {
-      throw new TypeError('Menta Beta: LAN HTTPS enabled state must be a boolean')
+      throw new TypeError('LocalBuddy: LAN HTTPS enabled state must be a boolean')
     }
     this.enabled = enabled
     const transition = this.serial.then(async () => {

@@ -1,6 +1,6 @@
 # Menta 架构
 
-本页记录原 Stable 桌面架构，作为历史参考。自 2026-11-10 起仅维护 Menta Beta；当前入口、模块职责及验证流程见 [Beta 说明](../dsh-plugin-desktop-beta/README.zh.md)与 [AGENTS.md](../AGENTS.md)。下文旧通道及插件导出描述不再是当前开发约定。
+本页记录原 Stable 桌面架构，作为历史参考。自 2026-11-10 起仅维护 LocalBuddy；当前入口、模块职责及验证流程见 [Beta 说明](../dsh-plugin-desktop-beta/README.zh.md)与 [AGENTS.md](../AGENTS.md)。下文旧通道及插件导出描述不再是当前开发约定。
 
 ## 总览
 
@@ -65,7 +65,7 @@ Launcher 私有的 `desktopRuntime`、`desktopPnpmBootstrap`、Electron executab
 
 ## 发行通道协议
 
-稳定版与 Beta 是两个实体 npm 包和两个系统应用，不由 Git 分支区分。稳定版使用 `dsh-plugin-desktop`、`Menta` 与 `com.megavector.menta.desktop`；Beta 使用 `dsh-plugin-desktop-beta`、`Menta Beta` 与 `com.megavector.menta.desktop.beta`。`upstream.json` 同时记录两个通道的上游版本、提交和 vendored runtime 清单，根级精确 resolution 保证每个 workspace 只能解析自己的 Menta 运行时。
+稳定版与 Beta 是两个实体 npm 包和两个系统应用，不由 Git 分支区分。稳定版使用 `dsh-plugin-desktop`、`Menta` 与 `com.megavector.menta.desktop`；Beta 使用 `dsh-plugin-desktop-beta`、`LocalBuddy` 与 `com.megavector.menta.desktop.beta`。`upstream.json` 同时记录两个通道的上游版本、提交和 vendored runtime 清单，根级精确 resolution 保证每个 workspace 只能解析自己的 Menta 运行时。
 
 版本检查和安装包下载均携带 `X-DSH-Desktop-Channel: stable|beta`。检查请求还携带当前版本；下载请求携带 `X-DSH-Desktop-Target-Version`，服务端必须返回与请求一致的通道与版本。没有通道 header 的旧客户端按稳定版处理；Beta 客户端则必须收到明确的 `channel: "beta"` 响应。稳定通道只接受正式 SemVer，Beta 通道只接受 `-beta.N`。Beta 自动更新只查询 Beta；“安装稳定版”是独立的显式操作，允许选择较低版本并将稳定版安装在 Beta 旁边。
 

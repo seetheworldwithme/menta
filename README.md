@@ -4,7 +4,7 @@ Menta 是面向个人和团队的 AI Agent 桌面工作台。项目基于 DeepSe
 
 中文 · [English](README.en.md)
 
-本仓库为 [cnrstar/menta](https://github.com/cnrstar/menta) 私有开发仓库。当前仅保留 Menta Beta 产品入口；安装包以本仓库实际发布的 [Releases](https://github.com/cnrstar/menta/releases) 为准，也可以从源码构建。
+本仓库为 [cnrstar/menta](https://github.com/cnrstar/menta) 私有开发仓库。当前仅保留 LocalBuddy 产品入口；安装包以本仓库实际发布的 [Releases](https://github.com/cnrstar/menta/releases) 为准，也可以从源码构建。
 
 ## 当前功能
 
@@ -33,7 +33,7 @@ corepack yarn dev:beta
 git submodule update --init --recursive
 ```
 
-默认入口启动 Menta Beta，原有 `dev:beta` 别名仍可用：
+默认入口启动 LocalBuddy，原有 `dev:beta` 别名仍可用：
 
 ```sh
 corepack yarn dev
@@ -70,7 +70,7 @@ corepack yarn team:start
 
 ## 仓库结构
 
-- [`dsh-plugin-desktop-beta/`](dsh-plugin-desktop-beta/)：Menta Beta，当前产品功能开发与验证入口。
+- [`dsh-plugin-desktop-beta/`](dsh-plugin-desktop-beta/)：LocalBuddy，当前产品功能开发与验证入口。
 - [`dsh-plugin-desktop/`](dsh-plugin-desktop/)：Beta 依赖的私有共享源码、原生组件与打包工具，无独立产品入口。
 - [`menta-plugin-exploration/`](menta-plugin-exploration/)：TypeScript 探索工作台，复用宿主 Agent、工具、审批和存储接口。
 - [`menta-server/`](menta-server/)：团队身份、资源授权、模型 / MCP 代理、策略与审计。

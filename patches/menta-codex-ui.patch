@@ -655,7 +655,7 @@ index 764ff97..3716c22 100644
 -  <rect x="16" y="22" width="12" height="4.5" rx="1.2" fill="url(#dsh_svg_ui_frame)"/>
 -</svg>
 \ No newline at end of file
-+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><path d="M280 704V320l232 264 232-264v384" fill="none" stroke="#f5f5f5" stroke-width="78" stroke-linecap="round" stroke-linejoin="round"/></svg>
++<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 384 384"><path d="M191,21L204,31L215,47L224,81L257,93L285,111L296,123L294,126L268,120L307,143L334,176L338,187L336,189L319,183L339,201L355,222L355,246L344,242L355,253L355,363L194,363L183,283L176,252L168,233L138,235L104,259L81,262L51,252L34,232L30,216L30,201L34,190L70,153L78,139L81,122L107,94L92,94L103,75L98,49L104,26L111,23L120,40L132,53L152,52L175,59L183,32L190,22Z" fill="#f5f5f5" fill-rule="evenodd"/></svg>
 diff --git a/package.json b/package.json
 index 3a4085f..fa4ec10 100644
 --- a/package.json

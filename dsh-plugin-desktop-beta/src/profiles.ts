@@ -376,7 +376,7 @@ function retireLinkProjections(projectDir: string): void {
   try {
     removeLinkProjectionsSafely(projectDir)
   } catch (cause) {
-    process.stderr.write(`Menta Beta: could not remove dsh 0.1.5 link projections from ${projectDir}: ${String(cause)}\n`)
+    process.stderr.write(`LocalBuddy: could not remove dsh 0.1.5 link projections from ${projectDir}: ${String(cause)}\n`)
   }
 }
 
@@ -389,10 +389,10 @@ function retireStaleOnDemandBundles(manager: NextProfiles, name: string, pnpm: P
   try {
     const removed = manager.removeStaleOnDemandBundles(name, pnpm)
     if (removed.length > 0) {
-      process.stderr.write(`Menta Beta: removed ${removed.join(', ')} from Profile ${name}: installed for another Menta release than ${getDshRuntimeVersion()}; switching one on in Plugins installs this release\n`)
+      process.stderr.write(`LocalBuddy: removed ${removed.join(', ')} from Profile ${name}: installed for another Menta release than ${getDshRuntimeVersion()}; switching one on in Plugins installs this release\n`)
     }
   } catch (cause) {
-    process.stderr.write(`Menta Beta: could not remove on-demand bundles of another Menta release from Profile ${name}: ${String(cause)}\n`)
+    process.stderr.write(`LocalBuddy: could not remove on-demand bundles of another Menta release from Profile ${name}: ${String(cause)}\n`)
   }
 }
 

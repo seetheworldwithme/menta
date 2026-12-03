@@ -215,7 +215,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: windows-installer
-          path: dsh-plugin-desktop-beta/dist/Menta-Beta-*-Setup.exe
+          path: dsh-plugin-desktop-beta/dist/LocalBuddy-*-Setup.exe
           if-no-files-found: error
       - name: Save primary runtime and Electron Builder downloads
         if: github.event_name != 'pull_request' && steps.packaging-cache.outputs.cache-hit != 'true'

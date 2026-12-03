@@ -8,7 +8,7 @@ import {
   type ProgramDirectoryPurpose,
 } from '../src/program-directory.ts'
 
-const PROGRAM = 'C:\\Users\\Zhou\\AppData\\Local\\Programs\\智能体 Beta'
+const PROGRAM = 'C:\\Users\\Zhou\\AppData\\Local\\Programs\\LocalBuddy'
 const PROGRAMS = 'C:\\Users\\Zhou\\AppData\\Local\\Programs'
 const asGiven = (path: string): string => path
 
@@ -18,10 +18,10 @@ afterEach(() => folders.splice(0).forEach(path => rmSync(path, { recursive: true
 
 describe('programDirectory', () => {
   it('names the folder an update replaces', () => {
-    expect(programDirectory('win32', `${PROGRAM}\\智能体 Beta.exe`)).toBe(PROGRAM)
-    expect(programDirectory('darwin', '/Applications/智能体 Beta.app/Contents/MacOS/智能体 Beta')).toBe('/Applications/智能体 Beta.app')
+    expect(programDirectory('win32', `${PROGRAM}\\LocalBuddy.exe`)).toBe(PROGRAM)
+    expect(programDirectory('darwin', '/Applications/LocalBuddy.app/Contents/MacOS/LocalBuddy')).toBe('/Applications/LocalBuddy.app')
     expect(programDirectory('darwin', '/usr/local/lib/electron/electron')).toBe('/usr/local/lib/electron')
-    expect(programDirectory('linux', '/opt/智能体 Beta/app')).toBe('/opt/智能体 Beta')
+    expect(programDirectory('linux', '/opt/LocalBuddy/app')).toBe('/opt/LocalBuddy')
   })
 })
 
@@ -67,7 +67,7 @@ describe('refusedProgramDirectoryOverlap', () => {
     expect(refused('data', PROGRAM)).toBe('same')
     expect(refused('data', `${PROGRAM}\\data`)).toBe('inside')
     expect(refused('data', PROGRAMS)).toBeUndefined()
-    const bundle = '/Applications/智能体 Beta.app'
+    const bundle = '/Applications/LocalBuddy.app'
     expect(refusedProgramDirectoryOverlap('data', `${bundle}/Contents/Resources/data`, bundle, 'darwin', asGiven)).toBe('inside')
     expect(refusedProgramDirectoryOverlap('data', '/Users/zhou/DSH data', bundle, 'darwin', asGiven)).toBeUndefined()
   })
@@ -97,15 +97,15 @@ describe('pickOutsideProgramDirectory', () => {
 describe('programDirectoryRefusal', () => {
   it('names the overlap, the reason for the purpose and the installation folder', () => {
     const workspace = programDirectoryRefusal('workspace', 'contains', PROGRAM, 'zh')
-    expect(workspace.title).toBe('智能体 Beta')
+    expect(workspace.title).toBe('LocalBuddy')
     expect(workspace.message).toBe('不能用这个文件夹作为工作区')
-    expect(workspace.detail).toContain('所选文件夹包含智能体 Beta 的安装目录。')
+    expect(workspace.detail).toContain('所选文件夹包含 LocalBuddy 的安装目录。')
     expect(workspace.detail).toContain('低完整性（Low）标签')
     expect(workspace.detail).toContain(`安装目录：${PROGRAM}`)
     expect(workspace.buttons).toEqual(['重新选择', '取消'])
     const data = programDirectoryRefusal('data', 'inside', PROGRAM, 'en')
     expect(data.message).toBe('This folder cannot be the data directory')
-    expect(data.detail).toContain('The selected folder is inside the 智能体 Beta installation folder.')
+    expect(data.detail).toContain('The selected folder is inside the LocalBuddy installation folder.')
     expect(data.detail).toContain('uninstalling removes it')
     expect(data.detail).toContain(`Installation folder: ${PROGRAM}`)
     expect(data.buttons).toEqual(['Choose another folder', 'Cancel'])

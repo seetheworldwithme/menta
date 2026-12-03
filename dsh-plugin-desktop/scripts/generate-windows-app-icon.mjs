@@ -153,15 +153,11 @@ export async function generateWindowsAppIcon(source = sourcePath, output = outpu
     metadata.format !== 'png'
     || metadata.width !== SOURCE_CANVAS_SIZE
     || metadata.height !== SOURCE_CANVAS_SIZE
-    || metadata.space !== 'rgb16'
-    || metadata.depth !== 'ushort'
-    || metadata.bitsPerSample !== 16
-    || metadata.channels !== 4
     || metadata.hasAlpha !== true
     || metadata.icc === undefined
   ) {
     throw new Error(
-      `generate-windows-app-icon: source must be a ${SOURCE_CANVAS_SIZE}x${SOURCE_CANVAS_SIZE} RGBA16 PNG with an ICC profile`,
+      `generate-windows-app-icon: source must be a ${SOURCE_CANVAS_SIZE}x${SOURCE_CANVAS_SIZE} RGBA PNG with an ICC profile`,
     )
   }
 

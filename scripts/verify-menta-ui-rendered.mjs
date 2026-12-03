@@ -44,9 +44,9 @@ try {
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     const branded = async () => {
-      assert.equal(await page.title(), '智能体')
+      assert.equal(await page.title(), 'LocalBuddy')
       const text = await page.locator('body').innerText()
-      assert.match(text, /智能体/)
+      assert.match(text, /LocalBuddy/)
       assert.doesNotMatch(text, /OpenMemfit|DeepSeek Harness|(?<![\w@/.-])DSH(?![\w/-]|\.[\w])/)
     }
     await page.goto(origin)
@@ -69,7 +69,7 @@ try {
     await branded()
     await page.screenshot({ path: join(screenshots, `settings-${language}.png`) })
     assert.equal(await settings.locator('nav').getByRole('button', { name: 'Codex UI', exact: true }).count(), 0)
-    await settings.locator('nav').getByRole('button', { name: language === 'zh' ? '关于智能体' : 'About 智能体', exact: true }).click()
+    await settings.locator('nav').getByRole('button', { name: language === 'zh' ? '关于 LocalBuddy' : 'About LocalBuddy', exact: true }).click()
     await page.locator('.mentaProductInfo').waitFor()
     const product = page.locator('.mentaProductInfo')
     assert.match(await product.innerText(), language === 'zh' ? /面向团队的 AI 智能体工作台/ : /AI agent workspace for teams/)

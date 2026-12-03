@@ -220,7 +220,7 @@ export function desktopUpdateFilename(
   validatedVersion(version, channel)
   const extension = platform === 'darwin' ? 'dmg' : 'exe'
   const platformName = platform === 'darwin' ? 'mac' : 'windows'
-  const product = parseCanonicalChannelVersion(version, 'next') !== null ? 'Menta-Next' : channel === 'beta' ? 'Menta-Beta' : 'Menta'
+  const product = parseCanonicalChannelVersion(version, 'next') !== null ? 'Menta-Next' : channel === 'beta' ? 'LocalBuddy' : 'Menta'
   return `${product}-${version}-${platformName}.${extension}`
 }
 

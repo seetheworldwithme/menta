@@ -37,6 +37,11 @@ export async function main(): Promise<void> {
   const primaryRuntime = process.argv[4]
   const home = process.env.DSH_HOME
   if (!runtimeDir || !projectDir || !home || !process.send) throw new Error('Next Host requires runtime, profile, home and IPC')
+  // Main supplies the authorized deadline. Check independently of the renderer and of Main's
+  // watchdog so LAN peers, schedules and existing streams cannot continue after expiry.
+  const licenseDeadline = process.env.DSH_DESKTOP_LICENSE_EXPIRES_AT === undefined ? undefined : Number(process.env.DSH_DESKTOP_LICENSE_EXPIRES_AT)
+  if (licenseDeadline !== undefined && (!Number.isSafeInteger(licenseDeadline) || licenseDeadline <= Date.now())) throw new Error('activation-required')
+  const monotonicDeadline = licenseDeadline === undefined ? Infinity : performance.now() + licenseDeadline - Date.now()
   // Browser settings can replace the whole Loader config. Keep installation defaults in its
   // schema too, so changing a gate never sends it back to a system Chrome or another app's profile.
   // The Office engine runs as a native child process, so an archived payload resolves it to its unpacked copy.
@@ -70,7 +75,7 @@ export async function main(): Promise<void> {
   // runProfile installs the outbound proxy policy from this environment before any plugin mounts.
   const { environment, resolution: proxy } = withSystemProxy(loadLayeredEnv('dsh-plugin-desktop-beta'), systemProxy, trustedHosts as string[])
   // One line on every start, direct included: a connectivity report cannot be answered without it.
-  for (const line of [proxy.summary, ...proxy.diagnostics]) process.stderr.write(`Menta Beta: ${maskSecrets(line)}\n`)
+  for (const line of [proxy.summary, ...proxy.diagnostics]) process.stderr.write(`LocalBuddy: ${maskSecrets(line)}\n`)
   const send = (value: object): Promise<void> => new Promise((resolveSend, reject) => {
     if (!process.connected || !process.send) return resolveSend()
     process.send(value, error => error ? reject(error) : resolveSend())
@@ -101,6 +106,7 @@ export async function main(): Promise<void> {
   const stop = (): Promise<void> => stopping ??= (async () => {
     const end = hostOperation('host', 'shutdown')
     clearInterval(memory)
+    clearInterval(licenseWatch)
     accountWatch.abort()
     electronBrowser?.dispose()
     await dragResources?.stop()
@@ -110,6 +116,10 @@ export async function main(): Promise<void> {
     if (process.connected) process.disconnect()
     process.exit(0)
   })()
+  const licenseWatch = setInterval(() => {
+    if (licenseDeadline !== undefined && (Date.now() >= licenseDeadline || performance.now() >= monotonicDeadline)) void stop().catch(fatal)
+  }, 1000)
+  licenseWatch.unref()
   process.on('message', (value: unknown) => {
     if (dragResources?.receive(value) === true || electronBrowser?.receive(value) === true) return
     if (typeof value === 'object' && value !== null && 'type' in value && value.type === 'logging-config') {

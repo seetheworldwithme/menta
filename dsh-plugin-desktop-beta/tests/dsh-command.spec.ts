@@ -18,8 +18,8 @@ it('leaves every other launch to the desktop', () => {
   expect(dshCommandArguments([executable, '--next-safe-mode', 'dsh'], 'linux', false)).toBeUndefined()
   expect(dshCommandArguments([executable, 'dsh-app://app/'], 'linux', false)).toBeUndefined()
   expect(dshCommandArguments(['/repo/node_modules/electron/dist/electron', '/repo/dsh-plugin-desktop-beta'], 'linux', true)).toBeUndefined()
-  expect(dshCommandArguments(['/Applications/Menta Beta.app/Contents/MacOS/Menta Beta', 'dsh'], 'darwin', false)).toBeUndefined()
-  expect(dshCommandArguments(['C:\\Program Files\\Menta Beta\\Menta Beta.exe', 'dsh'], 'win32', false)).toBeUndefined()
+  expect(dshCommandArguments(['/Applications/LocalBuddy.app/Contents/MacOS/LocalBuddy', 'dsh'], 'darwin', false)).toBeUndefined()
+  expect(dshCommandArguments(['C:\\Program Files\\LocalBuddy\\LocalBuddy.exe', 'dsh'], 'win32', false)).toBeUndefined()
 })
 
 it('runs the packaged CLI in Node mode on the desktop data directory and selected Profile', () => {

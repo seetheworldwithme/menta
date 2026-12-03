@@ -35,3 +35,10 @@ menta-web/lib/
 menta-web/data/
 menta-web/.env
 win-installer-artifact/
+
+# Owner-only license signing keys; never ship these with the desktop application.
+.localbuddy-license-keys/
+
+# Local tooling state: ACL recovery backups and one-off icon staging.
+.acl-recovery/
+.localbuddy-stage/

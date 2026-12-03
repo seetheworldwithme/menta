@@ -4,7 +4,7 @@ Menta is an AI agent desktop workspace for individuals and teams. Built on the D
 
 [中文](README.md) · English
 
-This is the private development repository for [cnrstar/menta](https://github.com/cnrstar/menta). Menta Beta is the only desktop product entry point. Use packages actually published in this repository's [Releases](https://github.com/cnrstar/menta/releases), or build from source.
+This is the private development repository for [cnrstar/menta](https://github.com/cnrstar/menta). LocalBuddy is the only desktop product entry point. Use packages actually published in this repository's [Releases](https://github.com/cnrstar/menta/releases), or build from source.
 
 ## Current capabilities
 
@@ -33,7 +33,7 @@ For an existing checkout, initialize the pinned upstream submodule first:
 git submodule update --init --recursive
 ```
 
-The default entry launches Menta Beta; the `dev:beta` alias remains available:
+The default entry launches LocalBuddy; the `dev:beta` alias remains available:
 
 ```sh
 corepack yarn dev
@@ -70,7 +70,7 @@ Shared models support DeepSeek, Zhipu, Qwen, Kimi and MiniMax presets, API model
 
 ## Repository layout
 
-- [`dsh-plugin-desktop-beta/`](dsh-plugin-desktop-beta/): Menta Beta, the current entry point for product development and validation.
+- [`dsh-plugin-desktop-beta/`](dsh-plugin-desktop-beta/): LocalBuddy, the current entry point for product development and validation.
 - [`dsh-plugin-desktop/`](dsh-plugin-desktop/): private shared source, native components and packaging helpers used by Beta, with no standalone product entry.
 - [`menta-plugin-exploration/`](menta-plugin-exploration/): the TypeScript exploration workbench, using the host's Agent, tool, approval and storage contracts.
 - [`menta-server/`](menta-server/): team identity, resource authorization, model / MCP proxies, policies and audit.

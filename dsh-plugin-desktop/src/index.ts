@@ -443,7 +443,7 @@ export function apply(ctx: Context, config: DesktopShellConfig): void {
         authenticationUrl: ctx.connection.authenticatedUrl(new URL(url).origin),
         rendererAccessHeader: browserAccess.rendererHeader,
         productName: DESKTOP_PRODUCT_NAME,
-        windowTitle: '智能体',
+        windowTitle: 'LocalBuddy',
         iconPath,
         trayIcons,
         readLocalePreference: () => {

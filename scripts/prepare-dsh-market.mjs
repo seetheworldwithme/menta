@@ -88,5 +88,5 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
   const args = process.argv.slice(2)
   if (args.some(arg => arg !== '--check')) throw new Error('Usage: corepack yarn market:prepare [--check]')
   const version = await prepareMarket(root, { check: args.includes('--check') })
-  console.log(`dshmarket latest verified: ${version} in Menta Beta`)
+  console.log(`dshmarket latest verified: ${version} in LocalBuddy`)
 }

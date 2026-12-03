@@ -93,7 +93,7 @@ export function createGitHubPackageVerifier(http: CatalogHttpClient) {
       const patch = bundle !== null && typeof bundle === 'object' && !Array.isArray(bundle)
         ? (bundle as Record<string, unknown>).patch
         : undefined
-      if (!safeBundlePatch(patch)) fail('package does not declare a valid 智能体 bundle')
+      if (!safeBundlePatch(patch)) fail('package does not declare a valid LocalBuddy bundle')
       return { packageName: packageNameValue, version: versionValue, bundlePatch: patch, source }
     },
   }

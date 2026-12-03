@@ -1,9 +1,9 @@
-# Menta Beta
+# LocalBuddy
 
 [中文](README.zh.md) · English
 
-Menta Beta is the only desktop product in this Yarn workspace. It composes the
-published DeepSeek Harness Web frontend with Menta presentation, Codex UI,
+LocalBuddy is the only desktop product in this Yarn workspace. It composes the
+published DeepSeek Harness Web frontend with LocalBuddy presentation, Codex UI,
 native desktop controls, Profiles, embedded browser and exploration workbench.
 The pinned `deepseek-harness/` submodule remains unmodified.
 

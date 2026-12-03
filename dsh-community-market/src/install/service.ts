@@ -319,7 +319,7 @@ export function createNpmRegistryVerifier(http: CatalogHttpClient): MarketNpmPac
         ? (bundle as Record<string, unknown>).patch
         : undefined
       if (!safeBundlePatch(patch)) {
-        throw new MarketInstallError('verification-failed', 'The npm package does not declare a valid 智能体 bundle.')
+        throw new MarketInstallError('verification-failed', 'The npm package does not declare a valid LocalBuddy bundle.')
       }
       return { version: manifest.version }
     },
@@ -463,13 +463,13 @@ function managementMessage(error: ManagementError | undefined): string | undefin
     case undefined: return undefined
     case 'incompatible-version': {
       const named = (error.incompatible ?? []).map(plugin => `${plugin.name}@${plugin.version}`).join(', ')
-      return `The plugin is not compatible with the running 智能体 version${named === '' ? '' : ` (${named})`}.`
+      return `The plugin is not compatible with the running LocalBuddy version${named === '' ? '' : ` (${named})`}.`
     }
     case 'already-installed': return 'This plugin is already managed by the active profile.'
-    case 'not-bundle': return 'The package does not declare a 智能体 plugin bundle.'
+    case 'not-bundle': return 'The package does not declare a LocalBuddy plugin bundle.'
     case 'ambiguous-install': return 'The package manager changed more than one dependency, so the installed plugin could not be identified.'
     case 'not-removable': return 'This plugin cannot be removed by the plugin manager.'
-    case 'stop-profile': return 'This plugin started the current process. Stop 智能体 before removing it.'
+    case 'stop-profile': return 'This plugin started the current process. Stop LocalBuddy before removing it.'
     case 'bundle-in-use': return 'This plugin is still running and could not be unloaded.'
     case 'management-required': return 'This plugin is part of the plugin management components and cannot be changed here.'
     case 'unaddressable':
@@ -916,7 +916,7 @@ export class MarketInstallService {
     }
     const manager = this.versionedManager()
     if (manager === undefined) {
-      throw new MarketInstallError('not-available', 'The plugin manager of this 智能体 release does not update plugins.')
+      throw new MarketInstallError('not-available', 'The plugin manager of this LocalBuddy release does not update plugins.')
     }
     const bundle = (await this.listBundles()).find(item => item.name === packageName)
     if (bundle === undefined || marketInstallationView(bundle, true)?.updatable !== true) {

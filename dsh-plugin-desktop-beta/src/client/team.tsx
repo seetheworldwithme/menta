@@ -44,7 +44,7 @@ export function TeamPanel({ view = 'account', surface = 'settings' }: { view?: T
   }
   const catalog = state?.catalog, signedIn = state?.signedIn
   return <section className="mentaTeam" data-signed-in={!!signedIn} data-view={view} data-surface={surface} aria-busy={busy}>
-    <header className="mentaTeamHeader"><TeamMark/><div><h2 id={surface === 'dialog' ? 'menta-team-title' : undefined}>{!signedIn ? '登录智能体团队' : view === 'resources' ? '团队资源' : '团队账户'}</h2><p>{!signedIn ? '使用团队分配的用户名和密码' : catalog?.organization ?? '管理团队身份与使用策略'}</p></div>{signedIn && view === 'resources' && <button disabled={busy} onClick={() => void run({ action: 'sync' })}><RefreshCw size={16}/>同步</button>}</header>
+    <header className="mentaTeamHeader"><TeamMark/><div><h2 id={surface === 'dialog' ? 'menta-team-title' : undefined}>{!signedIn ? '登录 LocalBuddy 团队' : view === 'resources' ? '团队资源' : '团队账户'}</h2><p>{!signedIn ? '使用团队分配的用户名和密码' : catalog?.organization ?? '管理团队身份与使用策略'}</p></div>{signedIn && view === 'resources' && <button disabled={busy} onClick={() => void run({ action: 'sync' })}><RefreshCw size={16}/>同步</button>}</header>
     {(error || state?.error) && <p className="mentaTeamError" role="alert">{error || state?.error}</p>}
     {!state ? <p role="status">正在读取团队状态…</p> : !signedIn ? <>
       <form className="mentaTeamLogin" onSubmit={e => {

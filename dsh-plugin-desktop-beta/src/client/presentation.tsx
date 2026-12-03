@@ -1,6 +1,7 @@
 /** Menta presentation over the official Harness services and declared slots. */
 import { registerProviderModelPicker } from './model-picker.tsx'
 import { useCallback, useSyncExternalStore } from 'react'
+import { LOCALBUDDY_MARK_DARK, LOCALBUDDY_MARK_LIGHT } from './assets/localbuddy-marks.ts'
 import { OPENMEMFIT_TOOL_DETAILS_STYLES, registerToolDetailsClose } from './tool-details-close.tsx'
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
@@ -64,11 +65,33 @@ html[data-openmemfit] body [data-shortcut-modal="settings"]:has(> [class*="optio
 @media(max-width:800px){.openmemfitAppearance{padding:20px}.openmemfitAppearanceRow{flex-wrap:wrap;gap:12px}}
 `
 
-function Mark({ size = 24 }: { size?: number }) {
-  return <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
-    <rect x="2" y="2" width="28" height="28" rx="9" stroke="currentColor" strokeWidth="1.5" />
-    <path d="M9 22V11l7 8 7-8v11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+/** The LocalBuddy mascot silhouette traced from the committed line-art logo, for chrome that recolors with text. */
+const LOCALBUDDY_MARK_PATH = 'M191,21L204,31L215,47L224,81L257,93L285,111L296,123L294,126L268,120L307,143L334,176L338,187L336,189L319,183L339,201L355,222L355,246L344,242L355,253L355,363L194,363L183,283L176,252L168,233L138,235L104,259L81,262L51,252L34,232L30,216L30,201L34,190L70,153L78,139L81,122L107,94L92,94L103,75L98,49L104,26L111,23L120,40L132,53L152,52L175,59L183,32L190,22Z'
+
+function BrandGlyph({ size = 24 }: { size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 384 384" fill="none" aria-hidden="true">
+    <path d={LOCALBUDDY_MARK_PATH} fill="currentColor" fillRule="evenodd" />
   </svg>
+}
+
+/** True once the resolved interface theme is dark: an explicit dark choice wins, an explicit light choice loses, everything else follows the system. */
+function useDarkSurface(ctx: Context): boolean {
+  const subscribe = useCallback((changed: () => void) => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const onMedia = () => changed()
+    media.addEventListener('change', onMedia)
+    const off = ctx.on('theme/change', changed)
+    return () => { media.removeEventListener('change', onMedia); off() }
+  }, [ctx])
+  const preference = useSyncExternalStore(subscribe, () => ctx.theme.getTheme().preference)
+  const systemDark = useSyncExternalStore(subscribe, () => window.matchMedia('(prefers-color-scheme: dark)').matches)
+  return preference === 'dark' || (preference !== 'light' && systemDark)
+}
+
+/** The LocalBuddy logo artwork: the black line drawing on light surfaces and the white line drawing on dark ones. */
+function BrandMark({ ctx, size = 24 }: { ctx: Context; size?: number }) {
+  const dark = useDarkSurface(ctx)
+  return <img src={dark ? LOCALBUDDY_MARK_DARK : LOCALBUDDY_MARK_LIGHT} width={size} height={size} alt="" aria-hidden="true" draggable={false} style={{ display: 'block' }} />
 }
 
 function Appearance({ ctx }: { ctx: Context }) {
@@ -136,10 +159,10 @@ export function registerMentaPresentation(ctx: Context, additionalStyles = ''): 
       document.head.appendChild(style)
       return () => { style.remove(); root.removeAttribute('data-openmemfit'); root.style.removeProperty('--openmemfit-ui-size') }
     }, 'Menta interface presentation')
-    // 品牌图标按产品要求移除；空渲染避免回退到上游默认 logo。
-    ctx.slots.inject('sidebar.brand.mark', () => ctx.slots.register({ name: 'sidebar.brand.mark' }, () => null))
-    ctx.slots.inject('sidebar.brand.name', () => ctx.slots.register({ name: 'sidebar.brand.name' }, () => <span className="openmemfitWordmark">智能体</span>))
-    ctx.slots.inject('conversation.hero.brand.mark', () => ctx.slots.register({ name: 'conversation.hero.brand.mark', priority: -100 }, () => <Mark size={64} />))
+    // LocalBuddy 品牌：马头标志随明暗主题切换黑白线稿，旁边是 LocalBuddy 字标，替换上游官方名称与鲸鱼标志。
+    ctx.slots.inject('sidebar.brand.mark', () => ctx.slots.register({ name: 'sidebar.brand.mark' }, ({ size }: { size?: number }) => <BrandMark ctx={ctx} size={size} />))
+    ctx.slots.inject('sidebar.brand.name', () => ctx.slots.register({ name: 'sidebar.brand.name' }, () => <span className="openmemfitWordmark">LocalBuddy</span>))
+    ctx.slots.inject('conversation.hero.brand.mark', () => ctx.slots.register({ name: 'conversation.hero.brand.mark', priority: -100 }, () => <BrandMark ctx={ctx} size={64} />))
     const glyphs: Record<string, string> = {
       'browser-toggle': 'M2 5h12M5 2v3M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1',
       'openmemfit-computer-use': 'M5 14h6M8 11v3M2 2h12v9H2z',

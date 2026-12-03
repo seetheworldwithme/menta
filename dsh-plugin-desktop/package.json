@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-desktop",
   "version": "2.0.18",
-  "description": "Private shared desktop modules, native components and packaging helpers used by Menta Beta",
+  "description": "Private shared desktop modules, native components and packaging helpers used by LocalBuddy",
   "license": "MIT",
   "repository": {
     "type": "git",

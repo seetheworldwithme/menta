@@ -25,6 +25,8 @@ import { createOperationHistory } from './upstream-family.ts'
 import type { DesktopFailureStage } from '../../dsh-plugin-desktop/src/recovery-copy.ts'
 
 interface RuntimeOptions {
+  /** Product authorization is checked before every Host creation, including recovery restarts. */
+  licenseExpiresAt?(): number
   home: string
   /** Disposable desktop settings; recovery continues to address the original home. */
   stateHome?: string
@@ -387,6 +389,7 @@ export class NextDesktopRuntime {
 
   private createHost(onFailure: (error: Error) => void) {
     const { options } = this
+    const licenseExpiresAt = options.licenseExpiresAt?.()
     const actualHome = this.safeMode ? this.safeHome! : options.home
     const profile = this.safeMode ? DEFAULT_PROFILE : this.selected
     const effective = this.safeMode ? { ...SAFE_MODE_PREFERENCES } : this.preferences
@@ -398,6 +401,7 @@ export class NextDesktopRuntime {
     let stopped = false
     const host = new DesktopHostProcess(options.executable, options.root, new NextProfiles(actualHome).directory(profile), undefined,
       { ...process.env, DSH_HOME: actualHome, DSH_NEXT_NATIVE_TOKEN: token, OPENMEMFIT_ELECTRON_BROWSER: '1',
+        ...(licenseExpiresAt === undefined ? {} : { DSH_DESKTOP_LICENSE_EXPIRES_AT: String(licenseExpiresAt) }),
         DSH_NEXT_PREFERENCES: JSON.stringify(effective), DSH_NEXT_TRUSTED_HOSTS: JSON.stringify(addresses),
         [SYSTEM_PROXY_ENV]: JSON.stringify(options.systemProxy?.() ?? {}),
         ...(this.safeMode ? { DSH_TELEMETRY_DISABLED: '1' } : {}) },

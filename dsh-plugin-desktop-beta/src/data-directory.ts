@@ -26,6 +26,8 @@ export interface DataDirectoryLocation {
 export function defaultDataDirectory(userHome = homedir()): string { return join(userHome, '.menta-desktop-beta') }
 
 export function dataDirectoryLocationRoot(packaged: boolean, appData: () => string, packageRoot: string): string {
+  // The fixed record directory keeps the former product name on purpose: LocalBuddy upgrades
+  // must keep finding the recorded data-directory choice instead of forgetting it.
   return packaged ? join(appData(), 'Menta Beta', 'home') : join(packageRoot, '.menta', 'home')
 }
 

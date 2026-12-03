@@ -7,7 +7,7 @@ import { test } from 'node:test'
 
 const root = resolve(import.meta.dirname, '..')
 const variants = [
-  ['dsh-plugin-desktop-beta', 'Menta Beta', 'menta-beta'],
+  ['dsh-plugin-desktop-beta', 'LocalBuddy', 'menta-beta'],
 ]
 
 for (const [directory, product, executable] of variants) {
@@ -16,7 +16,7 @@ for (const [directory, product, executable] of variants) {
     const manifest = JSON.parse(readFileSync(join(root, directory, 'package.json'), 'utf8'))
     const { build } = manifest
     assert.equal(build.productName, product)
-    assert.match(build.appId, /^com\.megavector\.menta\.desktop(?:\.(?:beta|next))?$/)
+    assert.match(build.appId, /^com\.megavector\.localbuddy\.desktop(?:\.(?:beta|next))?$/)
     assert.equal(build.linux.executableName, executable)
     assert.equal(build.deb.packageName, executable)
     assert.equal(manifest.desktopName, `${executable}.desktop`)
@@ -42,23 +42,23 @@ for (const [directory, product, executable] of variants) {
     })
     const translate = locale.bind('menta-brand-test')
     const userTitle = 'My OpenMemfit / DSH Desktop / DeepSeek Harness project'
-    assert.equal(translate('greeting', { title: userTitle }), `Open 智能体 for ${userTitle}`)
-    assert.equal(translate('sentence'), 'Restart 智能体.')
+    assert.equal(translate('greeting', { title: userTitle }), `Open LocalBuddy for ${userTitle}`)
+    assert.equal(translate('sentence'), 'Restart LocalBuddy.')
     assert.equal(translate('api'), 'DSH_HOME @deepseek-ai/dsh dsh-plugin-desktop')
-    assert.equal(locale.resolveText('DeepSeek Harness'), '智能体')
+    assert.equal(locale.resolveText('DeepSeek Harness'), 'LocalBuddy')
     locale.setLocale('zh')
-    assert.equal(translate('greeting', { title: userTitle }), `打开智能体，${userTitle}`)
-    assert.equal(locale.resolveText({ en: 'DSH', zh: 'OpenMemfit' }), '智能体')
+    assert.equal(translate('greeting', { title: userTitle }), `打开 LocalBuddy，${userTitle}`)
+    assert.equal(locale.resolveText({ en: 'DSH', zh: 'OpenMemfit' }), 'LocalBuddy')
   })
 
   test(`${product}: browser launch document, web app name and icons are branded before boot`, () => {
     const directory = dirname(require.resolve('@deepseek-ai/dsh-web-frontend/dist/index.html'))
     const html = readFileSync(join(directory, 'index.html'), 'utf8')
-    assert.match(html, /<title>智能体<\/title>/)
-    assert.match(html, /apple-mobile-web-app-title" content="智能体"/)
+    assert.match(html, /<title>LocalBuddy<\/title>/)
+    assert.match(html, /apple-mobile-web-app-title" content="LocalBuddy"/)
     const manifest = JSON.parse(readFileSync(join(directory, 'manifest.webmanifest'), 'utf8'))
-    assert.equal(manifest.name, '智能体')
-    assert.equal(manifest.short_name, '智能体')
+    assert.equal(manifest.name, 'LocalBuddy')
+    assert.equal(manifest.short_name, 'LocalBuddy')
     assert.equal(manifest.icons[0].src, 'favicon.svg')
   })
 }

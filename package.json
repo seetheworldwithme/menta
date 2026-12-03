@@ -1,7 +1,7 @@
 {
   "name": "deepseek-harness-desktop",
   "private": true,
-  "description": "Menta product workspace",
+  "description": "LocalBuddy product workspace",
   "license": "MIT",
   "packageManager": "yarn@4.18.0",
   "engines": {

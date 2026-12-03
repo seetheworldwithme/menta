@@ -1,5 +1,7 @@
 /** Official Desktop transport with a Host-independent native shell. */
 import { installDesktopShortcuts } from './keyboard.ts'
+import { DesktopLicense } from './license.ts'
+import { LICENSE_PUBLIC_KEY } from './license-public-key.ts'
 import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { readFileSync, rmSync } from 'node:fs'
@@ -93,6 +95,8 @@ const dshArguments = dshCommandArguments(process.argv, process.platform, process
 if (dshArguments !== undefined) execDshCommand(dshArguments)
 const normalElectronData = join(home, 'electron-user-data')
 privateDirectory(normalElectronData)
+// The Electron data identity keeps the former product name so an upgrade to LocalBuddy
+// preserves keybindings, certificates and browser partitions under the same userData tree.
 app.setName('Menta Beta')
 // Keep one application owner across normal and safe launches, before switching
 // Chromium storage to the disposable environment.
@@ -121,6 +125,9 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'dsh-app', privileges: {
 } }])
 
 let mainWindow: BrowserWindow | undefined
+let desktopLicense: DesktopLicense | undefined
+let licenseStopping: Promise<void> | undefined
+let licenseLocked = false
 let rendererRecovery: NextRendererRecovery | undefined
 let rendererDocumentId = ''
 /** The main-window load the Desktop started, until its navigation begins or the load settles; any other main-frame navigation came from the page. */
@@ -164,7 +171,7 @@ const crashDumps = join(normalElectronData, 'Crashpad')
 if (ownsInstance) {
   try {
     app.setPath('crashDumps', crashDumps)
-    startCrashReporting(crashReporter, { productName: 'Menta Beta', version, dsh: dshVersion })
+    startCrashReporting(crashReporter, { productName: 'LocalBuddy', version, dsh: dshVersion })
   } catch (error) { console.error('Local crash reporting is unavailable', error) }
 }
 // Finder and Dock launches carry no login-shell exports. Reading them takes one login shell's startup
@@ -179,6 +186,11 @@ const platformView = new DesktopPlatformView(join(root, 'lib', 'preload-platform
 const primaryRuntime = join(app.isPackaged ? join(process.resourcesPath, 'runtime') : join(root, '.desktop-build', 'runtime'), process.arch, 'primary-runtime')
 const agentBrowser: ElectronAgentBrowser = new ElectronAgentBrowser(browserGuests, request => { mainWindow?.webContents.send(IPC.browserAgentOpen, request) })
 const runtime: NextDesktopRuntime = new NextDesktopRuntime({
+  licenseExpiresAt: () => {
+    if (!desktopLicense) throw new Error('activation-required')
+    desktopLicense.assertAllowed()
+    return desktopLicense.snapshot().expiresAt!
+  },
   onBrowserRequest: (request, signal) => agentBrowser.execute(request, signal),
   home, root, primaryRuntime, executable: process.execPath, addresses: () => [...desktopLanAddresses()], systemProxy: () => systemProxy,
   prepareEnvironment: () => prepareHostEnvironment(),
@@ -290,7 +302,7 @@ function state(): DesktopState {
     recovery = { bundles: [], checkpoints: [], profileDirectory: join(home, 'profiles', runtime.selected),
       usingDefaultDirectory, error: String(error), diagnosticsFile, notice: recoveryNotice }
   }
-  return { ...runtime.state(), recovery, dataDirectory: { source: dataSource, environmentHome: environmentHome === undefined ? null : resolve(environmentHome) },
+  return { ...runtime.state(), license: desktopLicense?.snapshot(), recovery, dataDirectory: { source: dataSource, environmentHome: environmentHome === undefined ? null : resolve(environmentHome) },
     onboarding, ...(onboarding ? { onboardingComputerUse } : {}), platform: process.platform, version,
     ...(['darwin', 'win32', 'linux'].includes(process.platform) ? { updates: updates.snapshot() } : {}),
     trayAvailable: native.available, notificationsAvailable: Notification.isSupported() }
@@ -378,7 +390,7 @@ function createWindow(preload: string, primary = false): BrowserWindow {
   if (primary) settledMainWindowState = restored
   const window = new BrowserWindow({ width: MAIN_WINDOW_WIDTH, height: MAIN_WINDOW_HEIGHT, minWidth: MAIN_WINDOW_MIN_WIDTH, minHeight: MAIN_WINDOW_MIN_HEIGHT,
     ...(restored?.bounds ?? {}),
-    show: false, title: '智能体 Beta',
+    show: false, title: 'LocalBuddy',
     ...(process.platform !== 'darwin' ? { icon: unpackedPath(join(root, 'build', process.platform === 'win32' ? 'app-icon.ico' : 'app-icon.png')) } : {}),
     ...(!primary ? auxiliaryWindowChromeOptions() : {}),
     ...(process.platform === 'win32' && primary ? {
@@ -476,8 +488,9 @@ function openSettings(page: DesktopSettingsPage = 'general'): void {
   mainWindow?.webContents.send(IPC.settingsOpen)
 }
 
-function openControls(page: 'general' | 'profiles' | 'create-profile' | 'tools' | 'recovery' | 'permissions' | 'onboarding' = 'general'): void {
+function openControls(page: 'general' | 'profiles' | 'create-profile' | 'tools' | 'recovery' | 'permissions' | 'onboarding' | 'activation' = 'general'): void {
   if (quitting) return
+  if (desktopLicense && !desktopLicense.snapshot().allowed) page = 'activation'
   if (page === 'general' || page === 'tools' || page === 'permissions') { openSettings(page === 'permissions' ? 'permissions' : 'general'); return }
   if (page === 'recovery' && !runtime.safeMode && !runtime.recoveryMode) {
     rendererRecovery?.stop()
@@ -519,6 +532,7 @@ function openControls(page: 'general' | 'profiles' | 'create-profile' | 'tools' 
 }
 function openMain(): void {
   if (quitting || confirmingDataDirectory) return
+  if (desktopLicense && !desktopLicense.snapshot().allowed) { openControls('activation'); return }
   if (runtime.recoveryMode || runtime.state().phase === 'error') { openControls('recovery'); return }
   if (onboarding) { openControls('onboarding'); return }
   if (mainWindow && !mainWindow.isDestroyed()) { show(mainWindow); return }
@@ -637,7 +651,7 @@ function raiseDialogOwner(): BrowserWindow | undefined {
 
 async function confirmed(message: string, detail = t('将停止当前 Host，正在运行的任务会被中断。', 'This stops the current Host and interrupts running tasks.')): Promise<boolean> {
   const owner = raiseDialogOwner()
-  const options = { type: 'question' as const, title: '智能体 Beta', message, detail,
+  const options = { type: 'question' as const, title: 'LocalBuddy', message, detail,
     buttons: [t('继续', 'Continue'), t('取消', 'Cancel')], defaultId: 1, cancelId: 1 }
   const result = await (owner === undefined ? dialog.showMessageBox(options) : dialog.showMessageBox(owner, options))
   return result.response === 0 && !quitting
@@ -653,7 +667,7 @@ async function chooseAgain(purpose: ProgramDirectoryPurpose, overlap: ProgramDir
 /** Say where Profile repair saved the previous configuration before the relaunch opens Desktop setup. */
 async function announceRepair(backup: string): Promise<void> {
   const owner = raiseDialogOwner()
-  const options = { type: 'info' as const, title: '智能体 Beta', message: t('Profile 已修复', 'Profile repaired'),
+  const options = { type: 'info' as const, title: 'LocalBuddy', message: t('Profile 已修复', 'Profile repaired'),
     detail: t(`修复前的配置已备份到：\n${backup}\n\n应用将重启并打开设置向导，请重新选择插件市场、远程控制等功能。如需撤销修复，可在恢复助手的“快速恢复”页恢复修复前的配置。`,
       `The previous configuration was backed up to:\n${backup}\n\nThe app will restart and open the setup wizard, where you can choose Market, remote control and other features again. To undo the repair, restore the previous configuration from Quick recovery in the recovery assistant.`),
     buttons: [t('重启', 'Restart'), t('在文件夹中显示', 'Show in Folder')], defaultId: 0, cancelId: 0 }
@@ -678,7 +692,7 @@ async function promptAvailableUpdate(): Promise<void> {
   const owner = raiseDialogOwner()
   const options = {
     type: 'info' as const,
-    title: '智能体 Beta',
+    title: 'LocalBuddy',
     message: updateLabel(snapshot, windowsLanguage),
     buttons: [manual ? t('前往下载', 'Open download page') : t('下载更新', 'Download update'), t('稍后', 'Later')],
     defaultId: 0,
@@ -718,6 +732,31 @@ async function loggedCommand(input: Record<string, unknown>, type: string, sourc
 }
 
 async function performCommand(input: Record<string, unknown>, type: string, source: 'app' | 'shell' | 'native'): Promise<boolean | void> {
+  if (type === 'copy-activation-device') {
+    if (!desktopLicense) throw new Error('activation-required')
+    const value = desktopLicense.snapshot().device
+    if (!value) throw new Error('no-device')
+    clipboard.writeText(value)
+    return
+  }
+  if (type === 'activate-license') {
+    if (!desktopLicense || typeof input.license !== 'string') throw new Error('invalid-license')
+    const wasLocked = !desktopLicense.snapshot().allowed
+    desktopLicense.activate(input.license)
+    if (wasLocked) {
+      await licenseStopping
+      licenseLocked = false
+      // The Host's deadline is captured on startup. A restart also renews that deadline.
+      if (!runtime.recoveryMode && !onboarding) void runtime.start().catch(() => {})
+      openMain()
+      if (!onboarding && !runtime.recoveryMode) shellWindow?.close()
+    } else {
+      await runtime.restart()
+      await reloadMain()
+    }
+    return
+  }
+  if (desktopLicense && !desktopLicense.snapshot().allowed && type !== 'quit' && type !== 'close-controls' && type !== 'controls') throw new Error('activation-required')
   if (type === 'confirm-lan') return confirmLanAccess()
   if (type === 'controls') {
     if (input.page !== undefined && (typeof input.page !== 'string' || !['general', 'profiles', 'create-profile', 'tools', 'recovery', 'permissions'].includes(input.page))) throw new Error('Invalid controls page')
@@ -734,7 +773,7 @@ async function performCommand(input: Record<string, unknown>, type: string, sour
         if (snapshot.phase === 'available' && (snapshot.installable || process.platform === 'linux')) await promptAvailableUpdate()
         else {
           const owner = raiseDialogOwner()
-          const options = { type: 'info' as const, title: '智能体 Beta', message: updateLabel(snapshot, windowsLanguage) }
+          const options = { type: 'info' as const, title: 'LocalBuddy', message: updateLabel(snapshot, windowsLanguage) }
           await (owner === undefined ? dialog.showMessageBox(options) : dialog.showMessageBox(owner, options))
         }
       }).catch(error => runtime.diagnostics.append(String(error), 'warn'))
@@ -783,7 +822,7 @@ async function performCommand(input: Record<string, unknown>, type: string, sour
     if (type === 'restart-app' || type === 'restart-recovery') {
       if (!await confirmed(type === 'restart-recovery'
         ? t('重启应用并进入恢复模式？', 'Restart the application in recovery mode?')
-        : t('现在重启智能体 Beta？', 'Restart 智能体 Beta now?'), type === 'restart-recovery'
+        : t('现在重启 LocalBuddy？', 'Restart LocalBuddy now?'), type === 'restart-recovery'
         ? t('应用将先打开恢复助手，暂不加载当前 Profile 和插件。正在运行的任务会中断。', 'The recovery assistant will open before loading the current Profile and plugins. Running tasks will be interrupted.')
         : undefined)) return
       relaunch = relaunchArguments(process.argv.slice(1), type === 'restart-recovery', runtime.safeMode)
@@ -978,7 +1017,7 @@ async function recoveryAction(input: Record<string, unknown>): Promise<void> {
   const action = input.action
   recoveryNotice = undefined
   if (action === 'restart') {
-    if (!await confirmed(runtime.safeMode ? t('退出安全模式并重启？', 'Exit Safe Mode and restart?') : t('现在重启智能体 Beta？', 'Restart 智能体 Beta now?'),
+    if (!await confirmed(runtime.safeMode ? t('退出安全模式并重启？', 'Exit Safe Mode and restart?') : t('现在重启 LocalBuddy？', 'Restart LocalBuddy now?'),
       runtime.safeMode
         ? t('应用将返回原 Profile，并移除临时环境。临时数据不会保留，正在运行的任务会中断。', 'The app will return to the original Profile and remove the temporary environment. Temporary data will not be kept, and running tasks will be interrupted.')
         : t('应用将退出恢复助手，重新启动原 Profile。', 'The app will leave the recovery assistant and restart the original Profile.'))) return
@@ -1065,12 +1104,12 @@ async function recoveryAction(input: Record<string, unknown>): Promise<void> {
  */
 function execDshCommand(args: readonly string[]): never {
   if (dataLocation.error) {
-    console.error(`Menta Beta: the data directory choice cannot be read; open Menta Beta to repair it: ${dataLocation.error}`)
+    console.error(`LocalBuddy: the data directory choice cannot be read; open LocalBuddy to repair it: ${dataLocation.error}`)
     return process.exit(1)
   }
   let profile: string | undefined
   try { profile = new NextProfiles(home).active } catch (error) {
-    console.error(`Menta Beta: the selected Profile cannot be read; name one with --profile: ${String(error)}`)
+    console.error(`LocalBuddy: the selected Profile cannot be read; name one with --profile: ${String(error)}`)
   }
   const command = dshCommandInvocation({ executable: process.execPath, root, args, home, profile, environment: process.env })
   return process.execve!(command.file, command.args, command.env)
@@ -1095,7 +1134,7 @@ async function confirmDataDirectory(): Promise<boolean> {
   // No window exists yet; a relaunched macOS app is not activated on its own.
   if (process.platform === 'darwin') app.focus({ steal: true })
   confirmingDataDirectory = true
-  const { response } = await dialog.showMessageBox({ type: 'warning', title: '智能体 Beta', noLink: true,
+  const { response } = await dialog.showMessageBox({ type: 'warning', title: 'LocalBuddy', noLink: true,
     message: t('数据目录与上次不同', 'The data directory differs from the last launch'),
     detail: [
       t(`本次：${home}（${source}）`, `This launch: ${home} (${source})`),
@@ -1177,7 +1216,7 @@ async function backupDataDirectory(): Promise<void> {
   if (failure) throw new Error(t('备份未完成：', 'Backup failed: ') + failure.message)
   runtime.diagnostics.append(`Backed up the data directory to ${destination}`)
   const done = raiseDialogOwner()
-  const notice = { type: 'info' as const, title: '智能体 Beta', message: t('数据目录已备份', 'Data directory backed up'), detail: destination,
+  const notice = { type: 'info' as const, title: 'LocalBuddy', message: t('数据目录已备份', 'Data directory backed up'), detail: destination,
     buttons: [t('在文件夹中显示', 'Show in folder'), t('完成', 'Done')], defaultId: 1, cancelId: 1, noLink: true }
   void (done === undefined ? dialog.showMessageBox(notice) : dialog.showMessageBox(done, notice))
     .then(result => { if (result.response === 0) shell.showItemInFolder(destination) })
@@ -1219,9 +1258,24 @@ function timed<T>(operation: Promise<T>): Promise<Timed<T>> {
   return operation.then(value => ({ value, ms: Math.round(performance.now() - started) }))
 }
 
+function createDesktopLicense(): DesktopLicense {
+  return new DesktopLicense({
+    file: join(app.getPath('appData'), 'LocalBuddy', 'activation.dat'), publicKey: LICENSE_PUBLIC_KEY,
+    encrypt: text => {
+      if (!safeStorage.isEncryptionAvailable() || (process.platform === 'linux' && safeStorage.getSelectedStorageBackend() === 'basic_text')) throw new Error('storage-error')
+      return safeStorage.encryptString(text).toString('base64')
+    },
+    decrypt: text => {
+      if (!safeStorage.isEncryptionAvailable() || (process.platform === 'linux' && safeStorage.getSelectedStorageBackend() === 'basic_text')) throw new Error('storage-error')
+      return safeStorage.decryptString(Buffer.from(text, 'base64'))
+    },
+  })
+}
+
 async function main(): Promise<void> {
   await app.whenReady()
   if (quitting) return
+  desktopLicense = createDesktopLicense()
   let inputRevision = 0
   let inputBlocked = false
   desktopShortcuts = installDesktopShortcuts(() => mainWindow, app.getPath('userData'),
@@ -1244,6 +1298,7 @@ async function main(): Promise<void> {
       return response
     }
     if (url.hostname !== 'app') return new Response(null, { status: 404 })
+    if (!desktopLicense!.snapshot().allowed) return new Response('Activation required', { status: 403 })
     if (url.pathname === '/' || url.pathname === '/index.html' || url.pathname.startsWith('/assets/')
       || ['/favicon.svg', '/manifest.webmanifest'].includes(url.pathname)) return serveWebDocument(request, webRoot)
     const auth = runtime.auth
@@ -1455,7 +1510,7 @@ async function main(): Promise<void> {
   native.createTray()
   updates.start()
   Menu.setApplicationMenu(process.platform === 'win32' ? null : Menu.buildFromTemplate([
-    { label: '智能体 Beta', submenu: native.items() }, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' },
+    { label: 'LocalBuddy', submenu: native.items() }, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' },
   ]))
   if (process.platform === 'win32') {
     ipcMain.handle(IPC.windowsMenu, (event, name: unknown, x: unknown, y: unknown) => {
@@ -1488,7 +1543,22 @@ async function main(): Promise<void> {
       if (validColor(symbolColor)) mainWindow!.setTitleBarOverlay({ color: WINDOWS_CAPTION_FILL, symbolColor })
     })
   }
-  if (runtime.recoveryMode) openControls('recovery')
+  const licenseTimer = setInterval(() => {
+    if (quitting || desktopLicense!.snapshot().allowed || licenseStopping || licenseLocked) return
+    licenseLocked = true
+    rendererRecovery?.stop()
+    platformView.close()
+    const previous = mainWindow
+    mainWindow = undefined
+    replacingWindow = true
+    try { previous?.destroy() } finally { replacingWindow = false }
+    licenseStopping = runtime.backend.stop().catch(error => runtime.diagnostics.append(String(error), 'error')).finally(() => { licenseStopping = undefined })
+    openControls('activation')
+  }, 1000)
+  licenseTimer.unref()
+  app.once('will-quit', () => clearInterval(licenseTimer))
+  if (!desktopLicense.snapshot().allowed) { licenseLocked = true; openControls('activation') }
+  else if (runtime.recoveryMode) openControls('recovery')
   else if (onboarding) openControls('onboarding')
   else { void runtime.start().catch(() => {}); openMain() }
   app.on('activate', openMain)

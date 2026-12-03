@@ -2,7 +2,7 @@
 
 中文 · [English](README.md)
 
-此私有 workspace 保留 [Menta Beta](../dsh-plugin-desktop-beta/README.zh.md)
+此私有 workspace 保留 [LocalBuddy](../dsh-plugin-desktop-beta/README.zh.md)
 引用的源码模块、原生 UI 组件与打包工具。历史目录名保留以维持引用关系，
 不再提供独立 Stable 界面、Electron 入口、插件导出、构建或发布命令。
 

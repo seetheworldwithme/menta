@@ -33,7 +33,7 @@ it('composes the complete shipped UI in a fresh Profile without installing or re
   } finally { rmSync(home, { recursive: true, force: true }) }
 })
 
-it('restores the shipped workbench to an existing 智能体 Profile once and respects later removal', () => {
+it('restores the shipped workbench to an existing LocalBuddy Profile once and respects later removal', () => {
   const home = mkdtempSync(join(tmpdir(), 'menta-workbench-default-'))
   try {
     const manager = new NextProfiles(home)
@@ -83,7 +83,7 @@ it('migrates the first preview once and preserves a disabled bundle through star
   } finally { rmSync(home, { recursive: true, force: true }) }
 })
 
-it('an 智能体 preview never queries or downloads a 智能体 release', async () => {
+it('an LocalBuddy preview never queries or downloads a LocalBuddy release', async () => {
   const request = vi.fn()
   const home = mkdtempSync(join(tmpdir(), 'openmemfit-no-vendor-update-'))
   try {
@@ -94,7 +94,7 @@ it('an 智能体 preview never queries or downloads a 智能体 release', async 
     await updates.download()
     expect(request).not.toHaveBeenCalled()
     expect(updateAction(updates.snapshot())).toBeUndefined()
-    expect(updateLabel(updates.snapshot(), 'zh')).toContain('智能体')
+    expect(updateLabel(updates.snapshot(), 'zh')).toContain('LocalBuddy')
     updates.dispose()
   } finally { rmSync(home, { recursive: true, force: true }) }
 })

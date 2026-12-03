@@ -44,7 +44,7 @@ describe('desktop npm launcher', () => {
   })
 
   it('names the installed product and selected profile behavior', () => {
-    expect(DESKTOP_CLI_HELP).toContain('智能体')
+    expect(DESKTOP_CLI_HELP).toContain('LocalBuddy')
     expect(DESKTOP_CLI_HELP).toContain('[folder]')
     expect(DESKTOP_CLI_HELP).toContain('register the folder as a workspace')
     expect(DESKTOP_CLI_HELP).toContain('selected Web-capable profile')

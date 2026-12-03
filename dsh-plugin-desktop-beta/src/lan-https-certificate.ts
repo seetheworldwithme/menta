@@ -91,7 +91,7 @@ function certificateError(
 ): DesktopLanHttpsCertificateError {
   return new DesktopLanHttpsCertificateError(
     code,
-    `Menta Beta: ${message}`,
+    `LocalBuddy: ${message}`,
     cause === undefined ? {} : { cause },
   )
 }

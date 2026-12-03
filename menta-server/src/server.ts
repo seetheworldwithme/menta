@@ -70,7 +70,7 @@ export function createTeamServer(service: TeamService, options: ServerOptions) {
       assert(bearer ? principal.kind === 'desktop' : principal.kind === 'browser', 401, '登录凭证类型不匹配')
       if (!bearer && !['GET', 'HEAD'].includes(method)) assert(req.headers['x-menta-csrf'] === principal.csrf, 403, '安全令牌无效，请刷新页面')
       const p = principal
-      if (path === '/api/auth/me' && method === 'GET') { json(res, 200, { user: p.user, csrf: p.csrf, organization: service.setting('organization', '智能体团队'), policy: service.effectivePolicy(p.user) }); return }
+      if (path === '/api/auth/me' && method === 'GET') { json(res, 200, { user: p.user, csrf: p.csrf, organization: service.setting('organization', 'LocalBuddy 团队'), policy: service.effectivePolicy(p.user) }); return }
       if (path === '/api/auth/logout' && method === 'POST') { service.logout(p, ip); res.setHeader('set-cookie', cookie('', 0)); json(res, 200, { ok: true }); return }
       if (path === '/api/auth/password' && method === 'POST') { await service.changePassword(p, await readJson(req), ip); json(res, 200, { ok: true }); return }
       service.requireReady(p)

@@ -104,7 +104,7 @@ export function formatRecoveryPluginRemoveFailure(cause: unknown): string {
     return cause instanceof Error ? cause.stack ?? cause.message : String(cause)
   }
   return [
-    '智能体 plugin uninstall failed.',
+    'LocalBuddy plugin uninstall failed.',
     `Command: dsh plugin --profile ${cause.result.profileName} remove ${cause.result.packageName}`,
     `Package-manager policy: ${PNPM_IGNORE_MINIMUM_RELEASE_AGE}`,
     `Exit status: ${String(cause.result.exitCode)}`,
@@ -127,7 +127,7 @@ export async function removeRecoveryPlugin(
   }
   for (const [label, value] of [
     ['application executable', options.appExecutable],
-    ['智能体 bootstrap', options.dshBootstrapPath],
+    ['LocalBuddy bootstrap', options.dshBootstrapPath],
     ['Profile directory', options.profileDir],
     ['Harness home', options.homeDir],
     ['Node command directory', options.nodeBinDir],

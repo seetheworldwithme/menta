@@ -157,7 +157,7 @@ function prepare() {
   console.log(`Selected AA ${sourceRef} at ${commit}`)
   if (verifyRelease || process.argv.includes('--check')) {
     assertPreparedAaRelease(root, commit)
-    console.log(`AA release verified: Menta Beta uses ${commit}`)
+    console.log(`AA release verified: LocalBuddy uses ${commit}`)
     return
   }
   const packagePaths = AA_WORKSPACES.map(workspace => `${workspace}/package.json`)

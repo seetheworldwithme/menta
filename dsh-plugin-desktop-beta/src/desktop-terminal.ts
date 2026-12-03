@@ -158,9 +158,9 @@ interface DesktopTerminalFiles {
 
 /** Reject values that cannot be represented safely in generated command files. */
 function assertScriptValue(label: string, value: string): void {
-  if (value.length === 0) throw new Error(`Menta Beta: terminal ${label} must not be empty`)
+  if (value.length === 0) throw new Error(`LocalBuddy: terminal ${label} must not be empty`)
   if (/[\0\r\n]/.test(value)) {
-    throw new Error(`Menta Beta: terminal ${label} must not contain NUL or newlines`)
+    throw new Error(`LocalBuddy: terminal ${label} must not contain NUL or newlines`)
   }
 }
 
@@ -172,7 +172,7 @@ function quoteSh(value: string): string {
 /** Escape printable text following an `echo(` batch builtin. */
 function escapeBatchText(value: string): string {
   if (/\r|\n/.test(value)) {
-    throw new Error('Menta Beta: terminal Windows welcome text must not contain newlines')
+    throw new Error('LocalBuddy: terminal Windows welcome text must not contain newlines')
   }
   return value
     .replaceAll('^', '^^')
@@ -211,7 +211,7 @@ function prepareStateDirectory(stateDir: string): void {
   mkdirSync(stateDir, { recursive: true, mode: STATE_DIRECTORY_MODE })
   const stat = lstatSync(stateDir)
   if (!stat.isDirectory() || stat.isSymbolicLink()) {
-    throw new Error(`Menta Beta: terminal state path is not a private directory: ${stateDir}`)
+    throw new Error(`LocalBuddy: terminal state path is not a private directory: ${stateDir}`)
   }
   chmodSync(stateDir, STATE_DIRECTORY_MODE)
 }
@@ -350,18 +350,18 @@ function macWelcome(
     `export PATH=${quoteSh(shimDir)}:"\${PATH:-}"`,
     `cd ${quoteSh(options.profileDir)}`,
     "printf '\\033[2J\\033[3J\\033[H'",
-    `printf '%s\\n' ${quoteSh(`Menta ${options.productVersion} terminal`)}`,
+    `printf '%s\\n' ${quoteSh(`LocalBuddy ${options.productVersion} terminal`)}`,
     `printf '%s\\n' ${quoteSh(terminalModeLabel(options.mode))}`,
     `printf '%s\\n' ${quoteSh(`Profile: ${options.profileName}`)}`,
     `printf '%s\\n' ${quoteSh(`Profile directory: ${options.profileDir}`)}`,
-    `printf '%s\\n' ${quoteSh(`Menta data directory: ${options.homeDir}`)}`,
+    `printf '%s\\n' ${quoteSh(`LocalBuddy data directory: ${options.homeDir}`)}`,
     `printf '%s\\n' ${quoteSh(`Plugin commands without --profile modify the ${options.profileName} profile.`)}`,
     `printf '%s\\n' ${quoteSh('Commands:')}`,
     `printf '  %s\\n' ${quoteSh(commandHelp)}`,
     `printf '  %s\\n' ${quoteSh(pluginAdd)}`,
     `printf '  %s\\n' ${quoteSh(pluginRemove)}`,
     `printf '  %s\\n' ${quoteSh(pluginUpdate)}`,
-    `printf '%s\\n' ${quoteSh('Restart Menta after plugin changes.')}`,
+    `printf '%s\\n' ${quoteSh('Restart LocalBuddy after plugin changes.')}`,
     'case "${SHELL:-/bin/zsh}" in',
     '  */bash)',
     '    export DSH_DESKTOP_USER_BASHRC="${HOME:-}/.bashrc"',
@@ -394,18 +394,18 @@ function windowsWelcome(): string {
     `$dshDesktopPath = @($env:${PATH} -split ';' | Where-Object { -not [string]::Equals($_, $dshDesktopShimDir, [StringComparison]::OrdinalIgnoreCase) })`,
     `$env:${PATH} = (@($dshDesktopShimDir) + $dshDesktopPath) -join ';'`,
     `Set-Location -LiteralPath $env:${WINDOWS_PROFILE_DIRECTORY}`,
-    `Write-Host ("Menta {0} terminal" -f $env:${WINDOWS_PRODUCT_VERSION})`,
+    `Write-Host ("LocalBuddy {0} terminal" -f $env:${WINDOWS_PRODUCT_VERSION})`,
     `Write-Host $env:${WINDOWS_TERMINAL_MODE}`,
     `Write-Host ("Profile: {0}" -f $env:${DEFAULT_PROFILE})`,
     `Write-Host ("Profile directory: {0}" -f $env:${WINDOWS_PROFILE_DIRECTORY})`,
-    `Write-Host ("Menta data directory: {0}" -f $env:${DSH_HOME})`,
+    `Write-Host ("LocalBuddy data directory: {0}" -f $env:${DSH_HOME})`,
     `Write-Host ("Plugin commands without --profile modify the {0} profile." -f $env:${DEFAULT_PROFILE})`,
     `Write-Host 'Commands:'`,
     `Write-Host '  ${commandHelp}'`,
     `Write-Host '  ${pluginAdd}'`,
     `Write-Host '  ${pluginRemove}'`,
     `Write-Host '  ${pluginUpdate}'`,
-    `Write-Host 'Restart Menta after plugin changes.'`,
+    `Write-Host 'Restart LocalBuddy after plugin changes.'`,
     '',
   ].join('\r\n')
 }
@@ -421,18 +421,18 @@ function windowsCmdWelcome(): string {
     'setlocal EnableDelayedExpansion',
     `set "${RUN_AS_NODE}="`,
     `cd /d "!${WINDOWS_PROFILE_DIRECTORY}!"`,
-    `echo(Menta !${WINDOWS_PRODUCT_VERSION}! terminal`,
+    `echo(LocalBuddy !${WINDOWS_PRODUCT_VERSION}! terminal`,
     `echo(!${WINDOWS_TERMINAL_MODE}!`,
     `echo(Profile: !${DEFAULT_PROFILE}!`,
     `echo(Profile directory: !${WINDOWS_PROFILE_DIRECTORY}!`,
-    `echo(Menta data directory: !${DSH_HOME}!`,
+    `echo(LocalBuddy data directory: !${DSH_HOME}!`,
     `echo(Plugin commands without --profile modify the !${DEFAULT_PROFILE}! profile.`,
     'echo(Commands:',
     `echo(  ${escapeBatchText(commandHelp)}`,
     `echo(  ${escapeBatchText(pluginAdd)}`,
     `echo(  ${escapeBatchText(pluginRemove)}`,
     `echo(  ${escapeBatchText(pluginUpdate)}`,
-    `echo(${escapeBatchText('Restart Menta after plugin changes.')}`,
+    `echo(${escapeBatchText('Restart LocalBuddy after plugin changes.')}`,
     'endlocal & set "ELECTRON_RUN_AS_NODE="',
     '',
   ].join('\r\n')
@@ -441,7 +441,7 @@ function windowsCmdWelcome(): string {
 /** Create command shims and the interactive welcome script. */
 function prepareDesktopTerminalFiles(options: DesktopTerminalOptions): DesktopTerminalFiles {
   if (options.platform !== 'darwin' && options.platform !== 'win32') {
-    throw new Error(`Menta Beta: terminal is unsupported on ${options.platform}`)
+    throw new Error(`LocalBuddy: terminal is unsupported on ${options.platform}`)
   }
   assertDesktopProfileName(options.profileName)
   for (const [label, value] of [
@@ -494,7 +494,7 @@ function prepareDesktopTerminalFiles(options: DesktopTerminalOptions): DesktopTe
     replacePrivateFile(windowsCmdWelcomePath, windowsCmdWelcome(), PRIVATE_FILE_MODE)
     return files
   }
-  throw new Error(`Menta Beta: terminal is unsupported on ${options.platform}`)
+  throw new Error(`LocalBuddy: terminal is unsupported on ${options.platform}`)
 }
 
 /** Copy the Host environment and scope desktop command discovery to one terminal child. */
@@ -600,7 +600,7 @@ function resolveWindowsShell(
       executable,
     }
   }
-  throw new Error('Menta Beta: terminal requires pwsh.exe, powershell.exe, or cmd.exe on Windows')
+  throw new Error('LocalBuddy: terminal requires pwsh.exe, powershell.exe, or cmd.exe on Windows')
 }
 
 /** Convert one selected Windows shell into an argv-only launch. */
@@ -611,7 +611,7 @@ function windowsShellArgv(
   if (shell.kind === 'cmd') {
     const welcome = files.windowsCmdWelcomePath
     if (welcome === undefined) {
-      throw new Error('Menta Beta: terminal did not generate the Windows command prompt welcome script')
+      throw new Error('LocalBuddy: terminal did not generate the Windows command prompt welcome script')
     }
     return ['/D', '/K', 'call', welcome]
   }
@@ -636,7 +636,7 @@ function resolveWindowsCommandProcessor(
   const resolveExecutable = options.windowsExecutableResolver ?? defaultWindowsExecutableResolver
   const executable = resolveExecutable('cmd.exe', environment, exists)
   if (executable === undefined) {
-    throw new Error('Menta Beta: terminal requires cmd.exe to create a visible Windows console')
+    throw new Error('LocalBuddy: terminal requires cmd.exe to create a visible Windows console')
   }
   assertScriptValue('cmd.exe executable', executable)
   return executable
@@ -652,7 +652,7 @@ function windowsLaunchBroker(
   return [
     '@echo off',
     'setlocal EnableDelayedExpansion',
-    `start "Menta Beta" /D "!${WINDOWS_PROFILE_DIRECTORY}!" ${target}`,
+    `start "LocalBuddy" /D "!${WINDOWS_PROFILE_DIRECTORY}!" ${target}`,
     'exit /b %errorlevel%',
     '',
   ].join('\r\n')
@@ -666,11 +666,11 @@ function reportLaunchError(options: DesktopTerminalOptions, cause: Error): void 
       return
     } catch (reportCause) {
       const detail = reportCause instanceof Error ? reportCause.message : String(reportCause)
-      process.stderr.write(`Menta Beta: terminal error reporter failed: ${detail}\n`)
+      process.stderr.write(`LocalBuddy: terminal error reporter failed: ${detail}\n`)
       return
     }
   }
-  process.stderr.write(`Menta Beta: failed to open terminal: ${cause.message}\n`)
+  process.stderr.write(`LocalBuddy: failed to open terminal: ${cause.message}\n`)
 }
 
 /**

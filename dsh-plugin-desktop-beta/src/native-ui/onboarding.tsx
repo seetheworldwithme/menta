@@ -9,6 +9,7 @@ import { DesktopFrame } from '../../../dsh-plugin-desktop/src/native-ui/shared/D
 import type { DesktopBridge, DesktopPreferences, DesktopState } from '../desktop-contract.ts'
 import { installPluginControlsStyles } from '../client/plugin-controls-styles.ts'
 import { OFFICIAL_PLUGIN_INDEX } from '../upstream-family-labels.ts'
+import brandArtwork from '../client/assets/localbuddy-mark.png'
 import './onboarding.css'
 type Market = 'community' | 'dsh'
 // Keep official dialog dependencies out of recovery and the earlier setup pages.
@@ -39,7 +40,7 @@ export function Onboarding({ state, locale, bridge }: { state: Pick<DesktopState
   const disabled = busy || transitioning
   const steps = [t('欢迎', 'Welcome'), t('扩展功能', 'Extensions'), t('远程控制', 'Remote control'), t('电脑控制（试用）', 'Computer control (Preview)'), t('浏览器访问', 'Browser access'), t('恢复模式', 'Recovery')]
   const lastPage = steps.length - 1
-  const titles = [t('欢迎使用\n智能体 Beta', 'Welcome to\n智能体 Beta'), t('配置扩展功能', 'Configure extensions'), t('远程访问工作台', 'Access your workspace remotely'), t('配置电脑控制', 'Configure computer control'), t('配置浏览器访问', 'Configure browser access'), t('故障诊断与恢复', 'Diagnostics and recovery')]
+  const titles = [t('欢迎使用\nLocalBuddy', 'Welcome to\nLocalBuddy'), t('配置扩展功能', 'Configure extensions'), t('远程访问工作台', 'Access your workspace remotely'), t('配置电脑控制', 'Configure computer control'), t('配置浏览器访问', 'Configure browser access'), t('故障诊断与恢复', 'Diagnostics and recovery')]
   const descriptions = [
     t(`面向团队的 AI 智能体工作台。\n为配置环境「${state.selected}」设置常用功能。`, `An AI agent workspace for teams.\nSet up the essentials for profile “${state.selected}”.`),
     t(`按团队要求选择插件来源。\n暂不需要时可跳过，之后在插件页面配置。`, `Choose plugin sources according to your team’s requirements.\nYou can skip this step and configure them later in Plugins.`),
@@ -91,7 +92,7 @@ export function Onboarding({ state, locale, bridge }: { state: Pick<DesktopState
   }
 
   const builtinMarkets = [
-    { value: 'community', title: t('智能体插件目录', '智能体 plugin catalog'), badge: 'Beta', detail: t('浏览可用扩展，支持配置团队指定的插件来源。', 'Browse extensions and configure the plugin sources specified by your team.') },
+    { value: 'community', title: t('LocalBuddy 插件目录', 'LocalBuddy plugin catalog'), badge: 'Beta', detail: t('浏览可用扩展，支持配置团队指定的插件来源。', 'Browse extensions and configure the plugin sources specified by your team.') },
     { value: 'dsh', title: t('第三方插件目录', 'Third-party plugin catalog'), detail: t('由第三方维护的插件目录，安装前请确认来源。', 'A third-party plugin catalog. Check the source before installing.') },
   ] as const
   const exposures = [
@@ -137,7 +138,7 @@ export function Onboarding({ state, locale, bridge }: { state: Pick<DesktopState
         </section>
         <aside className="next-onboarding-panel next-onboarding-reveal" aria-label={steps[page]}>
           {page === 0 && <div className="next-onboarding-wordmark" aria-hidden="true">
-            <span>BETA</span>
+            <span className="next-onboarding-brand" style={{ maskImage: `url("${brandArtwork}")`, WebkitMaskImage: `url("${brandArtwork}")` }} /><span>LocalBuddy</span>
           </div>}
           {page === 1 && <div className="grid w-full gap-3" aria-label={t('扩展功能', 'Extensions')}>
             <RadioGroup aria-label={t('内置插件市场', 'Built-in plugin markets')} className="next-onboarding-choice-group" value={market} disabled={disabled || !marketEnabled} onValueChange={value => { if (marketEnabled) setMarket(value as Market) }}>
@@ -154,7 +155,7 @@ export function Onboarding({ state, locale, bridge }: { state: Pick<DesktopState
             </RadioGroup>
           </div>}
           {page === 2 && <figure className="next-onboarding-remote">
-            <div className="next-onboarding-remote-host"><Monitor size={48} strokeWidth={1.5} /><strong>智能体</strong><span>{t('本机工作台', 'This workspace')}</span></div>
+            <div className="next-onboarding-remote-host"><Monitor size={48} strokeWidth={1.5} /><strong>LocalBuddy</strong><span>{t('本机工作台', 'This workspace')}</span></div>
             <div className="next-onboarding-remote-pairing"><span />{t('设备配对', 'Device pairing')}<span /></div>
             <div className="next-onboarding-remote-clients"><span><Smartphone size={32} strokeWidth={1.5} />{t('手机', 'Phone')}</span><span><Tablet size={40} strokeWidth={1.5} />{t('平板与其他电脑', 'Tablet and other computers')}</span></div>
             <figcaption>{t('连接团队允许使用的远程服务', 'Connect through a service permitted by your team')}</figcaption>

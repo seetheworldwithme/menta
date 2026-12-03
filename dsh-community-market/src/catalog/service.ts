@@ -34,13 +34,13 @@ export interface BuiltInProviderDefinition {
 export const BUILT_IN_PROVIDERS: readonly BuiltInProviderDefinition[] = [
   {
     key: DSH_1024STORE_KEY,
-    name: '智能体 1024Store',
+    name: 'LocalBuddy 1024Store',
     description: '合作提供方目录。需要用户明确添加并启用。目录收录不代表插件经过审核或推荐。',
     providerId: DSH_1024STORE_PROVIDER_ID,
     adapterId: DSH_1024STORE_ADAPTER_ID,
     endpoint: DSH_1024STORE_ENDPOINT,
     attribution: {
-      name: '智能体 1024Store',
+      name: 'LocalBuddy 1024Store',
       url: 'https://deepseek1024.com',
       notice: 'Community catalog data provided by a cooperating provider.',
     },

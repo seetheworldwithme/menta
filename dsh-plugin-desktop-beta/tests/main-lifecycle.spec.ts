@@ -13,6 +13,8 @@ const originalMonitors = new Set(process.listeners('uncaughtExceptionMonitor'))
 afterEach(() => { for (const listener of process.listeners('uncaughtExceptionMonitor')) if (!originalMonitors.has(listener)) process.off('uncaughtExceptionMonitor', listener) })
 
 const fixture = vi.hoisted(() => ({
+  licenseAllowed: true,
+  activateLicense: vi.fn(),
   windows: [] as any[], trays: [] as any[], handlers: new Map<string, (...args: any[]) => any>(),
   load: vi.fn(), report: vi.fn(), plugin: vi.fn(), pluginDone: vi.fn(), diagnosticAppend: vi.fn(),
   terminalTarget: vi.fn(), openTerminal: vi.fn(), popup: vi.fn(), registerSchemes: vi.fn(),
@@ -31,6 +33,11 @@ const fixture = vi.hoisted(() => ({
   startupElevation: { relaunched: false, state: {} } as ReturnType<typeof import('../src/windows-elevation.ts').deElevateAtStartup>,
   elevation: undefined as import('../src/windows-elevation.ts').WindowsElevation | undefined,
 }))
+vi.mock('../src/license.ts', () => ({ DesktopLicense: class {
+  snapshot() { return { device: 'LB1-test-device', status: fixture.licenseAllowed ? 'trial' : 'expired', allowed: fixture.licenseAllowed, expiresAt: Date.now() + 86_400_000, remainingDays: 1 } }
+  assertAllowed() { if (!fixture.licenseAllowed) throw new Error('activation-required') }
+  activate(token: string) { fixture.activateLicense(token); fixture.licenseAllowed = true }
+} }))
 // Token queries and the de-elevated restart are Win32 calls; the lifecycle only sees their results.
 vi.mock('../src/windows-elevation.ts', async importOriginal => ({
   ...await importOriginal<typeof import('../src/windows-elevation.ts')>(),
@@ -158,7 +165,7 @@ vi.mock('electron', async () => {
   return { app, BrowserWindow, Tray, autoUpdater: Object.assign(new EventEmitter(), { setFeedURL: vi.fn(), checkForUpdates: vi.fn(), quitAndInstall: vi.fn() }), net: { fetch: vi.fn() },
     crashReporter: { start: fixture.crashStart },
     Notification: class { static isSupported() { return false } },
-    clipboard: {}, dialog: { showMessageBox: vi.fn(async () => ({ response: 0 })), showMessageBoxSync: vi.fn(() => 0), showOpenDialog: vi.fn(async () => ({ canceled: true, filePaths: [] })) }, shell: { showItemInFolder: vi.fn(), openExternal: vi.fn(async () => {}) }, safeStorage: {}, nativeTheme: { shouldUseDarkColors: true, on() {} },
+    clipboard: { writeText: vi.fn() }, dialog: { showMessageBox: vi.fn(async () => ({ response: 0 })), showMessageBoxSync: vi.fn(() => 0), showOpenDialog: vi.fn(async () => ({ canceled: true, filePaths: [] })) }, shell: { showItemInFolder: vi.fn(), openExternal: vi.fn(async () => {}) }, safeStorage: {}, nativeTheme: { shouldUseDarkColors: true, on() {} },
     nativeImage: { createFromPath: () => ({ isEmpty: () => false, setTemplateImage() {} }) },
     // Templates stay plain arrays for tray assertions; the popup spy is non-enumerable.
     Menu: { buildFromTemplate: (items: any) => Object.defineProperty(items, 'popup', { value: (options: unknown) => fixture.popup(items, options), configurable: true }), setApplicationMenu() {} },
@@ -172,6 +179,7 @@ vi.mock('electron', async () => {
 })
 
 beforeEach(async () => {
+  fixture.licenseAllowed = true; fixture.activateLicense.mockReset()
   vi.resetModules()
   fixture.windows.length = 0; fixture.trays.length = 0; fixture.handlers.clear()
   fixture.appPaths.clear(); fixture.lockPaths.length = 0; fixture.ownsInstance = true; fixture.runtimeOptions = undefined
@@ -196,9 +204,55 @@ beforeEach(async () => {
   vi.mocked(shell.showItemInFolder).mockClear()
 })
 
-afterEach(() => {
+afterEach(async () => {
+  const { app } = await import('electron')
+  app.emit('will-quit')
   for (const window of fixture.windows) if (!window.destroyed) window.destroy()
   rmSync(fixture.locationRoot, { recursive: true, force: true })
+})
+
+it('keeps expired installations on activation and denies Host startup until a valid license is entered', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'next-activation-'))
+  vi.stubEnv('MENTA_BETA_HOME', home)
+  fixture.licenseAllowed = false
+  try {
+    await import('../src/main.ts')
+    await vi.waitFor(() => expect(fixture.windows).toHaveLength(1))
+    const activation = fixture.windows[0]
+    expect(activation.loadedUrls.at(-1)).toContain('#activation')
+    expect(fixture.start).not.toHaveBeenCalled()
+    expect(() => fixture.runtimeOptions!.licenseExpiresAt!()).toThrow('activation-required')
+    const sender = { sender: activation.webContents, senderFrame: activation.webContents.mainFrame }
+    const command = fixture.handlers.get('dsh-next:command')!
+    await expect(command(sender, { type: 'restart' })).rejects.toThrow('activation-required')
+    const { clipboard } = await import('electron')
+    await command(sender, { type: 'copy-activation-device' })
+    expect(clipboard.writeText).toHaveBeenLastCalledWith('LB1-test-device')
+    await command(sender, { type: 'activate-license', license: 'signed-license' })
+    expect(fixture.activateLicense).toHaveBeenCalledWith('signed-license')
+    expect(fixture.start).toHaveBeenCalledOnce()
+    expect(fixture.windows.at(-1).loadedUrls.at(-1)).toBe('dsh-app://app/')
+  } finally { vi.unstubAllEnvs(); rmSync(home, { recursive: true, force: true }) }
+})
+
+it('stops the Host on expiry and keeps the activation form mounted across watchdog ticks', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'next-activation-expiry-'))
+  vi.stubEnv('MENTA_BETA_HOME', home)
+  vi.useFakeTimers()
+  try {
+    await import('../src/main.ts')
+    await vi.advanceTimersByTimeAsync(0)
+    const main = fixture.windows[0]
+    fixture.licenseAllowed = false
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(main.destroyed).toBe(true)
+    expect(fixture.stop).toHaveBeenCalledOnce()
+    const activation = fixture.windows.at(-1)
+    expect(activation.loadedUrls.at(-1)).toContain('#activation')
+    const loads = activation.loadedUrls.length
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(activation.loadedUrls).toHaveLength(loads)
+  } finally { vi.useRealTimers(); vi.unstubAllEnvs(); rmSync(home, { recursive: true, force: true }) }
 })
 
 it('repairs a crashed renderer and fences old document reports while preserving its Host', async () => {
@@ -268,7 +322,7 @@ it.runIf(installFileActions)('accepts file actions only from the main applicatio
   } finally { vi.unstubAllEnvs(); rmSync(home, { recursive: true, force: true }) }
 })
 
-it.skipIf(installFileActions)('registers no file actions where the followed 智能体 release has no client for them', async () => {
+it.skipIf(installFileActions)('registers no file actions where the followed LocalBuddy release has no client for them', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-file-actions-'))
   vi.stubEnv('MENTA_BETA_HOME', home)
   try {
@@ -307,7 +361,7 @@ it.runIf(installDesktopFileDrag)('accepts file drags only from the main applicat
   } finally { vi.unstubAllEnvs(); rmSync(home, { recursive: true, force: true }) }
 })
 
-it.skipIf(installDesktopFileDrag)('registers no file drag where the followed 智能体 release drags no files natively', async () => {
+it.skipIf(installDesktopFileDrag)('registers no file drag where the followed LocalBuddy release drags no files natively', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-file-drag-'))
   vi.stubEnv('MENTA_BETA_HOME', home)
   try {
@@ -545,7 +599,7 @@ it('pops the official editing context menu with Windows labels in the applicatio
     ], { window })
     const sender = { sender: window.webContents, senderFrame: window.webContents.mainFrame }
     fixture.handlers.get('dsh-next:locale')!(sender, 'en')
-    window.webContents.emit('context-menu', {}, { isEditable: false, selectionText: '智能体', editFlags })
+    window.webContents.emit('context-menu', {}, { isEditable: false, selectionText: 'LocalBuddy', editFlags })
     expect(fixture.popup).toHaveBeenLastCalledWith([{ role: 'copy', enabled: true, label: 'Copy', accelerator: '' }], { window })
     window.webContents.emit('context-menu', {}, { isEditable: false, selectionText: '', editFlags })
     expect(fixture.popup).toHaveBeenCalledTimes(2)
@@ -664,7 +718,7 @@ it('explains the first Windows GPU launch failure in a native dialog, records it
     app.emit('child-process-gone', {}, gpu)
     expect(dialog.showMessageBoxSync).toHaveBeenCalledOnce()
     const options = vi.mocked(dialog.showMessageBoxSync).mock.calls[0]![0]
-    expect(options).toMatchObject({ type: 'error', title: '智能体 Beta 无法启动', buttons: ['退出'], noLink: true })
+    expect(options).toMatchObject({ type: 'error', title: 'LocalBuddy 无法启动', buttons: ['退出'], noLink: true })
     expect(options.message).toContain('GPU 进程')
     expect(options.detail).toContain('以普通权限自动重新启动没有成功')
     expect(options.detail).toContain('「以管理员身份运行此程序」')
@@ -688,7 +742,7 @@ it('starts local-only Crashpad before any window and turns renderer and child fa
     await import('../src/main.ts')
     await vi.waitFor(() => expect(fixture.windows).toHaveLength(1))
     const { app } = await import('electron')
-    expect(fixture.crashStart).toHaveBeenCalledExactlyOnceWith({ productName: 'Menta Beta', uploadToServer: false, globalExtra: expect.objectContaining({ appVersion: expect.any(String) }) })
+    expect(fixture.crashStart).toHaveBeenCalledExactlyOnceWith({ productName: 'LocalBuddy', uploadToServer: false, globalExtra: expect.objectContaining({ appVersion: expect.any(String) }) })
     // Safe Mode swaps userData for disposable state; dumps stay beside the normal launch.
     expect(fixture.appPaths.get('crashDumps')).toBe(join(home, 'electron-user-data', 'Crashpad'))
     expect(fixture.memory.start).toHaveBeenCalledOnce()
@@ -966,7 +1020,7 @@ it('retains the Host when hiding to tray, restores the window, keeps failed-Host
     await vi.waitFor(() => expect(fixture.windows).toHaveLength(1))
     const window = fixture.windows[0]
     const tray = fixture.trays[0]
-    expect(tray.menu[0].label).toBe('打开智能体 Beta')
+    expect(tray.menu[0].label).toBe('打开 LocalBuddy')
     expect(tray.menu.at(-1).accelerator).toBe('CmdOrCtrl+Q')
     expect(tray.menu.some((item: any) => item.accelerator === 'CmdOrCtrl+,')).toBe(true)
     const preventDefault = vi.fn()
@@ -1016,9 +1070,9 @@ it('retains the Host when hiding to tray, restores the window, keeps failed-Host
     expect(() => takeSettings({ sender: controls.webContents, senderFrame: controls.webContents.mainFrame })).toThrow('Rejected')
     fixture.phase = 'ready'
     fixture.handlers.get('dsh-next:locale')!({ ...sender, senderFrame: {} }, 'en')
-    expect(tray.menu[0].label).toBe('打开智能体 Beta')
+    expect(tray.menu[0].label).toBe('打开 LocalBuddy')
     fixture.handlers.get('dsh-next:locale')!(sender, 'en')
-    expect(tray.menu[0].label).toBe('Open 智能体 Beta')
+    expect(tray.menu[0].label).toBe('Open LocalBuddy')
     const { app, dialog, systemPreferences, desktopCapturer } = await import('electron')
     const previousUrl = controls.webContents.mainFrame.url
     expect((await fixture.onPermission!('query', 'screen')).status).not.toBe('granted')

@@ -219,7 +219,7 @@ describe('DesktopDialogWindow', () => {
     const result = new DesktopDialogWindow({
       type: 'warning',
       title: 'Profile compatibility warning',
-      message: 'Current Profile “work” was used by Menta Beta.',
+      message: 'Current Profile “work” was used by LocalBuddy.',
       detail: 'Previous Menta: 0.1.2-alpha.5\nCurrent Menta: 0.1.1-rc.2',
       advisory: 'Warning: Menta version differences may make plugins unavailable.',
       presentation: 'profile-compatibility',

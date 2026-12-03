@@ -3,7 +3,7 @@
 [中文](README.zh.md) · English
 
 This private workspace retains source modules, native UI components and
-packaging helpers imported by [Menta Beta](../dsh-plugin-desktop-beta/README.md).
+packaging helpers imported by [LocalBuddy](../dsh-plugin-desktop-beta/README.md).
 The historical directory name is retained to preserve imports. It has no
 standalone Stable UI, Electron entry, plugin exports, build or release command.
 

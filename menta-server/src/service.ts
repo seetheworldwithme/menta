@@ -389,7 +389,7 @@ export class TeamService {
   catalog(p: Principal) {
     this.requireReady(p)
     return {
-      organization: this.setting('organization', '智能体团队'), user: p.user, policy: this.effectivePolicy(p.user),
+      organization: this.setting('organization', 'LocalBuddy 团队'), user: p.user, policy: this.effectivePolicy(p.user),
       resources: this.resources().filter(r => canUse(p.user, r)).map(r => {
         const artifact = this.db.get<Row>('SELECT sha256, length(bytes) AS size FROM artifacts WHERE resource_id=?', r.id)
         const config = r.kind === 'model' ? { model: r.config.model, models: configuredModels(r.config), contextWindow: r.config.contextWindow, maxTokens: r.config.maxTokens,
@@ -490,7 +490,7 @@ export class TeamService {
     this.requireAudit(p)
     const resources = this.resources(), users = this.users()
     return {
-      organization: this.setting('organization', '智能体团队'),
+      organization: this.setting('organization', 'LocalBuddy 团队'),
       members: users.filter(u => u.active).length, resources: resources.filter(r => r.enabled).length,
       devices: this.db.get<Row>("SELECT COUNT(*) AS n FROM sessions WHERE kind='desktop' AND expires_at>?", now())!.n,
       collected: this.db.get<Row>('SELECT COUNT(*) AS n FROM uploads')!.n,

@@ -868,7 +868,7 @@ describe('MarketSettingsTab', () => {
       await openInstalled()
 
       expect(await screen.findByText(en.updateBlocked)).toBeTruthy()
-      expect(screen.getByText('2.0.0 needs @deepseek-ai/dsh >=0.3.0; this 智能体 is 0.2.2-alpha.2')).toBeTruthy()
+      expect(screen.getByText('2.0.0 needs @deepseek-ai/dsh >=0.3.0; this LocalBuddy is 0.2.2-alpha.2')).toBeTruthy()
       expect(await screen.findByText(en.updateNoneInstallable)).toBeTruthy()
       expect((await screen.findByText(en.updateCheckNetwork)).getAttribute('title')).toBe('ETIMEDOUT registry.npmmirror.com')
       expect(screen.queryByRole('button', { name: new RegExp(`^${en.update}: `, 'u') })).toBeNull()

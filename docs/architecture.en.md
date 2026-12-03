@@ -1,6 +1,6 @@
 # Menta Architecture
 
-This page records the retired Stable architecture as historical reference. Since 2026-11-10, Menta Beta is the only maintained desktop product. See the [Beta guide](../dsh-plugin-desktop-beta/README.md) and [AGENTS.md](../AGENTS.md) for current entry points, ownership and checks. The former channel and plugin-export descriptions below are no longer development rules.
+This page records the retired Stable architecture as historical reference. Since 2026-11-10, LocalBuddy is the only maintained desktop product. See the [Beta guide](../dsh-plugin-desktop-beta/README.md) and [AGENTS.md](../AGENTS.md) for current entry points, ownership and checks. The former channel and plugin-export descriptions below are no longer development rules.
 
 ## Overview
 
@@ -65,7 +65,7 @@ The outer workspace uses Yarn. The pinned `deepseek-harness/` submodule keeps it
 
 ## Release-channel protocol
 
-Stable and Beta are separate physical npm packages and system applications; Git branches do not define the channels. Stable uses `dsh-plugin-desktop`, `Menta`, and `com.megavector.menta.desktop`; Beta uses `dsh-plugin-desktop-beta`, `Menta Beta`, and `com.megavector.menta.desktop.beta`. `upstream.json` records both channels' upstream versions, commits, and vendored-runtime manifests. Exact root resolutions ensure that each workspace resolves only its own Menta runtime.
+Stable and Beta are separate physical npm packages and system applications; Git branches do not define the channels. Stable uses `dsh-plugin-desktop`, `Menta`, and `com.megavector.menta.desktop`; Beta uses `dsh-plugin-desktop-beta`, `LocalBuddy`, and `com.megavector.menta.desktop.beta`. `upstream.json` records both channels' upstream versions, commits, and vendored-runtime manifests. Exact root resolutions ensure that each workspace resolves only its own Menta runtime.
 
 Version checks and installer downloads send `X-DSH-Desktop-Channel: stable|beta`. A check also sends the current version, while a download sends `X-DSH-Desktop-Target-Version`; the service must echo the requested channel and version. Legacy clients without the channel header are treated as stable. A Beta client requires an explicit `channel: "beta"` response. Stable accepts only release SemVer, while Beta accepts only `-beta.N`. Automatic Beta updates query only Beta. **Install Stable Edition** is a separate explicit operation that may select a lower version and installs Stable alongside Beta.
 

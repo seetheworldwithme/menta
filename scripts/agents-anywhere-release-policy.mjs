@@ -1,4 +1,4 @@
-/** Validate the AA artifact selected by Menta Beta. */
+/** Validate the AA artifact selected by LocalBuddy. */
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
