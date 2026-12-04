@@ -415,7 +415,7 @@ try {
   assert.equal(await remote.isChecked(), true)
   await marketFooter.waitFor({ state: 'hidden' })
   await openSettingsPanel()
-  await page.getByRole('dialog').getByRole('button', { name: /^(插件|Plugin Market)$/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /^(插件市场|Plugin Market)$/ }).click()
   // Exercise the real third-party page, not just its registration or toggle. Older
   // dshmarket bundles reference removed icon exports and crash only when rendered.
   await page.locator('[data-dsh-market-root]').waitFor({ state: 'visible' })
