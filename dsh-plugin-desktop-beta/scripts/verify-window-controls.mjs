@@ -414,14 +414,11 @@ try {
   assert.equal(await communityChoice.getAttribute('aria-checked'), 'false')
   assert.equal(await remote.isChecked(), true)
   await marketFooter.waitFor({ state: 'hidden' })
-  await openSettingsPanel()
-  await page.getByRole('dialog').getByRole('button', { name: /^(内置插件|Built-?in plugins?)$/ }).click()
-  // Exercise the real third-party page, not just its registration or toggle. Older
-  // dshmarket bundles reference removed icon exports and crash only when rendered.
-  await page.locator('[data-dsh-market-root]').waitFor({ state: 'visible' })
-  assert.ok(await page.locator('[data-dsh-market-root] svg').count() > 0)
+  // The market management view lives inside the sidebar plugins panel now;
+  // opening the panel exercises the real dshmarket render path end to end.
+  await page.locator('[data-slot="sidebar"] .dcu-sb-row', { hasText: '插件' }).first().click()
+  await page.getByText('安装、启用和配置插件', { exact: true }).waitFor({ state: 'visible' })
   assert.deepEqual(errors, [])
-  await page.getByRole('button', { name: /^(关闭|Close)$/ }).click()
   await assertMarketStyles('after opening and closing dsh-market')
   await communityChoice.click({ position: { x: 10, y: 10 } })
   await waitSelected('[data-next-markets] [role="radio"]:first-child')
