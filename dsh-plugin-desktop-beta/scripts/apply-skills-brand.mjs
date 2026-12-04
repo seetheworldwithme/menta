@@ -1,0 +1,21 @@
+/** 把技能管理器（@michengai/dsh-skills-manager）来源分组里的 DSH 图标换成 LocalBuddy 小马。
+ *  幂等：上游包升级或 yarn 重装后重跑一次即可。用法：corepack yarn workspace dsh-plugin-desktop-beta brand:skills */
+import { readFileSync, writeFileSync } from "node:fs"
+import { createRequire } from "node:module"
+import { pathToFileURL } from "node:url"
+
+const MARK = "data:image/png;base64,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"
+const require = createRequire(new URL("../package.json", import.meta.url))
+const file = new URL("lib/client.js", pathToFileURL(require.resolve("@michengai/dsh-skills-manager/package.json")))
+let src = readFileSync(file, "utf8")
+const definition = src.match(/var Hn="data:image\/png;base64,[A-Za-z0-9+/=]+"/)
+if (definition === null) {
+  console.log("skills-manager: 未找到 Hn 图标定义，上游结构可能已变更，跳过")
+} else if (definition[0].includes(MARK)) {
+  console.log("skills-manager: 小马图标已在位，无需处理")
+} else {
+  src = src.replace(definition[0], `var Hn="${MARK}"`)
+  src = src.replace("alt:\"DSH\"", "alt:\"LocalBuddy\"")
+  writeFileSync(file, src)
+  console.log("skills-manager: 已把 DSH 图标换成 LocalBuddy 小马（重启 LocalBuddy 后生效）")
+}
