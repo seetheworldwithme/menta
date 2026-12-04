@@ -287,14 +287,17 @@ export function verifyNextPayload(source: PayloadSource): void {
     const data = JSON.parse(source.entry(manifestPath)!.read().toString('utf8')) as {
       name?: string; dependencies?: Record<string, string>; peerDependencies?: Record<string, string>
       peerDependenciesMeta?: Record<string, { optional?: boolean }>; optionalDependencies?: Record<string, string>
+      dsh?: { client?: { inject?: readonly string[] } }
     }
     // Required peers are runtime edges too: a plugin whose peer is absent throws on import and the
     // Host reports it as an entry that did not activate, long after packaging reported success.
     // They are the packages most easily missed, because the workspace resolves them from the
     // repository root even when this application never declares them.
     const optionalPeers = data.peerDependenciesMeta ?? {}
+    // Peers a bundle declares as client injections are satisfied by the host client, not the Host payload.
+    const injected = new Set(data.dsh?.client?.inject ?? [])
     const required = [...Object.keys(data.dependencies ?? {}),
-      ...Object.keys(data.peerDependencies ?? {}).filter(name => optionalPeers[name]?.optional !== true)]
+      ...Object.keys(data.peerDependencies ?? {}).filter(name => optionalPeers[name]?.optional !== true && !injected.has(name))]
     for (const name of required) {
       const found = packagedManifest(source, manifestPath, name)
       if (found === undefined) {
