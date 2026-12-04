@@ -375,7 +375,7 @@ try {
   await communityChoice.click({ position: { x: 10, y: 10 } })
   await waitSelected('[data-next-markets] [role="radio"]:first-child')
   await assertMarketStyles('after enabling Community Market')
-  const marketFooter = footer.getByRole('button', { name: /插件市场|Plugin market/ })
+  const marketFooter = footer.getByRole('button', { name: /插件(市场)?|Plugin market/ })
   await marketFooter.waitFor()
   // Exercise pointer selection and optional-plugin teardown before AA can load
   // and accidentally claim an untagged settings sheet for its own lifetime.
@@ -415,7 +415,7 @@ try {
   assert.equal(await remote.isChecked(), true)
   await marketFooter.waitFor({ state: 'hidden' })
   await openSettingsPanel()
-  await page.getByRole('dialog').getByRole('button', { name: /^(插件市场|Plugin Market)$/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /^(内置插件|Built-?in plugins?)$/ }).click()
   // Exercise the real third-party page, not just its registration or toggle. Older
   // dshmarket bundles reference removed icon exports and crash only when rendered.
   await page.locator('[data-dsh-market-root]').waitFor({ state: 'visible' })
