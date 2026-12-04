@@ -70,7 +70,8 @@ it('archives the application like upstream Desktop with the required fuses and n
   expect(next.scripts['prepare:runtime']).toBe('node scripts/prepare-runtime.ts')
   // Like upstream Desktop's dev launcher, every development launch prepares the payload before the shell starts.
   expect(next.scripts.dev).toBe('yarn build && yarn prepare:runtime && node scripts/start.mjs')
-  expect(next.scripts.start).toBe('yarn prepare:runtime && node scripts/start.mjs')
+  // build 与 start 都先应用知识库侧栏补丁（node_modules 里的注入随重装还原）。
+  expect(next.scripts.start).toBe('yarn knowledge:sidebar && yarn prepare:runtime && node scripts/start.mjs')
   for (const name of ['@deepseek-ai/dsh-skill-office', '@deepseek-ai/dsh-tool-workspace-dependencies']) expect(next.dependencies[name], name).toBe(next.dependencies['@deepseek-ai/dsh'])
   expect(next.build.mac.icon).toBe('build/app-icon.icns')
   expect(existsSync(new URL('../build/app-icon.icns', import.meta.url))).toBe(true)
