@@ -34,6 +34,9 @@ function run(command: string, args: string[], input?: string): string {
   return execFileSync(command, args, { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim()
 }
 export async function protectedSkillsKey(home: string): Promise<Buffer> {
+  // 无系统凭据环境（CI、无头 Linux）通过显式环境密钥运行；生产部署不应设置它。
+  const fromEnvironment = process.env.LOCALBUDDY_PROTECTED_SKILLS_KEY
+  if (fromEnvironment !== undefined) return validate(fromEnvironment)
   // 系统凭据按用户共享；使用仓库已有的跨进程锁，避免并发初始化覆盖密钥。
   return withFileLock(join(homedir(), '.localbuddy-protected-skills-key'), async () => readSystemKey(home), { waitMs: 10000 })
 }

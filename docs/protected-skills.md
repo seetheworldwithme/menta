@@ -21,6 +21,7 @@ shell 子进程不经过 Host 的文件适配层：对 `~/.localbuddy/skills/dem
 ## 密钥与保护边界
 
 - macOS 使用系统 Keychain，Windows 使用 CurrentUser DPAPI 保护数据目录中的 `protected-skills.key`，Linux 使用 Secret Service / `secret-tool`。Linux 自动导入还要求 `lsof`。系统凭据初始化使用现有 `withFileLock` 跨进程串行化。
+- 无系统凭据环境（CI、无头 Linux）通过 `LOCALBUDDY_PROTECTED_SKILLS_KEY` 环境变量提供显式十六进制密钥；生产部署不应设置它，设置后密钥完全来自该变量。
 - 发现密文但找不到原凭据时拒绝生成替代密钥；读取错误不能被当作首次使用。Windows 的密钥文件不是可独立迁移的明文密钥。
 - 换机、换系统用户或恢复系统前必须保留可恢复的系统凭据。目前没有跨设备密钥导出/导入界面；仅复制加密技能文件不保证另一台 LocalBuddy 能解密。
 - 目标是阻止直接复制磁盘技能供其他软件导入。它不防同一系统用户调试 Host、读取临时运行文件、复制页面展示内容或从模型上下文提取指令；原始外部下载包和源仓库也不受此库保护。

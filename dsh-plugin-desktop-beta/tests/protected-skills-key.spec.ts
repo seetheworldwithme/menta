@@ -56,3 +56,11 @@ it('两个 Linux Host 首次初始化被现有跨进程锁串行化，得到同�
   expect(first).toEqual(second)
   expect(vi.mocked(execFileSync).mock.calls.filter(call => (call[1] as string[])[0] === 'store')).toHaveLength(1)
 })
+
+it('prefers an explicit environment key over the system credential store', async () => {
+  vi.stubEnv('LOCALBUDDY_PROTECTED_SKILLS_KEY', 'ab'.repeat(32))
+  const execCalls = vi.mocked(execFileSync).mock.calls
+  expect(await protectedSkillsKey('/tmp/protected-skills-env')).toEqual(Buffer.from('ab'.repeat(32), 'hex'))
+  // 环境密钥路径不触碰系统凭据库。
+  expect(execCalls.filter(call => String(call[0]).includes('security') || String(call[0]).includes('secret-tool'))).toHaveLength(0)
+})

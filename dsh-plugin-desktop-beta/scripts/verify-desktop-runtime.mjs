@@ -10,6 +10,8 @@ import { forwardWebRequest } from '../lib/web-document.js'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const home = mkdtempSync(join(tmpdir(), 'dsh-next-native-runtime-'))
+// 无系统凭据的 CI/无头环境：受保护技能使用显式测试密钥，Host 才能通过 fail-closed 启动。
+process.env.LOCALBUDDY_PROTECTED_SKILLS_KEY = '73'.repeat(32)
 let failures = 0
 const runtime = new NextDesktopRuntime({ root, home, executable: process.execPath, addresses: () => [],
   certificate: async () => { throw new Error('This test must not request system key storage or expose a LAN listener') },
