@@ -28,6 +28,7 @@ export const COMMUNITY_MARKET_PACKAGE = 'dsh-community-market'
 export const DSH_MARKET_PACKAGE = 'dshmarket'
 export const OFFICIAL_MARKET_PACKAGE = '@deepseek-ai/dsh-experimental-plugin-market-bundle'
 export const MENTA_EXPLORATION_PACKAGE = 'menta-plugin-exploration'
+export const KNOWLEDGE_BASE_PACKAGE = 'dsh-knowledge-base'
 /** Legacy shell shape, now projected from the standard Profile bundle selection. */
 export interface Features { remoteControl: boolean; market: boolean; dshMarket?: boolean; officialMarket?: boolean }
 export interface OnboardingChoices { features: Features; computerUse: boolean }
@@ -38,6 +39,7 @@ interface ProfileManifest {
     desktopNextPlugins?: number
     openmemfitBundles?: number
     mentaWorkbench?: 1
+    knowledgeBundle?: 1
     /**
      * Scheduled Tasks migration step: 1 carried 0.1.7 Web-row choices onto the
      * rc.2 optional bundle, 2 retired that bundle once upstream removed it.
@@ -142,6 +144,7 @@ export class NextProfiles {
     this.migrateSchedule(name)
     this.migrateOpenmemfitBundles(name, existing)
     this.migrateWorkbench(name, existing)
+    this.migrateKnowledgeBase(name, existing)
     return dir
   }
   create(name: string): string {
@@ -153,6 +156,7 @@ export class NextProfiles {
     this.migrateSchedule(name)
     this.migrateOpenmemfitBundles(name, false)
     this.migrateWorkbench(name, false)
+    this.migrateKnowledgeBase(name, false)
     return dir
   }
   /** Select shipped defaults once; subsequent official-manager choices survive restarts and HMR. */
@@ -172,6 +176,15 @@ export class NextProfiles {
     if (backup) new NextRecovery(this).backup(name, 'before-menta-workbench')
     manifest.dsh.profile.bundles = [...new Set([...manifest.dsh.profile.bundles, MENTA_EXPLORATION_PACKAGE])]
     manifest.dsh.mentaWorkbench = 1
+    atomicJson(join(this.directory(name), 'package.json'), manifest)
+  }
+  /** Ship the local knowledge base once; a later removal by the official manager stays authoritative. */
+  private migrateKnowledgeBase(name: string, backup: boolean): void {
+    const manifest = this.manifest(name)
+    if (manifest.dsh.knowledgeBundle === 1) return
+    if (backup) new NextRecovery(this).backup(name, 'before-knowledge-bundle')
+    manifest.dsh.profile.bundles = [...new Set([...manifest.dsh.profile.bundles, KNOWLEDGE_BASE_PACKAGE])]
+    manifest.dsh.knowledgeBundle = 1
     atomicJson(join(this.directory(name), 'package.json'), manifest)
   }
   features(name: string): Features {

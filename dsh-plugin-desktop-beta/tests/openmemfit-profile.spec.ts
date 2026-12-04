@@ -116,3 +116,24 @@ it('upgrades preview two without re-enabling an Archive bundle the user disabled
     for (const name of ['dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard']) expect(upgraded.dsh.profile.bundles).toContain(name)
   } finally { rmSync(home, { recursive: true, force: true }) }
 })
+
+it('ships the knowledge base once and respects later removal', () => {
+  const home = mkdtempSync(join(tmpdir(), 'menta-knowledge-base-'))
+  try {
+    const manager = new NextProfiles(home)
+    const dir = manager.ensure('desktop')
+    expect(JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).dsh.knowledgeBundle).toBe(1)
+    expect(loadNextProfile(dir, home).layers.some(layer => layer.packageName === 'dsh-knowledge-base')).toBe(true)
+    // The bundle's own patch resolves into concrete plugin rows: Host tools plus the Web console.
+    const knowledgeRows = composeEntries([readNextProfilePatches(dir, home, [])]).filter(row => row.name === 'dsh-knowledge-base' || row.name === 'dsh-knowledge-base/web')
+    expect(knowledgeRows.map(row => row.id)).toEqual(['knowledge-base', 'knowledge-base-web'])
+    // An explicit removal by the official manager stays authoritative on later launches.
+    const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
+    manifest.dsh.profile.bundles = manifest.dsh.profile.bundles.filter((name: string) => name !== 'dsh-knowledge-base')
+    writeFileSync(join(dir, 'package.json'), JSON.stringify(manifest))
+    const removed = readFileSync(join(dir, 'package.json'), 'utf8')
+    manager.ensure('desktop')
+    expect(readFileSync(join(dir, 'package.json'), 'utf8')).toBe(removed)
+    expect(loadNextProfile(dir, home).layers.some(layer => layer.packageName === 'dsh-knowledge-base')).toBe(false)
+  } finally { rmSync(home, { recursive: true, force: true }) }
+})

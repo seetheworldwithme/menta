@@ -36,6 +36,8 @@ interface PackageManifest extends RuntimePackageConstraints {
   readonly peerDependencies?: Readonly<Record<string, string>>
   readonly peerDependenciesMeta?: Readonly<Record<string, { readonly optional?: boolean }>>
   readonly optionalDependencies?: Readonly<Record<string, string>>
+  /** Client-injected services a bundle declares; the host client satisfies them, not the Host payload. */
+  readonly dsh?: { readonly client?: { readonly inject?: readonly string[] } }
 }
 
 function readManifest(directory: string): PackageManifest {
@@ -111,8 +113,10 @@ export function collectProductionClosure(desktopRoot: string, target = nextPacka
     const dependent = manifest.name ?? real
     const optionalPeers = manifest.peerDependenciesMeta ?? {}
     const optional = Object.keys(manifest.optionalDependencies ?? {})
+    // Peers a bundle declares as client injections are satisfied by the host client, not the Host payload.
+    const injected = new Set(manifest.dsh?.client?.inject ?? [])
     const required = [...Object.keys(manifest.dependencies ?? {}).filter(name => !optional.includes(name)),
-      ...Object.keys(manifest.peerDependencies ?? {}).filter(name => optionalPeers[name]?.optional !== true)]
+      ...Object.keys(manifest.peerDependencies ?? {}).filter(name => optionalPeers[name]?.optional !== true && !injected.has(name))]
     // A workspace package sits at the payload root, away from the tree that holds its development peers.
     const rootPeers = dependentDestination !== undefined && !dependentDestination.includes('/node_modules/') && installedPlacement(real) === undefined
       ? Object.keys(manifest.peerDependencies ?? {}).filter(name => manifest.dependencies?.[name] === undefined)
