@@ -6,7 +6,7 @@ The desktop product is named **LocalBuddy**, with LocalBuddy as the only desktop
 
 | Channel | System application ID | Linux executable and deb package | Default data directory |
 | --- | --- | --- | --- |
-| Beta | `com.megavector.localbuddy.desktop.beta` | `menta-beta` | `~/.menta-desktop-beta` |
+| Beta | `com.megavector.localbuddy.desktop.beta` | `menta-beta` | `~/.localbuddy` |
 
 Beta accepts `MENTA_BETA_HOME`. A directory chosen in the application still takes precedence over the environment variable. Installation and data anchors (the Electron userData record directory and the default data directory) keep their existing names, so an upgrade to LocalBuddy keeps the recorded data directory, keybindings and certificate state.
 

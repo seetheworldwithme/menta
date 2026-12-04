@@ -12,7 +12,7 @@ export const DESKTOP_RELEASE_IDENTITIES = Object.freeze({
     packageName: 'dsh-plugin-desktop-beta',
     productName: 'Menta Beta',
     appId: 'com.megavector.menta.desktop.beta',
-    homeDirectoryName: '.menta-desktop-beta',
+    homeDirectoryName: '.localbuddy',
   }),
 })
 

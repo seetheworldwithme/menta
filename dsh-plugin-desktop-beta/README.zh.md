@@ -23,7 +23,7 @@ corepack yarn check
 界面。根开发与发布命令继续遵守 Market 和 Agents Anywhere 的准备规则。
 打包入口为 `package:dir`、`dist:mac`、`dist:win` 和 `dist:linux`。
 
-默认数据目录为 `~/.menta-desktop-beta`，可以通过应用内选择或 `MENTA_BETA_HOME`
+默认数据目录为 `~/.localbuddy`，可以通过应用内选择或 `MENTA_BETA_HOME`
 覆盖。Profile、会话和凭证保存在该目录，恢复与安全模式保留原始 Profile。
 移除旧产品入口不会迁移或删除用户数据。
 

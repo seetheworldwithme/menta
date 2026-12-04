@@ -1,15 +1,17 @@
 /**
  * Resolve the Next data directory: a directory chosen in the app wins, `MENTA_BETA_HOME`
- * applies only without one, and `~/.menta-desktop-beta` is the default. The choice and the record of the last
+ * applies only without one, and `~/.localbuddy` is the default. The choice and the record of the last
  * launch live in one fixed directory, outside every data directory and independent of the
  * environment, so neither moves when the variable is added, changed or lost.
  */
-import { lstatSync, readdirSync, realpathSync } from 'node:fs'
+import { existsSync, lstatSync, readdirSync, renameSync, realpathSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { isAbsolute, join, relative, resolve } from 'node:path'
 import { atomicJson, privateDirectory, readPrivateFile } from './private-files.ts'
 
 export const DATA_DIRECTORY_VARIABLE = 'MENTA_BETA_HOME'
+/** The default directory name before the LocalBuddy rename; a one-time migration moves it. */
+export const LEGACY_DATA_DIRECTORY_NAME = '.menta-desktop-beta'
 const LOCATION_FILE = 'desktop-next-location.json'
 const LAST_HOME_FILE = 'desktop-next-last-home.json'
 
@@ -23,7 +25,48 @@ export interface DataDirectoryLocation {
   error?: string
 }
 
-export function defaultDataDirectory(userHome = homedir()): string { return join(userHome, '.menta-desktop-beta') }
+export function defaultDataDirectory(userHome = homedir()): string { return join(userHome, '.localbuddy') }
+
+export interface DataDirectoryMigration {
+  /** Whether the legacy directory was renamed to the new default. */
+  moved: boolean
+  from: string
+  to: string
+  /** Record files rewritten from the legacy path to the new one; empty when nothing moved. */
+  rewritten: string[]
+  error?: string
+}
+
+/**
+ * One-time brand rename of the data directory. When the legacy default holds data and the new
+ * default does not exist, the legacy directory is renamed on the same volume, and choice or
+ * last-launch records pointing at the legacy path follow it. A user-chosen directory or an
+ * explicit `MENTA_BETA_HOME` is never touched; the rename only moves the default.
+ */
+export function migrateLegacyDataDirectory(locationRoot: string, userHome = homedir()): DataDirectoryMigration {
+  const from = join(userHome, LEGACY_DATA_DIRECTORY_NAME)
+  const to = defaultDataDirectory(userHome)
+  const migration: DataDirectoryMigration = { moved: false, from, to, rewritten: [] }
+  if (!existsSync(from) || existsSync(to) || sameDirectory(from, to)) return migration
+  try {
+    privateDirectory(userHome)
+    renameSync(from, to)
+    migration.moved = true
+  } catch (error) {
+    migration.error = String(error)
+    return migration
+  }
+  for (const file of [dataDirectoryLocationFile(locationRoot), join(locationRoot, LAST_HOME_FILE)]) {
+    try {
+      const home = readHome(file)
+      if (home !== undefined && sameDirectory(home, from)) {
+        atomicJson(file, { home: to })
+        migration.rewritten.push(file)
+      }
+    } catch { /* An unreadable record is repaired by its own recovery path. */ }
+  }
+  return migration
+}
 
 export function dataDirectoryLocationRoot(packaged: boolean, appData: () => string, packageRoot: string): string {
   // The fixed record directory keeps the former product name on purpose: LocalBuddy upgrades

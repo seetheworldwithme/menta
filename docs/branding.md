@@ -6,7 +6,7 @@
 
 | 渠道 | 系统应用标识 | Linux 程序与 deb 包名 | 默认数据目录 |
 | --- | --- | --- | --- |
-| Beta | `com.megavector.localbuddy.desktop.beta` | `menta-beta` | `~/.menta-desktop-beta` |
+| Beta | `com.megavector.localbuddy.desktop.beta` | `menta-beta` | `~/.localbuddy` |
 
 Beta 通过 `MENTA_BETA_HOME` 指定数据目录；应用内选择仍优先于环境变量。安装身份与数据锚点（Electron userData 记录目录、默认数据目录）保留既有名称，升级到 LocalBuddy 不会丢失已选择的配置、快捷键与证书状态。
 

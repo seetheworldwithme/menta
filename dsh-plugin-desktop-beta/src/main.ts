@@ -44,7 +44,7 @@ import { DE_ELEVATED_ARGUMENT, ONBOARDING_ARGUMENT, RECOVERY_ARGUMENT, SAFE_ARGU
 import { DESKTOP_RUNTIME_FILE, readInstalledPackageVersion, verifyPackagedRuntimeIdentity } from './runtime-tree.ts'
 import { unpackedPath } from './asar-archive-policy.ts'
 import { createNativePermissions, installMediaPermissions } from './electron-permissions.ts'
-import { DATA_DIRECTORY_VARIABLE, dataDirectoryChange, dataDirectoryLocationFile, dataDirectoryLocationRoot, readDataDirectory, rememberDataDirectory, sameDirectory, validateDataDirectory } from './data-directory.ts'
+import { DATA_DIRECTORY_VARIABLE, dataDirectoryChange, dataDirectoryLocationFile, dataDirectoryLocationRoot, migrateLegacyDataDirectory, readDataDirectory, rememberDataDirectory, sameDirectory, validateDataDirectory } from './data-directory.ts'
 import { assertBackupLocation, backupDirectoryName, copyDataDirectory } from './data-backup.ts'
 import { maskSecrets } from './mask-secrets.ts'
 import { ElectronAgentBrowser } from './browser-agent.ts'
@@ -87,6 +87,11 @@ const environmentHome = process.env[DATA_DIRECTORY_VARIABLE] || undefined
 // The in-app choice keeps its former Next-owned anchor, whatever the variable says.
 const locationRoot = dataDirectoryLocationRoot(app.isPackaged, () => app.getPath('appData'), root)
 const locationFile = dataDirectoryLocationFile(locationRoot)
+// One-time brand rename before the location is read, so an existing default follows the new name
+// together with its choice and last-launch records.
+const migration = migrateLegacyDataDirectory(locationRoot)
+if (migration.moved) console.warn(`LocalBuddy: moved data directory ${migration.from} -> ${migration.to}; records rewritten: ${String(migration.rewritten.length)}`)
+if (migration.error !== undefined) console.warn(`LocalBuddy: could not move ${migration.from} to ${migration.to}: ${migration.error}`)
 const dataLocation = readDataDirectory(locationRoot, environmentHome)
 const home = dataLocation.home
 let dataSource = dataLocation.source

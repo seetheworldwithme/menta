@@ -1,8 +1,9 @@
-import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
-import { dataDirectoryChange, dataDirectoryLocationFile, dataDirectoryLocationRoot, defaultDataDirectory, readDataDirectory, rememberDataDirectory, sameDirectory, validateDataDirectory } from '../src/data-directory.ts'
+import { privateDirectory } from '../src/private-files.ts'
+import { dataDirectoryChange, dataDirectoryLocationFile, dataDirectoryLocationRoot, defaultDataDirectory, LEGACY_DATA_DIRECTORY_NAME, migrateLegacyDataDirectory, readDataDirectory, rememberDataDirectory, sameDirectory, validateDataDirectory } from '../src/data-directory.ts'
 import { NextProfiles } from '../src/profiles.ts'
 
 const homes: string[] = []
@@ -11,7 +12,7 @@ afterEach(() => homes.splice(0).forEach(path => rmSync(path, { recursive: true, 
 
 it('prefers the in-app choice over MENTA_BETA_HOME, which applies only without one, over the shared default', () => {
   const user = home(), locationRoot = home(), variable = home(), selected = home()
-  const shared = join(user, '.menta-desktop-beta')
+  const shared = join(user, '.localbuddy')
   expect(defaultDataDirectory(user)).toBe(shared)
   expect(readDataDirectory(locationRoot, undefined, user)).toEqual({ home: shared, source: 'default', fallback: shared })
   expect(readDataDirectory(locationRoot, variable, user)).toEqual({ home: variable, source: 'environment', fallback: variable })
@@ -84,4 +85,49 @@ it('accepts empty or Next directories, rejecting unrelated and nested data direc
   new NextProfiles(target).ensure('desktop')
   expect(validateDataDirectory(target, original, original)).toBe(target)
   expect(validateDataDirectory(original, target, original)).toBe(original)
+})
+
+it('renames the legacy default to .localbuddy once, rewriting records that point at it', () => {
+  const user = home(), locationRoot = home(), legacy = join(user, LEGACY_DATA_DIRECTORY_NAME)
+  privateDirectory(legacy)
+  writeFileSync(join(legacy, 'desktop-next.json'), '{}')
+  const choice = dataDirectoryLocationFile(locationRoot), last = join(locationRoot, 'desktop-next-last-home.json')
+  writeFileSync(choice, JSON.stringify({ home: legacy }))
+  writeFileSync(last, JSON.stringify({ home: legacy }))
+  const migration = migrateLegacyDataDirectory(locationRoot, user)
+  expect(migration.moved).toBe(true)
+  expect(migration.error).toBeUndefined()
+  expect(migration.to).toBe(join(user, '.localbuddy'))
+  expect(migration.rewritten).toHaveLength(2)
+  expect(JSON.parse(readFileSync(choice, 'utf8')).home).toBe(migration.to)
+  expect(JSON.parse(readFileSync(last, 'utf8')).home).toBe(migration.to)
+  // The renamed directory keeps its contents; the legacy name is gone and migration does not run again.
+  expect(migrateLegacyDataDirectory(locationRoot, user).moved).toBe(false)
+})
+
+it('leaves the legacy directory alone when the new default already exists or is absent', () => {
+  const user = home(), locationRoot = home()
+  const legacy = join(user, LEGACY_DATA_DIRECTORY_NAME), existing = join(user, '.localbuddy')
+  privateDirectory(legacy)
+  writeFileSync(join(legacy, 'desktop-next.json'), '{}')
+  privateDirectory(existing)
+  const untouched = migrateLegacyDataDirectory(locationRoot, user)
+  expect(untouched.moved).toBe(false)
+  expect(untouched.error).toBeUndefined()
+  expect(readFileSync(join(legacy, 'desktop-next.json'), 'utf8')).toBe('{}')
+  const absent = migrateLegacyDataDirectory(locationRoot, home())
+  expect(absent.moved).toBe(false)
+  expect(absent.error).toBeUndefined()
+})
+
+it('does not rewrite records that point at a directory other than the legacy default', () => {
+  const user = home(), locationRoot = home(), chosen = home(), legacy = join(user, LEGACY_DATA_DIRECTORY_NAME)
+  privateDirectory(legacy)
+  writeFileSync(join(legacy, 'desktop-next.json'), '{}')
+  const choice = dataDirectoryLocationFile(locationRoot)
+  writeFileSync(choice, JSON.stringify({ home: chosen }))
+  const migration = migrateLegacyDataDirectory(locationRoot, user)
+  expect(migration.moved).toBe(true)
+  expect(migration.rewritten).toEqual([])
+  expect(JSON.parse(readFileSync(choice, 'utf8')).home).toBe(chosen)
 })

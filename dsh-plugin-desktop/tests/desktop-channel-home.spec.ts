@@ -11,7 +11,7 @@ const stable = DESKTOP_RELEASE_IDENTITIES.stable
 const beta = DESKTOP_RELEASE_IDENTITIES.beta
 const userHome = process.platform === 'win32' ? 'C:\Users\tester' : '/home/tester'
 const legacy = resolve(join(userHome, '.menta'))
-const betaHome = resolve(join(userHome, '.menta-desktop-beta'))
+const betaHome = resolve(join(userHome, '.localbuddy'))
 const inUse = (...paths: string[]) => (path: string) => paths.includes(path)
 const none = () => false
 

@@ -25,7 +25,7 @@ Builds and checks remain headless. Root development and release commands apply
 the recorded Market and Agents Anywhere preparation policy. Packaging entry
 points are `package:dir`, `dist:mac`, `dist:win` and `dist:linux`.
 
-The default data directory is `~/.menta-desktop-beta`. In-app selection and
+The default data directory is `~/.localbuddy`. In-app selection and
 `MENTA_BETA_HOME` can override it. Profiles, sessions and credentials remain
 owned by that directory. Recovery and safe mode preserve the original Profile.
 Removing the retired product entries does not migrate or delete user data.
