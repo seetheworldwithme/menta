@@ -1,13 +1,36 @@
 /** 给内置的 dsh-knowledge-base 追加侧边栏入口（LocalBuddy 魔改版无会话顶部 tab）。
  *  注入 main 面板 + sidebar.panellist 图标（order 20，位于插件/自动化与探索工作台之间）。
- *  幂等：上游升级或 yarn 重装后重跑一次即可。用法：corepack yarn workspace dsh-plugin-desktop-beta knowledge:sidebar */
+ *  构建与启动前自动执行；也可手动运行 knowledge:sidebar。 */
 import { readFileSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { pathToFileURL } from "node:url"
 
 const require = createRequire(new URL("../package.json", import.meta.url))
+// 定制侧栏隐藏了“更多”，新入口必须加入固定名单才会显示。
+const sidebarFile = require.resolve("@michengai/dsh-codex-ui/client")
+const sidebar = readFileSync(sidebarFile, "utf8")
+const fixedPanels = sidebar.match(/const FIXED_PANEL_IDS = \[[^\]]*\]/u)?.[0]
+if (!fixedPanels) throw new Error("knowledge-base: 未找到定制侧栏固定入口名单")
+if (!fixedPanels.includes('"knowledge-base"')) {
+  if (!fixedPanels.includes('"menta-exploration"')) throw new Error("knowledge-base: 未找到探索工作台入口")
+  writeFileSync(sidebarFile, sidebar.replace(fixedPanels, fixedPanels.replace('"menta-exploration"', '"knowledge-base", "menta-exploration"')))
+  console.log("knowledge-base: 已加入定制侧栏固定入口")
+}
 const file = new URL("lib/client.js", pathToFileURL(require.resolve("dsh-knowledge-base/package.json")))
 let source = readFileSync(file, "utf8")
+// 原面板用于会话标签页；作为独立主面板时，内边距不能撑宽，长内容必须可滚动。
+if (!source.includes('boxSizing: "border-box"')) {
+  const padding = 'padding: "20px 24px"'
+  if (!source.includes(padding)) throw new Error("knowledge-base: 未找到主面板布局锚点")
+  source = source.replace(padding, `${padding},
+                    boxSizing: "border-box",
+                    height: "100%",
+                    minHeight: 0,
+                    minWidth: 0,
+                    overflow: "auto"`)
+  writeFileSync(file, source)
+  console.log("knowledge-base: 已修复主面板宽度与滚动")
+}
 if (source.includes("sidebar.panellist")) {
   console.log("knowledge-base: 侧边栏入口已在位，无需处理")
 } else {

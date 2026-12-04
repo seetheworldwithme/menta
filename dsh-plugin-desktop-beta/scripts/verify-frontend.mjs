@@ -9,6 +9,30 @@ import { APP_BOOT_SCRIPT, serveWebDocument } from '../lib/web-document.js'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const require = createRequire(import.meta.url)
+// LocalBuddy 的定制侧栏只显示固定入口；知识库必须同时加入该列表。
+const codexClient = readFileSync(require.resolve('@michengai/dsh-codex-ui/client'), 'utf8')
+assert.ok(/const FIXED_PANEL_IDS = \[[^\]]*"knowledge-base"/u.test(codexClient), '知识库未加入定制侧栏的固定入口')
+let knowledgeClient
+runInNewContext(readFileSync(require.resolve('dsh-knowledge-base/client'), 'utf8'), {
+  window: { __ModuleLoader__: { load: ({ factory }) => { knowledgeClient = factory(require) } } },
+})
+const knowledgeSlots = []
+let knowledgePanel
+knowledgeClient.apply({
+  effect: callback => callback(),
+  locale: { register() {} },
+  get: () => ({ bind: () => key => key }),
+  slots: { inject: (_name, callback) => callback(), register: (options, component) => { knowledgeSlots.push(options); if (options.name === 'main' && options.key === 'knowledge-base') knowledgePanel = component } },
+})
+assert.ok(knowledgeSlots.some(slot => slot.name === 'main' && slot.key === 'knowledge-base'))
+assert.ok(knowledgeSlots.some(slot => slot.name === 'sidebar.panellist' && slot.id === 'knowledge-base' && slot.order === 20))
+
+// 主面板必须把内边距计入宽度，并在内容超出窗口时独立滚动。
+const knowledgeMarkup = require('react-dom/server').renderToStaticMarkup(require('react').createElement(knowledgePanel))
+const knowledgeRootStyle = knowledgeMarkup.match(/^<div style="([^"]*)"/u)?.[1] ?? ''
+assert.ok(knowledgeRootStyle.includes('box-sizing:border-box'), '知识库内边距会撑出主面板')
+assert.ok(knowledgeRootStyle.includes('overflow:auto') && knowledgeRootStyle.includes('height:100%'), '知识库长内容需要可滚动的主面板')
+
 const upstreamVersion = require('@deepseek-ai/dsh/package.json').version
 const webRoot = dirname(require.resolve('@deepseek-ai/dsh-web-frontend/dist/index.html'))
 const official = readFileSync(join(webRoot, 'index.html'), 'utf8')
