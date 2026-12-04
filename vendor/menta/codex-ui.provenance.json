@@ -2,9 +2,9 @@
   "repository": "https://github.com/MichengAI/dsh-codex-ui.git",
   "commit": "54c9b676a45718b63f0aa6d1b62bd230bd07b2bb",
   "sourceVersion": "2.0.19",
-  "version": "2.0.19-menta.54c9b676a457.9",
-  "artifact": "michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.9.tgz",
-  "sha256": "b8c53e066548baffca288462ad860524250279a9037437e96cb960ebf9eea74b",
+  "version": "2.0.19-menta.54c9b676a457.10",
+  "artifact": "michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.10.tgz",
+  "sha256": "9f0c177d9bc3948a3856e8a7c2f82ebbc467287773fa65c1fc33e0d432a10f81",
   "license": "Apache-2.0",
   "manifestChanges": [
     "Version includes the exact source commit and Menta patch revision.",
@@ -19,7 +19,7 @@
   ],
   "files": {
     "LICENSE": "50e6751797c50dedd75ef1b8a0d9e42f5f8472e9fbce91f34718e9f97b0c780a",
-    "lib/client.js": "46f4ddb5568293254e51da6cc35119441c01e5727a554bf6164d29c817928c35",
+    "lib/client.js": "fc7d399e60b19d921f862a2bde510616de353ba9509e4b330b3a0c31e303dbc0",
     "locale/composer/en.json": "0b1591eccdeed7fe9158678d48a7a48b626747ad8aab00fb7a1fe6b7f5dbea65",
     "locale/desktop-menu/en.json": "37071d763ef5b644680e6b54300ce63f8a29efb3d2724cac2defd8602e52ee74",
     "locale/en.json": "ba95a87685db8c9f359e7ebd51c78a5f5aab99d2370d2fc076eca85dac8b6592",
@@ -27,7 +27,7 @@
     "locale/settings-skin/en.json": "5d802f35dafe83405e9f1838d465961f16d2698c7f65a54465511458e0247f6e",
     "locale/sidebar/en.json": "06e86aae02bcc83bb5966340fbf2c01df3daf0be986165cffcccca5d9aaeaec8",
     "locale/theme/en.json": "6379457d82e8217c78b8ce8a8a87ada9604813e31159430be5dbdb113beedd59",
-    "package.json": "7f77c99e340f7b5e5234247a88781b555ed7003e1c729d5c6603fd16f926c14b",
+    "package.json": "98e3aaebe44ea51e0f582dfff6328e6cb2fb10fe5b7bbe8279ac4ca47a2599c4",
     "locale/composer/zh.json": "80c41fec6750a5e849863659d986aab8e31ee7113f8dbfb66adae8311af94e56",
     "locale/desktop-menu/zh.json": "e6261fb78693e572b243e9752f839914ee5dd6efb996ecfebac24ffc996a1225",
     "locale/session-title/zh.json": "afb8692ec6c3a4cd61322d99572bf48629fa988c2c0c8273106afa2eef3f48f1",
@@ -71,7 +71,7 @@
   "sourceArchive": "codex-ui-source-54c9b676a457.tar",
   "sourceSha256": "a6fe0537c7610397d640e71403899b83cc4cb99565233eda137552e81131bb42",
   "patch": "patches/menta-codex-ui.patch",
-  "patchSha256": "b34c58d15725b4f871c1500c90971e8b36dbc9762f6ef6b73a996641cf4feed6",
+  "patchSha256": "29b9b832c661f204b190610fa3c32bd15aedc39fdf66fbfa5b129f8a9d50ccbb",
   "assetOverrides": {
     "assets/icon.png": "dsh-plugin-desktop-beta/build/app-icon.png"
   }

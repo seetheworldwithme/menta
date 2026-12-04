@@ -1562,6 +1562,181 @@ index ccce02d..f4cc500 100644
    useNativeDragAcceptance(useCallback(() => Boolean(isDraggingRef.current), []))
  
    const commitDrop = useCallback(
+@@ -735,174 +735,6 @@
+         })}
+       </div>
+ 
+-      {/* 更多（原位折叠手风琴，恒定保留，无论收纳多少项都永不消失） */}
+-      <div className="dcu-sb-section dcu-sb-more-section">
+-        {/* 更多触发器：本身也是一个直接投放目标！ */}
+-        <button
+-          type="button"
+-          className={`dcu-sb-row dcu-sb-more-trigger ${dragOver?.target === '__more_trigger__' ? 'dcu-sb-row-active' : ''}`}
+-          aria-expanded={moreOpen}
+-          aria-label={t('sidebar.more', '更多')}
+-          data-drag-over={dragOver?.target === '__more_trigger__' ? 'onto' : undefined}
+-          onClick={() => setMoreOpen(prev => !prev)}
+-          onKeyDown={e => {
+-            if (e.key === 'Enter' || e.key === ' ') {
+-              e.preventDefault()
+-              setMoreOpen(prev => !prev)
+-            }
+-          }}
+-          onDragOver={e => {
+-            const currentDragged = isDraggingRef.current ?? draggingId
+-            if (!currentDragged) return
+-            // 若被拖拽项已在 more 内，鼠标向上拖出更多面板时不在此拦截
+-            if (layoutRef.current.more.includes(currentDragged)) return
+-
+-            e.preventDefault()
+-            e.stopPropagation()
+-            if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'
+-            updateDragOver({ zone: 'more', target: '__more_trigger__' })
+-          }}
+-          onDragLeave={() => {
+-            if (dragOverRef.current?.target === '__more_trigger__') {
+-              updateDragOver(null)
+-            }
+-          }}
+-          onDrop={e => {
+-            const currentDragged = isDraggingRef.current ?? draggingId
+-            if (currentDragged && layoutRef.current.more.includes(currentDragged)) return
+-
+-            e.preventDefault()
+-            e.stopPropagation()
+-            const id =
+-              e.dataTransfer?.getData('application/x-dsh-panel-id') ||
+-              e.dataTransfer?.getData('text/plain') ||
+-              isDraggingRef.current ||
+-              draggingId
+-            commitDrop(id, 'more', '__more_trigger__')
+-            handleDragEnd()
+-          }}
+-        >
+-          <span className="dcu-sb-glyph" aria-hidden="true">
+-            <MoreHorizontal size={16} />
+-          </span>
+-          <span className="dcu-sb-title">
+-            {t('sidebar.more', '更多')}
+-            {morePanels.length > 0 ? ` (${morePanels.length})` : ''}
+-          </span>
+-          <span className={`dcu-sb-chevron ${moreOpen ? 'dcu-sb-chevron-open' : ''}`} aria-hidden="true">
+-            <ChevronDown size={14} />
+-          </span>
+-        </button>
+-
+-        {/* 手风琴展开列表 */}
+-        <div
+-          className={`dcu-sb-accordion ${moreOpen ? 'dcu-sb-accordion-open' : ''}`}
+-          data-zone="more"
+-          aria-hidden={!moreOpen}
+-          onDragOver={e => handleDragOverZone(e, 'more')}
+-          onDrop={e => handleDropZone(e, 'more')}
+-        >
+-          <div className="dcu-sb-accordion-content">
+-            {morePanels.map((panel, index) => {
+-              const active = activePanelId === panel.id
+-              const isDragging = draggingId === panel.id
+-              const isOverBefore = dragOver?.zone === 'more' && dragOver.target === panel.id
+-              const isLast = index === morePanels.length - 1
+-              const isOverAfter = dragOver?.zone === 'more' && dragOver.target === '__end__' && isLast
+-              const overPos = isOverBefore ? 'before' : isOverAfter ? 'after' : undefined
+-
+-              return (
+-                <button
+-                  type="button"
+-                  key={panel.id}
+-                  tabIndex={moreOpen ? undefined : -1}
+-                  className={`dcu-sb-row ${active ? 'dcu-sb-row-active' : ''}`}
+-                  aria-label={panel.label}
+-                  aria-current={active ? 'page' : undefined}
+-                  data-dcu-panel-id={panel.id}
+-                  data-dragging={isDragging ? 'true' : undefined}
+-                  data-drag-over={overPos}
+-                  draggable={true}
+-                  onClick={() => handleSelectPanel(panel.id)}
+-                  onKeyDown={e => {
+-                    if (e.key === 'Enter' || e.key === ' ') {
+-                      e.preventDefault()
+-                      handleSelectPanel(panel.id)
+-                    }
+-                  }}
+-                  onDragStart={e => handleDragStart(e, panel.id, panel.label)}
+-                  onDragEnd={handleDragEnd}
+-                  onDragOver={e => handleDragOverRow(e, panel.id, 'more')}
+-                  onDragLeave={e => handleDragLeaveRow(e, panel.id)}
+-                  onDrop={e => handleDropRow(e, panel.id, 'more')}
+-                >
+-                  <span className="dcu-sb-glyph" aria-hidden="true">
+-                    <PanelIcon component={panel.component} active={active} />
+-                  </span>
+-                  <span className="dcu-sb-title">{panel.label}</span>
+-                </button>
+-              )
+-            })}
+-
+-            {/* 当更多为空时，显示收纳引导与投放槽 */}
+-            {morePanels.length === 0 && (
+-              <div
+-                className="dcu-sb-empty-drop-hint"
+-                data-drag-over={dragOver?.zone === 'more' ? 'after' : undefined}
+-                onDragOver={e => handleDragOverZone(e, 'more')}
+-                onDrop={e => handleDropZone(e, 'more')}
+-              >
+-                {t('sidebar.dragToMore', '拖至此处收入更多')}
+-              </div>
+-            )}
+-
+-            {/* 官方常驻底部操作菜单 */}
+-            <div className="dcu-sb-divider" />
+-
+-            {/* 浏览更多插件 */}
+-            <button
+-              type="button"
+-              tabIndex={moreOpen ? undefined : -1}
+-              className="dcu-sb-row dcu-sb-footer-row"
+-              aria-label={t('sidebar.browsePlugins', '浏览更多插件')}
+-              draggable={false}
+-              onClick={handleBrowsePlugins}
+-              onKeyDown={e => {
+-                if (e.key === 'Enter' || e.key === ' ') {
+-                  e.preventDefault()
+-                  handleBrowsePlugins()
+-                }
+-              }}
+-            >
+-              <span className="dcu-sb-glyph" aria-hidden="true">
+-                <IconBrowse size={16} />
+-              </span>
+-              <span className="dcu-sb-title">{t('sidebar.browsePlugins', '浏览更多插件')}</span>
+-            </button>
+-
+-            {/* 创建你的插件 */}
+-            <button
+-              type="button"
+-              tabIndex={moreOpen ? undefined : -1}
+-              className="dcu-sb-row dcu-sb-footer-row"
+-              aria-label={t('sidebar.createPlugin', '创建你的插件')}
+-              draggable={false}
+-              onClick={handleCreatePlugin}
+-              onKeyDown={e => {
+-                if (e.key === 'Enter' || e.key === ' ') {
+-                  e.preventDefault()
+-                  handleCreatePlugin()
+-                }
+-              }}
+-            >
+-              <span className="dcu-sb-glyph" aria-hidden="true">
+-                <IconCreate size={16} />
+-              </span>
+-              <span className="dcu-sb-title">{t('sidebar.createPlugin', '创建你的插件')}</span>
+-            </button>
+-          </div>
+-        </div>
+-      </div>
+     </nav>
+   )
+ }
 diff --git a/src/client/sidebar/layout.ts b/src/client/sidebar/layout.ts
 index 7a0214c..e7b345c 100644
 --- a/src/client/sidebar/layout.ts

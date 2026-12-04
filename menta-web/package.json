@@ -232,7 +232,7 @@
     "@fooxe/dsh-memory": "0.13.10",
     "@guowenzhang/dsh-mcp-manager": "1.7.1",
     "@michengai/dsh-archive-manager": "1.2.8",
-    "@michengai/dsh-codex-ui": "file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.9.tgz",
+    "@michengai/dsh-codex-ui": "file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.10.tgz",
     "@michengai/dsh-skills-manager": "1.2.35",
     "dsh-usage-guard": "0.1.1",
     "ipaddr.js": "2.2.0",
