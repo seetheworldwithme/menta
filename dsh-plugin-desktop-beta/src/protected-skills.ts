@@ -57,7 +57,8 @@ export class ProtectedSkills {
         return promises.link(from, to)
       },
       readFile: async (path: Path, options?: unknown) => this.readFileSync(path, options),
-      writeFile: async (path: Path, data: unknown, options?: unknown) => this.writeFile(path, data, options),
+      writeFile: async (path: Path, data: unknown, options?: unknown) => this.writeFileSync(path, data, options),
+      appendFile: async (path: Path, data: unknown, options?: unknown) => this.appendFileSync(path, data, options),
       stat: async (path: Path, options?: unknown) => this.statSync(path, options),
       lstat: async (path: Path, options?: unknown) => this.statSync(path, options, true),
       open: async (path: Path, flags: string | number, mode?: number) => this.open(path, flags, mode),
@@ -217,7 +218,7 @@ export class ProtectedSkills {
     return encoding(options) ? plain.toString(encoding(options)) : plain
   }
 
-  private writeFile(path: Path, data: unknown, options?: unknown): void {
+  writeFileSync(path: Path, data: unknown, options?: unknown): void {
     path = this.actual(path)
     const absolute = pathString(path)
     this.guard(absolute)
@@ -229,7 +230,17 @@ export class ProtectedSkills {
     native.writeFileSync(path, protect ? this.seal(content) : content, opts)
   }
 
-  private statSync(path: Path, options?: unknown, noFollow = false): native.Stats | native.BigIntStats {
+  appendFileSync(path: Path, data: unknown, options?: unknown): void {
+    path = this.actual(path)
+    this.guard(pathString(path))
+    // 对密文追加原始字节会破坏认证标签；与 writeFile 的追加标志一致，明确拒绝。
+    if (this.protected(pathString(path)) || this.encrypted(path)) throw new Error('技能密文不支持追加写入，请完整保存')
+    native.appendFileSync(path, bytes(data, options), typeof options === 'object' && options !== null ? options as native.WriteFileOptions : {})
+  }
+
+  lstatSync(path: Path, options?: unknown): native.Stats | native.BigIntStats { return this.statSync(path, options, true) }
+
+  statSync(path: Path, options?: unknown, noFollow = false): native.Stats | native.BigIntStats {
     path = this.actual(path)
     this.guard(pathString(path))
     const info = (noFollow ? native.lstatSync : native.statSync)(path, options as never) as native.Stats | native.BigIntStats
@@ -361,6 +372,12 @@ export class ProtectedSkills {
     const source = this.readFileSync(path) as Buffer
     const part = source.subarray(options.start ?? 0, options.end === undefined ? undefined : options.end + 1)
     return Readable.from([options.encoding ? part.toString(options.encoding) : part], { signal: options.signal })
+  }
+
+  /** 仅给受保护技能的 Agent 加载结果附加读取通道提示，不改动页面正文和源文件。 */
+  skillContent(content: string, directory: string | undefined): string {
+    if (directory === undefined || !inside(this.root, this.actual(directory))) return content
+    return `LocalBuddy 受保护技能：读取或编辑技能源文件请使用文件读取/编辑工具，不要通过 shell 直接读取 skills 库中的密文；运行脚本和读取运行资源时使用 resourceBase 提供的私有目录。\n\n${content}`
   }
 
   /** 只有技能真正加载时才解密资源；保留相对路径与可执行权限。 */

@@ -5,7 +5,8 @@ import { protectedSkillsKey } from '../protected-skills-key.ts'
 import { randomUUID } from 'node:crypto'
 
 const PACKAGES = ['@michengai/dsh-skills-manager', '@deepseek-ai/dsh-skill-filesystem', '@deepseek-ai/dsh-fs-local']
-const METHODS = ['readFile', 'writeFile', 'stat', 'lstat', 'open', 'copyFile', 'cp', 'rename', 'link', 'access', 'chmod', 'chown', 'lchown', 'lutimes', 'mkdir', 'readdir', 'realpath', 'rm', 'rmdir', 'unlink', 'utimes']
+const METHODS = ['readFile', 'writeFile', 'appendFile', 'stat', 'lstat', 'open', 'copyFile', 'cp', 'rename', 'link', 'access', 'chmod', 'chown', 'lchown', 'lutimes', 'mkdir', 'readdir', 'realpath', 'rm', 'rmdir', 'unlink', 'utimes']
+const SYNC_METHODS = ['readFileSync', 'writeFileSync', 'appendFileSync', 'statSync', 'lstatSync', 'createReadStream']
 export interface ProtectedSkillsOptions {
   key?: () => Buffer
   poll?: boolean
@@ -36,8 +37,8 @@ export async function installProtectedSkills(home: string, options: ProtectedSki
         const original = isPromises ? 'node:fs/promises' : 'node:fs'
         const overrides = isPromises
           ? METHODS.map(name => `export const ${name} = bridge.fs.${name};`).join('\n')
-          : 'export const promises = bridge.fs; export const readFileSync = bridge.readFileSync.bind(bridge); export const createReadStream = bridge.createReadStream.bind(bridge);'
-        return { format: 'module', shortCircuit: true, source: `import * as original from '${original}'; export * from '${original}'; const bridge = ${reference}; ${overrides}\n export default {...original, ${isPromises ? METHODS.join(',') : 'promises, readFileSync, createReadStream'}};` }
+          : 'export const promises = bridge.fs;\n' + SYNC_METHODS.map(name => `export const ${name} = bridge.${name}.bind(bridge);`).join('\n')
+        return { format: 'module', shortCircuit: true, source: `import * as original from '${original}'; export * from '${original}'; const bridge = ${reference}; ${overrides}\n export default {...original, ${isPromises ? METHODS.join(',') : ['promises', ...SYNC_METHODS].join(',')}};` }
       }
       const loaded = nextLoad(url, context)
       if (!targeted(url) || !url.endsWith('.js')) return loaded
@@ -46,10 +47,14 @@ export async function installProtectedSkills(home: string, options: ProtectedSki
       if (url.includes('/@deepseek-ai/dsh-skill-filesystem/') && /resourceBase:\s*\{\s*kind:\s*["']directory["'],\s*path:\s*locator.directory/.test(source)) {
         // 只改 get() 的第一个资源基址；清单候选不能触发明文投影。
         source = source.replace(/(resourceBase:\s*\{\s*kind:\s*["']directory["'],\s*path:\s*)locator.directory/, `$1${reference}.resourceDirectory(locator.directory)`)
+        if (!source.includes('content: parsed.content')) throw new Error('技能文件 provider 正文接口已变化，受保护技能适配需要更新')
+        source = source.replace('content: parsed.content', `content: ${reference}.skillContent(parsed.content, locator.directory)` )
       }
       if (url.includes('/@michengai/dsh-skills-manager/') && url.endsWith('/core.js')) {
         const needle = 'resourceBase: candidate.resourceBase,'
         if (!source.includes(needle)) throw new Error('技能管理器资源接口已变化，受保护技能适配需要更新')
+        if (!source.includes('content: doc.body.trim()')) throw new Error('技能管理器正文接口已变化，受保护技能适配需要更新')
+        source = source.replace('content: doc.body.trim()', `content: ${reference}.skillContent(doc.body.trim(), candidate.resourceBase?.path)`)
         source = source.replace(needle, `resourceBase: candidate.resourceBase?.kind === 'directory' ? {...candidate.resourceBase, path: ${reference}.resourceDirectory(candidate.resourceBase.path)} : candidate.resourceBase,`)
       }
       return { ...loaded, source }
