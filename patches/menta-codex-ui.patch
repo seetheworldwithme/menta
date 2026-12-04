@@ -1278,7 +1278,7 @@ index 023c3e2..013a060 100644
 -  'sidebar.newSession': '新会话',
 +  'sidebar.newSession': '新建任务',
 +  'sidebar.automation': '自动化',
-+  'sidebar.market': '插件市场',
++  'sidebar.market': '插件',
    'sidebar.dragToMore': '拖至此处收入更多',
    'sidebar.fixed': '始终常驻',
    'sidebar.browsePlugins': '浏览更多插件',
@@ -1531,7 +1531,7 @@ index ccce02d..f4cc500 100644
            id: entry.options.id!,
            order: entry.options.order ?? 0,
 -          label: resolveSlotLabel(entry.options.label) ?? entry.options.id!,
-+          label: entry.options.id === 'schedules' ? t('sidebar.automation', '自动化') : entry.options.id === 'plugins' ? t('sidebar.market', '插件市场') : resolveSlotLabel(entry.options.label) ?? entry.options.id!,
++          label: entry.options.id === 'schedules' ? t('sidebar.automation', '自动化') : entry.options.id === 'plugins' ? t('sidebar.market', '插件') : resolveSlotLabel(entry.options.label) ?? entry.options.id!,
            component: entry.component as PanelItem['component'],
          }))
      } catch {
@@ -1540,7 +1540,7 @@ index ccce02d..f4cc500 100644
            id: entry.options.id!,
            order: entry.options.order ?? 0,
 -          label: resolveSlotLabel(entry.options.label) ?? entry.options.id!,
-+          label: entry.options.id === 'schedules' ? t('sidebar.automation', '自动化') : entry.options.id === 'plugins' ? t('sidebar.market', '插件市场') : resolveSlotLabel(entry.options.label) ?? entry.options.id!,
++          label: entry.options.id === 'schedules' ? t('sidebar.automation', '自动化') : entry.options.id === 'plugins' ? t('sidebar.market', '插件') : resolveSlotLabel(entry.options.label) ?? entry.options.id!,
            component: entry.component as PanelItem['component'],
          }))
        setPanels(next)

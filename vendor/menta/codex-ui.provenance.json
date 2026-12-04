@@ -71,7 +71,7 @@
   "sourceArchive": "codex-ui-source-54c9b676a457.tar",
   "sourceSha256": "a6fe0537c7610397d640e71403899b83cc4cb99565233eda137552e81131bb42",
   "patch": "patches/menta-codex-ui.patch",
-  "patchSha256": "1629d06174a7b13c3768dd6dea53701e61819dc550e1b8cdda628621933b16a4",
+  "patchSha256": "b34c58d15725b4f871c1500c90971e8b36dbc9762f6ef6b73a996641cf4feed6",
   "assetOverrides": {
     "assets/icon.png": "dsh-plugin-desktop-beta/build/app-icon.png"
   }

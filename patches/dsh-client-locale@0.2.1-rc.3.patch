@@ -4,7 +4,7 @@
 +
 +// Desktop product copy only. Translate templates before interpolating user/session values.
 +function mentaProductText(text) {
-+  return text.replace(/DeepSeek Harness(?: Desktop)?|OpenMemfit|DSH Desktop|DSH NEXT|Menta Next|Menta Beta|Menta|安全探索|新建任务|深度求索|(?<![\w@/.-])DSH(?![\w/-]|\.[\w])/g, value => value === "DSH NEXT" || value === "Menta Next" ? "LocalBuddy Next" : value === "安全探索" ? "智能研判" : value === "新建任务" ? "新建研判" : value === "深度求索" ? "努力探索" : "LocalBuddy").replace(/([\u4e00-\u9fff]) (智能研判|新建研判)/g, "$1$2").replace(/(智能研判|新建研判) ([\u4e00-\u9fff])/g, "$1$2");
++  return text.replace(/DeepSeek Harness(?: Desktop)?|OpenMemfit|DSH Desktop|DSH NEXT|Menta Next|Menta Beta|Menta|安全探索|新建任务|插件市场|深度求索|(?<![\w@/.-])DSH(?![\w/-]|\.[\w])/g, value => value === "DSH NEXT" || value === "Menta Next" ? "LocalBuddy Next" : value === "安全探索" ? "智能研判" : value === "新建任务" ? "新建研判" : value === "插件市场" ? "插件" : value === "深度求索" ? "努力探索" : "LocalBuddy").replace(/([\u4e00-\u9fff]) (智能研判|新建研判)/g, "$1$2").replace(/(智能研判|新建研判) ([\u4e00-\u9fff])/g, "$1$2");
 +}
  window.__ModuleLoader__.load({
  	id: "@deepseek-ai/dsh-client-locale",
