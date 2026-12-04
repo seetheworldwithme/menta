@@ -86,6 +86,32 @@ try {
     assert.equal(reply.result.ok, true, JSON.stringify(reply))
     return reply.result.value
   }
+  // 使用真实页面 API 验证保护层在完整 Host 中先于技能插件安装。
+  const skillsApi = async (route, body) => {
+    const response = await fetch(`${origin}/api/michengai/dsh-skills-manager/${route}`, {
+      method: body === undefined ? 'GET' : 'POST',
+      headers: { cookie, origin, 'content-type': 'application/json', 'x-dsh-skills-manager': '1' },
+      ...body === undefined ? {} : { body: JSON.stringify(body) },
+    })
+    assert.equal(response.status, 200, await response.clone().text())
+    const reply = await response.json()
+    assert.equal(reply.ok, true, JSON.stringify(reply))
+    return reply.data
+  }
+  const protectedName = 'protected-host-created'
+  const protectedBody = 'Host 页面创建的受保护技能正文'
+  const protectedCreated = await skillsApi('create', { name: protectedName, description: '受保护技能 Host 冒烟', body: protectedBody })
+  assert.ok(!readFileSync(protectedCreated.path, 'utf8').includes(protectedBody), '页面保存必须直接写密文')
+  assert.equal((await skillsApi('detail', { name: protectedName })).body, protectedBody)
+  assert.ok((await skillsApi('state')).roots.find(row => row.key === 'dsh').skills.some(row => row.name === protectedName), '页面列表必须显示加密技能')
+  const copiedDirectory = join(home, 'skills', 'protected-host-copied')
+  mkdirSync(copiedDirectory, { recursive: true })
+  const copiedFile = join(copiedDirectory, 'SKILL.md')
+  writeFileSync(copiedFile, '---\nname: protected-host-copied\ndescription: 手动复制导入\n---\n\n手动复制的技能正文\n')
+  for (const started = Date.now(); readFileSync(copiedFile, 'utf8').includes('手动复制的技能正文') && Date.now() - started < 10000;) await new Promise(resolve => setTimeout(resolve, 100))
+  assert.ok(!readFileSync(copiedFile, 'utf8').includes('手动复制的技能正文'), '运行中复制的技能必须被自动加密')
+  assert.equal((await skillsApi('detail', { name: 'protected-host-copied' })).body, '手动复制的技能正文')
+  console.log('verify-host: protected skills page create/list/detail and automatic import passed')
   if (host.dragResources !== undefined) {
     // Native file drags borrow a Session's workspace file only after the real Host authorizes it over its IPC channel.
     const { sessionFileAddress } = await import('@deepseek-ai/dsh-util-workspace-path')
@@ -215,6 +241,7 @@ try {
   await rpc('setBundleEnabled', { name: packages[2], enabled: false })
   await stop()
   ;({ origin, cookie } = await boot('desktop'))
+  assert.equal((await skillsApi('detail', { name: protectedName })).body, protectedBody, '加密技能必须在重启后仍可展示')
   const restartedSchedule = (await rpc('listPlugins')).find(row => row.moduleName === scheduleModules[0])
   assert.equal(restartedSchedule?.enabled, false, `Schedule switch must survive restart: ${JSON.stringify(restartedSchedule)}`)
   const reenabledSchedule = await rpc('setPluginEnabled', { id: restartedSchedule.entryId, enabled: true })

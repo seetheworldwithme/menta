@@ -1,5 +1,6 @@
 /** Run the real Host with a temporary OS user home so AA never reads live credentials. */
 import os from 'node:os'
+import childProcess from 'node:child_process'
 import { isAbsolute } from 'node:path'
 import { syncBuiltinESMExports } from 'node:module'
 import { fileURLToPath } from 'node:url'
@@ -10,6 +11,12 @@ const originalUserInfo = os.userInfo
 os.userInfo = options => ({ ...originalUserInfo(options),
   homedir: options?.encoding === 'buffer' ? Buffer.from(home) : home })
 os.homedir = () => home
+// 技能加密凭据也必须隔离：不读写开发者的 Keychain / Secret Service。
+const originalExecFileSync = childProcess.execFileSync
+childProcess.execFileSync = (command, args, ...rest) => {
+  if ((command === 'security' || command === 'secret-tool') && Array.isArray(args) && args.includes('localbuddy-protected-skills-v1')) return '73'.repeat(32)
+  return originalExecFileSync(command, args, ...rest)
+}
 syncBuiltinESMExports()
 // Keep a live handle in the event loop (matching Inspector, AA sync or HTTP keep-alive in real profiles)
 // so stop(true) verifies that the Host explicitly exits after acknowledging shutdown.

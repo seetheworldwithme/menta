@@ -1,5 +1,6 @@
 /** Alpha.2 shared Web profile runner, hosted by an Electron Node-mode child. */
 import { auditHostPlugins, configureHostLogging, hostLog, hostOperation } from './logging.ts'
+import { installProtectedSkills } from './protected-skills.ts'
 import { basename, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadLayeredEnv } from '@deepseek-ai/dsh-app-boot'
@@ -42,6 +43,7 @@ export async function main(): Promise<void> {
   const licenseDeadline = process.env.DSH_DESKTOP_LICENSE_EXPIRES_AT === undefined ? undefined : Number(process.env.DSH_DESKTOP_LICENSE_EXPIRES_AT)
   if (licenseDeadline !== undefined && (!Number.isSafeInteger(licenseDeadline) || licenseDeadline <= Date.now())) throw new Error('activation-required')
   const monotonicDeadline = licenseDeadline === undefined ? Infinity : performance.now() + licenseDeadline - Date.now()
+  await installProtectedSkills(home, { report: error => hostLog({ source: 'host', event: 'skills.encryption.failed', fields: { error: String(error) } }) })
   // Browser settings can replace the whole Loader config. Keep installation defaults in its
   // schema too, so changing a gate never sends it back to a system Chrome or another app's profile.
   // The Office engine runs as a native child process, so an archived payload resolves it to its unpacked copy.
