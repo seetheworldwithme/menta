@@ -320,6 +320,17 @@ jobs:
           # requests build the AppImage alone. Pushes to master and manual runs build both.
           DSH_LINUX_PACKAGE_TARGETS: ${{ github.event_name == 'pull_request' && 'AppImage' || 'AppImage,deb' }}
         run: yarn workspace dsh-plugin-desktop-beta dist:linux
+      - name: Upload Linux x64 artifacts
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64-packages-${{ github.sha }}
+          path: |
+            dsh-plugin-desktop-beta/dist/LocalBuddy-*-x86_64.AppImage
+            dsh-plugin-desktop-beta/dist/LocalBuddy-*-amd64.deb
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
       - name: Save primary runtime and Electron Builder downloads
         if: github.event_name != 'pull_request' && steps.packaging-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
@@ -336,6 +347,84 @@ jobs:
   # release is built manually on a credentialed machine, so an unsigned DMG
   # here catches Intel and Apple Silicon packaging regressions before a manual
   # release. No signing secrets ever reach this job.
+  # Kylin V10 / Phytium / Kunpeng ARM64 artifacts: the packaging pipeline follows the host
+  # CPU, so the ARM64 runner packages the arm64 AppImage and Debian package natively.
+  desktop-linux-arm64:
+    needs: changes
+    if: needs.changes.outputs.product == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          submodules: recursive
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22.23.2
+      - run: corepack enable
+      - name: Resolve Yarn cache folder
+        id: yarn-cache-dir
+        run: echo "dir=$(yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
+      - name: Restore Yarn cache
+        id: yarn-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ steps.yarn-cache-dir.outputs.dir }}
+          key: yarn-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('yarn.lock', '.yarnrc.yml') }}
+          restore-keys: |
+            yarn-${{ runner.os }}-${{ runner.arch }}-
+      - name: Resolve packaging cache inputs
+        id: packaging-inputs
+        run: echo "versions=$(node -p "$PACKAGING_CACHE_INPUTS")" >> "$GITHUB_OUTPUT"
+      - name: Restore primary runtime and Electron Builder downloads
+        id: packaging-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            dsh-plugin-desktop-beta/.desktop-build/downloads
+            dsh-plugin-desktop-beta/.desktop-build/runtime
+            ~/AppData/Local/electron/Cache
+            ~/AppData/Local/electron-builder/Cache
+          key: packaging-downloads-${{ runner.os }}-${{ runner.arch }}-dsh-plugin-desktop-beta-${{ steps.packaging-inputs.outputs.versions }}-${{ hashFiles('deepseek-harness/scripts/primary-runtime/lock.json') }}
+          restore-keys: |
+            packaging-downloads-${{ runner.os }}-${{ runner.arch }}-dsh-plugin-desktop-beta-
+      - run: yarn install --immutable
+      - name: Save Yarn cache
+        if: github.event_name != 'pull_request' && steps.yarn-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ steps.yarn-cache-dir.outputs.dir }}
+          key: ${{ steps.yarn-cache.outputs.cache-primary-key }}
+      - run: yarn workspace dsh-plugin-desktop-beta check:linux-package:platform
+      - name: Build Linux ARM64 artifacts
+        env:
+          DSH_PACKAGE_CHECK_ALREADY_RAN: '1'
+          DSH_LINUX_PACKAGE_TARGETS: ${{ github.event_name == 'pull_request' && 'AppImage' || 'AppImage,deb' }}
+        run: yarn workspace dsh-plugin-desktop-beta dist:linux
+      - name: Upload Linux ARM64 artifacts
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-arm64-packages-${{ github.sha }}
+          path: |
+            dsh-plugin-desktop-beta/dist/LocalBuddy-*-arm64.AppImage
+            dsh-plugin-desktop-beta/dist/LocalBuddy-*-arm64.deb
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+      - name: Save primary runtime and Electron Builder downloads
+        if: github.event_name != 'pull_request' && steps.packaging-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            dsh-plugin-desktop-beta/.desktop-build/downloads
+            dsh-plugin-desktop-beta/.desktop-build/runtime
+            ~/AppData/Local/electron/Cache
+            ~/AppData/Local/electron-builder/Cache
+          key: ${{ steps.packaging-cache.outputs.cache-primary-key }}
+
   desktop-macos:
     needs: changes
     if: needs.changes.outputs.product == 'true'

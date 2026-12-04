@@ -479,9 +479,9 @@
         "dir"
       ],
       "icon": "build/icons",
-      "artifactName": "Menta-Beta-${version}-${arch}.${ext}",
+      "artifactName": "LocalBuddy-${version}-${arch}.${ext}",
       "category": "Development",
-      "synopsis": "Menta AI workspace (Beta)",
+      "synopsis": "LocalBuddy AI workspace (Beta)",
       "maintainer": "MegaVector",
       "executableName": "menta-beta",
       "syncDesktopName": true,
