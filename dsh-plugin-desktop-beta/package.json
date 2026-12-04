@@ -53,7 +53,8 @@
     "verify:openmemfit-tool-details": "node scripts/verify-openmemfit-tool-details.mjs",
     "verify:electron-browser": "electron scripts/verify-electron-agent-browser.mjs && node scripts/verify-electron-browser-persistence.mjs",
     "verify:team": "node scripts/verify-team.mjs",
-    "brand:skills": "node scripts/apply-skills-brand.mjs"
+    "brand:skills": "node scripts/apply-skills-brand.mjs",
+    "knowledge:sidebar": "node scripts/apply-knowledge-sidebar.mjs"
   },
   "dependencies": {
     "@agents-anywhere/dsh-bridge-next": "file:../vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.c9f0d47637583.rc2b11bfc.tgz",
