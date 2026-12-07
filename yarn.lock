@@ -23,9 +23,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@agents-anywhere/dsh-bridge-next@file:vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.c9f0d47637583.rc2b11bfc.tgz::locator=deepseek-harness-desktop%40workspace%3A.":
-  version: 2.2.0-desktop.c9f0d47637583.rc2b11bfc
-  resolution: "@agents-anywhere/dsh-bridge-next@file:vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.c9f0d47637583.rc2b11bfc.tgz#vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.c9f0d47637583.rc2b11bfc.tgz::hash=2f7d28&locator=deepseek-harness-desktop%40workspace%3A."
+"@agents-anywhere/dsh-bridge-next@file:vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.cddc35ffa7157.rc2b11bfc.tgz::locator=deepseek-harness-desktop%40workspace%3A.":
+  version: 2.2.0-desktop.cddc35ffa7157.rc2b11bfc
+  resolution: "@agents-anywhere/dsh-bridge-next@file:vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.cddc35ffa7157.rc2b11bfc.tgz#vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.cddc35ffa7157.rc2b11bfc.tgz::hash=81618e&locator=deepseek-harness-desktop%40workspace%3A."
   dependencies:
     "@dataiku/uv": "npm:0.12.0"
     clsx: "npm:2.1.1"
@@ -38,8 +38,8 @@ __metadata:
     "@deepseek-ai/dsh-session": 0.2.2-rc.1
     "@deepseek-ai/dsh-typert-protocol": 0.2.2-rc.1
     "@deepseek-ai/schemastery": ~3.18.4 || ~3.19.0 || ~3.20.0-alpha.1
-    react: ^18.3.1
-  checksum: 10c0/f2f0afb919fb9c5fd227229e8c87513579dd93348503ef4589b529a77fefbd60c307bf89eb68c5a681f8ba01339c92e0d789751c9ec79e07221c6ad9e1b82491
+    react: ^18.3.1 || ^19.3.1
+  checksum: 10c0/8ddaa4c6f3250aa83f82cfe3db3f29e67172ee84d0d6c8ef538d6002a60a814dce34a248681eaaf030f147dd26ea42f7e5003d3543ac75cc702f67ec9ca0cf56
   languageName: node
   linkType: hard
 
@@ -17375,7 +17375,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "dsh-plugin-desktop-beta@workspace:dsh-plugin-desktop-beta"
   dependencies:
-    "@agents-anywhere/dsh-bridge-next": "file:../vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.c9f0d47637583.rc2b11bfc.tgz"
+    "@agents-anywhere/dsh-bridge-next": "file:../vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.cddc35ffa7157.rc2b11bfc.tgz"
     "@base-ui/react": "npm:^1.7.0"
     "@deepseek-ai/cordis": "npm:4.1.0"
     "@deepseek-ai/cordis-plugin-group": "npm:1.1.0"
@@ -17589,7 +17589,7 @@ __metadata:
     dsh-community-market: "npm:0.1.0-dev.0"
     dsh-knowledge-base: "npm:0.1.5"
     dsh-usage-guard: "npm:0.1.1"
-    dshmarket: "npm:1.86.0"
+    dshmarket: "npm:1.86.1"
     electron: "npm:44.7.0"
     electron-builder: "npm:26.15.7"
     extract-zip: "npm:2.0.1"
@@ -17881,9 +17881,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"dshmarket@npm:1.86.0":
-  version: 1.86.0
-  resolution: "dshmarket@npm:1.86.0"
+"dshmarket@npm:1.86.1":
+  version: 1.86.1
+  resolution: "dshmarket@npm:1.86.1"
   dependencies:
     js-yaml: "npm:^4.3.2"
     undici: "npm:^7.30.2"
@@ -17896,13 +17896,13 @@ __metadata:
       optional: true
     "@deepseek-ai/schemastery":
       optional: true
-  checksum: 10c0/b43eb2551018fb4ae1d6a816f2a3571d80db77c46bc5b590943b8abf23294ec508efd724e70a28bf711723b271414132500b05d86bf0c75f3a239e3b1cf9c654
+  checksum: 10c0/9b96ce1ecc16bdb8e46521cde6ae5347b00fc509709eadf7ebeebe927418c22ed2e5fda06ed2ebeaa1a0f33bb150f9ff9357c84fd0c0858995fb5c587446e5f5
   languageName: node
   linkType: hard
 
-"dshmarket@patch:dshmarket@npm%3A1.86.0#./.yarn/patches/dshmarket-desktop.patch::locator=deepseek-harness-desktop%40workspace%3A.":
-  version: 1.86.0
-  resolution: "dshmarket@patch:dshmarket@npm%3A1.86.0#./.yarn/patches/dshmarket-desktop.patch::version=1.86.0&hash=2444c9&locator=deepseek-harness-desktop%40workspace%3A."
+"dshmarket@patch:dshmarket@npm%3A1.86.1#./.yarn/patches/dshmarket-desktop.patch::locator=deepseek-harness-desktop%40workspace%3A.":
+  version: 1.86.1
+  resolution: "dshmarket@patch:dshmarket@npm%3A1.86.1#./.yarn/patches/dshmarket-desktop.patch::version=1.86.1&hash=2444c9&locator=deepseek-harness-desktop%40workspace%3A."
   dependencies:
     js-yaml: "npm:^4.3.2"
     undici: "npm:^7.30.2"
@@ -17915,7 +17915,7 @@ __metadata:
       optional: true
     "@deepseek-ai/schemastery":
       optional: true
-  checksum: 10c0/98cf9d4183fe728503f5b0fe8319d1cad064a5c596595ef96de8070c412b59be98643603a5f268d9573d812e8c5eedb498388ecc010bad1eae8a28bc7bf1c261
+  checksum: 10c0/e5f71517f3e52302a0708c2510bf0133175ae1615c13b03195acafd4ace14ef0d97c36a87d7885f4206f458013ed6b93e4b15f56bc587a6e6c2f7bc77fd3f24d
   languageName: node
   linkType: hard
 

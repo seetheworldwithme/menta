@@ -57,7 +57,7 @@
     "knowledge:sidebar": "node scripts/apply-knowledge-sidebar.mjs"
   },
   "dependencies": {
-    "@agents-anywhere/dsh-bridge-next": "file:../vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.c9f0d47637583.rc2b11bfc.tgz",
+    "@agents-anywhere/dsh-bridge-next": "file:../vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.cddc35ffa7157.rc2b11bfc.tgz",
     "@deepseek-ai/cordis": "4.1.0",
     "@deepseek-ai/cordis-plugin-group": "1.1.0",
     "@deepseek-ai/cordis-plugin-include": "1.1.0",
@@ -250,7 +250,7 @@
     "dsh-community-market": "0.1.0-dev.0",
     "dsh-knowledge-base": "0.1.5",
     "dsh-usage-guard": "0.1.1",
-    "dshmarket": "1.86.0",
+    "dshmarket": "1.86.1",
     "koffi": "3.1.1",
     "mdast-util-from-markdown": "^2.0.3",
     "mdast-util-gfm": "^3.1.0",
