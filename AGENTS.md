@@ -69,3 +69,24 @@ if ($LASTEXITCODE -ne 0) { throw 'Windows packaging failed; inspect the complete
 - Verify the workaround with `node --test scripts/windows-runtime-zip-compat.test.mjs` and a native `prepare:runtime` run. The loader is scoped to native Node imports; Vitest's transformed module loader still exercises the original `extract-zip` and its existing large-wheel regression can time out on this host. This workaround does not claim to fix that dependency globally.
 - Expected output: `dsh-plugin-desktop-beta/dist/LocalBuddy-<version>-x64-Setup.exe`. The previous `Menta-Beta-...` artifact name disagreed with `verify-win-installer.ts`, causing a final `ENOENT` after successful packaging; Windows artifact names now use `LocalBuddy` in the build configuration. Keep `latest.yml` names and SHA-512 consistent with the final installer.
 - Windows ICO DIB frames use **bottom-up BGRA** rows with positive doubled height. The previously committed ICO had vertically reversed small frames although the source PNG was upright. Generate via `corepack yarn icons:export`, run `corepack yarn icons:check`, and commit the ICO and resource record together. Check the 16/32px frames with a native Windows decoder; a 256px PNG preview alone cannot detect this error. Taskbar/window and installer icons use `build/app-icon.ico`; tray images are separate upright PNGs in `assets/tray-icon-*.png`.
+
+## Kylin V10 arm64 Linux packaging (2026-12-09)
+
+- Final delivered artifacts live in `final-artifacts/` at the repository root (gitignored): `final-artifacts/kylin-arm64/` for Kylin, `final-artifacts/windows-x64-installer/` for Windows. Copy the build outputs there and compare SHA-256 with the build machine before hand-off.
+- Linux packages must be built on a native Linux host (`package-linux.ts` rejects macOS). Use the local VMware Fusion VM "Ubuntu 64-bit Arm Server 22.04.5": start it headlessly with `vmrun -T fusion start <vmx> nogui`, then SSH as `xuziyue@192.168.195.135` with `~/.ssh/menta_arm_build`. The VM keeps the repo at `~/code/TypeScriptProject/menta` and provides Node through nvm.
+- Sync the Mac working tree before building: `rsync -a -R` of `dsh-plugin-desktop-beta/src`, `dsh-plugin-desktop-beta/scripts`, `dsh-plugin-desktop-beta/package.json` and `cordis.patch.yml`, excluding `node_modules dist .desktop-build lib out`. Re-run `corepack yarn install --immutable` on the VM after dependency changes — Linux native bindings do not survive a macOS `node_modules` copy — and `fs-ext` needs `make`/`g++`.
+- Build on the VM with:
+
+```bash
+source ~/.nvm/nvm.sh
+cd ~/code/TypeScriptProject/menta
+export ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/
+export NO_PROXY=localhost,127.0.0.1,::1
+corepack yarn workspace dsh-plugin-desktop-beta dist:linux
+```
+
+- Never forward `HTTP_PROXY`/`HTTPS_PROXY` into packaging: the packaged Host smoke talks to a loopback port and a proxy breaks it with a misleading `fetch failed`. Use the npmmirror Electron mirror instead.
+- Default targets are AppImage and deb for the host CPU (arm64 on this VM); narrow with `DSH_LINUX_PACKAGE_TARGETS`. A `kill -9` of the build leaves `/tmp/eb-dl-*.lock.lock`, which fails the next run until removed.
+- glibc compatibility is the binding constraint: Kylin V10 desktop runs glibc 2.31 and the server edition 2.28. The bundled `secret-tool` is pinned to the bionic suite by `prepare-bundled-tools.ts` because jammy libraries require GLIBC_2.33/2.34 and made the AppImage fail at startup with `GLIBC_2.34 not found`. The packaging-time ceiling check (`DSH_BUNDLED_TOOLS_GLIBC_MAX`, default `2.31`) fails the build locally when any bundled ELF exceeds the target. Bionic keeps libgcrypt/libgpg-error under `/lib`, which the bundler scans alongside `/usr/lib`.
+- Verify before delivery: unpack the artifact and scan every ELF's `GLIBC_…`/`GLIBCXX_…` symbol versions (`strings` + `sort -V`); expect a maximum of 2.30 overall with the secret-tool bundle at 2.17. Nothing above 2.31 may ship to Kylin.
+- Remote-operation gotchas: `pgrep -f <pattern>` over SSH matches the monitoring command itself — use a bracket pattern such as `dist:[l]inux`; `pkill -f` from a remote one-liner can kill its own session — use exact PIDs; prefer `mirrors.aliyun.com/ubuntu-ports` over the very slow `ports.ubuntu.com`, and check the dpkg lock before apt operations.

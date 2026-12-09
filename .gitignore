@@ -42,3 +42,6 @@ win-installer-artifact/
 # Local tooling state: ACL recovery backups and one-off icon staging.
 .acl-recovery/
 .localbuddy-stage/
+
+# Final delivered packages staged for hand-off (Kylin arm64, Windows installers).
+final-artifacts/
