@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto'
 import { existsSync, lstatSync, readFileSync, readdirSync, writeFileSync, openSync, readSync, closeSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { withFileLock } from '@deepseek-ai/dsh-atomic-write'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { privateDirectory } from './private-files.ts'
 
 const SERVICE = 'localbuddy-protected-skills-v1'
@@ -30,8 +30,8 @@ function newKey(home: string): string {
   if (['skills', 'skills-manager'].some(name => hasEncryptedFiles(join(home, name)))) throw new Error('检测到加密技能但找不到原密钥，请恢复系统凭据；拒绝生成替代密钥')
   return randomBytes(32).toString('hex')
 }
-function run(command: string, args: string[], input?: string): string {
-  return execFileSync(command, args, { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim()
+function run(command: string, args: string[], input?: string, extraEnv?: NodeJS.ProcessEnv): string {
+  return execFileSync(command, args, { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], ...(extraEnv === undefined ? {} : { env: { ...process.env, ...extraEnv } }) }).trim()
 }
 export async function protectedSkillsKey(home: string): Promise<Buffer> {
   // 无系统凭据环境（CI、无头 Linux）通过显式环境密钥运行；生产部署不应设置它。
@@ -70,13 +70,24 @@ function readSystemKey(home: string): Buffer {
     return decode()
   }
   if (process.platform === 'linux') {
+    // AppImage 内置 secret-tool 客户端（含 libsecret 运行库）；系统装有 secret-tool 时行为与原来完全一致。
+    const bundled = join(dirname(process.execPath), 'resources', 'secret-tool', 'bin', 'secret-tool')
+    const useBundled = existsSync(bundled)
+    const secretTool = useBundled ? bundled : 'secret-tool'
+    const bundledLibs = join(dirname(bundled), '..', 'lib')
+    const env = useBundled ? { LD_LIBRARY_PATH: process.env.LD_LIBRARY_PATH === undefined ? bundledLibs : `${bundledLibs}:${process.env.LD_LIBRARY_PATH}` } : undefined
     let stored: string | undefined
-    try { stored = run('secret-tool', ['lookup', 'service', SERVICE]) }
-    catch (error) { if ((error as { status?: number }).status !== 1) throw new Error('技能加密需要可用的系统 Secret Service 和 secret-tool', { cause: error }) }
+    try { stored = run(secretTool, ['lookup', 'service', SERVICE], undefined, env) }
+    catch (error) {
+      // 客户端自身跑不起来（未随包分发、运行库缺失）与密钥环服务不可用是两种故障，分开报。
+      const code = (error as { status?: number }).status
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT' || code === 127) throw new Error(`技能加密的 secret-tool 客户端无法运行：${secretTool}（缺少运行库或未随包分发）`, { cause: error })
+      if (code !== 1) throw new Error('技能加密需要可用的系统 Secret Service（gnome-keyring）；secret-tool 客户端已随应用内置，请检查系统密钥环服务是否已运行', { cause: error })
+    }
     if (stored) return validate(stored)
     const hex = newKey(home)
-    run('secret-tool', ['store', '--label=LocalBuddy Skills', 'service', SERVICE], hex)
-    return validate(run('secret-tool', ['lookup', 'service', SERVICE]))
+    run(secretTool, ['store', '--label=LocalBuddy Skills', 'service', SERVICE], hex, env)
+    return validate(run(secretTool, ['lookup', 'service', SERVICE], undefined, env))
   }
   throw new Error(`当前平台不支持技能密钥保护：${process.platform}`)
 }

@@ -64,7 +64,8 @@ it('archives the application like upstream Desktop with the required fuses and n
   // macOS also carries the manifest copy the updaters shipped in 2.0.14-beta.1 through 2.0.17-beta.1 read beside the archive.
   expect(next.build.mac.extraResources).toEqual([{ from: '.desktop-build/runtime', to: 'runtime' }, { from: '.desktop-build/payload/package.json', to: 'app/package.json' }])
   expect(next.build.win.extraResources).toEqual([{ from: '.desktop-build/runtime', to: 'runtime' }])
-  expect(next.build.linux.extraResources).toEqual([{ from: '.desktop-build/runtime', to: 'runtime' }])
+  // Linux 额外携带内置 secret-tool 客户端（AppImage 目标机可能没有 libsecret-tools）。
+  expect(next.build.linux.extraResources).toEqual([{ from: '.desktop-build/runtime', to: 'runtime' }, { from: '.desktop-build/bundled-tools/secret-tool', to: 'secret-tool' }])
   expect(next.build.extraResources).toBeUndefined()
   expect(next.build.mac.signIgnore).toContain('/Contents/Resources/runtime/(?:arm64|x64)/primary-runtime(?:/|$)')
   expect(next.scripts['prepare:runtime']).toBe('node scripts/prepare-runtime.ts')
@@ -109,5 +110,5 @@ it('makes the Debian package depend on the GBM and ALSA libraries the executable
   // OSS4's ALSA emulation provides it without a version; the version bound leaves only the real ALSA library to apt.
   const require = createRequire(new URL('../package.json', import.meta.url))
   const { default: FpmTarget } = require('app-builder-lib/out/targets/FpmTarget.js')
-  expect(next.build.deb.depends).toEqual([...FpmTarget.prototype.getDefaultDepends.call(undefined, 'deb'), 'libgbm1', 'libasound2 (>= 1.0.17)'])
+  expect(next.build.deb.depends).toEqual([...FpmTarget.prototype.getDefaultDepends.call(undefined, 'deb'), 'libsecret-tools', 'libgbm1', 'libasound2 (>= 1.0.17)'])
 })

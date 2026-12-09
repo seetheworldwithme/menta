@@ -492,6 +492,10 @@
         {
           "from": ".desktop-build/runtime",
           "to": "runtime"
+        },
+        {
+          "from": ".desktop-build/bundled-tools/secret-tool",
+          "to": "secret-tool"
         }
       ]
     },
@@ -509,6 +513,7 @@
         "libatspi2.0-0",
         "libuuid1",
         "libsecret-1-0",
+        "libsecret-tools",
         "libgbm1",
         "libasound2 (>= 1.0.17)"
       ]
