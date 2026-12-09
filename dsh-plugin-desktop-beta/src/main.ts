@@ -551,8 +551,16 @@ function openControls(page: 'general' | 'profiles' | 'create-profile' | 'tools' 
 function openMain(): void {
   if (quitting || confirmingDataDirectory) return
   if (desktopLicense && !desktopLicense.snapshot().allowed) { openControls('activation'); return }
+  if (licenseStopping) {
+    void licenseStopping.then(openMain).catch(error => runtime.diagnostics.append(String(error), 'error'))
+    return
+  }
+  const resumingLicense = licenseLocked
+  licenseLocked = false
   if (runtime.recoveryMode || runtime.state().phase === 'error') { openControls('recovery'); return }
   if (onboarding) { openControls('onboarding'); return }
+  // Replace the startup promise before the new renderer can call boot.
+  if (resumingLicense) void runtime.start().catch(() => {})
   if (mainWindow && !mainWindow.isDestroyed()) { show(mainWindow); return }
   mainWindow = createWindow('preload-app.cjs', true)
   const owner = mainWindow
@@ -759,16 +767,13 @@ async function performCommand(input: Record<string, unknown>, type: string, sour
   }
   if (type === 'activate-license') {
     if (!desktopLicense || typeof input.license !== 'string') throw new Error('invalid-license')
-    const wasLocked = !desktopLicense.snapshot().allowed
     desktopLicense.activate(input.license)
-    if (wasLocked) {
+    if (licenseLocked) {
       await licenseStopping
-      licenseLocked = false
-      // The Host's deadline is captured on startup. A restart also renews that deadline.
-      if (!runtime.recoveryMode && !onboarding) void runtime.start().catch(() => {})
       openMain()
-      if (!onboarding && !runtime.recoveryMode) shellWindow?.close()
+      if (mainWindow) shellWindow?.close()
     } else {
+      // The Host's deadline is captured on startup. A restart also renews that deadline.
       await runtime.restart()
       await reloadMain()
     }
@@ -784,8 +789,11 @@ async function performCommand(input: Record<string, unknown>, type: string, sour
   // 暂不激活：关掉激活窗口直接回主界面。试用/授权仍有效时等同于跳过这次提示；已到期仍然拒绝，
   // 授权判定不因这个按钮放宽。
   if (type === 'skip-activation') {
+    await licenseStopping
     if (desktopLicense && !desktopLicense.snapshot().allowed) throw new Error('activation-required')
-    shellWindow?.close(); openMain(); return
+    openMain()
+    if (mainWindow) shellWindow?.close()
+    return
   }
   if (type === 'quit') { app.quit(); return }
   if (['check-updates', 'download-update', 'install-update'].includes(type)) {

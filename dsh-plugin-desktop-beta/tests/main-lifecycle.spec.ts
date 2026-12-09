@@ -21,7 +21,7 @@ const fixture = vi.hoisted(() => ({
   crashStart: vi.fn(), memory: { start: vi.fn(), stop: vi.fn(), settle: vi.fn(), incident: vi.fn(), hostMemory: vi.fn(), hostExited: vi.fn() },
   stop: vi.fn(async () => {}),
   close: vi.fn(async () => {}), start: vi.fn(async () => {}), preferences: { closeToTray: true, browserAccess: false, networkExposure: 'loopback' as 'loopback' | 'lan' },
-  phase: 'ready' as 'ready' | 'error',
+  phase: 'ready' as 'ready' | 'error' | 'starting',
   needsOnboarding: false, corruptProfile: false, restart: vi.fn(), hostReady: false,
   appPaths: new Map<string, string>(), lockPaths: [] as string[], ownsInstance: true,
   locationRoot: '',
@@ -252,6 +252,69 @@ it('stops the Host on expiry and keeps the activation form mounted across watchd
     const loads = activation.loadedUrls.length
     await vi.advanceTimersByTimeAsync(3000)
     expect(activation.loadedUrls).toHaveLength(loads)
+  } finally { vi.useRealTimers(); vi.unstubAllEnvs(); rmSync(home, { recursive: true, force: true }) }
+})
+
+it('restarts the Host after a transient license failure and stops it again on the next failure', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'next-activation-recovery-'))
+  vi.stubEnv('MENTA_BETA_HOME', home)
+  vi.useFakeTimers()
+  try {
+    await import('../src/main.ts')
+    await vi.advanceTimersByTimeAsync(0)
+    fixture.licenseAllowed = false
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(fixture.stop).toHaveBeenCalledOnce()
+    fixture.licenseAllowed = true
+    fixture.phase = 'starting'
+    const activation = fixture.windows.at(-1)
+    const sender = { sender: activation.webContents, senderFrame: activation.webContents.mainFrame }
+    await fixture.handlers.get('dsh-next:command')!(sender, { type: 'skip-activation' })
+    expect(fixture.start).toHaveBeenCalledTimes(2)
+    const main = fixture.windows.at(-1)
+    expect(main.loadedUrls.at(-1)).toBe('dsh-app://app/')
+    expect(activation.destroyed).toBe(true)
+
+    fixture.phase = 'ready'
+    fixture.licenseAllowed = false
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(fixture.stop).toHaveBeenCalledTimes(2)
+    expect(main.destroyed).toBe(true)
+    expect(fixture.windows.at(-1).loadedUrls.at(-1)).toContain('#activation')
+  } finally { vi.useRealTimers(); vi.unstubAllEnvs(); rmSync(home, { recursive: true, force: true }) }
+})
+
+it.each([true, false])('waits for Host teardown before returning from activation (license still valid: %s)', async valid => {
+  const home = mkdtempSync(join(tmpdir(), 'next-activation-stopping-'))
+  vi.stubEnv('MENTA_BETA_HOME', home)
+  vi.useFakeTimers()
+  const stop = Promise.withResolvers<void>()
+  fixture.stop.mockReturnValueOnce(stop.promise)
+  try {
+    await import('../src/main.ts')
+    await vi.advanceTimersByTimeAsync(0)
+    fixture.licenseAllowed = false
+    fixture.phase = 'starting'
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(fixture.stop).toHaveBeenCalledOnce()
+
+    fixture.licenseAllowed = true
+    const activation = fixture.windows.at(-1)
+    const sender = { sender: activation.webContents, senderFrame: activation.webContents.mainFrame }
+    const skip: Promise<void> = fixture.handlers.get('dsh-next:command')!(sender, { type: 'skip-activation' })
+    const outcome = valid ? expect(skip).resolves.toBeUndefined() : expect(skip).rejects.toThrow('activation-required')
+    try {
+      await vi.advanceTimersByTimeAsync(0)
+      expect(fixture.start).toHaveBeenCalledOnce()
+      expect(fixture.windows.at(-1)).toBe(activation)
+      expect(activation.destroyed).toBe(false)
+    } finally {
+      fixture.licenseAllowed = valid
+      stop.resolve()
+      await outcome
+    }
+    expect(fixture.start).toHaveBeenCalledTimes(valid ? 2 : 1)
+    expect(fixture.windows.at(-1).loadedUrls.at(-1)).toContain(valid ? 'dsh-app://app/' : '#activation')
   } finally { vi.useRealTimers(); vi.unstubAllEnvs(); rmSync(home, { recursive: true, force: true }) }
 })
 
