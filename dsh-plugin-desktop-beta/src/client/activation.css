@@ -8,6 +8,8 @@
 .localbuddyActivation input:focus-visible,.localbuddyActivation textarea:focus-visible,.localbuddyActivation button:focus-visible { outline:2px solid var(--dsw-alias-brand-primary); outline-offset:2px; }
 .localbuddyActivation button { padding:8px 24px; border:1px solid var(--dsw-alias-border-l2); border-radius:8px; color:var(--dsw-alias-label-primary-foreground); background:var(--dsw-alias-brand-primary); cursor:pointer; font:inherit; }
 .localbuddyActivation button:disabled { cursor:default; opacity:.5; }
+.localbuddyActivationActions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+.localbuddyActivation button.localbuddyActivationSkip { color:var(--dsw-alias-label-primary); background:transparent; }
 .localbuddyActivation [role=alert] { color:var(--dsw-alias-state-error-primary); }
 .localbuddyActivationCopyRow { display:flex; align-items:center; gap:8px; margin:8px 0 16px; }
 .localbuddyActivationCopyRow input { flex:1; min-width:0; margin:0; }

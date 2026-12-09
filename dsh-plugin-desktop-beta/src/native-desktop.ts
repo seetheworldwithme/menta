@@ -1,8 +1,9 @@
 /** Electron-only tray, materials, and user-turn notifications. */
 import { unpackedPath } from './asar-archive-policy.ts'
 import { join } from 'node:path'
-import { Menu, nativeImage, nativeTheme, Notification, Tray, type BrowserWindow } from 'electron'
+import { Menu, nativeImage, nativeTheme, Notification, Tray, type BrowserWindow, type MenuItemConstructorOptions } from 'electron'
 import { desktopMenu } from './desktop-menu.ts'
+import { resolveDesktopLocale, type MenuMessages } from './menu-locale.ts'
 import { notificationCopy, notificationEnabled } from './notifications.ts'
 import type { DesktopCommand, DesktopPreferences, DesktopState, DesktopNotification } from './desktop-contract.ts'
 import { windowMaterial } from './window-material.ts'
@@ -14,6 +15,29 @@ export function applyWindowMaterial(window: BrowserWindow, preferences: DesktopP
   if (process.platform === 'darwin') window.setVibrancy(material === 'transparent' ? 'sidebar' : null)
   window.setBackgroundColor(material === 'off' ? nativeTheme.shouldUseDarkColors ? '#1b1b1c' : '#f9fafb' : '#00000000')
   window.webContents.send(IPC.material, material)
+}
+
+/**
+ * 菜单栏模板。Linux 的原生菜单栏由 Electron 生成，`role` 的内置标签跟随 Chromium locale，
+ * 中文界面下仍是英文，因此显式给出本地化标签；macOS 保留 `role` 以拿到系统窗口列表。
+ */
+export function applicationMenuTemplate(items: MenuItemConstructorOptions[], messages: MenuMessages, platform: NodeJS.Platform = process.platform): MenuItemConstructorOptions[] {
+  const application: MenuItemConstructorOptions = { label: 'LocalBuddy', submenu: items }
+  if (platform === 'darwin') return [application, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' }]
+  return [application,
+    { label: messages.edit, submenu: [
+      { role: 'undo', label: messages.undo }, { role: 'redo', label: messages.redo }, { type: 'separator' },
+      { role: 'cut', label: messages.cut }, { role: 'copy', label: messages.copy }, { role: 'paste', label: messages.paste },
+      { role: 'delete', label: messages.delete }, { type: 'separator' }, { role: 'selectAll', label: messages.selectAll },
+    ] },
+    { label: messages.view, submenu: [
+      { role: 'reload', label: messages.reload }, { role: 'forceReload', label: messages.forceReload },
+      { role: 'toggleDevTools', label: messages.toggleDevTools }, { type: 'separator' },
+      { role: 'resetZoom', label: messages.actualSize }, { role: 'zoomIn', label: messages.zoomIn },
+      { role: 'zoomOut', label: messages.zoomOut }, { type: 'separator' }, { role: 'togglefullscreen', label: messages.toggleFullScreen },
+    ] },
+    { label: messages.window, submenu: [{ role: 'minimize', label: messages.minimize }, { role: 'close', label: messages.close }] },
+  ]
 }
 
 export class NativeDesktop {
@@ -37,9 +61,8 @@ export class NativeDesktop {
   }
   items() { return desktopMenu(this.options.state(), this.options.language(), this.options.show, this.options.run) }
   refresh(): void {
-    if (process.platform !== 'win32') Menu.setApplicationMenu(Menu.buildFromTemplate([
-      { label: 'LocalBuddy', submenu: this.items() }, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' },
-    ]))
+    if (process.platform !== 'win32') Menu.setApplicationMenu(Menu.buildFromTemplate(
+      applicationMenuTemplate(this.items(), resolveDesktopLocale(this.options.language()).messages)))
     if (!this.available) return
     const state = this.options.state()
     this.tray!.setToolTip(`LocalBuddy · ${state.selected} · ${state.phase}${state.updates && state.updates.phase !== 'idle' ? ` · ${updateLabel(state.updates, this.options.language())}` : ''}`)

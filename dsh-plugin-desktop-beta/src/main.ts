@@ -26,7 +26,7 @@ import { resolveDesktopShellEnvironment, type DesktopShellEnvironmentResolution 
 import { ensureUtf8Locale } from './shell-locale.ts'
 import { DEFAULT_PROFILE, NATIVE_ACCESS_HEADER, type DesktopCommand, type DesktopState, type DesktopSettingsPage } from './desktop-contract.ts'
 import { portsChanged, parsePreferences } from './desktop-preferences.ts'
-import { NativeDesktop, applyWindowMaterial } from './native-desktop.ts'
+import { NativeDesktop, applicationMenuTemplate, applyWindowMaterial } from './native-desktop.ts'
 import { desktopLanAddresses } from './lan-addresses.ts'
 import { createLanHttpsCertificate, lanHttpsCertificateDiagnostic } from './lan-https-certificate.ts'
 import { desktopTerminalStateDirectory, openDesktopTerminal } from './desktop-terminal.ts'
@@ -354,6 +354,8 @@ const MAIN_WINDOW_MIN_WIDTH = 800
 const MAIN_WINDOW_MIN_HEIGHT = 580
 /** Moves, resizes and zoom animations settle for this long before the main window is captured. */
 const MAIN_WINDOW_STATE_DELAY_MS = 250
+/** 首帧合成迟迟不来时，最多等这么久就把主窗口显示出来。 */
+const MAIN_WINDOW_REVEAL_TIMEOUT_MS = 10_000
 let settledMainWindowState: MainWindowState | undefined
 let storedMainWindowState: MainWindowState | undefined
 let mainWindowStateTimer: ReturnType<typeof setTimeout> | undefined
@@ -434,14 +436,25 @@ function createWindow(preload: string, primary = false): BrowserWindow {
     runtime.diagnostics.record({ source: 'renderer', event: 'console', level: failure ? 'error' : level === 'warning' || level === 2 ? 'warn' : 'info',
       message: message.slice(0, 8192), developer: !failure, fields: { webContentsId: window.webContents.id } })
   })
-  window.once('ready-to-show', () => {
-    const maximize = restored?.maximized === true && !quitting && !window.isDestroyed()
+  // GPU 进程启动失败（虚拟机、驱动不全）时 Chromium 合成不出首帧，`ready-to-show` 永不触发，
+  // 窗口就一直藏在托盘后面。加载完成和超时都兜底 reveal；`show()` 幂等，先到者生效。
+  let revealed = false
+  let revealTimer: ReturnType<typeof setTimeout> | undefined
+  const reveal = (): void => {
+    if (revealed || quitting || window.isDestroyed()) return
+    revealed = true
+    if (revealTimer !== undefined) { clearTimeout(revealTimer); revealTimer = undefined }
+    const maximize = restored?.maximized === true
     // Windows and Linux show a hidden window maximized at once. A macOS zoom of a hidden window
     // leaves it beside the Stage Manager strip instead, so macOS zooms after the first show.
     if (maximize && process.platform !== 'darwin') window.maximize()
     show(window)
     if (maximize && process.platform === 'darwin') window.maximize()
-  })
+  }
+  revealTimer = setTimeout(reveal, MAIN_WINDOW_REVEAL_TIMEOUT_MS)
+  revealTimer.unref()
+  window.once('ready-to-show', reveal)
+  window.webContents.once('did-finish-load', reveal)
   applyWindowMaterial(window, runtime.preferences)
   if (primary) {
     window.webContents.on('before-input-event', (event, input) => {
@@ -761,13 +774,19 @@ async function performCommand(input: Record<string, unknown>, type: string, sour
     }
     return
   }
-  if (desktopLicense && !desktopLicense.snapshot().allowed && type !== 'quit' && type !== 'close-controls' && type !== 'controls') throw new Error('activation-required')
+  if (desktopLicense && !desktopLicense.snapshot().allowed && type !== 'quit' && type !== 'close-controls' && type !== 'controls' && type !== 'skip-activation') throw new Error('activation-required')
   if (type === 'confirm-lan') return confirmLanAccess()
   if (type === 'controls') {
     if (input.page !== undefined && (typeof input.page !== 'string' || !['general', 'profiles', 'create-profile', 'tools', 'recovery', 'permissions'].includes(input.page))) throw new Error('Invalid controls page')
     openControls(input.page as Parameters<typeof openControls>[0]); return
   }
   if (type === 'close-controls') { shellWindow?.close(); return }
+  // 暂不激活：关掉激活窗口直接回主界面。试用/授权仍有效时等同于跳过这次提示；已到期仍然拒绝，
+  // 授权判定不因这个按钮放宽。
+  if (type === 'skip-activation') {
+    if (desktopLicense && !desktopLicense.snapshot().allowed) throw new Error('activation-required')
+    shellWindow?.close(); openMain(); return
+  }
   if (type === 'quit') { app.quit(); return }
   if (['check-updates', 'download-update', 'install-update'].includes(type)) {
     if (!['darwin', 'win32', 'linux'].includes(process.platform) || quitting || runtime.busy) return
@@ -1514,9 +1533,8 @@ async function main(): Promise<void> {
   }
   native.createTray()
   updates.start()
-  Menu.setApplicationMenu(process.platform === 'win32' ? null : Menu.buildFromTemplate([
-    { label: 'LocalBuddy', submenu: native.items() }, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' },
-  ]))
+  Menu.setApplicationMenu(process.platform === 'win32' ? null : Menu.buildFromTemplate(
+    applicationMenuTemplate(native.items(), resolveDesktopLocale(windowsLanguage).messages)))
   if (process.platform === 'win32') {
     ipcMain.handle(IPC.windowsMenu, (event, name: unknown, x: unknown, y: unknown) => {
       assertSender(event, mainWindow, APP_URL)

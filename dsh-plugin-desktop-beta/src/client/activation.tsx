@@ -33,6 +33,7 @@ export function ActivationSettings({ adapter, language }: { adapter: NextSetting
     'clock-error': t('系统时间异常，请校准时间后重启应用。', 'Correct the system clock and restart the app.'),
     'storage-error': t('无法读取或保存激活信息。请检查系统密钥存储和目录权限，或重新输入有效激活码。', 'Activation storage is unavailable. Check system key storage and directory permissions, or enter a valid license.'),
     'no-device': t('未检测到可绑定的网卡，请启用物理网卡后重启。', 'Enable a network adapter and restart the app.'),
+    'activation-required': t('试用已结束，需要激活后才能继续使用。', 'Your trial has ended. Activate to continue.'),
   }
   const submit = async () => {
     setBusy(true); setFailure(''); setMessage('')
@@ -43,6 +44,15 @@ export function ActivationSettings({ adapter, language }: { adapter: NextSetting
       const detail = error instanceof Error ? error.message : String(error)
       const code = Object.keys(errors).find(code => detail.includes(code))
       setFailure(code ? errors[code]! : t('激活失败，请检查激活码后重试。', 'Activation failed. Check the license and try again.'))
+    } finally { setBusy(false) }
+  }
+  const skip = async () => {
+    setBusy(true); setFailure(''); setMessage('')
+    try { await adapter.command({ type: 'skip-activation' }) }
+    catch (error) {
+      const detail = error instanceof Error ? error.message : String(error)
+      const code = Object.keys(errors).find(code => detail.includes(code))
+      setFailure(code ? errors[code]! : t('无法跳过激活。', 'Could not skip activation.'))
     } finally { setBusy(false) }
   }
   return <section className="localbuddyActivation" data-desktop-activation="">
@@ -65,7 +75,10 @@ export function ActivationSettings({ adapter, language }: { adapter: NextSetting
     <form onSubmit={event => { event.preventDefault(); void submit() }}>
       <label htmlFor="activation-license">License</label>
       <textarea id="activation-license" value={token} onChange={event => setToken(event.target.value)} maxLength={4096} rows={4} placeholder={t('请输入激活码', 'Enter your license')} disabled={busy} autoComplete="off" spellCheck={false} />
-      <button type="submit" className="dshDesktopSettingsButton" disabled={busy || !token.trim() || !license?.device}>{busy ? t('正在激活…', 'Activating…') : t('激活', 'Activate')}</button>
+      <div className="localbuddyActivationActions">
+        <button type="submit" className="dshDesktopSettingsButton" disabled={busy || !token.trim() || !license?.device}>{busy ? t('正在激活…', 'Activating…') : t('激活', 'Activate')}</button>
+        <button type="button" className="localbuddyActivationSkip" disabled={busy} onClick={() => { void skip() }}>{t('暂不激活', 'Not now')}</button>
+      </div>
     </form>
     {failure && <p role="alert">{failure}</p>}
     {message && <p role="status">{message}</p>}
