@@ -3,7 +3,12 @@ import { spawnSync } from 'node:child_process'
 import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+// 种子包：secret-tool 与 libsecret 运行库。其余依赖（libglib2.0-0 的 libgio/libgobject、zlib、libffi 等）
+// 由下方闭包解析从 deb 的 Depends 字段自动补齐——构建宿主自带的系统库会掩盖缺口（冒烟时链接器兜底），
+// 只有依赖闭包完整，目标机（如麒麟的最小桌面）才能独立加载。
 const PACKAGES = ['libsecret-tools', 'libsecret-1-0', 'libgcrypt20', 'libgpg-error0']
+// libc 必须交给目标系统；bundle 的 LD_LIBRARY_PATH 只作用于 secret-tool 进程本身。
+const NON_BUNDLED = new Set(['libc6'])
 // 源套件决定运行库的 glibc 下限：jammy 的库要求 glibc 2.33/2.34，麒麟 V10（2.28/2.31）加载即失败。
 // bionic（glibc 2.27）同时覆盖麒麟桌面与服务器；arm64 包在 ubuntu-ports 仓库。
 const SUITE = process.env.DSH_BUNDLED_TOOLS_APT_SUITE ?? 'bionic'
@@ -57,9 +62,26 @@ export function prepareBundledSecretTool(desktopRoot: string): void {
     writeFileSync(join(work, 'status'), '')
     const update = spawnSync('apt-get', [...aptOptions, 'update'], { cwd: work, stdio: 'inherit' })
     if (update.status !== 0) throw new Error(`apt-get update（${SUITE} @ ${MIRROR}）失败`)
-    for (const name of PACKAGES) {
+    // 依赖闭包：下载种子包后读取每个 deb 的 Depends，把缺失的依赖继续入队，直到没有新包。
+    const seen = new Set<string>()
+    const parsedDebs = new Set<string>()
+    const queue = [...PACKAGES]
+    while (queue.length > 0) {
+      const name = queue.shift()!
+      if (seen.has(name)) continue
+      seen.add(name)
       const result = spawnSync('apt-get', [...aptOptions, 'download', name], { cwd: work, stdio: 'inherit' })
       if (result.status !== 0) throw new Error(`apt-get download ${name} 失败：Linux 打包需要在基于 Debian/Ubuntu 的环境执行`)
+      for (const deb of readdirSync(work).filter(file => file.endsWith('.deb') && !parsedDebs.has(file))) {
+        parsedDebs.add(deb)
+        const depends = spawnSync('dpkg-deb', ['-f', join(work, deb), 'Depends'], { encoding: 'utf8' }).stdout ?? ''
+        for (const alternative of depends.split(',')) {
+          for (const choice of alternative.split('|')) {
+            const dependency = choice.trim().match(/^([a-z0-9][a-z0-9+.-]*)/u)?.[1]
+            if (dependency !== undefined && !NON_BUNDLED.has(dependency)) queue.push(dependency)
+          }
+        }
+      }
     }
     const root = join(work, 'rootfs')
     for (const deb of readdirSync(work).filter(file => file.endsWith('.deb'))) {
