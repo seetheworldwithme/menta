@@ -202,36 +202,15 @@ try {
     computerUse: true,
     features: { market: false, dshMarket: true, remoteControl: true },
   })
-  // After standalone setup finishes, the main window opens and runs the account continuation.
+  // After standalone setup finishes, the main window opens; a legacy account continuation never prompts for team sign-in.
   await page.goto(origin); await surface.waitFor()
   await surface.getByRole('alert').filter({ hasText: 'setup state unavailable' }).waitFor()
   await surface.getByRole('button', { name: /^(重试|Retry)$/ }).first().click()
-  await surface.getByRole('heading', { name: '桌面设置已完成' }).waitFor()
-  assert.equal(await page.locator('#root').evaluate(element => element.inert), true)
-  await captureAccount('onboarding-official-account-choice.png')
-  await surface.getByRole('button', { name: '登录团队' }).click()
-  await surface.getByRole('alert').filter({ hasText: 'account choice save failed' }).waitFor()
-  await surface.getByRole('button', { name: '重试', exact: true }).click()
-  await surface.getByRole('button', { name: '登录团队' }).click()
-  const login = page.getByRole('dialog', { name: '登录 LocalBuddy 团队', exact: true })
-  await login.waitFor()
   await surface.waitFor({ state: 'hidden' })
-  assert.equal(await surface.count(), 0)
-  await captureAccount('onboarding-official-account-login.png')
-  await login.getByLabel('团队服务地址', { exact: true }).waitFor()
-  await login.getByLabel('用户名', { exact: true }).waitFor()
-  await login.getByText('个人模型与本地功能无需登录', { exact: true }).waitFor()
-  await login.getByRole('button', { name: '关闭团队窗口', exact: true }).click()
-  await login.waitFor({ state: 'hidden' })
-  await page.reload()
+  assert.equal(await page.getByRole('dialog', { name: /登录 LocalBuddy 团队/ }).count(), 0)
+  assert.equal(await page.getByText('登录团队', { exact: true }).count(), 0)
   await page.locator('button[data-dcu-panel-id="plugins"]').waitFor()
   assert.equal(await surface.count(), 0)
-  accountPending = true
-  await page.reload()
-  await surface.getByRole('button', { name: '暂时跳过', exact: true }).click()
-  await surface.waitFor({ state: 'hidden' })
-  await page.getByRole('status').filter({ hasText: '正在加载设置' }).waitFor({ state: 'hidden' })
-  assert.equal(accountPending, false)
   assert.equal(await page.locator('#root').evaluate(element => element.inert), false)
   await openShell(); await next()
   await page.setViewportSize({ width: 680, height: 560 })
@@ -244,7 +223,7 @@ try {
   await next(); await shell.getByRole('switch').check(); await skip()
   assert.deepEqual(standaloneCommands.at(-1), { type: 'onboarding-skip', profile: 'desktop' })
   assert.deepEqual(errors, [])
-  console.log(`Next onboarding passed in standalone pre-Host shell and Menta team-account continuation: independent native eligibility, official progress ${officialPending ? 'unfinished' : 'completed'}, state-read and save retries, six pages, artwork, back navigation, choices, skip, completion, inert cleanup, and no repeat.`)
+  console.log(`Next onboarding passed in standalone pre-Host shell: independent native eligibility, official progress ${officialPending ? 'unfinished' : 'completed'}, state-read and save retries, six pages, artwork, back navigation, choices, skip, completion, inert cleanup, and no repeat.`)
 } catch (error) {
   console.error(errors)
   if (page) { console.error(await page.locator('body').innerText()); await page.screenshot({ path: join(screenshots, 'onboarding-failure.png') }).catch(() => {}) }

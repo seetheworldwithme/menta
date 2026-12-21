@@ -29,7 +29,7 @@ corepack yarn check
 
 `verify:brand:ui` 使用临时数据目录启动真实 Host 和无头浏览器，检查中英文、明暗主题、首页、设置与外观页面，不调用模型。README 使用该流程生成的实际首页截图；横幅是独立矢量品牌图。
 
-探索工作台随 Beta 提供并默认启用，插件包名为 `menta-plugin-exploration`，服务为 `mentaExploration`，导航面板为 `menta-exploration`，工具前缀为 `menta_`，路由为 `/api/menta-exploration/action`。现有 Menta Profile 会补入一次；之后由用户在插件管理器中的选择决定是否启用。
+桌面 Beta 不再提供探索工作台：`menta-plugin-exploration` 不再作为 Beta 依赖或默认 bundle 分发，旧 Profile 启动时会一次性从 `dsh.profile.bundles` 中移除该包并写入迁移标记。桌面端也不再提供团队登录、团队账户或团队插件入口。
 
 ## 面向团队的产品呈现
 

@@ -58,7 +58,6 @@ export const SAFE_MODE_PREFERENCES: Readonly<DesktopPreferences> = Object.freeze
 export type DesktopFailureReport = { status: 'pending' } | { status: 'saved'; file: string } | { status: 'failed' }
 
 export interface DesktopState {
-  license?: import('./license-contract.ts').LicenseState
   selected: string
   profiles: string[]
   unavailableProfiles: string[]
@@ -112,8 +111,6 @@ export interface DesktopBrowserLinks {
 }
 
 export type DesktopCommand =
-  | { type: 'activate-license'; license: string }
-  | { type: 'copy-activation-device' }
   | { type: 'check-updates' | 'download-update' | 'install-update' }
   | { type: 'recovery-action'; action: string; id?: string }
   | ({ type: 'onboarding-complete'; profile: string; browserAccess?: boolean; networkExposure?: 'loopback' | 'lan' } & OnboardingChoices)
@@ -124,7 +121,7 @@ export type DesktopCommand =
   | { type: 'features'; features: Features }
   | { type: 'preferences'; preferences: DesktopPreferences }
   | { type: 'controls'; page?: 'general' | 'profiles' | 'create-profile' | 'tools' | 'recovery' | 'permissions' }
-  | { type: 'restart-app' | 'restart-recovery' | 'restart-onboarding' | 'close-controls' | 'skip-activation' }
+  | { type: 'restart-app' | 'restart-recovery' | 'restart-onboarding' | 'close-controls' }
   | { type: 'change-data-directory' | 'backup-data-directory' }
   | { type: 'restart' | 'recover' | 'safe-mode' | 'normal-mode' | 'rollback' | 'repair-global'
     | 'reload' | 'devtools' | 'terminal' | 'open-home' | 'open-profile' | 'open-logs' | 'open-backups'

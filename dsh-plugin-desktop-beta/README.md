@@ -4,7 +4,7 @@
 
 LocalBuddy is the only desktop product in this Yarn workspace. It composes the
 published DeepSeek Harness Web frontend with LocalBuddy presentation, Codex UI,
-native desktop controls, Profiles, embedded browser and exploration workbench.
+native desktop controls, Profiles and embedded browser.
 The pinned `deepseek-harness/` submodule remains unmodified.
 
 ## Development
@@ -36,8 +36,6 @@ Removing the retired product entries does not migrate or delete user data.
 - `scripts/` owns runtime preparation, packaging and release verification.
 - [Shared modules](../dsh-plugin-desktop/README.md) provide native components
   and packaging helpers. They have no independent application entry.
-- [Exploration](../menta-plugin-exploration/README.md) owns task planning,
-  execution, evidence, approvals and reports.
 - [Team service](../menta-server/README.md) owns team resources and model proxies.
 
 There is no Stable/Next mirroring requirement. Validate changes with the full

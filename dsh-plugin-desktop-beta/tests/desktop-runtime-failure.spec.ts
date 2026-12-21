@@ -37,16 +37,6 @@ async function fixture(options: Partial<ConstructorParameters<typeof NextDesktop
   return { runtime, onFailure, history }
 }
 
-it.each([false, true])('rejects unauthorized Host creation including Safe Mode (%s)', async safeMode => {
-  const start = vi.spyOn(DesktopHostProcess.prototype, 'start').mockResolvedValue({ url: 'http://127.0.0.1:43120/', injections: [] })
-  const { runtime } = await fixture({ licenseExpiresAt: () => { throw new Error('activation-required') } })
-  runtime.safeMode = safeMode
-  await expect(runtime.start()).rejects.toThrow('activation-required')
-  expect(start).not.toHaveBeenCalled()
-  await expect(runtime.restart()).rejects.toThrow('activation-required')
-  expect(start).not.toHaveBeenCalled()
-})
-
 it('reports a Host that dies after readiness as a running Plugin Host failure, after its memory snapshot is on disk', async () => {
   let host: DesktopHostProcess | undefined
   vi.spyOn(DesktopHostProcess.prototype, 'stop').mockResolvedValue()

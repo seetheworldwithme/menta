@@ -1,8 +1,20 @@
 diff --git a/lib/client.js b/lib/client.js
-index 43bce00..50c1daf 100644
 --- a/lib/client.js
 +++ b/lib/client.js
-@@ -4091,6 +4091,7 @@ window.__ModuleLoader__.load({
+@@ -1886,11 +1886,7 @@
+ 								label: t("signOut"),
+ 								icon: (0, react_jsx_runtime.jsx)(LogoutIcon, {}),
+ 								disabled: busy
+-							}] : [{
+-								id: "signin",
+-								label: t("signIn"),
+-								icon: (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.IconUserOutlineMedium, { size: 16 })
+-							}]
++							}] : []
+ 						],
+ 						onClose: () => {
+ 							setOpen(false);
+@@ -4091,6 +4087,7 @@
  			}, [exiting]);
  			return (0, react_dom.createPortal)((0, react_jsx_runtime.jsxs)("div", {
  				className: OnboardingSurface_module_css_default.onboardingOverlay,
@@ -10,7 +22,7 @@ index 43bce00..50c1daf 100644
  				"data-exiting": exiting || void 0,
  				role: "presentation",
  				children: [(0, react_jsx_runtime.jsx)("div", {
-@@ -4800,29 +4801,16 @@ window.__ModuleLoader__.load({
+@@ -4800,29 +4797,16 @@
  								children: t("onboardingRetry")
  							})]
  						}),
@@ -50,7 +62,7 @@ index 43bce00..50c1daf 100644
  						})
  					]
  				}, step)
-@@ -4864,7 +4852,46 @@ window.__ModuleLoader__.load({
+@@ -4864,7 +4848,46 @@
  		* @param props - shell overlay bindings and account-owned actions.
  		* @returns the unfinished flow, retained briefly after successful completion unless motion is reduced.
  		*/
@@ -98,7 +110,7 @@ index 43bce00..50c1daf 100644
  			const locale = props.t("onboardingArtworkLocale");
  			const state = useOnboarding((value) => value);
  			const account = useAccount((value) => value);
-@@ -4925,10 +4952,38 @@ window.__ModuleLoader__.load({
+@@ -4925,10 +4948,38 @@
  		* Read the same safe credential fact used by native login.
  		* @returns configured API-key presence; rejects when the desktop bridge is unavailable.
  		*/
@@ -140,7 +152,7 @@ index 43bce00..50c1daf 100644
  		}
  		//#endregion
  		//#region lib/types/client/account-refresh.js
-@@ -5345,7 +5400,7 @@ window.__ModuleLoader__.load({
+@@ -5345,7 +5396,7 @@
  				}
  			};
  			if (desktop) {
@@ -149,7 +161,7 @@ index 43bce00..50c1daf 100644
  				ctx.effect(() => () => {
  					controller.dispose();
  				}, "account: desktop onboarding lifetime");
-@@ -5365,8 +5420,10 @@ window.__ModuleLoader__.load({
+@@ -5365,8 +5416,10 @@
  				ctx.slots.inject("shell.overlay", () => ctx.slots.register({
  					name: "shell.overlay",
  					id: "desktop-onboarding",

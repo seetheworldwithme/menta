@@ -23,6 +23,29 @@ const MIME: Readonly<Record<string, string>> = {
  */
 export const APP_BOOT_SCRIPT = '<script>globalThis.__DSH_BOOT_READY__ = Promise.withResolvers();'
   + 'globalThis.__DSH_FILE_UPLOAD__ = { fetch: (input, init) => fetch(input, init) }</script>'
+// The upstream boot page is framework-free and mounts before client plugins, so brand its
+// wordmark and loading hint early. The observer stops changing text once both labels match.
+export const APP_BOOT_LABEL_SCRIPT = `<script>(() => {
+  if (typeof document === 'undefined') return
+  const language = (navigator.languages && navigator.languages[0] || navigator.language || '').toLowerCase()
+  const loading = language.startsWith('zh') ? 'LocalBuddy 加载中…' : 'Loading LocalBuddy…'
+  const labels = { HARNESS: 'LocalBuddy', 'Loading plugins…': loading, 'Loading plugins...': loading }
+  const relabel = () => {
+    const boot = document.querySelector('[data-dsh-boot]')
+    if (!boot) return
+    for (const node of boot.querySelectorAll('div')) {
+      if (node.children.length !== 0) continue
+      const next = labels[node.textContent]
+      if (next !== undefined && node.textContent !== next) node.textContent = next
+    }
+  }
+  const observe = () => {
+    relabel()
+    new MutationObserver(relabel).observe(document.documentElement, { childList: true, subtree: true })
+  }
+  if (document.documentElement) observe()
+  else document.addEventListener('DOMContentLoaded', observe, { once: true })
+})()</script>`
 // Cover both the empty document and the official boot page; normal UI keeps its own palette.
 const LOADING_STYLE = `<style id="dsh-next-loading-style">
 html:has(#root:empty), html:has([data-dsh-boot]) { color-scheme: dark; background: #000 !important; }
@@ -74,7 +97,7 @@ export async function serveWebDocument(request: Request, root: string, waitForHo
     throw error
   }
   const content = waitForHost && (pathname === '/' || pathname === '/index.html')
-    ? body.toString().replace('<head>', '<head>' + LOADING_STYLE + APP_BOOT_SCRIPT) : new Uint8Array(body)
+    ? body.toString().replace('<head>', '<head>' + LOADING_STYLE + APP_BOOT_SCRIPT + APP_BOOT_LABEL_SCRIPT) : new Uint8Array(body)
   return new Response(request.method === 'HEAD' ? null : content, {
     headers: { 'content-type': MIME[extname(target)] ?? 'application/octet-stream' },
   })

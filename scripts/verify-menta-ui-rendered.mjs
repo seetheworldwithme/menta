@@ -50,12 +50,10 @@ try {
       assert.doesNotMatch(text, /OpenMemfit|DeepSeek Harness|(?<![\w@/.-])DSH(?![\w/-]|\.[\w])/)
     }
     await page.goto(origin)
-    await page.locator('.openmemfitAccount').getByRole('button', { name: '登录团队', exact: true }).waitFor()
-    const workbench = page.getByRole('button', { name: language === 'zh' ? '探索工作台' : 'Exploration workbench', exact: true })
-    await workbench.waitFor()
-    const market = page.getByRole('button', { name: language === 'zh' ? '插件市场' : 'Plugin marketplace', exact: true })
-    const [marketBounds, workbenchBounds] = await Promise.all([market.boundingBox(), workbench.boundingBox()])
-    assert.ok(marketBounds && workbenchBounds && workbenchBounds.y > marketBounds.y && workbenchBounds.y - marketBounds.y < 70, 'Shipped workbench follows Plugin marketplace')
+    await page.locator('button[data-dcu-panel-id="plugins"]').waitFor()
+    assert.equal(await page.locator('.openmemfitAccount').count(), 0, 'No bottom account login entry')
+    assert.equal(await page.getByRole('button', { name: language === 'zh' ? '探索工作台' : 'Exploration workbench', exact: true }).count(), 0, 'No exploration workbench entry')
+    assert.equal(await page.getByText('登录团队', { exact: true }).count(), 0, 'No team login entry')
     await branded()
     for (const colorScheme of ['light', 'dark']) {
       await page.emulateMedia({ colorScheme })
@@ -63,7 +61,12 @@ try {
     }
     await page.emulateMedia({ colorScheme: 'light' })
     if (process.argv.includes('--update-docs')) copyFileSync(join(screenshots, `home-${language}-light.png`), join(repository, 'assets', `menta-home-${language}.png`))
-    await page.locator('.openmemfitSettingsButton').click()
+    const labelledSettings = page.getByRole('button', { name: /^(设置|Settings)$/ })
+    if (await labelledSettings.count() > 0) await labelledSettings.first().click()
+    else {
+      await page.locator('[data-slot="settings.launcher"] button').first().click()
+      await page.getByRole('menu').getByRole('menuitem').first().click()
+    }
     const settings = page.locator('[data-shortcut-modal="settings"]')
     await settings.waitFor()
     await branded()
@@ -84,16 +87,14 @@ try {
     await settings.locator('nav').getByRole('button', { name: language === 'zh' ? '外观' : 'Appearance', exact: true }).click()
     await branded()
     await settings.getByRole('button', { name: language === 'zh' ? '关闭' : 'Close', exact: true }).click()
-    await workbench.click()
-    await page.locator('.axApp').waitFor()
-    await page.getByText(language === 'zh' ? '暂无任务。新建研判后可开始探索。' : 'No tasks yet. Create a task to start exploring.', { exact: true }).waitFor()
-    assert.equal(await page.locator('.axErrorBanner').count(), 0, 'Workbench reads the real Host without an error')
-    await page.screenshot({ path: join(screenshots, `workbench-${language}.png`) })
+    await page.locator('button[data-dcu-panel-id="plugins"]').waitFor()
+    assert.equal(await page.locator('.axApp').count(), 0, 'No exploration workbench surface is shipped')
+    await page.screenshot({ path: join(screenshots, `home-${language}-after-settings.png`) })
     assert.deepEqual(errors, [])
     await context.close()
   }
   await verifyNativePresentation(browser)
-  console.log('Menta rendered branding passed: Chinese/English, light/dark, home, settings, product information, preferences, attribution, workbench, native onboarding and local recovery diagnostics; no model requests.')
+  console.log('Menta rendered branding passed: Chinese/English, light/dark, home, settings, product information, preferences, attribution, absent account/workbench entries, native onboarding and local recovery diagnostics; no model requests.')
 } finally {
   await browser?.close()
   await host.stop().catch(() => {})

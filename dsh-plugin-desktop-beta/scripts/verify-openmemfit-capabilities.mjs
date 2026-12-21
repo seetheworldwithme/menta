@@ -59,11 +59,16 @@ try {
   page.on('console', message => { if (message.type() === 'error') { console.error('BROWSER', message.text()); if (message.text().includes('slot entry crashed')) errors.push(message.text()) } })
   page.on('pageerror', error => errors.push(error.stack ?? error.message))
   await page.goto(origin)
-  const account = page.locator('.openmemfitAccount')
-  await account.getByRole('button', { name: '登录', exact: true }).waitFor()
-  assert.equal(await account.getByRole('button', { name: '设置', exact: true }).count(), 1)
+  await page.locator('button[data-dcu-panel-id="plugins"]').waitFor()
+  assert.equal(await page.locator('.openmemfitAccount').count(), 0, 'No team account launcher in the sidebar footer')
+  assert.equal(await page.getByText('登录团队', { exact: true }).count(), 0, 'No team login entry')
   await page.screenshot({ path: join(screenshots, 'signed-out.png') })
-  await account.getByRole('button', { name: '设置', exact: true }).click()
+  const labelledSettings = page.getByRole('button', { name: /^(设置|Settings)$/ })
+  if (await labelledSettings.count() > 0) await labelledSettings.first().click()
+  else {
+    await page.locator('[data-slot="settings.launcher"] button').first().click()
+    await page.getByRole('menu').getByRole('menuitem').first().click()
+  }
   const settings = page.locator('[data-shortcut-modal="settings"]')
   await settings.waitFor()
   await verifySettingsLayout(page, screenshots)
@@ -122,9 +127,9 @@ try {
   await control.and(settings.locator('[aria-checked="false"]')).waitFor()
   assert.equal(await control.isChecked(), false)
   await settings.getByRole('button', { name: '关闭', exact: true }).click()
-  await account.getByRole('button', { name: '登录', exact: true }).click()
-  await page.getByRole('dialog', { name: '开始使用', exact: true }).waitFor()
-  await page.screenshot({ path: join(screenshots, 'login-dialog.png') })
+  assert.equal(await page.getByRole('dialog', { name: '开始使用', exact: true }).count(), 0, 'No team login dialog')
+  assert.equal(await page.getByText('登录团队', { exact: true }).count(), 0)
+  await page.screenshot({ path: join(screenshots, 'signed-out-after-settings.png') })
   assert.deepEqual(errors, [])
   await browser.close(); browser = undefined; page = undefined
   await host.stop(true)
@@ -141,7 +146,7 @@ try {
   assert.ok(JSON.stringify(await persisted('/dsh-memory/api/v1/list')).includes('测试记忆'))
   assert.equal((await persisted('/api/desktop-next/computer-use')).commandMode, true)
   assert.deepEqual(errors, [])
-  console.log('Menta: real signed-out login, independent settings launcher, five bundled capability pages and browser runtime passed.')
+  console.log('Menta: no team account launcher, official settings trigger, five bundled capability pages and browser runtime passed.')
 } catch (error) {
   if (page) {
     console.error((await page.locator('body').innerText()).slice(0, 12_000))

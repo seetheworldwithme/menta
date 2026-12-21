@@ -3,7 +3,7 @@
 中文 · [English](README.md)
 
 LocalBuddy 是本 Yarn workspace 唯一的桌面产品，基于发布版 DeepSeek Harness Web
-前端组合 LocalBuddy 界面、Codex UI、原生桌面控件、Profile、内置浏览器与探索工作台。
+前端组合 LocalBuddy 界面、Codex UI、原生桌面控件、Profile 与内置浏览器。
 固定的 `deepseek-harness/` 子模块保持不变。
 
 ## 开发
@@ -32,7 +32,6 @@ corepack yarn check
 - `src/`：产品 Host、Client、Electron 壳与团队模型选择器。
 - `scripts/`：运行时准备、打包与发布验证。
 - [共享模块](../dsh-plugin-desktop/README.zh.md)：原生组件与打包工具，无独立应用入口。
-- [探索工作台](../menta-plugin-exploration/README.md)：任务规划、执行、证据、审批与报告。
 - [团队服务](../menta-server/README.zh.md)：团队资源与模型代理。
 
 不再要求同步 Stable / Next。修改通过完整 Beta 检查及共享模块测试验证。

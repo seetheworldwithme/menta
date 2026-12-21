@@ -1,5 +1,5 @@
 /** 给内置的 dsh-knowledge-base 追加侧边栏入口（LocalBuddy 魔改版无会话顶部 tab）。
- *  注入 main 面板 + sidebar.panellist 图标（order 20，位于插件/自动化与探索工作台之间）。
+ *  注入 main 面板 + sidebar.panellist 图标（order 20，位于插件/自动化下方）。
  *  构建与启动前自动执行；也可手动运行 knowledge:sidebar。 */
 import { readFileSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
@@ -12,8 +12,11 @@ const sidebar = readFileSync(sidebarFile, "utf8")
 const fixedPanels = sidebar.match(/const FIXED_PANEL_IDS = \[[^\]]*\]/u)?.[0]
 if (!fixedPanels) throw new Error("knowledge-base: 未找到定制侧栏固定入口名单")
 if (!fixedPanels.includes('"knowledge-base"')) {
-  if (!fixedPanels.includes('"menta-exploration"')) throw new Error("knowledge-base: 未找到探索工作台入口")
-  writeFileSync(sidebarFile, sidebar.replace(fixedPanels, fixedPanels.replace('"menta-exploration"', '"knowledge-base", "menta-exploration"')))
+  let next
+  if (fixedPanels.includes('"menta-exploration"')) next = fixedPanels.replace('"menta-exploration"', '"knowledge-base", "menta-exploration"')
+  else if (fixedPanels.includes('"plugins"')) next = fixedPanels.replace('"plugins"', '"plugins", "knowledge-base"')
+  else throw new Error("knowledge-base: 未找到定制侧栏固定入口插入位置")
+  writeFileSync(sidebarFile, sidebar.replace(fixedPanels, next))
   console.log("knowledge-base: 已加入定制侧栏固定入口")
 }
 const file = new URL("lib/client.js", pathToFileURL(require.resolve("dsh-knowledge-base/package.json")))
@@ -43,5 +46,5 @@ if (source.includes("sidebar.panellist")) {
 		ctx.slots.inject("sidebar.panellist", () => ctx.slots.register({ name: "sidebar.panellist", id: "knowledge-base", order: 20, locale: NS, label: () => t("view.knowledgeBase") }, KnowledgeIcon));`
   source = source.replace(anchor, injection)
   writeFileSync(file, source)
-  console.log("knowledge-base: 已注入侧边栏入口（插件/自动化与探索工作台之间），重启 LocalBuddy 后生效")
+  console.log("knowledge-base: 已注入侧边栏入口（插件/自动化下方），重启 LocalBuddy 后生效")
 }

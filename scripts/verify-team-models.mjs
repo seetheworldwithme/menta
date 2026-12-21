@@ -77,7 +77,7 @@ try {
   await admin.close()
 
   const profiles = new NextProfiles(home); profiles.ensure('desktop'); profiles.setFeatures('desktop', { market: false, remoteControl: false })
-  profiles.finishOnboarding('desktop'); profiles.dismissAccountSetup('desktop')
+  profiles.finishOnboarding('desktop')
   const workspace = join(home, 'model-selection-workspace'); mkdirSync(workspace)
   host = new DesktopHostProcess(process.execPath, directory, profiles.directory('desktop'), undefined,
     { ...process.env, DSH_HOME: home, DSH_TELEMETRY_DISABLED: '1' }, undefined, undefined, undefined, join(directory, 'lib/host.js'))

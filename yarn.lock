@@ -3403,12 +3403,12 @@ __metadata:
 
 "@deepseek-ai/dsh-client-ui-settings-account@patch:@deepseek-ai/dsh-client-ui-settings-account@file%3Avendor/dsh-runtime/0.2.2-rc.1/deepseek-ai-dsh-client-ui-settings-account-0.2.2-rc.1.tgz#./patches/dsh-client-ui-settings-account@0.2.2-rc.1.patch::locator=deepseek-harness-desktop%40workspace%3A.":
   version: 0.2.2-rc.1
-  resolution: "@deepseek-ai/dsh-client-ui-settings-account@patch:@deepseek-ai/dsh-client-ui-settings-account@file%3Avendor/dsh-runtime/0.2.2-rc.1/deepseek-ai-dsh-client-ui-settings-account-0.2.2-rc.1.tgz%23vendor/dsh-runtime/0.2.2-rc.1/deepseek-ai-dsh-client-ui-settings-account-0.2.2-rc.1.tgz%3A%3Ahash=0f2050&locator=deepseek-harness-desktop%2540workspace%253A.#./patches/dsh-client-ui-settings-account@0.2.2-rc.1.patch::version=0.2.2-rc.1&hash=da15bc&locator=deepseek-harness-desktop%40workspace%3A."
+  resolution: "@deepseek-ai/dsh-client-ui-settings-account@patch:@deepseek-ai/dsh-client-ui-settings-account@file%3Avendor/dsh-runtime/0.2.2-rc.1/deepseek-ai-dsh-client-ui-settings-account-0.2.2-rc.1.tgz%23vendor/dsh-runtime/0.2.2-rc.1/deepseek-ai-dsh-client-ui-settings-account-0.2.2-rc.1.tgz%3A%3Ahash=0f2050&locator=deepseek-harness-desktop%2540workspace%253A.#./patches/dsh-client-ui-settings-account@0.2.2-rc.1.patch::version=0.2.2-rc.1&hash=f148f8&locator=deepseek-harness-desktop%40workspace%3A."
   dependencies:
     "@deepseek-ai/schemastery": "npm:~3.19.0"
   peerDependencies:
     "@deepseek-ai/cordis": ~4.1.0
-  checksum: 10c0/0f12f7b253e9e514ecf29c08fc384c3190a8567bb05601f403fd950e9b891b4f3b1891b52837da4e4640171d46e20c90365afe7d55af8ffb8d73f2664126fc8a
+  checksum: 10c0/9f64fb5c5d9f9d37469a67055af8cde694d69e8ef79eb1a80f93970872ce77e2f6a0b2439411fb03097d7773c06e93553e2b4182190cacfbca1f30b021937a48
   languageName: node
   linkType: hard
 
@@ -17602,7 +17602,6 @@ __metadata:
     mdast-util-gfm: "npm:^3.1.0"
     mdast-util-math: "npm:^3.0.0"
     mdast-util-to-string: "npm:^4.0.0"
-    menta-plugin-exploration: "npm:0.1.0-dev.0"
     micromark-core-commonmark: "npm:^2.0.3"
     micromark-extension-gfm: "npm:^3.0.0"
     micromark-extension-math: "npm:^3.1.0"
@@ -20493,7 +20492,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"menta-plugin-exploration@npm:0.1.0-dev.0, menta-plugin-exploration@workspace:*, menta-plugin-exploration@workspace:menta-plugin-exploration":
+"menta-plugin-exploration@workspace:*, menta-plugin-exploration@workspace:menta-plugin-exploration":
   version: 0.0.0-use.local
   resolution: "menta-plugin-exploration@workspace:menta-plugin-exploration"
   dependencies:

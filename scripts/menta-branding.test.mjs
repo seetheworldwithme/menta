@@ -77,21 +77,8 @@ test('desktop-owned source contains no previous product display names', () => {
   assert.deepEqual(violations, [])
 })
 
-test('the shipped exploration workbench uses Menta package, panel, service and tool identities', () => {
-  const directory = join(root, 'menta-plugin-exploration')
-  const manifest = JSON.parse(readFileSync(join(directory, 'package.json'), 'utf8'))
-  assert.equal(manifest.name, 'menta-plugin-exploration')
-  const host = readFileSync(join(directory, 'lib/index.js'), 'utf8')
-  const client = readFileSync(join(directory, 'lib/client.js'), 'utf8')
-  assert.doesNotMatch(host, /artex/i)
-  assert.doesNotMatch(client, /artex/i)
-  assert.match(host, /menta_workbench/)
-  assert.match(host, /menta_exploration/)
-  assert.match(host, /menta-exploration\/action/)
-  assert.match(client, /menta-plugin-exploration/)
-  for (const [folder] of variants.slice(1)) {
-    const desktop = JSON.parse(readFileSync(join(root, folder, 'package.json'), 'utf8'))
-    assert.equal(desktop.dependencies[manifest.name], manifest.version)
-    assert.ok(desktop.dsh.optionalBundles.includes(manifest.name))
-  }
+test('the desktop package no longer ships the exploration workbench', () => {
+  const desktop = JSON.parse(readFileSync(join(root, 'dsh-plugin-desktop-beta', 'package.json'), 'utf8'))
+  assert.equal(desktop.dependencies?.['menta-plugin-exploration'], undefined)
+  assert.ok(!desktop.dsh.optionalBundles.includes('menta-plugin-exploration'))
 })

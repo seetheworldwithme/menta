@@ -38,7 +38,7 @@ interface ProfileManifest {
   dsh: {
     desktopNextPlugins?: number
     openmemfitBundles?: number
-    mentaWorkbench?: 1
+    mentaWorkbench?: number
     knowledgeBundle?: 1
     /**
      * Scheduled Tasks migration step: 1 carried 0.1.7 Web-row choices onto the
@@ -169,13 +169,16 @@ export class NextProfiles {
     manifest.dsh.openmemfitBundles = OPENMEMFIT_BUNDLE_VERSION
     atomicJson(join(this.directory(name), 'package.json'), manifest)
   }
-  /** Select the shipped workbench once; later plugin-manager choices remain authoritative. */
+  /** Retire the exploration workbench bundle from existing profiles once. */
   private migrateWorkbench(name: string, backup: boolean): void {
     const manifest = this.manifest(name)
-    if (manifest.dsh.mentaWorkbench === 1) return
-    if (backup) new NextRecovery(this).backup(name, 'before-menta-workbench')
-    manifest.dsh.profile.bundles = [...new Set([...manifest.dsh.profile.bundles, MENTA_EXPLORATION_PACKAGE])]
-    manifest.dsh.mentaWorkbench = 1
+    if (manifest.dsh.mentaWorkbench === 2) return
+    const bundles = manifest.dsh.profile.bundles
+    if (bundles.includes(MENTA_EXPLORATION_PACKAGE)) {
+      if (backup) new NextRecovery(this).backup(name, 'before-menta-workbench-removal')
+      manifest.dsh.profile.bundles = bundles.filter(bundle => bundle !== MENTA_EXPLORATION_PACKAGE)
+    }
+    manifest.dsh.mentaWorkbench = 2
     atomicJson(join(this.directory(name), 'package.json'), manifest)
   }
   /** Ship the local knowledge base once; a later removal by the official manager stays authoritative. */
@@ -209,15 +212,6 @@ export class NextProfiles {
     const saved = this.manifest(name).dsh.desktopNextOnboarding
     return saved?.version !== 1 || !['completed', 'skipped'].includes(saved.outcome)
   }
-  accountSetupPending(name: string): boolean {
-    return !this.onboardingRequired(name) && this.manifest(name).dsh.desktopNextOnboarding?.accountPending === true
-  }
-  dismissAccountSetup(name: string): void {
-    const manifest = this.manifest(name)
-    if (manifest.dsh.desktopNextOnboarding?.accountPending !== true) return
-    delete manifest.dsh.desktopNextOnboarding.accountPending
-    atomicJson(join(this.directory(name), 'package.json'), manifest)
-  }
   /** Read the saved native-provider choice without importing any user plugin. */
   computerUseEnabled(name: string): boolean {
     return computerUsePatch(readPrivateFile(join(this.directory(name), 'cordis.patch.yml')) ?? '[]\n').enabled
@@ -240,8 +234,7 @@ export class NextProfiles {
       if (features.officialMarket) nextPatch = pluginMarketPatch(nextPatch, true).text
       applyFeatures(manifest, features)
     }
-    manifest.dsh.desktopNextOnboarding = { version: 1, outcome: value === undefined ? 'skipped' : 'completed',
-      ...(value === undefined ? {} : { accountPending: true }) }
+    manifest.dsh.desktopNextOnboarding = { version: 1, outcome: value === undefined ? 'skipped' : 'completed' }
     const patchChanged = nextPatch !== undefined && nextPatch !== originalPatch
     if (patchChanged && nextPatch !== undefined) atomicText(patchPath, nextPatch)
     try {

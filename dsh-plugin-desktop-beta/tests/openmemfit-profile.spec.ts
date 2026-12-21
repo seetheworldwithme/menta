@@ -19,7 +19,7 @@ it('composes the complete shipped UI in a fresh Profile without installing or re
     const profile = loadNextProfile(dir, home)
     expect(readFileSync(join(dir, 'package.json'), 'utf8')).toBe(before)
     const require = createRequire(NEXT_PACKAGE)
-    for (const name of ['@michengai/dsh-codex-ui', '@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager', 'dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard', MENTA_EXPLORATION_PACKAGE]) {
+    for (const name of ['@michengai/dsh-codex-ui', '@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager', 'dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard']) {
       expect(manifest.dsh.profile.bundles).toContain(name)
       const layers = profile.layers.filter(layer => layer.packageName === name)
       expect(layers, name).toHaveLength(1)
@@ -29,30 +29,25 @@ it('composes the complete shipped UI in a fresh Profile without installing or re
     expect(rows.find(row => row.id === 'ui-brand-official')?.disabled).toBe(true)
     expect(rows.find(row => row.id === 'codex-ui-sidebar')?.disabled).not.toBe(true)
     expect(rows.find(row => row.id === 'ui-theme')?.config).toMatchObject({ codeFontSize: 12 })
-    expect(rows.find(row => row.id === 'menta-exploration')?.name).toBe(MENTA_EXPLORATION_PACKAGE)
   } finally { rmSync(home, { recursive: true, force: true }) }
 })
 
-it('restores the shipped workbench to an existing LocalBuddy Profile once and respects later removal', () => {
-  const home = mkdtempSync(join(tmpdir(), 'menta-workbench-default-'))
+it('retires the exploration workbench bundle from an existing LocalBuddy Profile once', () => {
+  const home = mkdtempSync(join(tmpdir(), 'menta-workbench-retirement-'))
   try {
     const manager = new NextProfiles(home)
     const dir = manager.ensure('desktop')
     const file = join(dir, 'package.json')
     const before = JSON.parse(readFileSync(file, 'utf8'))
-    delete before.dsh.mentaWorkbench
-    before.dsh.profile.bundles = before.dsh.profile.bundles.filter((name: string) => name !== MENTA_EXPLORATION_PACKAGE)
+    before.dsh.mentaWorkbench = 1
+    before.dsh.profile.bundles = [...before.dsh.profile.bundles, MENTA_EXPLORATION_PACKAGE]
     before.custom = 'preserved'
     writeFileSync(file, JSON.stringify(before))
     manager.ensure('desktop')
-    const restored = JSON.parse(readFileSync(file, 'utf8'))
-    expect(restored.custom).toBe('preserved')
-    expect(restored.dsh.profile.bundles.filter((name: string) => name === MENTA_EXPLORATION_PACKAGE)).toHaveLength(1)
-    restored.dsh.profile.bundles = restored.dsh.profile.bundles.filter((name: string) => name !== MENTA_EXPLORATION_PACKAGE)
-    writeFileSync(file, JSON.stringify(restored))
-    const removed = readFileSync(file, 'utf8')
-    manager.ensure('desktop')
-    expect(readFileSync(file, 'utf8')).toBe(removed)
+    const retired = JSON.parse(readFileSync(file, 'utf8'))
+    expect(retired.custom).toBe('preserved')
+    expect(retired.dsh.mentaWorkbench).toBe(2)
+    expect(retired.dsh.profile.bundles).not.toContain(MENTA_EXPLORATION_PACKAGE)
     expect(loadNextProfile(dir, home).layers.some(layer => layer.packageName === MENTA_EXPLORATION_PACKAGE)).toBe(false)
   } finally { rmSync(home, { recursive: true, force: true }) }
 })

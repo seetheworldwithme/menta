@@ -1549,7 +1549,7 @@
     "test:listed-bundles-compat": "node --test scripts/listed-bundles-compat.test.mjs",
     "check:exploration": "yarn workspace menta-plugin-exploration check",
     "menta:ui:check": "node scripts/verify-menta-ui.mjs && node scripts/verify-menta-native.mjs",
-    "check:brand": "yarn workspace menta-plugin-exploration build && node --test scripts/menta-branding.test.mjs",
+    "check:brand": "node --test scripts/menta-branding.test.mjs",
     "verify:brand:ui": "node scripts/verify-menta-ui-rendered.mjs",
     "team:dev": "yarn workspace menta-server dev",
     "team:start": "yarn workspace menta-server start",

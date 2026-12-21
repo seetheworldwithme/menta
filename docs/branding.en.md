@@ -29,7 +29,7 @@ corepack yarn check
 
 `verify:brand:ui` starts the real Host and a headless browser with disposable data, checking Chinese/English, light/dark themes, home, settings and appearance without model calls. README home images are actual screenshots from this workflow; banners are separate vector branding assets.
 
-Beta ships and enable the exploration workbench by default: package `menta-plugin-exploration`, service `mentaExploration`, panel `menta-exploration`, tool prefix `menta_`, and route `/api/menta-exploration/action`. Existing Menta Profiles receive the bundle once; subsequent plugin-manager choices remain authoritative.
+Desktop Beta no longer ships the exploration workbench: `menta-plugin-exploration` is no longer a Beta dependency or default bundle, and existing Profiles have it removed from `dsh.profile.bundles` once with a migration marker. The desktop app also no longer exposes team sign-in, team account or team plugin entries.
 
 ## Product presentation for teams
 

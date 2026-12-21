@@ -38,10 +38,10 @@ test('Windows runs with x64 Node, pinned submodules, immutable dependencies and 
 })
 
 test('installation artifacts are built only after tests and read-only release freshness checks', () => {
-  const tests = step('Test Windows installer workflow and license renewal')
+  const tests = step('Test Windows installer workflow')
   assert.equal(tests.shell, 'bash', 'a failed first command must fail the step on Windows')
   assert.match(tests.run, /corepack yarn test:windows-ci/u)
-  assert.match(tests.run, /node --test dsh-plugin-desktop-beta\/tests\/license\.node\.test\.ts/u)
+  assert.doesNotMatch(tests.run, /license\.node\.test/u)
   const freshness = step('Verify committed Market and Agents Anywhere release freshness')
   assert.equal(freshness.shell, 'bash', 'a failed freshness command must not be hidden by the next one')
   assert.equal(freshness.if, "github.event_name != 'pull_request'")

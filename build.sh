@@ -68,11 +68,6 @@ if [[ "$platform" != "$required_platform" ]]; then
   exit 1
 fi
 
-if [[ ! -f dsh-plugin-desktop-beta/src/license-public-key.ts ]]; then
-  printf '缺少激活验证公钥，请恢复原公钥后再打包；不要重新生成已发布产品的密钥。\n' >&2
-  exit 1
-fi
-
 printf '\n准备打包 LocalBuddy：%s\n请先退出正在运行的开发程序。\n\n' "$target"
 git submodule update --init --recursive
 yarn_version="$(corepack yarn --version)"
