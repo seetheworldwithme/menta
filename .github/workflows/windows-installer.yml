@@ -45,7 +45,7 @@ jobs:
         run: yarn upstream:version
       - name: Resolve Yarn cache folder
         id: yarn-cache-dir
-        run: echo "dir=$(yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
+        run: echo "dir=$(yarn config get cacheFolder)" >> "$env:GITHUB_OUTPUT"
       - name: Restore Yarn cache
         id: yarn-cache
         uses: actions/cache/restore@v6
