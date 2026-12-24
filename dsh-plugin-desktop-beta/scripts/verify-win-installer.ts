@@ -1,5 +1,5 @@
 import { closeSync, openSync, readFileSync, readSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { assertAppImage, assertDebArchive, assertElfExecutable } from '../../dsh-plugin-desktop/scripts/verify-linux-artifacts.ts'
 import { assertPortableExecutable } from '../../dsh-plugin-desktop/scripts/verify-win-installer.ts'
@@ -28,7 +28,16 @@ if (verifyMode === 'win-portable') {
   const targets = linuxPackageTargets(process.env)
   const artifact = (arch: string, ext: string): string => join(root, 'dist', build.linux.artifactName
     .replace('${version}', version).replace('${arch}', arch).replace('${ext}', ext))
-  if (targets.includes('AppImage')) assertAppImage(artifact(arm64 ? 'arm64' : 'x86_64', 'AppImage'), 'Next AppImage')
+  if (targets.includes('AppImage')) {
+    const appImage = artifact(arm64 ? 'arm64' : 'x86_64', 'AppImage')
+    // AppImage 以文件名前六个字节生成挂载目录，不得截断 UTF-8 字符。
+    try {
+      new TextDecoder('utf-8', { fatal: true }).decode(Buffer.from(basename(appImage)).subarray(0, 6))
+    } catch (cause) {
+      throw new Error(`AppImage 文件名前六个字节截断了 UTF-8 字符：${basename(appImage)}`, { cause })
+    }
+    assertAppImage(appImage, 'Next AppImage')
+  }
   if (targets.includes('deb')) assertDebArchive(artifact(arm64 ? 'arm64' : 'amd64', 'deb'), 'Next Debian package')
   assertElfExecutable(join(root, 'dist', arm64 ? 'linux-arm64-unpacked' : 'linux-unpacked', 'menta-beta'), 'Next Linux application')
 } else {

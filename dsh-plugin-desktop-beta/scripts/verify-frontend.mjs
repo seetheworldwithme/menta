@@ -42,7 +42,7 @@ assert.equal(local.status, 200)
 assert.ok(html.includes('<style id="dsh-next-loading-style">'), 'Beta must style the document before the official boot page loads')
 assert.equal(html.replace(/<style id="dsh-next-loading-style">[\s\S]*?<\/style>/u, '')
   .replace(APP_BOOT_SCRIPT, '').replace(APP_BOOT_LABEL_SCRIPT, ''), official)
-assert.ok(APP_BOOT_LABEL_SCRIPT.includes("HARNESS: '厦门经侦AI资金分析系统'"), 'Boot page wordmark must be branded')
+assert.ok(APP_BOOT_LABEL_SCRIPT.includes("HARNESS: 'AI智能体平台'"), 'Boot page wordmark must be branded')
 assert.ok(html.includes('/assets/'), 'Official production frontend must carry built assets')
 
 // Electron hides custom-protocol Worker requests from webRequest, so the upload

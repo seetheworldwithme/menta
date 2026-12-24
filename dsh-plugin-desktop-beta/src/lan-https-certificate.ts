@@ -91,7 +91,7 @@ function certificateError(
 ): DesktopLanHttpsCertificateError {
   return new DesktopLanHttpsCertificateError(
     code,
-    `厦门经侦AI资金分析系统: ${message}`,
+    `AI智能体平台: ${message}`,
     cause === undefined ? {} : { cause },
   )
 }

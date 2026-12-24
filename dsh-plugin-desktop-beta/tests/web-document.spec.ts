@@ -45,9 +45,9 @@ it('installs the file-upload page carrier before the application entry', async (
   const html = await (await serveWebDocument(new Request('dsh-app://app/'), root)).text()
   expect(html.indexOf(APP_BOOT_SCRIPT)).toBeGreaterThan(0)
   expect(html.indexOf(APP_BOOT_SCRIPT)).toBeLessThan(html.indexOf('assets/entry.js'))
-  expect(html).toContain("HARNESS: '厦门经侦AI资金分析系统'")
+  expect(html).toContain("HARNESS: 'AI智能体平台'")
   expect(html.indexOf('HARNESS:')).toBeLessThan(html.indexOf('assets/entry.js'))
-  expect(html).toContain('厦门经侦AI资金分析系统 加载中…')
+  expect(html).toContain('AI智能体平台 加载中…')
   // Electron never shows custom-protocol Worker requests to webRequest; uploads must use the page's fetch.
   const response = Promise.resolve(new Response('{}'))
   const page = { fetch: vi.fn(() => response), Promise }
@@ -57,7 +57,7 @@ it('installs the file-upload page carrier before the application entry', async (
   expect(carrier.fetch('api/session/uploadFileBinary?sessionId=s', init)).toBe(response)
   expect(page.fetch).toHaveBeenCalledWith('api/session/uploadFileBinary?sessionId=s', init)
   expect(await serveWebDocument(new Request('dsh-app://app/'), root, false).then(r => r.text())).not.toContain('__DSH_FILE_UPLOAD__')
-  expect(await serveWebDocument(new Request('dsh-app://app/'), root, false).then(r => r.text())).not.toContain("HARNESS: '厦门经侦AI资金分析系统'")
+  expect(await serveWebDocument(new Request('dsh-app://app/'), root, false).then(r => r.text())).not.toContain("HARNESS: 'AI智能体平台'")
 })
 
 it('requires the Host authentication exchange and retains only its cookie value', async () => {

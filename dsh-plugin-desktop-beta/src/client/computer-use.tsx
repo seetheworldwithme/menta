@@ -201,7 +201,7 @@ export function ComputerUseSettings({ context, zh, mode = 'overview', product = 
         </ul>
       </section>
       {window.desktopNext?.permissions ? <PermissionDetails service={window.desktopNext.permissions} language={zh ? 'zh' : 'en'} />
-        : <p>{t('请在运行 厦门经侦AI资金分析系统 的桌面应用中管理系统权限。', 'Manage system permissions in the desktop app running 厦门经侦AI资金分析系统.')}</p>}
+        : <p>{t('请在运行 AI智能体平台 的桌面应用中管理系统权限。', 'Manage system permissions in the desktop app running AI智能体平台.')}</p>}
     </>}
     {notice && <Toast text={notice} onDone={() => { setNotice('') }} />}
     {error && <Toast text={error} onDone={() => { setError('') }} />}

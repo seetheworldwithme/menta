@@ -22,7 +22,7 @@ export function applyWindowMaterial(window: BrowserWindow, preferences: DesktopP
  * 中文界面下仍是英文，因此显式给出本地化标签；macOS 保留 `role` 以拿到系统窗口列表。
  */
 export function applicationMenuTemplate(items: MenuItemConstructorOptions[], messages: MenuMessages, platform: NodeJS.Platform = process.platform): MenuItemConstructorOptions[] {
-  const application: MenuItemConstructorOptions = { label: '厦门经侦AI资金分析系统', submenu: items }
+  const application: MenuItemConstructorOptions = { label: 'AI智能体平台', submenu: items }
   if (platform === 'darwin') return [application, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' }]
   return [application,
     { label: messages.edit, submenu: [
@@ -65,7 +65,7 @@ export class NativeDesktop {
       applicationMenuTemplate(this.items(), resolveDesktopLocale(this.options.language()).messages)))
     if (!this.available) return
     const state = this.options.state()
-    this.tray!.setToolTip(`厦门经侦AI资金分析系统 · ${state.selected} · ${state.phase}${state.updates && state.updates.phase !== 'idle' ? ` · ${updateLabel(state.updates, this.options.language())}` : ''}`)
+    this.tray!.setToolTip(`AI智能体平台 · ${state.selected} · ${state.phase}${state.updates && state.updates.phase !== 'idle' ? ` · ${updateLabel(state.updates, this.options.language())}` : ''}`)
     if (process.platform === 'darwin') {
       const progress = state.updates
       this.tray!.setTitle(progress?.phase === 'downloading'
@@ -90,8 +90,8 @@ export class NativeDesktop {
     if (!Notification.isSupported()) { onSelect(); return }
     const zh = this.options.language().toLowerCase().startsWith('zh')
     const notification = new Notification({
-      title: '厦门经侦AI资金分析系统',
-      body: zh ? `发现新版本 v${version}，点击下载更新。` : `厦门经侦AI资金分析系统 v${version} is available. Click to download the update.`,
+      title: 'AI智能体平台',
+      body: zh ? `发现新版本 v${version}，点击下载更新。` : `AI智能体平台 v${version} is available. Click to download the update.`,
     })
     this.notifications.add(notification)
     notification.once('click', () => { this.options.show(); onSelect() })

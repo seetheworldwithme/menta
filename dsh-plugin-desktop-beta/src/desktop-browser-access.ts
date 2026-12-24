@@ -43,10 +43,10 @@ export function createDesktopBrowserAccess(
   token: string = randomBytes(ACCESS_TOKEN_BYTES).toString('base64url'),
 ): DesktopBrowserAccess {
   if (typeof ordinaryBrowserEnabled !== 'boolean') {
-    throw new TypeError('厦门经侦AI资金分析系统: ordinary browser access must be a boolean')
+    throw new TypeError('AI智能体平台: ordinary browser access must be a boolean')
   }
   if (!ACCESS_TOKEN_PATTERN.test(token)) {
-    throw new TypeError('厦门经侦AI资金分析系统: renderer access token must be 32 base64url bytes')
+    throw new TypeError('AI智能体平台: renderer access token must be 32 base64url bytes')
   }
   let enabled = ordinaryBrowserEnabled
   return Object.freeze({
@@ -57,7 +57,7 @@ export function createDesktopBrowserAccess(
     }),
     setOrdinaryBrowserEnabled(next: boolean) {
       if (typeof next !== 'boolean') {
-        throw new TypeError('厦门经侦AI资金分析系统: ordinary browser access must be a boolean')
+        throw new TypeError('AI智能体平台: ordinary browser access must be a boolean')
       }
       enabled = next
     },

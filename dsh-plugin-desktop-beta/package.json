@@ -2,7 +2,7 @@
   "name": "dsh-plugin-desktop-beta",
   "version": "2.0.22-beta.7",
   "private": true,
-  "description": "厦门经侦AI资金分析系统",
+  "description": "AI智能体平台",
   "desktopName": "menta-beta.desktop",
   "license": "MIT",
   "repository": {
@@ -478,16 +478,16 @@
     "linux": {
       "desktop": {
         "entry": {
-          "Name": "厦门经侦AI资金分析系统"
+          "Name": "AI智能体平台"
         }
       },
       "target": [
         "dir"
       ],
       "icon": "build/icons",
-      "artifactName": "厦门经侦AI资金分析系统-${version}-${arch}.${ext}",
+      "artifactName": "Linux-AI智能体平台-${version}-${arch}.${ext}",
       "category": "Development",
-      "synopsis": "厦门经侦AI资金分析系统",
+      "synopsis": "AI智能体平台",
       "maintainer": "MegaVector",
       "executableName": "menta-beta",
       "syncDesktopName": true,

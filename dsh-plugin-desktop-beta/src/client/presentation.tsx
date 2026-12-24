@@ -161,7 +161,7 @@ export function registerMentaPresentation(ctx: Context, additionalStyles = ''): 
     }, 'Menta interface presentation')
     // 马头标志随明暗主题切换黑白线稿，侧栏使用当前产品名称。
     ctx.slots.inject('sidebar.brand.mark', () => ctx.slots.register({ name: 'sidebar.brand.mark' }, ({ size }: { size?: number }) => <BrandMark ctx={ctx} size={size} />))
-    ctx.slots.inject('sidebar.brand.name', () => ctx.slots.register({ name: 'sidebar.brand.name' }, () => <span className="openmemfitWordmark">厦门经侦AI资金分析系统</span>))
+    ctx.slots.inject('sidebar.brand.name', () => ctx.slots.register({ name: 'sidebar.brand.name' }, () => <span className="openmemfitWordmark">AI智能体平台</span>))
     ctx.slots.inject('conversation.hero.brand.mark', () => ctx.slots.register({ name: 'conversation.hero.brand.mark', priority: -100 }, () => <BrandMark ctx={ctx} size={64} />))
     const glyphs: Record<string, string> = {
       'browser-toggle': 'M2 5h12M5 2v3M3 2h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1',

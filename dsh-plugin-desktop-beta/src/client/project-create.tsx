@@ -1,4 +1,4 @@
-/** 厦门经侦AI资金分析系统 project creation over the public Workspace Controller and native directory flow. */
+/** AI智能体平台 project creation over the public Workspace Controller and native directory flow. */
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { Context } from '@deepseek-ai/cordis'
 import type { DirectoryFlowOwnerProps } from '@deepseek-ai/dsh-client-ui-workspace/client'
@@ -87,7 +87,7 @@ export function ProjectDirectoryFlow(props: DirectoryFlowOwnerProps & ProjectFlo
           <span className="openmemfitProjectFolderIcon"><ProjectIcon kind="folder" size={24}/></span>
           <strong>{pending === 'pick' ? t('正在选择…', 'Choosing…') : path ? t('更换文件夹', 'Change folder') : t('选择文件夹', 'Choose folder')}</strong>
           {path && <span className="openmemfitProjectPath" title={path}>{path}</span>}
-          <span className="openmemfitProjectHint">{t('厦门经侦AI资金分析系统 可读取和编辑此文件夹', '厦门经侦AI资金分析系统 can read and edit this folder')}</span>
+          <span className="openmemfitProjectHint">{t('AI智能体平台 可读取和编辑此文件夹', 'AI智能体平台 can read and edit this folder')}</span>
         </button></div>
       {error && <p className="openmemfitProjectError" role="alert">{error}</p>}
       <footer><button type="button" className="openmemfitProjectCancel" disabled={busy} onClick={close}>{t('取消', 'Cancel')}</button>

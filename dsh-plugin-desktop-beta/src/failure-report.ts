@@ -65,7 +65,7 @@ function logTail(log: string): string {
  */
 export function renderFailureReport(input: FailureReportInput): string {
   const lines = [
-    '厦门经侦AI资金分析系统 failure report',
+    'AI智能体平台 failure report',
     'Review it before sharing: it can contain local paths and plugin output.',
     '',
     `time: ${input.time.toISOString()}`,

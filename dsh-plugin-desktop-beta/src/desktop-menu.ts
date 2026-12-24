@@ -10,11 +10,11 @@ export function desktopMenu(state: DesktopState, language: string, show: () => v
     ...(type === 'controls' ? { accelerator: 'CmdOrCtrl+,' } : {}),
   })
   return [
-    { label: t('打开 厦门经侦AI资金分析系统', 'Open 厦门经侦AI资金分析系统'), click: show },
+    { label: t('打开 AI智能体平台', 'Open AI智能体平台'), click: show },
     action(t('重新加载界面', 'Reload Interface'), 'reload', state.phase === 'ready'),
     action(t('退出并重启', 'Quit and Restart'), 'restart-app'),
     { type: 'separator' },
-    ...(['darwin', 'win32'].includes(state.platform) ? [action(t('打开 厦门经侦AI资金分析系统 终端', 'Open 厦门经侦AI资金分析系统 Terminal'), 'terminal')] : []),
+    ...(['darwin', 'win32'].includes(state.platform) ? [action(t('打开 AI智能体平台 终端', 'Open AI智能体平台 Terminal'), 'terminal')] : []),
     action(t('导出诊断信息…', 'Export Diagnostics…'), 'diagnostics'),
     action(state.safeMode ? t('退出安全模式并重启…', 'Exit Safe Mode and Restart…') : t('进入安全模式…', 'Enter Safe Mode…'), state.safeMode ? 'normal-mode' : 'safe-mode'),
     { type: 'separator' },
