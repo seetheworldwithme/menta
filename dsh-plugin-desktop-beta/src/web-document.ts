@@ -30,6 +30,7 @@ export const APP_BOOT_LABEL_SCRIPT = `<script>(() => {
   const language = (navigator.languages && navigator.languages[0] || navigator.language || '').toLowerCase()
   const loading = language.startsWith('zh') ? '厦门经侦AI资金分析系统 加载中…' : 'Loading 厦门经侦AI资金分析系统…'
   const labels = { HARNESS: '厦门经侦AI资金分析系统', 'Loading plugins…': loading, 'Loading plugins...': loading }
+  globalThis.__DSH_DESKTOP_PRODUCT_NAME__ = labels.HARNESS
   const relabel = () => {
     const boot = document.querySelector('[data-dsh-boot]')
     if (!boot) return

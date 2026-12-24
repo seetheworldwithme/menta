@@ -13,7 +13,7 @@
  		*/
  		function OfficialBrandName() {
 -			return (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.BrandWordmark, { includeMark: false });
-+			return (0, react_jsx_runtime.jsx)("span", { children: "LocalBuddy" });
++			return (0, react_jsx_runtime.jsx)("span", { children: globalThis.__DSH_DESKTOP_PRODUCT_NAME__ ?? "LocalBuddy" });
  		}
  		//#endregion
  		//#region lib/types/client/index.js
