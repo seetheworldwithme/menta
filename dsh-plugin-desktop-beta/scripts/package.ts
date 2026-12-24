@@ -22,7 +22,11 @@ import { packagingStep, packagingStepSync } from './packaging-step.ts'
 const desktopRoot = fileURLToPath(new URL('..', import.meta.url))
 const workspaceRoot = resolve(desktopRoot, '..')
 const require = createRequire(import.meta.url)
-const APP_ID = (JSON.parse(readFileSync(join(desktopRoot, 'package.json'), 'utf8')) as { build: { appId: string } }).build.appId
+const manifest = JSON.parse(readFileSync(join(desktopRoot, 'package.json'), 'utf8')) as { description: string, build: { appId: string } }
+const APP_ID = manifest.build.appId
+// Windows 安装包面向用户的产品名（安装向导、控制面板、安装目录）跟随 description 中的品牌；
+// 产物文件名沿用 win/nsis.artifactName，可执行文件名由 win.executableName 固定，不随品牌变化。
+const WINDOWS_PRODUCT_NAME = manifest.description
 
 /**
  * Optional test-only build version for update drills.
@@ -41,9 +45,14 @@ if (TEST_BUILD_VERSION !== undefined && !/^[0-9]+\.[0-9]+\.[0-9]+-beta(?:\.[0-9]
   throw new Error(`DSH_BETA_BUILD_VERSION must be x.y.z-beta or x.y.z-beta.N; received ${TEST_BUILD_VERSION}`)
 }
 const buildVersion = expectedNextVersion(desktopRoot)
+// Windows resolves the CLI path with backslashes.
+const isElectronBuilderArgs = (args: readonly string[]): boolean =>
+  args.includes('electron-builder') || args.some(arg => arg.replaceAll('\\', '/').endsWith('electron-builder/cli.js'))
+/** 给 electron-builder 调用追加 CLI 配置参数，其他命令原样透传。 */
+const withBuilderArgs = (extraArgs: readonly string[], base: typeof run): typeof run =>
+  (command, args, cwd, env) => base(command, isElectronBuilderArgs(args) ? [...args, ...extraArgs] : args, cwd, env)
 const run = (command: string, args: readonly string[], cwd: string, env: NodeJS.ProcessEnv): void => {
-  // Windows resolves the CLI path with backslashes.
-  const isBuilder = args.includes('electron-builder') || args.some(arg => arg.replaceAll('\\', '/').endsWith('electron-builder/cli.js'))
+  const isBuilder = isElectronBuilderArgs(args)
   // Beta skips electron-builder's dependency rebuild with npmRebuild=false. electron-builder honours
   // that flag before it calls beforeBuild, and only a beforeBuild answer makes it leave node_modules
   // to the prepared payload, so Next drops the flag: its beforeBuild hook declines the rebuild too.
@@ -141,12 +150,14 @@ if (mode === 'dir') {
     builderCli: require.resolve('electron-builder/cli.js'), verifier: join(desktopRoot, 'scripts/verify-mac-smoke.ts'), nodeExecutable: process.execPath })
 } else if (mode === 'win') {
   await prepareInterpreters()
-  packageWindowsInstaller({ ...createWindowsPackageOptions(), desktopRoot, workspaceRoot, run, prepareRuntime,
+  const brandedRun = withBuilderArgs([`--config.productName=${WINDOWS_PRODUCT_NAME}`], run)
+  packageWindowsInstaller({ ...createWindowsPackageOptions(), desktopRoot, workspaceRoot, run: brandedRun, prepareRuntime,
     verifier: join(desktopRoot, 'scripts/verify-win-installer.ts') })
 } else if (mode === 'win-portable') {
   await prepareInterpreters()
   const winOptions = createWindowsPackageOptions()
-  packageWindowsArtifact({ ...winOptions, env: { ...winOptions.env, DSH_PACKAGE_VERIFY_MODE: 'win-portable' }, desktopRoot, workspaceRoot, run, prepareRuntime,
+  const brandedRun = withBuilderArgs([`--config.productName=${WINDOWS_PRODUCT_NAME}`], run)
+  packageWindowsArtifact({ ...winOptions, env: { ...winOptions.env, DSH_PACKAGE_VERIFY_MODE: 'win-portable' }, desktopRoot, workspaceRoot, run: brandedRun, prepareRuntime,
     verifier: join(desktopRoot, 'scripts/verify-win-installer.ts') }, 'zip', 'portable archive')
 } else if (mode === 'linux') {
   await prepareInterpreters()
