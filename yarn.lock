@@ -23,9 +23,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@agents-anywhere/dsh-bridge-next@file:vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.cddc35ffa7157.rc2b11bfc.tgz::locator=deepseek-harness-desktop%40workspace%3A.":
-  version: 2.2.0-desktop.cddc35ffa7157.rc2b11bfc
-  resolution: "@agents-anywhere/dsh-bridge-next@file:vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.cddc35ffa7157.rc2b11bfc.tgz#vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.cddc35ffa7157.rc2b11bfc.tgz::hash=81618e&locator=deepseek-harness-desktop%40workspace%3A."
+"@agents-anywhere/dsh-bridge-next@file:vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.c6e23fefd4cbe.rc2b11bfc.tgz::locator=deepseek-harness-desktop%40workspace%3A.":
+  version: 2.2.0-desktop.c6e23fefd4cbe.rc2b11bfc
+  resolution: "@agents-anywhere/dsh-bridge-next@file:vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.c6e23fefd4cbe.rc2b11bfc.tgz#vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.c6e23fefd4cbe.rc2b11bfc.tgz::hash=1338a7&locator=deepseek-harness-desktop%40workspace%3A."
   dependencies:
     "@dataiku/uv": "npm:0.12.0"
     clsx: "npm:2.1.1"
@@ -39,7 +39,7 @@ __metadata:
     "@deepseek-ai/dsh-typert-protocol": 0.2.2-rc.1
     "@deepseek-ai/schemastery": ~3.18.4 || ~3.19.0 || ~3.20.0-alpha.1
     react: ^18.3.1 || ^19.3.1
-  checksum: 10c0/8ddaa4c6f3250aa83f82cfe3db3f29e67172ee84d0d6c8ef538d6002a60a814dce34a248681eaaf030f147dd26ea42f7e5003d3543ac75cc702f67ec9ca0cf56
+  checksum: 10c0/f4c790f1706d579d0d1635324fe97cedb99c25a8f3643fef805c0178a64e71e7c2af85add1ffc117b1ad2ff0a28c3c3c35e0920b0188f78d9899c9d7fde9a48d
   languageName: node
   linkType: hard
 
@@ -3403,12 +3403,12 @@ __metadata:
 
 "@deepseek-ai/dsh-client-ui-settings-account@patch:@deepseek-ai/dsh-client-ui-settings-account@file%3Avendor/dsh-runtime/0.2.2-rc.1/deepseek-ai-dsh-client-ui-settings-account-0.2.2-rc.1.tgz#./patches/dsh-client-ui-settings-account@0.2.2-rc.1.patch::locator=deepseek-harness-desktop%40workspace%3A.":
   version: 0.2.2-rc.1
-  resolution: "@deepseek-ai/dsh-client-ui-settings-account@patch:@deepseek-ai/dsh-client-ui-settings-account@file%3Avendor/dsh-runtime/0.2.2-rc.1/deepseek-ai-dsh-client-ui-settings-account-0.2.2-rc.1.tgz%23vendor/dsh-runtime/0.2.2-rc.1/deepseek-ai-dsh-client-ui-settings-account-0.2.2-rc.1.tgz%3A%3Ahash=0f2050&locator=deepseek-harness-desktop%2540workspace%253A.#./patches/dsh-client-ui-settings-account@0.2.2-rc.1.patch::version=0.2.2-rc.1&hash=f148f8&locator=deepseek-harness-desktop%40workspace%3A."
+  resolution: "@deepseek-ai/dsh-client-ui-settings-account@patch:@deepseek-ai/dsh-client-ui-settings-account@file%3Avendor/dsh-runtime/0.2.2-rc.1/deepseek-ai-dsh-client-ui-settings-account-0.2.2-rc.1.tgz%23vendor/dsh-runtime/0.2.2-rc.1/deepseek-ai-dsh-client-ui-settings-account-0.2.2-rc.1.tgz%3A%3Ahash=0f2050&locator=deepseek-harness-desktop%2540workspace%253A.#./patches/dsh-client-ui-settings-account@0.2.2-rc.1.patch::version=0.2.2-rc.1&hash=c946a6&locator=deepseek-harness-desktop%40workspace%3A."
   dependencies:
     "@deepseek-ai/schemastery": "npm:~3.19.0"
   peerDependencies:
     "@deepseek-ai/cordis": ~4.1.0
-  checksum: 10c0/9f64fb5c5d9f9d37469a67055af8cde694d69e8ef79eb1a80f93970872ce77e2f6a0b2439411fb03097d7773c06e93553e2b4182190cacfbca1f30b021937a48
+  checksum: 10c0/392dab309f779a2c75638bcf37942a3dd7473fc560c3c697d3b904ba222ee512e4c0aa16c99a165eb40f37eddddf6bac17b51473a25bb9907459286b8547f69b
   languageName: node
   linkType: hard
 
@@ -17375,7 +17375,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "dsh-plugin-desktop-beta@workspace:dsh-plugin-desktop-beta"
   dependencies:
-    "@agents-anywhere/dsh-bridge-next": "file:../vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.cddc35ffa7157.rc2b11bfc.tgz"
+    "@agents-anywhere/dsh-bridge-next": "file:../vendor/agents-anywhere/agents-anywhere-dsh-bridge-next-2.2.0-desktop.c6e23fefd4cbe.rc2b11bfc.tgz"
     "@base-ui/react": "npm:^1.7.0"
     "@deepseek-ai/cordis": "npm:4.1.0"
     "@deepseek-ai/cordis-plugin-group": "npm:1.1.0"
@@ -17589,8 +17589,8 @@ __metadata:
     dsh-community-market: "npm:0.1.0-dev.0"
     dsh-knowledge-base: "npm:0.1.5"
     dsh-usage-guard: "npm:0.1.1"
-    dshmarket: "npm:1.86.1"
-    electron: "npm:44.7.0"
+    dshmarket: "npm:1.88.10"
+    electron: "npm:44.11.5"
     electron-builder: "npm:26.15.7"
     extract-zip: "npm:2.0.1"
     fflate: "npm:0.8.2"
@@ -17839,7 +17839,7 @@ __metadata:
     dsh-browser-playwright-codex: "npm:0.7.7"
     dsh-community-market: "npm:0.1.0-dev.0"
     dsh-usage-guard: "npm:0.1.1"
-    electron: "npm:44.7.0"
+    electron: "npm:44.11.5"
     electron-builder: "npm:26.15.7"
     extract-zip: "npm:2.0.1"
     fflate: "npm:0.8.2"
@@ -17869,7 +17869,7 @@ __metadata:
     vitest: "npm:4.1.8"
     yaml: "npm:^2.9.0"
   peerDependencies:
-    electron: 44.7.0
+    electron: 44.11.5
   languageName: unknown
   linkType: soft
 
@@ -17880,41 +17880,41 @@ __metadata:
   languageName: node
   linkType: hard
 
-"dshmarket@npm:1.86.1":
-  version: 1.86.1
-  resolution: "dshmarket@npm:1.86.1"
+"dshmarket@npm:1.88.10":
+  version: 1.88.10
+  resolution: "dshmarket@npm:1.88.10"
   dependencies:
     js-yaml: "npm:^4.3.2"
-    undici: "npm:^7.30.2"
+    undici: "npm:^7.30.4"
   peerDependencies:
     "@deepseek-ai/cordis": ^4.0.1
-    "@deepseek-ai/dsh-settings": ^0.1.0-rc.7 || ^0.1.1-rc.2 || ^0.1.2-alpha.2 || ^0.2.0-rc.1 || ^0.2.1-alpha.3 || ^0.2.1-rc.1 || ^0.2.2-rc.1
+    "@deepseek-ai/dsh-settings": ^0.1.0-rc.7 || ^0.1.1-rc.2 || ^0.1.2-alpha.2 || ^0.2.0-rc.1 || ^0.2.1-alpha.3 || ^0.2.1-rc.1 || ^0.2.2-rc.1 || ^0.2.3-alpha.1 || ^0.3.0-alpha.1 || ^0.4.0-alpha.1
     "@deepseek-ai/schemastery": ^3.18.1
   peerDependenciesMeta:
     "@deepseek-ai/dsh-settings":
       optional: true
     "@deepseek-ai/schemastery":
       optional: true
-  checksum: 10c0/9b96ce1ecc16bdb8e46521cde6ae5347b00fc509709eadf7ebeebe927418c22ed2e5fda06ed2ebeaa1a0f33bb150f9ff9357c84fd0c0858995fb5c587446e5f5
+  checksum: 10c0/95328fde2491f84e44386643e1f6ea12cb840fc01e53ea5a14bb32d0ce3277004cbe07c1713a68fe50d799a9f4d2486dcfa3a6a8039d0850b762ba8d3cc164da
   languageName: node
   linkType: hard
 
-"dshmarket@patch:dshmarket@npm%3A1.86.1#./.yarn/patches/dshmarket-desktop.patch::locator=deepseek-harness-desktop%40workspace%3A.":
-  version: 1.86.1
-  resolution: "dshmarket@patch:dshmarket@npm%3A1.86.1#./.yarn/patches/dshmarket-desktop.patch::version=1.86.1&hash=2444c9&locator=deepseek-harness-desktop%40workspace%3A."
+"dshmarket@patch:dshmarket@npm%3A1.88.10#./.yarn/patches/dshmarket-desktop.patch::locator=deepseek-harness-desktop%40workspace%3A.":
+  version: 1.88.10
+  resolution: "dshmarket@patch:dshmarket@npm%3A1.88.10#./.yarn/patches/dshmarket-desktop.patch::version=1.88.10&hash=f00a72&locator=deepseek-harness-desktop%40workspace%3A."
   dependencies:
     js-yaml: "npm:^4.3.2"
-    undici: "npm:^7.30.2"
+    undici: "npm:^7.30.4"
   peerDependencies:
     "@deepseek-ai/cordis": ^4.0.1
-    "@deepseek-ai/dsh-settings": ^0.1.0-rc.7 || ^0.1.1-rc.2 || ^0.1.2-alpha.2 || ^0.2.0-rc.1 || ^0.2.1-alpha.3 || ^0.2.1-rc.1 || ^0.2.2-rc.1
+    "@deepseek-ai/dsh-settings": ^0.1.0-rc.7 || ^0.1.1-rc.2 || ^0.1.2-alpha.2 || ^0.2.0-rc.1 || ^0.2.1-alpha.3 || ^0.2.1-rc.1 || ^0.2.2-rc.1 || ^0.2.3-alpha.1 || ^0.3.0-alpha.1 || ^0.4.0-alpha.1
     "@deepseek-ai/schemastery": ^3.18.1
   peerDependenciesMeta:
     "@deepseek-ai/dsh-settings":
       optional: true
     "@deepseek-ai/schemastery":
       optional: true
-  checksum: 10c0/e5f71517f3e52302a0708c2510bf0133175ae1615c13b03195acafd4ace14ef0d97c36a87d7885f4206f458013ed6b93e4b15f56bc587a6e6c2f7bc77fd3f24d
+  checksum: 10c0/7555c36135c3ab34a14ff82ded0140a9c976b77c272354824e14790e7a5b4ae8a04ebb9cf2785bb0e9402efdb826a5a1e4f297b94a685afc24a478ef04ab09e8
   languageName: node
   linkType: hard
 
@@ -18022,9 +18022,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"electron@npm:44.7.0":
-  version: 44.7.0
-  resolution: "electron@npm:44.7.0"
+"electron@npm:44.11.5":
+  version: 44.11.5
+  resolution: "electron@npm:44.11.5"
   dependencies:
     "@electron-internal/extract-zip": "npm:^1.0.1"
     "@electron/get": "npm:^5.0.0"
@@ -18032,7 +18032,7 @@ __metadata:
   bin:
     electron: cli.js
     install-electron: install.js
-  checksum: 10c0/107e1e5ac1d8a00499d6fbeb850743d0485c1fc65c024159e28f3078e170c9a17ea50dca987c05acfd0f9b03db77442bb4dca44d6065da3ce7f98cedeba2ee96
+  checksum: 10c0/1f18a3c6be33dbc9f5de8df7e3902e0485a5579ba6e0fa05fcf28ad1f1726e5b6d0c758909fc51ff642fee5e78bb21cc79af9b40a20e4e66320c24056fb2c385
   languageName: node
   linkType: hard
 
@@ -21600,108 +21600,108 @@ __metadata:
   languageName: node
   linkType: hard
 
-"node-addon-native-custom-loader@npm:0.1.9":
-  version: 0.1.9
-  resolution: "node-addon-native-custom-loader@npm:0.1.9"
-  checksum: 10c0/ae457716a00d3e47bb98a3b1c2603cf343587f1e8d4de0a3c5172edebf7c33764dbe0c3ea912c5792bf44012db7eb530a1c24792e0fe74e44c75c55067112c1a
+"node-addon-native-custom-loader@npm:0.1.10":
+  version: 0.1.10
+  resolution: "node-addon-native-custom-loader@npm:0.1.10"
+  checksum: 10c0/cac94ca401e9796095d815a419a658842336c7a362656819730a5c61310986a7fbe2d54095844cb68101fd56eae79d3c9b3c0e00490b3c5ade16cb1d2f79c742
   languageName: node
   linkType: hard
 
-"node-addon-require-builtin-darwin-arm64@npm:0.1.9":
-  version: 0.1.9
-  resolution: "node-addon-require-builtin-darwin-arm64@npm:0.1.9"
+"node-addon-require-builtin-darwin-arm64@npm:0.1.10":
+  version: 0.1.10
+  resolution: "node-addon-require-builtin-darwin-arm64@npm:0.1.10"
   dependencies:
-    node-addon-native-custom-loader: "npm:0.1.9"
+    node-addon-native-custom-loader: "npm:0.1.10"
   conditions: os=darwin & cpu=arm64
   languageName: node
   linkType: hard
 
-"node-addon-require-builtin-darwin-x64@npm:0.1.9":
-  version: 0.1.9
-  resolution: "node-addon-require-builtin-darwin-x64@npm:0.1.9"
+"node-addon-require-builtin-darwin-x64@npm:0.1.10":
+  version: 0.1.10
+  resolution: "node-addon-require-builtin-darwin-x64@npm:0.1.10"
   dependencies:
-    node-addon-native-custom-loader: "npm:0.1.9"
+    node-addon-native-custom-loader: "npm:0.1.10"
   conditions: os=darwin & cpu=x64
   languageName: node
   linkType: hard
 
-"node-addon-require-builtin-linux-arm64-gnu@npm:0.1.9":
-  version: 0.1.9
-  resolution: "node-addon-require-builtin-linux-arm64-gnu@npm:0.1.9"
+"node-addon-require-builtin-linux-arm64-gnu@npm:0.1.10":
+  version: 0.1.10
+  resolution: "node-addon-require-builtin-linux-arm64-gnu@npm:0.1.10"
   dependencies:
-    node-addon-native-custom-loader: "npm:0.1.9"
+    node-addon-native-custom-loader: "npm:0.1.10"
   conditions: os=linux & cpu=arm64 & libc=glibc
   languageName: node
   linkType: hard
 
-"node-addon-require-builtin-linux-arm64-musl@npm:0.1.9":
-  version: 0.1.9
-  resolution: "node-addon-require-builtin-linux-arm64-musl@npm:0.1.9"
+"node-addon-require-builtin-linux-arm64-musl@npm:0.1.10":
+  version: 0.1.10
+  resolution: "node-addon-require-builtin-linux-arm64-musl@npm:0.1.10"
   dependencies:
-    node-addon-native-custom-loader: "npm:0.1.9"
+    node-addon-native-custom-loader: "npm:0.1.10"
   conditions: os=linux & cpu=arm64 & libc=musl
   languageName: node
   linkType: hard
 
-"node-addon-require-builtin-linux-x64-gnu@npm:0.1.9":
-  version: 0.1.9
-  resolution: "node-addon-require-builtin-linux-x64-gnu@npm:0.1.9"
+"node-addon-require-builtin-linux-x64-gnu@npm:0.1.10":
+  version: 0.1.10
+  resolution: "node-addon-require-builtin-linux-x64-gnu@npm:0.1.10"
   dependencies:
-    node-addon-native-custom-loader: "npm:0.1.9"
+    node-addon-native-custom-loader: "npm:0.1.10"
   conditions: os=linux & cpu=x64 & libc=glibc
   languageName: node
   linkType: hard
 
-"node-addon-require-builtin-linux-x64-musl@npm:0.1.9":
-  version: 0.1.9
-  resolution: "node-addon-require-builtin-linux-x64-musl@npm:0.1.9"
+"node-addon-require-builtin-linux-x64-musl@npm:0.1.10":
+  version: 0.1.10
+  resolution: "node-addon-require-builtin-linux-x64-musl@npm:0.1.10"
   dependencies:
-    node-addon-native-custom-loader: "npm:0.1.9"
+    node-addon-native-custom-loader: "npm:0.1.10"
   conditions: os=linux & cpu=x64 & libc=musl
   languageName: node
   linkType: hard
 
-"node-addon-require-builtin-win32-arm64-msvc@npm:0.1.9":
-  version: 0.1.9
-  resolution: "node-addon-require-builtin-win32-arm64-msvc@npm:0.1.9"
+"node-addon-require-builtin-win32-arm64-msvc@npm:0.1.10":
+  version: 0.1.10
+  resolution: "node-addon-require-builtin-win32-arm64-msvc@npm:0.1.10"
   dependencies:
-    node-addon-native-custom-loader: "npm:0.1.9"
+    node-addon-native-custom-loader: "npm:0.1.10"
   conditions: os=win32 & cpu=arm64
   languageName: node
   linkType: hard
 
-"node-addon-require-builtin-win32-ia32-msvc@npm:0.1.9":
-  version: 0.1.9
-  resolution: "node-addon-require-builtin-win32-ia32-msvc@npm:0.1.9"
+"node-addon-require-builtin-win32-ia32-msvc@npm:0.1.10":
+  version: 0.1.10
+  resolution: "node-addon-require-builtin-win32-ia32-msvc@npm:0.1.10"
   dependencies:
-    node-addon-native-custom-loader: "npm:0.1.9"
+    node-addon-native-custom-loader: "npm:0.1.10"
   conditions: os=win32 & cpu=ia32
   languageName: node
   linkType: hard
 
-"node-addon-require-builtin-win32-x64-msvc@npm:0.1.9":
-  version: 0.1.9
-  resolution: "node-addon-require-builtin-win32-x64-msvc@npm:0.1.9"
+"node-addon-require-builtin-win32-x64-msvc@npm:0.1.10":
+  version: 0.1.10
+  resolution: "node-addon-require-builtin-win32-x64-msvc@npm:0.1.10"
   dependencies:
-    node-addon-native-custom-loader: "npm:0.1.9"
+    node-addon-native-custom-loader: "npm:0.1.10"
   conditions: os=win32 & cpu=x64
   languageName: node
   linkType: hard
 
-"node-addon-require-builtin@npm:^0.1.9":
-  version: 0.1.9
-  resolution: "node-addon-require-builtin@npm:0.1.9"
+"node-addon-require-builtin@npm:0.1.10":
+  version: 0.1.10
+  resolution: "node-addon-require-builtin@npm:0.1.10"
   dependencies:
-    node-addon-native-custom-loader: "npm:0.1.9"
-    node-addon-require-builtin-darwin-arm64: "npm:0.1.9"
-    node-addon-require-builtin-darwin-x64: "npm:0.1.9"
-    node-addon-require-builtin-linux-arm64-gnu: "npm:0.1.9"
-    node-addon-require-builtin-linux-arm64-musl: "npm:0.1.9"
-    node-addon-require-builtin-linux-x64-gnu: "npm:0.1.9"
-    node-addon-require-builtin-linux-x64-musl: "npm:0.1.9"
-    node-addon-require-builtin-win32-arm64-msvc: "npm:0.1.9"
-    node-addon-require-builtin-win32-ia32-msvc: "npm:0.1.9"
-    node-addon-require-builtin-win32-x64-msvc: "npm:0.1.9"
+    node-addon-native-custom-loader: "npm:0.1.10"
+    node-addon-require-builtin-darwin-arm64: "npm:0.1.10"
+    node-addon-require-builtin-darwin-x64: "npm:0.1.10"
+    node-addon-require-builtin-linux-arm64-gnu: "npm:0.1.10"
+    node-addon-require-builtin-linux-arm64-musl: "npm:0.1.10"
+    node-addon-require-builtin-linux-x64-gnu: "npm:0.1.10"
+    node-addon-require-builtin-linux-x64-musl: "npm:0.1.10"
+    node-addon-require-builtin-win32-arm64-msvc: "npm:0.1.10"
+    node-addon-require-builtin-win32-ia32-msvc: "npm:0.1.10"
+    node-addon-require-builtin-win32-x64-msvc: "npm:0.1.10"
   dependenciesMeta:
     node-addon-require-builtin-darwin-arm64:
       optional: true
@@ -21721,7 +21721,7 @@ __metadata:
       optional: true
     node-addon-require-builtin-win32-x64-msvc:
       optional: true
-  checksum: 10c0/3f42637741742239d9e2a7ecdf227c3c595f083d9657cf7e14156cc3d29120e87daba4f105f3dfd61a12151e31a07ccfd2a763c99315b5b6eb53782b17c62999
+  checksum: 10c0/0dba4c9c7d5d11799e8eafad4c7bba4dd7abc55333d43bcc87aff831cec35ec7b7be098a2981b4c37edaff0db5748deb99c90f29556bb9a05a6ef951a0a4d12a
   languageName: node
   linkType: hard
 
@@ -24326,10 +24326,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"undici@npm:^7.30.2":
-  version: 7.30.2
-  resolution: "undici@npm:7.30.2"
-  checksum: 10c0/806e17f14fb49d2b63be314cf2be68efbe105469118b366d19a3cb6fd6686089220c74c1e8e947e6b337a16ff434c10c3860f3e637db314381c4ce8c071c3daf
+"undici@npm:^7.30.4":
+  version: 7.30.5
+  resolution: "undici@npm:7.30.5"
+  checksum: 10c0/3000e8484da4425ebd5bdef83f9af3c6a0aef8e42186ffb61adaae4cb64040a3806c838c8d36f320e65d825865c0d33d150778265f451f5000a729481787662c
   languageName: node
   linkType: hard
 

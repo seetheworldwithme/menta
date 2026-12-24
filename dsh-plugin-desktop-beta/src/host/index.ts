@@ -77,7 +77,7 @@ export async function main(): Promise<void> {
   // runProfile installs the outbound proxy policy from this environment before any plugin mounts.
   const { environment, resolution: proxy } = withSystemProxy(loadLayeredEnv('dsh-plugin-desktop-beta'), systemProxy, trustedHosts as string[])
   // One line on every start, direct included: a connectivity report cannot be answered without it.
-  for (const line of [proxy.summary, ...proxy.diagnostics]) process.stderr.write(`LocalBuddy: ${maskSecrets(line)}\n`)
+  for (const line of [proxy.summary, ...proxy.diagnostics]) process.stderr.write(`厦门经侦AI资金分析系统: ${maskSecrets(line)}\n`)
   const send = (value: object): Promise<void> => new Promise((resolveSend, reject) => {
     if (!process.connected || !process.send) return resolveSend()
     process.send(value, error => error ? reject(error) : resolveSend())

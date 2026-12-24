@@ -168,7 +168,7 @@ export function packageLinuxArtifacts(
   if (options.env.DSH_PACKAGE_CHECK_ALREADY_RAN !== '1') {
     options.run(
       'corepack',
-      ['yarn', 'workspace', 'dsh-plugin-desktop', 'check:linux-package'],
+      ['yarn', 'workspace', 'dsh-plugin-desktop-beta', 'check:linux-package'],
       options.workspaceRoot,
       cleanEnvironment,
     )

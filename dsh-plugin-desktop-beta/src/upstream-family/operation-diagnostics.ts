@@ -118,7 +118,7 @@ type PackageRunner = ReturnType<typeof createPackageRunner>
 export function recordPluginCommands(ctx: Context, runner: PackageRunner): PackageRunner {
   const report = (command: PluginCommand): void => {
     ctx.parallel('desktop/plugin-command', command).catch((_error: unknown) => {
-      console.error('LocalBuddy: plugin command diagnostic delivery failed')
+      console.error('厦门经侦AI资金分析系统: plugin command diagnostic delivery failed')
     })
   }
   return {

@@ -5,7 +5,7 @@ import { assertAppImage, assertDebArchive, assertElfExecutable } from '../../dsh
 import { assertPortableExecutable } from '../../dsh-plugin-desktop/scripts/verify-win-installer.ts'
 import { linuxPackageTargets } from './package-targets.ts'
 const root = fileURLToPath(new URL('..', import.meta.url))
-const { version: sourceVersion } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+const { version: sourceVersion, build } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 // `DSH_BETA_BUILD_VERSION` lets a drill build a release whose version differs
 // from the source tree (see scripts/package.ts); electron-builder names the
 // artifact after that override, so the verifier must follow it too.
@@ -26,8 +26,10 @@ if (verifyMode === 'win-portable') {
   // Linux packages the host CPU; electron-builder spells x64 as x86_64 and amd64 and keeps arm64 as is.
   const arm64 = process.arch === 'arm64'
   const targets = linuxPackageTargets(process.env)
-  if (targets.includes('AppImage')) assertAppImage(join(root, 'dist', `LocalBuddy-${version}-${arm64 ? 'arm64' : 'x86_64'}.AppImage`), 'Next AppImage')
-  if (targets.includes('deb')) assertDebArchive(join(root, 'dist', `LocalBuddy-${version}-${arm64 ? 'arm64' : 'amd64'}.deb`), 'Next Debian package')
+  const artifact = (arch: string, ext: string): string => join(root, 'dist', build.linux.artifactName
+    .replace('${version}', version).replace('${arch}', arch).replace('${ext}', ext))
+  if (targets.includes('AppImage')) assertAppImage(artifact(arm64 ? 'arm64' : 'x86_64', 'AppImage'), 'Next AppImage')
+  if (targets.includes('deb')) assertDebArchive(artifact(arm64 ? 'arm64' : 'amd64', 'deb'), 'Next Debian package')
   assertElfExecutable(join(root, 'dist', arm64 ? 'linux-arm64-unpacked' : 'linux-unpacked', 'menta-beta'), 'Next Linux application')
 } else {
   assertPortableExecutable(join(root, 'dist', `LocalBuddy-${version}-x64-Setup.exe`), 'Next NSIS installer')

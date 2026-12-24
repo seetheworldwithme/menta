@@ -1,6 +1,7 @@
 /** Verify every final Next executable: fuses, the sealed archive, a RunAsNode import smoke and a real Host boot. */
-import { existsSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs'
 import { spawn } from 'node:child_process'
+import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { verifyElectronExecutableFuses } from '../../dsh-plugin-desktop/scripts/verify-electron-fuses.ts'
@@ -82,6 +83,18 @@ async function verifyFinalArtifacts(result: { outDir: string }): Promise<string[
     if (!alreadyVerifiedByAfterPack) {
       const runtimes = verifyNextRuntimeTree(join(resources, 'runtime'), target.platform, expectedVersion)
       if (runtimes.length > 0) console.log(`Verified the bundled primary runtimes: ${runtimes.map(runtime => runtime.arch).join(', ')}`)
+    }
+    if (target.platform === 'linux') {
+      // AppImage 用文件名开头生成挂载路径，中文目录也必须能从 ASAR 启动 Host。
+      const temporary = mkdtempSync(join(tmpdir(), 'menta-asar-'))
+      try {
+        const archive = join(temporary, '中文应用.asar')
+        symlinkSync(root, archive)
+        await runPackagedNode(path, ['-e', 'require.resolve(process.argv[1])', join(archive, 'lib', 'host.js')],
+          30_000, 'Packaged Host lookup through a non-ASCII path failed')
+      } finally {
+        rmSync(temporary, { recursive: true, force: true })
+      }
     }
     await Promise.all([
       // Electron's Node mode reads the archive like a directory, as the Host and CLI will.

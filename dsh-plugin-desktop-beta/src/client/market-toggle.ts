@@ -105,7 +105,7 @@ export const BUILT_IN_MARKET_SOURCES: readonly BuiltInMarketDefinition[] = [
       },
       {
         url: 'https://api.dshfind.com/market/dsh-index.json',
-        label: { zh: 'dshfind 索引源（LocalBuddy 插件目录）', en: 'dshfind index source (LocalBuddy Plugin Directory)' },
+        label: { zh: 'dshfind 索引源', en: 'dshfind index source' },
         tags: [
           { zh: '全量索引', en: 'Full index' },
           { zh: 'format 1', en: 'format 1' },
@@ -117,7 +117,7 @@ export const BUILT_IN_MARKET_SOURCES: readonly BuiltInMarketDefinition[] = [
   {
     key: 'dshmarket',
     bundle: DSH_MARKET,
-    title: { zh: 'dsh-market（Awesome LocalBuddy Plugin）', en: 'dsh-market (Awesome LocalBuddy Plugin)' },
+    title: { zh: 'dsh-market', en: 'dsh-market' },
     description: {
       zh: `第三方插件市场，提供已适配“${OFFICIAL_PLUGIN_INDEX.title.zh}”格式（format 1）的国内 CDN 与 GitHub Pages 索引源。`,
       en: `Third-party plugin market with China CDN and GitHub Pages index sources adapted for the "${OFFICIAL_PLUGIN_INDEX.title.en}" format (format 1).`,

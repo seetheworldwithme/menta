@@ -61,7 +61,7 @@ export function installAppDownloads(session: Pick<Session, 'on'>, options: {
     if (owner.isDestroyed()) return
     const zh = options.language().startsWith('zh')
     void dialog.showMessageBox(owner, {
-      type: 'error', title: 'LocalBuddy', message: zh ? '下载失败' : 'Download failed',
+      type: 'error', title: '厦门经侦AI资金分析系统', message: zh ? '下载失败' : 'Download failed',
       detail: error instanceof Error ? error.message : String(error),
     }).catch(options.warn)
   }

@@ -18,7 +18,7 @@ import { Onboarding } from './onboarding.tsx'
 
 function App() {
   const adapter = useMemo(() => window.desktopNext ? new NextSettingsAdapter(window.desktopNext) : undefined, [])
-  if (!adapter) return <Alert variant="destructive"><AlertDescription>Desktop controls could not load. Restart LocalBuddy.</AlertDescription></Alert>
+  if (!adapter) return <Alert variant="destructive"><AlertDescription>Desktop controls could not load. Restart 厦门经侦AI资金分析系统.</AlertDescription></Alert>
   return <NativePages adapter={adapter} />
 }
 

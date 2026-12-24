@@ -704,7 +704,7 @@ it('starts local-only Crashpad before any window and turns renderer and child fa
     await import('../src/main.ts')
     await vi.waitFor(() => expect(fixture.windows).toHaveLength(1))
     const { app } = await import('electron')
-    expect(fixture.crashStart).toHaveBeenCalledExactlyOnceWith({ productName: 'LocalBuddy', uploadToServer: false, globalExtra: expect.objectContaining({ appVersion: expect.any(String) }) })
+    expect(fixture.crashStart).toHaveBeenCalledExactlyOnceWith({ productName: '厦门经侦AI资金分析系统', uploadToServer: false, globalExtra: expect.objectContaining({ appVersion: expect.any(String) }) })
     // Safe Mode swaps userData for disposable state; dumps stay beside the normal launch.
     expect(fixture.appPaths.get('crashDumps')).toBe(join(home, 'electron-user-data', 'Crashpad'))
     expect(fixture.memory.start).toHaveBeenCalledOnce()
@@ -981,7 +981,7 @@ it('retains the Host when hiding to tray, restores the window, keeps failed-Host
     await vi.waitFor(() => expect(fixture.windows).toHaveLength(1))
     const window = fixture.windows[0]
     const tray = fixture.trays[0]
-    expect(tray.menu[0].label).toBe('打开 LocalBuddy')
+    expect(tray.menu[0].label).toBe('打开 厦门经侦AI资金分析系统')
     expect(tray.menu.at(-1).accelerator).toBe('CmdOrCtrl+Q')
     expect(tray.menu.some((item: any) => item.accelerator === 'CmdOrCtrl+,')).toBe(true)
     const preventDefault = vi.fn()
@@ -1031,9 +1031,9 @@ it('retains the Host when hiding to tray, restores the window, keeps failed-Host
     expect(() => takeSettings({ sender: controls.webContents, senderFrame: controls.webContents.mainFrame })).toThrow('Rejected')
     fixture.phase = 'ready'
     fixture.handlers.get('dsh-next:locale')!({ ...sender, senderFrame: {} }, 'en')
-    expect(tray.menu[0].label).toBe('打开 LocalBuddy')
+    expect(tray.menu[0].label).toBe('打开 厦门经侦AI资金分析系统')
     fixture.handlers.get('dsh-next:locale')!(sender, 'en')
-    expect(tray.menu[0].label).toBe('Open LocalBuddy')
+    expect(tray.menu[0].label).toBe('Open 厦门经侦AI资金分析系统')
     const { app, dialog, systemPreferences, desktopCapturer } = await import('electron')
     const previousUrl = controls.webContents.mainFrame.url
     expect((await fixture.onPermission!('query', 'screen')).status).not.toBe('granted')

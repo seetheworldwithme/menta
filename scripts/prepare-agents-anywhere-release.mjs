@@ -196,8 +196,11 @@ function prepare() {
     const packRoot = join(stagingRoot, 'pack')
     mkdirSync(buildRoot)
     mkdirSync(packRoot)
-    copySourceTree(join(checkout, 'dsh-bridge-next'), packageRoot)
-    copySourceTree(join(checkout, 'connector'), join(buildRoot, 'connector'))
+    // AA 将桥接器和它配套的 v2 Connector 一起移入归档目录。
+    const sourceRoot = existsSync(join(checkout, 'dsh-bridge-next')) ? checkout : join(checkout, '_deprecated', 'v2')
+    const bridgeSource = join(sourceRoot, 'dsh-bridge-next')
+    copySourceTree(bridgeSource, packageRoot)
+    copySourceTree(join(sourceRoot, 'connector'), join(buildRoot, 'connector'))
 
     desktopVersion = versionForCommit(readJson(join(packageRoot, 'package.json')).version, commit, peerRanges)
     artifactName = `agents-anywhere-dsh-bridge-next-${desktopVersion}.tgz`
@@ -227,7 +230,7 @@ function prepare() {
       repository: sourceRepository,
       branch: /^[0-9a-f]{40}$/iu.test(sourceRef) ? (process.env.DSH_AA_SOURCE_BRANCH ?? 'main') : sourceRef,
       commit,
-      packageDirectory: 'dsh-bridge-next',
+      packageDirectory: relative(checkout, bridgeSource).split(sep).join('/'),
       sourceVersion,
       desktopVersion,
       artifact: artifactName,

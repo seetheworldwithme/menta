@@ -28,8 +28,8 @@ export const APP_BOOT_SCRIPT = '<script>globalThis.__DSH_BOOT_READY__ = Promise.
 export const APP_BOOT_LABEL_SCRIPT = `<script>(() => {
   if (typeof document === 'undefined') return
   const language = (navigator.languages && navigator.languages[0] || navigator.language || '').toLowerCase()
-  const loading = language.startsWith('zh') ? 'LocalBuddy 加载中…' : 'Loading LocalBuddy…'
-  const labels = { HARNESS: 'LocalBuddy', 'Loading plugins…': loading, 'Loading plugins...': loading }
+  const loading = language.startsWith('zh') ? '厦门经侦AI资金分析系统 加载中…' : 'Loading 厦门经侦AI资金分析系统…'
+  const labels = { HARNESS: '厦门经侦AI资金分析系统', 'Loading plugins…': loading, 'Loading plugins...': loading }
   const relabel = () => {
     const boot = document.querySelector('[data-dsh-boot]')
     if (!boot) return

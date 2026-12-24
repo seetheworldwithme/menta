@@ -33,7 +33,7 @@ describe('Linux packaging orchestration', () => {
     packageLinuxArtifacts(options({ run, prepareRuntime }))
 
     expect(run).toHaveBeenCalledTimes(3)
-    expect(order[0]).toBe('yarn workspace dsh-plugin-desktop check:linux-package')
+    expect(order[0]).toBe('yarn workspace dsh-plugin-desktop-beta check:linux-package')
     expect(order[1]).toContain('--linux')
     expect(order[1]).toContain('AppImage')
     expect(order[1]).toContain('deb')
