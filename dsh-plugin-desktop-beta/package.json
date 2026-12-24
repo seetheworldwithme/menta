@@ -451,7 +451,8 @@
           ]
         }
       ],
-      "artifactName": "LocalBuddy-${version}-${arch}-Portable.${ext}",
+      "executableName": "LocalBuddy",
+      "artifactName": "AI智能体平台-${version}-${arch}-Portable.${ext}",
       "icon": "build/app-icon.ico",
       "extraResources": [
         {
@@ -468,9 +469,9 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "differentialPackage": false,
-      "shortcutName": "LocalBuddy",
+      "shortcutName": "AI智能体平台",
       "useZip": false,
-      "artifactName": "LocalBuddy-${version}-${arch}-Setup.${ext}",
+      "artifactName": "AI智能体平台-${version}-${arch}-Setup.${ext}",
       "installerIcon": "build/app-icon.ico",
       "uninstallerIcon": "build/app-icon.ico",
       "include": "../dsh-plugin-desktop/build/installer.nsh"

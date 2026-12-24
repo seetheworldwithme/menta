@@ -12,7 +12,8 @@ const { version: sourceVersion, build } = JSON.parse(readFileSync(join(root, 'pa
 const version = process.env.DSH_BETA_BUILD_VERSION ?? sourceVersion
 const verifyMode = process.env.DSH_PACKAGE_VERIFY_MODE ?? 'win'
 if (verifyMode === 'win-portable') {
-  const archivePath = join(root, 'dist', `LocalBuddy-${version}-x64-Portable.zip`)
+  const archivePath = join(root, 'dist', build.win.artifactName
+    .replace('${version}', version).replace('${arch}', 'x64').replace('${ext}', 'zip'))
   const fd = openSync(archivePath, 'r')
   const header = Buffer.alloc(4)
   try {
@@ -41,6 +42,9 @@ if (verifyMode === 'win-portable') {
   if (targets.includes('deb')) assertDebArchive(artifact(arm64 ? 'arm64' : 'amd64', 'deb'), 'Next Debian package')
   assertElfExecutable(join(root, 'dist', arm64 ? 'linux-arm64-unpacked' : 'linux-unpacked', 'menta-beta'), 'Next Linux application')
 } else {
-  assertPortableExecutable(join(root, 'dist', `LocalBuddy-${version}-x64-Setup.exe`), 'Next NSIS installer')
+  const setup = join(root, 'dist', build.nsis.artifactName
+    .replace('${version}', version).replace('${arch}', 'x64').replace('${ext}', 'exe'))
+  assertPortableExecutable(setup, 'Next NSIS installer')
+  // win.executableName 固定可执行文件名，不随品牌名变化。
   assertPortableExecutable(join(root, 'dist', 'win-unpacked', 'LocalBuddy.exe'), 'Next application')
 }

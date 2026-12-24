@@ -231,7 +231,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: windows-x64-installer-${{ github.sha }}
-          path: dsh-plugin-desktop-beta/dist/LocalBuddy-*-x64-Setup.exe
+          path: dsh-plugin-desktop-beta/dist/*-x64-Setup.exe
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
@@ -245,7 +245,7 @@ jobs:
           ### Windows x64 installer
           [Download installer artifact]($env:INSTALLER_ARTIFACT_URL)
 
-          Extract the downloaded ZIP and run LocalBuddy-*-x64-Setup.exe.
+          Extract the downloaded ZIP and run the *-x64-Setup.exe installer.
           Artifacts are retained for 14 days. This build is unsigned.
           "@ >> $env:GITHUB_STEP_SUMMARY
       - name: Save primary runtime and Electron Builder downloads

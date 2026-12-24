@@ -60,7 +60,7 @@ test('installation artifacts are built only after tests and read-only release fr
 test('pushes upload only the x64 installer and expose a download link without publishing releases', () => {
   const upload = step('Upload Windows installer artifact')
   assert.equal(upload.if, "github.event_name == 'push' || github.event_name == 'workflow_dispatch'")
-  assert.equal(upload.with.path, 'dsh-plugin-desktop-beta/dist/LocalBuddy-*-x64-Setup.exe')
+  assert.equal(upload.with.path, 'dsh-plugin-desktop-beta/dist/*-x64-Setup.exe')
   assert.equal(upload.with['if-no-files-found'], 'error')
   assert.equal(upload.with['retention-days'], 14)
   assert.match(upload.with.name, /windows-x64-installer-/u)
