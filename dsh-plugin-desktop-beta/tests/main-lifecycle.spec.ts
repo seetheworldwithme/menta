@@ -13,6 +13,8 @@ const originalMonitors = new Set(process.listeners('uncaughtExceptionMonitor'))
 afterEach(() => { for (const listener of process.listeners('uncaughtExceptionMonitor')) if (!originalMonitors.has(listener)) process.off('uncaughtExceptionMonitor', listener) })
 
 const fixture = vi.hoisted(() => ({
+  licenseAllowed: true,
+  activateLicense: vi.fn(),
   windows: [] as any[], trays: [] as any[], handlers: new Map<string, (...args: any[]) => any>(),
   load: vi.fn(), report: vi.fn(), plugin: vi.fn(), pluginDone: vi.fn(), diagnosticAppend: vi.fn(),
   terminalTarget: vi.fn(), openTerminal: vi.fn(), popup: vi.fn(), registerSchemes: vi.fn(),
@@ -24,13 +26,18 @@ const fixture = vi.hoisted(() => ({
   appPaths: new Map<string, string>(), lockPaths: [] as string[], ownsInstance: true,
   locationRoot: '',
   runtimeOptions: undefined as ConstructorParameters<typeof NextDesktopRuntime>[0] | undefined,
-  runtime: undefined as { actionFailure: string } | undefined,
+  runtime: undefined as { actionFailure: string; busy: boolean; failure: string } | undefined,
   failureReportFile: vi.fn(async (): Promise<string | undefined> => undefined),
   dragResource: vi.fn(async (_address: string, _signal: AbortSignal): Promise<null> => null),
   onPermission: undefined as ConstructorParameters<typeof NextDesktopRuntime>[0]['onPermission'],
   startupElevation: { relaunched: false, state: {} } as ReturnType<typeof import('../src/windows-elevation.ts').deElevateAtStartup>,
   elevation: undefined as import('../src/windows-elevation.ts').WindowsElevation | undefined,
 }))
+vi.mock('../src/license.ts', () => ({ DesktopLicense: class {
+  snapshot() { return { device: 'LB1-test-device', status: fixture.licenseAllowed ? 'trial' : 'expired', allowed: fixture.licenseAllowed, expiresAt: Date.now() + 86_400_000, remainingDays: 1 } }
+  assertAllowed() { if (!fixture.licenseAllowed) throw new Error('activation-required') }
+  activate(token: string) { fixture.activateLicense(token); fixture.licenseAllowed = true }
+} }))
 // Token queries and the de-elevated restart are Win32 calls; the lifecycle only sees their results.
 vi.mock('../src/windows-elevation.ts', async importOriginal => ({
   ...await importOriginal<typeof import('../src/windows-elevation.ts')>(),
@@ -58,6 +65,7 @@ vi.mock('../src/desktop-runtime.ts', async () => { const { NextProfiles } = awai
   recovery: import('../src/recovery.ts').NextRecovery
   diagnostics = { append: fixture.diagnosticAppend, flush: vi.fn(), hostChunk: vi.fn(), record: fixture.diagnosticAppend, operation: vi.fn(() => vi.fn()), begin: vi.fn(), end: vi.fn(), pendingOperations: vi.fn(() => []) }
   memory = fixture.memory
+  failure = ''
   actionFailure = ''
   failureReportFile = fixture.failureReportFile
   dragResource = fixture.dragResource
@@ -75,11 +83,11 @@ vi.mock('../src/desktop-runtime.ts', async () => { const { NextProfiles } = awai
   writePreferences(next: typeof DEFAULT_PREFERENCES) { Object.assign(this.preferences, next) }
   start = fixture.start
   close = fixture.close
-  async restart(change: () => Promise<void>) { await fixture.stop(); await change(); this.recoveryMode = false; await fixture.restart() }
+  async restart(change: () => Promise<void> = async () => {}) { await fixture.stop(); await change(); this.recoveryMode = false; await fixture.restart() }
   terminalTarget = fixture.terminalTarget
   browserLinks() { return { localUrl: null, lanUrls: [] } }
   state() { return { selected: 'desktop', profiles: ['desktop'], unavailableProfiles: [], features: fixture.corruptProfile ? { remoteControl: false, market: true } : this.profiles.features(this.selected),
-    preferences: this.preferences, phase: this.recoveryMode ? 'recovery' : fixture.phase, busy: this.busy, failure: 'Fixture Host failure', safeMode: this.safeMode,
+    preferences: this.preferences, phase: this.recoveryMode ? 'recovery' : fixture.phase, busy: this.busy, failure: this.failure || 'Fixture Host failure', safeMode: this.safeMode,
     home: 'temporary', browserUrl: null, lan: null, checkpoint: null, logs: '' } }
   report = fixture.report
 } } })
@@ -94,7 +102,7 @@ vi.mock('../src/desktop-terminal.ts', async importOriginal => ({ ...await import
 vi.mock('electron', async () => {
   const { EventEmitter } = await import('node:events')
   const app = Object.assign(new EventEmitter(), {
-    setName() {}, setPath: (name: string, path: string) => fixture.appPaths.set(name, path), getPath: (name: string) => fixture.appPaths.get(name) ?? process.env.MENTA_BETA_HOME, getLocale: () => 'en-US', getPreferredSystemLanguages: () => ['zh-Hans-CN', 'en-US'], isReady: () => true, whenReady: async () => {},
+    setName() {}, setAppUserModelId() {}, setPath: (name: string, path: string) => fixture.appPaths.set(name, path), getPath: (name: string) => fixture.appPaths.get(name) ?? process.env.MENTA_BETA_HOME, getLocale: () => 'en-US', getPreferredSystemLanguages: () => ['zh-Hans-CN', 'en-US'], isReady: () => true, whenReady: async () => {},
     requestSingleInstanceLock: () => { fixture.lockPaths.push(fixture.appPaths.get('userData')!); return fixture.ownsInstance }, exit: vi.fn(), relaunch: vi.fn(), focus: vi.fn(), quit: vi.fn(() => app.emit('before-quit', { preventDefault() {} })),
     getAppMetrics: () => [],
   })
@@ -137,6 +145,7 @@ vi.mock('electron', async () => {
     setBackgroundMaterial() {}
     setTitleBarOverlay = vi.fn()
     setProgressBar = vi.fn()
+    setAppDetails = vi.fn()
     async loadURL(url: string) {
       this.webContents.mainFrame.url = url; this.loadedUrls.push(url)
       this.webContents.emit('did-start-navigation', {}, url, false, true)
@@ -172,6 +181,7 @@ vi.mock('electron', async () => {
 })
 
 beforeEach(async () => {
+  fixture.licenseAllowed = true; fixture.activateLicense.mockReset()
   vi.resetModules()
   fixture.windows.length = 0; fixture.trays.length = 0; fixture.handlers.clear()
   fixture.appPaths.clear(); fixture.lockPaths.length = 0; fixture.ownsInstance = true; fixture.runtimeOptions = undefined
@@ -201,6 +211,160 @@ afterEach(async () => {
   app.emit('will-quit')
   for (const window of fixture.windows) if (!window.destroyed) window.destroy()
   rmSync(fixture.locationRoot, { recursive: true, force: true })
+})
+
+it('keeps expired installations on activation and denies Host startup until a valid license is entered', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'next-activation-'))
+  vi.stubEnv('MENTA_BETA_HOME', home)
+  fixture.licenseAllowed = false
+  try {
+    await import('../src/main.ts')
+    await vi.waitFor(() => expect(fixture.windows).toHaveLength(1))
+    const activation = fixture.windows[0]
+    expect(activation.loadedUrls.at(-1)).toContain('#activation')
+    expect(fixture.start).not.toHaveBeenCalled()
+    expect(() => fixture.runtimeOptions!.licenseExpiresAt!()).toThrow('activation-required')
+    const sender = { sender: activation.webContents, senderFrame: activation.webContents.mainFrame }
+    const command = fixture.handlers.get('dsh-next:command')!
+    await expect(command(sender, { type: 'restart' })).rejects.toThrow('activation-required')
+    const { clipboard } = await import('electron')
+    await command(sender, { type: 'copy-activation-device' })
+    expect(clipboard.writeText).toHaveBeenLastCalledWith('LB1-test-device')
+    await command(sender, { type: 'activate-license', license: 'signed-license' })
+    expect(fixture.activateLicense).toHaveBeenCalledWith('signed-license')
+    expect(fixture.start).toHaveBeenCalledOnce()
+    expect(fixture.windows.at(-1).loadedUrls.at(-1)).toBe('dsh-app://app/')
+  } finally { vi.unstubAllEnvs(); rmSync(home, { recursive: true, force: true }) }
+})
+
+it('stops the Host on expiry and keeps the activation form mounted across watchdog ticks', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'next-activation-expiry-'))
+  vi.stubEnv('MENTA_BETA_HOME', home)
+  vi.useFakeTimers()
+  try {
+    await import('../src/main.ts')
+    await vi.advanceTimersByTimeAsync(0)
+    const main = fixture.windows[0]
+    fixture.licenseAllowed = false
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(main.destroyed).toBe(true)
+    expect(fixture.stop).toHaveBeenCalledOnce()
+    const activation = fixture.windows.at(-1)
+    expect(activation.loadedUrls.at(-1)).toContain('#activation')
+    const loads = activation.loadedUrls.length
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(activation.loadedUrls).toHaveLength(loads)
+  } finally { vi.useRealTimers(); vi.unstubAllEnvs(); rmSync(home, { recursive: true, force: true }) }
+})
+
+it('restarts the Host after a transient license failure and stops it again on the next failure', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'next-activation-recovery-'))
+  vi.stubEnv('MENTA_BETA_HOME', home)
+  vi.useFakeTimers()
+  try {
+    await import('../src/main.ts')
+    await vi.advanceTimersByTimeAsync(0)
+    fixture.licenseAllowed = false
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(fixture.stop).toHaveBeenCalledOnce()
+    fixture.licenseAllowed = true
+    fixture.phase = 'starting'
+    const activation = fixture.windows.at(-1)
+    const sender = { sender: activation.webContents, senderFrame: activation.webContents.mainFrame }
+    await fixture.handlers.get('dsh-next:command')!(sender, { type: 'skip-activation' })
+    expect(fixture.start).toHaveBeenCalledTimes(2)
+    const main = fixture.windows.at(-1)
+    expect(main.loadedUrls.at(-1)).toBe('dsh-app://app/')
+    expect(activation.destroyed).toBe(true)
+
+    fixture.phase = 'ready'
+    fixture.licenseAllowed = false
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(fixture.stop).toHaveBeenCalledTimes(2)
+    expect(main.destroyed).toBe(true)
+    expect(fixture.windows.at(-1).loadedUrls.at(-1)).toContain('#activation')
+  } finally { vi.useRealTimers(); vi.unstubAllEnvs(); rmSync(home, { recursive: true, force: true }) }
+})
+
+it.each([true, false])('waits for Host teardown before returning from activation (license still valid: %s)', async valid => {
+  const home = mkdtempSync(join(tmpdir(), 'next-activation-stopping-'))
+  vi.stubEnv('MENTA_BETA_HOME', home)
+  vi.useFakeTimers()
+  const stop = Promise.withResolvers<void>()
+  fixture.stop.mockReturnValueOnce(stop.promise)
+  try {
+    await import('../src/main.ts')
+    await vi.advanceTimersByTimeAsync(0)
+    fixture.licenseAllowed = false
+    fixture.phase = 'starting'
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(fixture.stop).toHaveBeenCalledOnce()
+
+    fixture.licenseAllowed = true
+    const activation = fixture.windows.at(-1)
+    const sender = { sender: activation.webContents, senderFrame: activation.webContents.mainFrame }
+    const skip: Promise<void> = fixture.handlers.get('dsh-next:command')!(sender, { type: 'skip-activation' })
+    const outcome = valid ? expect(skip).resolves.toBeUndefined() : expect(skip).rejects.toThrow('activation-required')
+    try {
+      await vi.advanceTimersByTimeAsync(0)
+      expect(fixture.start).toHaveBeenCalledOnce()
+      expect(fixture.windows.at(-1)).toBe(activation)
+      expect(activation.destroyed).toBe(false)
+    } finally {
+      fixture.licenseAllowed = valid
+      stop.resolve()
+      await outcome
+    }
+    expect(fixture.start).toHaveBeenCalledTimes(valid ? 2 : 1)
+    expect(fixture.windows.at(-1).loadedUrls.at(-1)).toContain(valid ? 'dsh-app://app/' : '#activation')
+  } finally { vi.useRealTimers(); vi.unstubAllEnvs(); rmSync(home, { recursive: true, force: true }) }
+})
+
+it('routes a Host activation-required failure to activation instead of recovery and resumes after renewal', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'next-activation-host-expiry-'))
+  vi.stubEnv('MENTA_BETA_HOME', home)
+  try {
+    await import('../src/main.ts')
+    await vi.waitFor(() => expect(fixture.windows).toHaveLength(1))
+    const main = fixture.windows[0]
+    fixture.runtime!.failure = 'activation-required'
+    fixture.runtimeOptions!.onFailure()
+    expect(main.destroyed).toBe(true)
+    expect(fixture.stop).toHaveBeenCalledOnce()
+    const activation = fixture.windows.at(-1)
+    expect(activation.loadedUrls.at(-1)).toContain('#activation')
+    expect(activation.loadedUrls.at(-1)).not.toContain('#recovery')
+
+    fixture.runtime!.failure = ''
+    const sender = { sender: activation.webContents, senderFrame: activation.webContents.mainFrame }
+    await fixture.handlers.get('dsh-next:command')!(sender, { type: 'activate-license', license: 'renewed-license' })
+    expect(fixture.activateLicense).toHaveBeenCalledWith('renewed-license')
+    expect(fixture.start).toHaveBeenCalledTimes(2)
+    expect(fixture.windows.at(-1).loadedUrls.at(-1)).toBe('dsh-app://app/')
+  } finally { vi.unstubAllEnvs(); rmSync(home, { recursive: true, force: true }) }
+})
+
+it('guards active-period license renewal with runtime.busy without consuming an overlapping code', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'next-activation-busy-'))
+  vi.stubEnv('MENTA_BETA_HOME', home)
+  const restarting = Promise.withResolvers<void>()
+  fixture.restart.mockReturnValueOnce(restarting.promise)
+  try {
+    await import('../src/main.ts')
+    await vi.waitFor(() => expect(fixture.windows).toHaveLength(1))
+    const main = fixture.windows[0]
+    const sender = { sender: main.webContents, senderFrame: main.webContents.mainFrame }
+    const command = fixture.handlers.get('dsh-next:command')!
+    const first = command(sender, { type: 'activate-license', license: 'first-license' })
+    await vi.waitFor(() => expect(fixture.restart).toHaveBeenCalledOnce())
+    expect(fixture.runtime!.busy).toBe(true)
+    await expect(command(sender, { type: 'activate-license', license: 'second-license' })).rejects.toThrow()
+    expect(fixture.activateLicense).toHaveBeenCalledTimes(1)
+    expect(fixture.activateLicense).toHaveBeenCalledWith('first-license')
+    restarting.resolve()
+    await first
+    expect(fixture.runtime!.busy).toBe(false)
+  } finally { vi.unstubAllEnvs(); rmSync(home, { recursive: true, force: true }) }
 })
 
 it('repairs a crashed renderer and fences old document reports while preserving its Host', async () => {

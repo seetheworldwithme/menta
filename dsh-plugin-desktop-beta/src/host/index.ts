@@ -33,6 +33,9 @@ import { formatFatalDiagnostic } from './fatal-diagnostic.ts'
 import * as desktopOffice from './office.ts'
 import { resolveOfficeConfig } from './office.ts'
 
+/** Grace window after expiry so Main's 1s watchdog cleanly requests shutdown before Host enforces expiry on its own. */
+export const HOST_LICENSE_WATCH_GRACE_MS = 3_000
+
 export async function main(): Promise<void> {
   // The Host lists and reads user workspaces; see asar-archive-policy.ts.
   disableAsarArchiveView(import.meta.url)
@@ -41,6 +44,11 @@ export async function main(): Promise<void> {
   const primaryRuntime = process.argv[4]
   const home = process.env.DSH_HOME
   if (!runtimeDir || !projectDir || !home || !process.send) throw new Error('Next Host requires runtime, profile, home and IPC')
+  // Main supplies the authorized deadline. Check independently of the renderer and of Main's
+  // watchdog so LAN peers, schedules and existing streams cannot continue after expiry.
+  const licenseDeadline = process.env.DSH_DESKTOP_LICENSE_EXPIRES_AT === undefined ? undefined : Number(process.env.DSH_DESKTOP_LICENSE_EXPIRES_AT)
+  if (licenseDeadline !== undefined && (!Number.isSafeInteger(licenseDeadline) || licenseDeadline <= Date.now())) throw new Error('activation-required')
+  const monotonicDeadline = licenseDeadline === undefined ? Infinity : performance.now() + licenseDeadline - Date.now()
   try {
     const decrypted = await decryptLegacyProtectedSkills(home)
     if (decrypted > 0) hostLog({ source: 'host', event: 'skills.decrypted', fields: { files: decrypted } })
@@ -123,18 +131,27 @@ export async function main(): Promise<void> {
   let electronBrowser: ReturnType<typeof installElectronBrowserProvider> | undefined
   let stopping: Promise<void> | undefined
   const accountWatch = new AbortController()
-  const stop = (): Promise<void> => stopping ??= (async () => {
+  const stop = (reason?: 'activation-required'): Promise<void> => stopping ??= (async () => {
     const end = hostOperation('host', 'shutdown')
     clearInterval(memory)
+    clearInterval(licenseWatch)
     accountWatch.abort()
     electronBrowser?.dispose()
     await dragResources?.stop()
+    if (reason === 'activation-required') await send({ type: 'fatal', message: reason }).catch(() => {})
     const running = await application.catch(() => undefined)
     try { await running?.shutdown.shutdown(0); end() } catch (error) { end(error); throw error }
-    await send({ type: 'shutdown-complete' })
+    if (reason !== 'activation-required') await send({ type: 'shutdown-complete' })
     if (process.connected) process.disconnect()
     process.exit(0)
   })()
+  const licenseWatch = setInterval(() => {
+    if (licenseDeadline !== undefined
+      && (Date.now() >= licenseDeadline + HOST_LICENSE_WATCH_GRACE_MS || performance.now() >= monotonicDeadline + HOST_LICENSE_WATCH_GRACE_MS)) {
+      void stop('activation-required').catch(fatal)
+    }
+  }, 1000)
+  licenseWatch.unref()
   process.on('message', (value: unknown) => {
     if (dragResources?.receive(value) === true || electronBrowser?.receive(value) === true) return
     if (typeof value === 'object' && value !== null && 'type' in value && value.type === 'logging-config') {

@@ -12,6 +12,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import { installDesktopSettingsStyles } from './desktop-settings-styles.ts'
 import { installSidebarFooterStyles, setSidebarFooterBalanced, setSidebarFooterCompat } from './sidebar-footer-styles.ts'
 import { NextSettingsAdapter } from './settings-adapter.ts'
+import { ActivationSettings } from './activation.tsx'
 import { NextDesktopSettings, NextDesktopActions } from './settings.tsx'
 import { installWindowStyles } from './styles.ts'
 import { registerDesktopOnboarding } from './onboarding.tsx'
@@ -67,6 +68,11 @@ export function apply(ctx: Context): void {
     }, 'Native Desktop permissions')
     ctx.effect(installSidebarFooterStyles, 'Shared Desktop sidebar footer layout')
     const adapter = new NextSettingsAdapter(window.desktopNext)
+    ctx.slots.inject('settings.section', () => ctx.slots.register({
+      name: 'settings.section', id: 'activation', order: 1,
+      label: () => ctx.locale.bind('desktop-next')('language') === 'zh' ? '激活' : 'Activation',
+      inject: () => ({ adapter, language: ctx.locale.bind('desktop-next')('language') }),
+    }, ActivationSettings))
     ctx.effect(() => {
       const syncSidebarFooterCompat = (): void => {
         const value = adapter.desktopSettings.getSnapshot().value

@@ -10,6 +10,7 @@ import { Alert, AlertDescription } from '../../../dsh-plugin-desktop/src/native-
 import { desktopRecoveryCopy } from '../../../dsh-plugin-desktop/src/recovery-copy.ts'
 import { useDesktopState } from '../client/desktop-state.ts'
 import { NextSettingsAdapter } from '../client/settings-adapter.ts'
+import { ActivationSettings } from '../client/activation.tsx'
 import type { DesktopCommand } from '../desktop-contract.ts'
 import { hostExitDetail } from '../exit-code.ts'
 import { recoverySupport } from '../recovery-support.ts'
@@ -70,6 +71,7 @@ function NativePages({ adapter }: { adapter: NextSettingsAdapter }) {
     return () => document.removeEventListener('click', navigate)
   }, [adapter, busy, state])
   if (!state) return <><DesktopFrame /><main className={page === 'onboarding' ? 'next-onboarding dshNativeContent p-6' : 'dshNativeContent p-6'} data-platform={new URLSearchParams(location.search).get('platform') ?? undefined} data-material="transparent"><Alert><AlertDescription>{t('正在读取桌面状态…', 'Loading Desktop state…')}</AlertDescription></Alert></main></>
+  if (page === 'activation' || state.license?.allowed === false) return <><DesktopFrame /><main className="dshNativeContent p-6"><ActivationSettings adapter={adapter} language={locale} /></main></>
   if (page === 'onboarding') return <Onboarding key={state.selected} state={state} locale={locale} bridge={adapter.bridge} />
   if (page === 'create-profile') return <ProfileCreateApp onCancel={() => { void perform({ type: 'close-controls' }) }} onCreate={async name => {
     await adapter.command({ type: 'create', name })

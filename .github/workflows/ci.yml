@@ -198,10 +198,11 @@ jobs:
         with:
           path: ${{ steps.yarn-cache-dir.outputs.dir }}
           key: ${{ steps.yarn-cache.outputs.cache-primary-key }}
-      - name: Test Windows installer workflow
+      - name: Test Windows installer workflow and license renewal
         shell: bash
         run: |
           corepack yarn test:windows-ci
+          node --test dsh-plugin-desktop-beta/tests/license.node.test.ts
       # Push artifacts use reviewed, committed dependencies. Do not refresh executable plugins
       # silently inside CI; a stale release must be prepared and committed before pushing again.
       - name: Verify committed Market and Agents Anywhere release freshness
