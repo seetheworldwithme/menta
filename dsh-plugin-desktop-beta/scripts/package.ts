@@ -13,7 +13,7 @@ import { createWindowsPackageOptions, packageWindowsArtifact, packageWindowsInst
 import { DESKTOP_RUNTIME_FILE } from '../src/runtime-tree.ts'
 import { prepareNextMacRuntime } from './mac-runtime.ts'
 import { linuxPackageTargets, macSmokeTarget, macSmokeOutput } from './package-targets.ts'
-import { prepareBundledSecretTool } from './prepare-bundled-tools.ts'
+import { patchSherpaLinuxNode, prepareBundledSecretTool } from './prepare-bundled-tools.ts'
 import { runNextPackagingCommand } from './packaging-command.ts'
 import { expectedNextVersion, nextRuntimeBuildPaths, nextRuntimeTargets, prepareNextRuntime, primaryRuntimeDirectory, reusableNextRuntimeTree, smokeNextRuntime, verifyNextRuntimeTree } from './prepare-runtime.ts'
 import { signMacRuntime, withMacSigningIdentity } from './sign-runtime.ts'
@@ -162,6 +162,7 @@ if (mode === 'dir') {
 } else if (mode === 'linux') {
   await prepareInterpreters()
   packagingStepSync('bundled-tools:prepare', () => prepareBundledSecretTool(desktopRoot))
+  packagingStepSync('sherpa-node-addon:patch', () => patchSherpaLinuxNode(desktopRoot))
   const linuxOptions = createLinuxPackageOptions()
   // The interpreter payload and the archive audit follow the host CPU, so both Linux CPUs package natively.
   packageLinuxArtifacts({ ...linuxOptions, supportedArchs: ['x64', 'arm64'], targets: linuxPackageTargets(process.env), env: { ...linuxOptions.env, DSH_PACKAGE_VERIFY_MODE: 'linux' }, desktopRoot, workspaceRoot, run, prepareRuntime,
