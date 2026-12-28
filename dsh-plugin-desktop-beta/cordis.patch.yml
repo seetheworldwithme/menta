@@ -32,3 +32,41 @@
 - id: ui-theme
   config:
     codeFontSize: 12
+
+# 市场插件随包内置：默认关闭，在插件管理器/市场里一键打开即可，无需联网安装。
+- id: wallpaper-engine
+  disabled: true # dsh-market package-switch dsh-plugin-wallpaper-engine
+  name: 'dsh-plugin-wallpaper-engine'
+- id: wallpaper-engine-about-notice
+  disabled: true # dsh-market package-switch dsh-plugin-wallpaper-engine
+  name: 'dsh-plugin-wallpaper-engine-about-notice'
+- id: wallpaper-engine-mascot-avatar
+  disabled: true # dsh-market package-switch dsh-plugin-wallpaper-engine
+  name: 'dsh-plugin-wallpaper-engine-mascot-avatar'
+- id: wallpaper-engine-media-bridge
+  disabled: true # dsh-market package-switch dsh-plugin-wallpaper-engine
+  name: 'dsh-plugin-wallpaper-engine-media-bridge'
+- id: wallpaper-engine-seasonal
+  disabled: true # dsh-market package-switch dsh-plugin-wallpaper-engine
+  name: 'dsh-plugin-wallpaper-engine-seasonal'
+- id: wallpaper-engine-composer-mascots
+  disabled: true # dsh-market package-switch dsh-plugin-wallpaper-engine
+  name: 'dsh-plugin-wallpaper-engine-composer-mascots'
+- id: wallpaper-engine-fx
+  disabled: true # dsh-market package-switch dsh-plugin-wallpaper-engine
+  name: 'dsh-plugin-wallpaper-engine-fx'
+- id: wallpaper-engine-parallax
+  disabled: true # dsh-market package-switch dsh-plugin-wallpaper-engine
+  name: 'dsh-plugin-wallpaper-engine-parallax'
+- id: wallpaper-engine-fonts
+  disabled: true # dsh-market package-switch dsh-plugin-wallpaper-engine
+  name: 'dsh-plugin-wallpaper-engine-fonts'
+- id: wallpaper-engine-glass
+  disabled: true # dsh-market package-switch dsh-plugin-wallpaper-engine
+  name: 'dsh-plugin-wallpaper-engine-glass'
+- id: fairy-zzz-skin
+  disabled: true # dsh-market package-switch dsh-fairy-zzz
+  name: 'dsh-fairy-zzz'
+- id: preset-fairy
+  disabled: true # dsh-market package-switch dsh-fairy-zzz
+  name: '@deepseek-ai/dsh-agent-preset'

@@ -15059,6 +15059,29 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/dom-mediacapture-transform@npm:^0.1.11":
+  version: 0.1.12
+  resolution: "@types/dom-mediacapture-transform@npm:0.1.12"
+  dependencies:
+    "@types/dom-webcodecs": "npm:*"
+  checksum: 10c0/340d31b37dd12c4c145d9cb1e10057376bcbefeb32833bb829a9cea430e04ddc6f5a942479f92ad9f33adb8ee0fe208675cb1f3f1ad501c8e8c50f0a14cd496c
+  languageName: node
+  linkType: hard
+
+"@types/dom-webcodecs@npm:*":
+  version: 0.1.19
+  resolution: "@types/dom-webcodecs@npm:0.1.19"
+  checksum: 10c0/bb6e04daf5c22eda547db38ddc000d978b5af6203a519962859439a14c3455ce89edeea33d9464f698872a3540971c20c7cda354a5535b1a3bc18cbdddcdf843
+  languageName: node
+  linkType: hard
+
+"@types/dom-webcodecs@npm:0.1.13":
+  version: 0.1.13
+  resolution: "@types/dom-webcodecs@npm:0.1.13"
+  checksum: 10c0/16683fd0330fdfbb867affec1c18fd493d88433a4ec66257579adc5d07b07e9492268b4401e9017b7388b13750722365b0392b375e39c84e74f564d5b4f634a4
+  languageName: node
+  linkType: hard
+
 "@types/estree@npm:^1.0.0":
   version: 1.0.9
   resolution: "@types/estree@npm:1.0.9"
@@ -17353,6 +17376,13 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"dsh-fairy-zzz@npm:^1.0.3":
+  version: 1.0.3
+  resolution: "dsh-fairy-zzz@npm:1.0.3"
+  checksum: 10c0/15a64036bf8c576cb697cfc19da2da47cacf27ac1b9bf3dc052dcfe7f0662bb73cfe015f4f8a211a8c9cad58aca95b9d851717de483dcc834c432a6cf1102809
+  languageName: node
+  linkType: hard
+
 "dsh-knowledge-base@npm:0.1.5":
   version: 0.1.5
   resolution: "dsh-knowledge-base@npm:0.1.5"
@@ -17587,7 +17617,9 @@ __metadata:
     diff: "npm:^9.0.0"
     dsh-browser-playwright-codex: "npm:0.7.7"
     dsh-community-market: "npm:0.1.0-dev.0"
+    dsh-fairy-zzz: "npm:^1.0.3"
     dsh-knowledge-base: "npm:0.1.5"
+    dsh-plugin-wallpaper-engine: "npm:^1.5.6"
     dsh-usage-guard: "npm:0.1.1"
     dshmarket: "npm:1.88.10"
     electron: "npm:44.11.5"
@@ -17872,6 +17904,133 @@ __metadata:
     electron: 44.11.5
   languageName: unknown
   linkType: soft
+
+"dsh-plugin-wallpaper-engine-about-notice@npm:1.5.6":
+  version: 1.5.6
+  resolution: "dsh-plugin-wallpaper-engine-about-notice@npm:1.5.6"
+  peerDependencies:
+    "@deepseek-ai/dsh-host-webserver": ">=0.1.5-rc.1"
+  peerDependenciesMeta:
+    "@deepseek-ai/dsh-host-webserver":
+      optional: true
+  checksum: 10c0/0d66d5518d32a3e365cf59a6f537171b1714170a8b3d152ac0ed544ba39c12ccc3860a675851e578089e7112b2715ec45ffcf287bdef80c8fc9dd2066680f6ba
+  languageName: node
+  linkType: hard
+
+"dsh-plugin-wallpaper-engine-composer-mascots@npm:1.5.6":
+  version: 1.5.6
+  resolution: "dsh-plugin-wallpaper-engine-composer-mascots@npm:1.5.6"
+  peerDependencies:
+    "@deepseek-ai/dsh-host-webserver": ">=0.1.5-rc.1"
+  peerDependenciesMeta:
+    "@deepseek-ai/dsh-host-webserver":
+      optional: true
+  checksum: 10c0/cf9ade335c6afe99592677afba2e36664fb2108e2e9738df5b553ac66c1bc4079fc7bbe44d69f8929e811adb3f5e8234f02eccc8d8eb475051818e90f2ca4019
+  languageName: node
+  linkType: hard
+
+"dsh-plugin-wallpaper-engine-fonts@npm:1.5.6":
+  version: 1.5.6
+  resolution: "dsh-plugin-wallpaper-engine-fonts@npm:1.5.6"
+  peerDependencies:
+    "@deepseek-ai/dsh-host-webserver": ">=0.1.5-rc.1"
+  peerDependenciesMeta:
+    "@deepseek-ai/dsh-host-webserver":
+      optional: true
+  checksum: 10c0/9c7cc73a3fc38d2d9c24402ce77719127a96041a373952845a563417be31a1ad7ddf63cc2a9ff4b30fda03d4c77dd6a3c904a37a5923da26579ea82c811c4c9e
+  languageName: node
+  linkType: hard
+
+"dsh-plugin-wallpaper-engine-fx@npm:1.5.6":
+  version: 1.5.6
+  resolution: "dsh-plugin-wallpaper-engine-fx@npm:1.5.6"
+  checksum: 10c0/8d9ed7d0cbaa4445fe63a2e63ce5f59c159d9d615289fa51a775e559ff0d75e45c10749cf49f1b8bc4de95ea3a2aeb1f29b678bde4963270fbaf1e16bf5556cb
+  languageName: node
+  linkType: hard
+
+"dsh-plugin-wallpaper-engine-glass@npm:1.5.6":
+  version: 1.5.6
+  resolution: "dsh-plugin-wallpaper-engine-glass@npm:1.5.6"
+  peerDependencies:
+    "@deepseek-ai/dsh-host-webserver": ">=0.1.5-rc.1"
+  peerDependenciesMeta:
+    "@deepseek-ai/dsh-host-webserver":
+      optional: true
+  checksum: 10c0/ecb2d11eee90201298f4b6cf9d595fb2b11e5acbfe161dabc80fea66445451e49a78d8c1321af98b77bfdd8862c8c101e427b2b3811e2d88705e06d34f176224
+  languageName: node
+  linkType: hard
+
+"dsh-plugin-wallpaper-engine-mascot-avatar@npm:1.5.6":
+  version: 1.5.6
+  resolution: "dsh-plugin-wallpaper-engine-mascot-avatar@npm:1.5.6"
+  peerDependencies:
+    "@deepseek-ai/dsh-host-webserver": ">=0.1.5-rc.1"
+  peerDependenciesMeta:
+    "@deepseek-ai/dsh-host-webserver":
+      optional: true
+  checksum: 10c0/ff317138fee5d3154318a6ebe2916a4383aece09173376e7d2d3439fb09ad50c05a4d1978a9da37673b0b2261944d65a05594e360aa016bb60161354b951eb52
+  languageName: node
+  linkType: hard
+
+"dsh-plugin-wallpaper-engine-media-bridge@npm:1.5.6":
+  version: 1.5.6
+  resolution: "dsh-plugin-wallpaper-engine-media-bridge@npm:1.5.6"
+  peerDependencies:
+    "@deepseek-ai/dsh-host-webserver": ">=0.1.5-rc.1"
+  peerDependenciesMeta:
+    "@deepseek-ai/dsh-host-webserver":
+      optional: true
+  checksum: 10c0/fbf80fe1db03aac054bbaa3b24e41ce76e535e68cba76ebd7096fa7663147b788035169857ba86c6e367935ab9082d7a99f7533d24a31b683aefbcbf8070895d
+  languageName: node
+  linkType: hard
+
+"dsh-plugin-wallpaper-engine-parallax@npm:1.5.6":
+  version: 1.5.6
+  resolution: "dsh-plugin-wallpaper-engine-parallax@npm:1.5.6"
+  checksum: 10c0/ad6cfed2a5478688f61ba9567545be006d4ae153501acb678c4c1eb6827c14fe4622d52e2d59c58d76714d22dae8276eeade6e2fdab62c44a677bd96e2bc51d1
+  languageName: node
+  linkType: hard
+
+"dsh-plugin-wallpaper-engine-seasonal@npm:1.5.6":
+  version: 1.5.6
+  resolution: "dsh-plugin-wallpaper-engine-seasonal@npm:1.5.6"
+  peerDependencies:
+    "@deepseek-ai/dsh-host-webserver": ">=0.1.5-rc.1"
+  peerDependenciesMeta:
+    "@deepseek-ai/dsh-host-webserver":
+      optional: true
+  checksum: 10c0/fef5de75fb6d46fa8574f0e0a7088406478aa591694573130aa72ebc26ecfea18b102a486820d15d8de8ea9a6683059c7433a3ba823b63dc677b82c29c7df3e2
+  languageName: node
+  linkType: hard
+
+"dsh-plugin-wallpaper-engine@npm:^1.5.6":
+  version: 1.5.6
+  resolution: "dsh-plugin-wallpaper-engine@npm:1.5.6"
+  dependencies:
+    dsh-plugin-wallpaper-engine-about-notice: "npm:1.5.6"
+    dsh-plugin-wallpaper-engine-composer-mascots: "npm:1.5.6"
+    dsh-plugin-wallpaper-engine-fonts: "npm:1.5.6"
+    dsh-plugin-wallpaper-engine-fx: "npm:1.5.6"
+    dsh-plugin-wallpaper-engine-glass: "npm:1.5.6"
+    dsh-plugin-wallpaper-engine-mascot-avatar: "npm:1.5.6"
+    dsh-plugin-wallpaper-engine-media-bridge: "npm:1.5.6"
+    dsh-plugin-wallpaper-engine-parallax: "npm:1.5.6"
+    dsh-plugin-wallpaper-engine-seasonal: "npm:1.5.6"
+    webwallgl: "npm:3.5.1"
+    x11: "npm:^4.3.1"
+  peerDependencies:
+    "@deepseek-ai/cordis": ^4.0.4 || ^4.2.2-alpha.3
+    "@deepseek-ai/dsh-client-ui-slots": ">=0.1.5-rc.1"
+    "@deepseek-ai/dsh-host-webserver": ">=0.1.5-rc.1"
+    react: ^18.2.0 || ^19.3.1
+  peerDependenciesMeta:
+    "@deepseek-ai/dsh-client-ui-slots":
+      optional: true
+    "@deepseek-ai/dsh-host-webserver":
+      optional: true
+  checksum: 10c0/b2bc2cc49a36e38d5fedb63f78656938f0c7fa2a9c366874f34f906f51dc5e8c65c5752c9b2fb14cf736168a604a9c9534daaf108b51a8d94fc3b3e2dec1d20f
+  languageName: node
+  linkType: hard
 
 "dsh-usage-guard@npm:0.1.1":
   version: 0.1.1
@@ -20489,6 +20648,16 @@ __metadata:
   version: 1.1.1
   resolution: "media-typer@npm:1.1.1"
   checksum: 10c0/924644de220c3107fc53ec0299b7c1488503470265d32f1492535bd798cc369ba7ceaf9c2a4533361590dcf7208d1cc7b7032dbc1a5918773f5f5d912cab5211
+  languageName: node
+  linkType: hard
+
+"mediabunny@npm:^1.56.0":
+  version: 1.66.8
+  resolution: "mediabunny@npm:1.66.8"
+  dependencies:
+    "@types/dom-mediacapture-transform": "npm:^0.1.11"
+    "@types/dom-webcodecs": "npm:0.1.13"
+  checksum: 10c0/94de15fe85e87e9de76a268d1523f1c61bffb6890d360b87ced651c465069f98460bb00c030659c54469a8fe6baae193c7fa08e4fc605e0a12963bb73f8b850f
   languageName: node
   linkType: hard
 
@@ -24700,6 +24869,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"webwallgl@npm:3.5.1":
+  version: 3.5.1
+  resolution: "webwallgl@npm:3.5.1"
+  dependencies:
+    mediabunny: "npm:^1.56.0"
+  checksum: 10c0/8d0e737a4678a3cdde47127375b5a1e25387becee0c240825aa3ddff514ac62b32ebba57b22f79c088cc4e8596cfd0c394f63959f284f53255aab80aeeb4b1ca
+  languageName: node
+  linkType: hard
+
 "whatwg-mimetype@npm:^5.0.0":
   version: 5.0.0
   resolution: "whatwg-mimetype@npm:5.0.0"
@@ -24867,6 +25045,13 @@ __metadata:
     is-wsl: "npm:^3.1.0"
     powershell-utils: "npm:^0.1.0"
   checksum: 10c0/95f01898b531c240eae84cf7518f9628dd3487f5ebe523f36654347de4d3e35ecc4402acbdf3516632c908c1befca22ae915cfd27ac10f770554ebc89a771133
+  languageName: node
+  linkType: hard
+
+"x11@npm:^4.3.1":
+  version: 4.4.1
+  resolution: "x11@npm:4.4.1"
+  checksum: 10c0/95b48cfce8b9cf7a01f05a3bcf3490b2e3a351608a341853003263ada1cf9df81cc042258ca2f66940dddd167e20b18af15550e067ab084d87ba10db217814fe
   languageName: node
   linkType: hard
 
