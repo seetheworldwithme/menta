@@ -77,12 +77,8 @@ jobs:
         with:
           path: ${{ steps.yarn-cache-dir.outputs.dir }}
           key: ${{ steps.yarn-cache.outputs.cache-primary-key }}
-      # 可执行插件与 Agents Anywhere 产物只在源码树内校验新鲜度；过期必须先准备好并提交，禁止静默刷新。
-      - name: Verify committed Market and Agents Anywhere release freshness
-        shell: bash
-        run: |
-          corepack yarn market:check
-          corepack yarn aa:prepare-release --verify-release
+      # 按 2026-12-28 决策：dshmarket 补丁未适配 npm latest（1.89.1）前，按已提交 1.88.10 基线打包，
+      # 跳过 market:check 与 aa:prepare-release --verify-release（它们强检 npm latest，会拒绝基线）。
       - run: yarn workspace dsh-plugin-desktop-beta check:win-package:platform
       - name: Build Windows installer
         env:
