@@ -88,6 +88,8 @@ jobs:
         env:
           DSH_PACKAGE_CHECK_ALREADY_RAN: '1'
           DSH_WINDOWS_PACKAGE_COMPRESSION: normal
+          # 私有仓库的内置语音模型 release 资产下载需要令牌
+          GITHUB_TOKEN: ${{ github.token }}
         run: yarn workspace dsh-plugin-desktop-beta dist:win
       - name: Upload Windows installer artifact
         uses: actions/upload-artifact@v4

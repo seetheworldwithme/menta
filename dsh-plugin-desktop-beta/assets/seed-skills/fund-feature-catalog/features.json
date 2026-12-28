@@ -1,0 +1,257 @@
+{
+  "version": "0.1",
+  "updated": "2026-12-23",
+  "source": [
+    "图1：六、账户分类（核心/收款/付款/过渡/客户）",
+    "图2：主要识别维度包括（九项要点）"
+  ],
+  "account_types": [
+    { "code": "core", "name": "核心账户" },
+    { "code": "receiving", "name": "收款账户" },
+    { "code": "paying", "name": "付款账户" },
+    { "code": "transition", "name": "过渡账户" },
+    { "code": "customer", "name": "客户账户" }
+  ],
+  "features": [
+    {
+      "id": "F01",
+      "name": "交易金额巨大",
+      "skill": "fund-feature-f01-amount-huge",
+      "thresholds": { "core": "> 100000000", "transition": ">= 50000000" },
+      "weights": { "core": 18, "receiving": 0, "paying": 0, "transition": 13, "customer": 0 },
+      "fields": ["amount", "direction"],
+      "tactics": ["tactic-large-amount"],
+      "note": "毛发生额（进+出）；核心>1亿元、过渡>=5000万元"
+    },
+    {
+      "id": "F02",
+      "name": "交易金额规律",
+      "skill": "fund-feature-f02-amount-regular",
+      "thresholds": { "core": ">= 20 笔 10万元整数倍" },
+      "weights": { "core": 8, "receiving": 0, "paying": 0, "transition": 0, "customer": 0 },
+      "fields": ["amount"],
+      "tactics": ["tactic-round-amount"],
+      "note": "金额为100000或100000整数倍，命中>=20笔"
+    },
+    {
+      "id": "F03",
+      "name": "账户交易频繁",
+      "skill": "fund-feature-f03-frequency",
+      "thresholds": { "core": "> 300 笔", "transition": ">= 100 笔" },
+      "weights": { "core": 10, "receiving": 0, "paying": 0, "transition": 9, "customer": 0 },
+      "fields": ["account_id", "txn_time"],
+      "tactics": [],
+      "note": "交易总笔数，去重后"
+    },
+    {
+      "id": "F04",
+      "name": "交易对手众多",
+      "skill": "fund-feature-f04-counterparty-count",
+      "thresholds": { "core": ">= 10 个", "receiving": ">= 10 个", "paying": ">= 10 个" },
+      "weights": { "core": 8, "receiving": 15, "paying": 15, "transition": 0, "customer": 0 },
+      "fields": ["counterparty_id", "account_id"],
+      "tactics": ["tactic-counterparty-concentration"],
+      "note": "不同对手账号数，排除空值、自环"
+    },
+    {
+      "id": "F05",
+      "name": "测试账户识别",
+      "skill": "fund-feature-f05-test-account",
+      "thresholds": { "core": "启用初期小额测试后7天内转大额", "transition": "同左" },
+      "weights": { "core": 3, "receiving": 0, "paying": 0, "transition": 5, "customer": 0 },
+      "fields": ["txn_time", "amount", "channel", "summary"],
+      "tactics": ["tactic-test-probe", "tactic-small-frequent"],
+      "note": "首7天内<=1000元测试笔，其后7天内>=5万元"
+    },
+    {
+      "id": "F06",
+      "name": "交易时间集中",
+      "skill": "fund-feature-f06-time-concentration",
+      "thresholds": { "core": "任一时段占比 >= 75%" },
+      "weights": { "core": 6, "receiving": 0, "paying": 0, "transition": 0, "customer": 0 },
+      "fields": ["txn_time"],
+      "tactics": ["tactic-off-hours"],
+      "note": "时段：00-04、05-08、22-24"
+    },
+    {
+      "id": "F07",
+      "name": "沉淀周期账户",
+      "skill": "fund-feature-f07-sedimentation",
+      "thresholds": { "core": "连续 >= 3 天日终余额 >= 5000000" },
+      "weights": { "core": 16, "receiving": 0, "paying": 0, "transition": 0, "customer": 0 },
+      "fields": ["balance", "txn_time"],
+      "tactics": [],
+      "note": "日终余额；无交易日沿用上一已知余额"
+    },
+    {
+      "id": "F08",
+      "name": "存在双向交易",
+      "skill": "fund-feature-f08-bidirectional",
+      "thresholds": { "core": "进 >= 10 笔 且 出 >= 10 笔" },
+      "weights": { "core": 8, "receiving": 0, "paying": 0, "transition": 0, "customer": 0 },
+      "fields": ["direction"],
+      "tactics": ["tactic-reciprocal-transfer", "tactic-fund-reflux"],
+      "note": "只要求双向且笔数较大；不要求金额相等"
+    },
+    {
+      "id": "F09",
+      "name": "生活轨迹痕迹",
+      "skill": "fund-feature-f09-life-trace",
+      "thresholds": { "core": ">= 1 笔命中关键词", "transition": ">= 1 笔命中关键词（负向）" },
+      "weights": { "core": 4, "receiving": 0, "paying": 0, "transition": -8, "customer": 0 },
+      "fields": ["counterparty_name", "summary"],
+      "tactics": ["tactic-shell-account"],
+      "note": "核心正向；过渡为负权重。无生活消费是未命中状态，不是独立特征"
+    },
+    {
+      "id": "F10",
+      "name": "休眠账户识别",
+      "skill": "fund-feature-f10-dormant",
+      "thresholds": { "core": "沉默期 >= 90 天", "transition": "沉默期 >= 90 天" },
+      "weights": { "core": 3, "receiving": 0, "paying": 0, "transition": 4, "customer": 0 },
+      "fields": ["txn_time"],
+      "tactics": ["tactic-dormant-activation"],
+      "note": "最大相邻间隔或尾部沉默期>=90天"
+    },
+    {
+      "id": "F11",
+      "name": "账户活跃度低",
+      "skill": "fund-feature-f11-low-activity",
+      "thresholds": { "core": "活跃跨度 < 180 天 且 末笔 > 100000" },
+      "weights": { "core": 4, "receiving": 0, "paying": 0, "transition": 0, "customer": 0 },
+      "fields": ["txn_time", "amount"],
+      "tactics": [],
+      "note": "活跃跨度=首末交易日期差"
+    },
+    {
+      "id": "F12",
+      "name": "分散进集中出",
+      "skill": "fund-feature-f12-gather-in-disperse-out",
+      "thresholds": { "receiving": "转入笔数/转出笔数 >= 10；进>=10、入对手>=5、出>=1" },
+      "weights": { "core": 0, "receiving": 70, "paying": 0, "transition": 0, "customer": 0 },
+      "fields": ["direction", "counterparty_id"],
+      "tactics": ["tactic-gather-disperse"],
+      "note": "笔数比，非金额比"
+    },
+    {
+      "id": "F13",
+      "name": "集中进分散出",
+      "skill": "fund-feature-f13-concentrate-in-disperse-out",
+      "thresholds": { "paying": "转出笔数/转入笔数 >= 10；出>=10、出对手>=5、进>=1" },
+      "weights": { "core": 0, "receiving": 0, "paying": 70, "transition": 0, "customer": 0 },
+      "fields": ["direction", "counterparty_id"],
+      "tactics": ["tactic-gather-disperse"],
+      "note": "笔数比，非金额比"
+    },
+    {
+      "id": "F14",
+      "name": "即进即出次数",
+      "skill": "fund-feature-f14-fast-in-out",
+      "thresholds": { "transition": "2小时内、0.9-1.1、单笔>=20万、配对>=2" },
+      "weights": { "core": 0, "receiving": 0, "paying": 0, "transition": 20, "customer": 0 },
+      "fields": ["direction", "amount", "txn_time"],
+      "tactics": ["tactic-fast-in-out", "tactic-layer-transfer"],
+      "note": "一对一配对；单笔进、单笔出、金额近额"
+    },
+    {
+      "id": "F15",
+      "name": "周期交易特征",
+      "skill": "fund-feature-f15-periodic",
+      "thresholds": { "transition": "活跃天数 < 30 且 最长沉默 > 180 天" },
+      "weights": { "core": 0, "receiving": 0, "paying": 0, "transition": 10, "customer": 0 },
+      "fields": ["txn_time"],
+      "tactics": ["tactic-periodic-repayment"],
+      "note": "活跃天数按自然日去重"
+    },
+    {
+      "id": "F16",
+      "name": "账户余额较小",
+      "skill": "fund-feature-f16-low-balance",
+      "thresholds": { "transition": "快进快出后余额<1000，配对>=2、占比>=80%" },
+      "weights": { "core": 0, "receiving": 0, "paying": 0, "transition": 11, "customer": 0 },
+      "fields": ["balance", "amount", "direction", "txn_time"],
+      "tactics": [],
+      "note": "取F14配对出账后的点余额"
+    },
+    {
+      "id": "F17",
+      "name": "换汇交易特征",
+      "skill": "fund-feature-f17-fx-conversion",
+      "thresholds": { "transition": "单笔转出>=20万；汇率整数倍误差0.1%-1%" },
+      "weights": { "core": 0, "receiving": 0, "paying": 0, "transition": 10, "customer": 0 },
+      "fields": ["amount", "direction", "fx_rate"],
+      "tactics": [],
+      "note": "必须有交易日汇率；无则证据不足"
+    },
+    {
+      "id": "F18",
+      "name": "交易金额较大",
+      "skill": "fund-feature-f18-customer-amount",
+      "thresholds": { "customer": "> 500000" },
+      "weights": { "core": 0, "receiving": 0, "paying": 0, "transition": 0, "customer": 40 },
+      "fields": ["amount"],
+      "tactics": ["tactic-large-amount"],
+      "note": "客户口径总额，非单笔"
+    },
+    {
+      "id": "F19",
+      "name": "交易笔数较多",
+      "skill": "fund-feature-f19-customer-count",
+      "thresholds": { "customer": ">= 3 笔" },
+      "weights": { "core": 0, "receiving": 0, "paying": 0, "transition": 0, "customer": 25 },
+      "fields": ["account_id"],
+      "tactics": [],
+      "note": "客户账户门槛"
+    },
+    {
+      "id": "F20",
+      "name": "交易对手较多",
+      "skill": "fund-feature-f20-customer-counterparty",
+      "thresholds": { "customer": ">= 5 个" },
+      "weights": { "core": 0, "receiving": 0, "paying": 0, "transition": 0, "customer": 35 },
+      "fields": ["counterparty_id"],
+      "tactics": [],
+      "note": "客户账户对手数"
+    },
+    {
+      "id": "F21",
+      "name": "交易对手覆盖面广且分散",
+      "skill": "fund-feature-f21-counterparty-dispersion",
+      "thresholds": { "core": "对手>=100 且 省份>=10", "receiving": "同左", "paying": "同左", "transition": "同左" },
+      "weights": { "core": 4, "receiving": 15, "paying": 15, "transition": 3, "customer": 0 },
+      "fields": ["counterparty_id", "counterparty_region"],
+      "tactics": [],
+      "note": "需对手地区字段；非关联性另行评估"
+    },
+    {
+      "id": "F22",
+      "name": "非正常时段交易",
+      "skill": "fund-feature-f22-off-hours",
+      "thresholds": { "core": "22:00-08:00或周末笔数占比>=30%", "transition": "同左" },
+      "weights": { "core": 4, "receiving": 0, "paying": 0, "transition": 4, "customer": 0 },
+      "fields": ["txn_time", "is_holiday"],
+      "tactics": ["tactic-off-hours"],
+      "note": "无节假日日历则只覆盖周末"
+    },
+    {
+      "id": "F23",
+      "name": "休眠后激活",
+      "skill": "fund-feature-f23-dormant-activation",
+      "thresholds": { "core": "沉默>=180天、后30天>=20笔、放量", "transition": "同左" },
+      "weights": { "core": 4, "receiving": 0, "paying": 0, "transition": 5, "customer": 0 },
+      "fields": ["txn_time", "amount"],
+      "tactics": ["tactic-dormant-activation"],
+      "note": "放量基线=休眠前90天的月均金额"
+    },
+    {
+      "id": "F24",
+      "name": "余额与交易规模错配",
+      "skill": "fund-feature-f24-balance-mismatch",
+      "thresholds": { "transition": "日交易>=100万、日终余额/日交易<=4‰、至少3天" },
+      "weights": { "core": 0, "receiving": 0, "paying": 0, "transition": 6, "customer": 0 },
+      "fields": ["amount", "balance", "txn_time"],
+      "tactics": [],
+      "note": "日交易毛发生额；日终余额"
+    }
+  ]
+}

@@ -1,11 +1,13 @@
 /** Prepare, execute and check the bundled interpreter payloads for every CPU one Next package carries. */
-import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { copyFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parsePrimaryRuntime, workspaceDependencyPaths, type PrimaryRuntimeManifest } from '@deepseek-ai/dsh-tool-workspace-dependencies'
 import { macSmokeArchitecture } from '../../dsh-plugin-desktop/scripts/mac-universal.ts'
-import { machOArchitectures, preparePrimaryRuntime, primaryRuntimePayloadDigest, readPrimaryRuntimeLock, rosettaAvailable, smokePrimaryRuntime, type PrimaryRuntimeTarget } from './primary-runtime.ts'
+import { downloadPrimaryRuntimeAsset, machOArchitectures, prepareOfficeSkillAssets, preparePrimaryRuntime, primaryRuntimePayloadDigest, readPrimaryRuntimeLock, rosettaAvailable, smokePrimaryRuntime, type PrimaryRuntimeTarget } from './primary-runtime.ts'
 
 /** CPU of one bundled payload. */
 export type NextRuntimeArch = 'arm64' | 'x64'
@@ -55,8 +57,8 @@ export function nextRuntimeBuildPaths(desktopRoot: string): { readonly runtime: 
 }
 
 /**
- * Payload directory of one CPU: `<root>/<arch>/primary-runtime`, with `office-skills` beside it as
- * upstream Desktop lays out `Resources/runtime`.
+ * Payload directory of one CPU: `<root>/<arch>/primary-runtime`, with `office-skills` and
+ * `seed-skills` beside it as upstream Desktop lays out `Resources/runtime`.
  * @param runtimeRoot - Prepared or packaged runtime root.
  * @param arch - Payload CPU.
  * @returns Absolute payload directory.
@@ -118,7 +120,57 @@ export async function prepareNextRuntime(options: PrepareNextRuntimeOptions): Pr
   await Promise.all(targets.map(({ target, arch }) =>
     preparePrimaryRuntime({ lock, target, output: join(paths.runtime, arch), cache: paths.downloads, version: options.version, skillSource }),
   ))
+  // 语音模型与 CPU 无关：暂存一份校验过的副本，再拷进每个 CPU 的资源目录随包分发。
+  const models = await stageSensevoiceModels(paths.downloads, resolve(import.meta.dirname, '..', 'assets', 'sensevoice-models'))
+  await Promise.all(targets.map(({ arch }) => prepareOfficeSkillAssets(models, join(paths.runtime, arch, 'sensevoice-models'))))
   return paths.runtime
+}
+
+/** 内置语音模型的一份发布锁条目。 */
+interface SensevoiceAsset {
+  readonly name: string
+  readonly url: string
+  readonly sha256: string
+  readonly bytes: number
+}
+
+/** Read the pinned speech-model assets; the release tag and the local copies share one lock. */
+function readSensevoiceLock(): readonly SensevoiceAsset[] {
+  return Object.values(JSON.parse(readFileSync(resolve(import.meta.dirname, 'sensevoice-models.json'), 'utf8')) as Record<string, SensevoiceAsset>)
+}
+
+/** Whether one file exists with the locked size and digest. */
+function sensevoiceAssetMatches(path: string, asset: SensevoiceAsset): boolean {
+  try {
+    const info = statSync(path)
+    if (!info.isFile() || info.size !== asset.bytes) return false
+    return createHash('sha256').update(readFileSync(path)).digest('hex') === asset.sha256
+  } catch { return false /* 读取失败一律视为不匹配，交回下载/校验路径处理 */ }
+}
+
+/**
+ * Stage the verified speech models into the download cache, preferring a complete local copy.
+ * @param cache - Verified download cache; the staged directory lives beside it.
+ * @param localSource - Optional developer-local directory holding the named model files.
+ * @returns The staged directory with model.int8.onnx, tokens.txt and silero_vad.onnx.
+ */
+export async function stageSensevoiceModels(cache: string, localSource: string | undefined): Promise<string> {
+  const lock = readSensevoiceLock()
+  const staged = join(cache, 'sensevoice-models')
+  if (lock.every(asset => sensevoiceAssetMatches(join(staged, asset.name), asset))) return staged
+  rmSync(staged, { recursive: true, force: true })
+  mkdirSync(staged, { recursive: true })
+  // 私有仓库的 release 资产需要令牌；Actions 注入 GITHUB_TOKEN，本机可用 gh 凭证时先落好本地副本。
+  const token = process.env.GITHUB_TOKEN
+  const headers: Record<string, string> = token === undefined || token === '' ? {} : { Authorization: `Bearer ${token}` }
+  await Promise.all(lock.map(async asset => {
+    const local = localSource === undefined ? undefined : join(localSource, asset.name)
+    const source = local !== undefined && sensevoiceAssetMatches(local, asset)
+      ? local
+      : await downloadPrimaryRuntimeAsset(asset.url, asset.sha256, cache, 'sha256', headers)
+    await copyFile(source, join(staged, asset.name))
+  }))
+  return staged
 }
 
 /**
@@ -190,6 +242,11 @@ export function verifyNextRuntimeTree(runtimeRoot: string, platform: NodeJS.Plat
     for (const skill of ['office', 'office-docx', 'office-pptx', 'office-xlsx', 'office-render', 'office-recalculate', 'office-export-pdf']) {
       requireFile(join(skills, skill, 'SKILL.md'), `${arch} ${skill} skill`)
     }
+    // 预装技能缺失说明运行时树是加此功能前准备的旧缓存，强制重新 prepare。
+    const seeds = join(runtimeRoot, arch, 'seed-skills')
+    if (!existsSync(seeds) || readdirSync(seeds).length === 0) throw new Error(`Next runtime: missing ${arch} seeded skills: ${seeds}`)
+    const models = join(runtimeRoot, arch, 'sensevoice-models')
+    for (const file of ['model.int8.onnx', 'tokens.txt', 'silero_vad.onnx']) requireFile(join(models, file), `${arch} speech model`)
     verified.push({ arch, directory, manifest })
   }
   return verified

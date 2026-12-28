@@ -39,6 +39,16 @@ function writePayload(runtimeRoot: string, arch: NextRuntimeArch, options: Paylo
     mkdirSync(join(skills, path, '..'), { recursive: true })
     writeFileSync(join(skills, path), '')
   }
+  if (!options.omit?.includes('seed-skills')) {
+    const seeds = join(runtimeRoot, arch, 'seed-skills')
+    mkdirSync(join(seeds, 'demo'), { recursive: true })
+    writeFileSync(join(seeds, 'demo', 'SKILL.md'), '')
+  }
+  if (!options.omit?.includes('sensevoice-models')) {
+    const models = join(runtimeRoot, arch, 'sensevoice-models')
+    mkdirSync(models, { recursive: true })
+    for (const file of ['model.int8.onnx', 'tokens.txt', 'silero_vad.onnx']) writeFileSync(join(models, file), '')
+  }
   return directory
 }
 
@@ -120,6 +130,14 @@ it('rejects missing entry points and Office resources', () => {
   const skill = fixture()
   writePayload(skill, 'arm64', { omit: ['office-skills/office-xlsx/SKILL.md'] })
   expect(() => verifyNextRuntimeTree(skill, 'darwin', '2.0.0-beta.1')).toThrow('missing arm64 office-xlsx skill')
+  const seeds = fixture()
+  writePayload(seeds, 'arm64', { omit: ['seed-skills'] })
+  writePayload(seeds, 'x64')
+  expect(() => verifyNextRuntimeTree(seeds, 'darwin', '2.0.0-beta.1')).toThrow('missing arm64 seeded skills')
+  const models = fixture()
+  writePayload(models, 'arm64', { omit: ['sensevoice-models'] })
+  writePayload(models, 'x64')
+  expect(() => verifyNextRuntimeTree(models, 'darwin', '2.0.0-beta.1')).toThrow('missing arm64 speech model')
 })
 
 it('reuses a runtime tree only when every target matches the current lock digest and version', () => {

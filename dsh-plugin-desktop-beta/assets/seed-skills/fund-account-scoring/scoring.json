@@ -1,0 +1,74 @@
+{
+  "version": "0.1",
+  "updated": "2026-12-23",
+  "scale": { "min": 0, "max": 100 },
+  "types": {
+    "core": { "name": "核心账户", "positive_weight_sum": 100, "structural": true },
+    "receiving": { "name": "收款账户", "positive_weight_sum": 100, "structural": false, "flow_mode": true },
+    "paying": { "name": "付款账户", "positive_weight_sum": 100, "structural": false, "flow_mode": true },
+    "transition": { "name": "过渡账户", "positive_weight_sum": 100, "structural": true },
+    "customer": { "name": "客户账户", "positive_weight_sum": 100, "structural": false, "relationship": true }
+  },
+  "weights": {
+    "F01": { "core": 18, "receiving": 0, "paying": 0, "transition": 13, "customer": 0 },
+    "F02": { "core": 8, "receiving": 0, "paying": 0, "transition": 0, "customer": 0 },
+    "F03": { "core": 10, "receiving": 0, "paying": 0, "transition": 9, "customer": 0 },
+    "F04": { "core": 8, "receiving": 15, "paying": 15, "transition": 0, "customer": 0 },
+    "F05": { "core": 3, "receiving": 0, "paying": 0, "transition": 5, "customer": 0 },
+    "F06": { "core": 6, "receiving": 0, "paying": 0, "transition": 0, "customer": 0 },
+    "F07": { "core": 16, "receiving": 0, "paying": 0, "transition": 0, "customer": 0 },
+    "F08": { "core": 8, "receiving": 0, "paying": 0, "transition": 0, "customer": 0 },
+    "F09": { "core": 4, "receiving": 0, "paying": 0, "transition": -8, "customer": 0 },
+    "F10": { "core": 3, "receiving": 0, "paying": 0, "transition": 4, "customer": 0 },
+    "F11": { "core": 4, "receiving": 0, "paying": 0, "transition": 0, "customer": 0 },
+    "F12": { "core": 0, "receiving": 70, "paying": 0, "transition": 0, "customer": 0 },
+    "F13": { "core": 0, "receiving": 0, "paying": 70, "transition": 0, "customer": 0 },
+    "F14": { "core": 0, "receiving": 0, "paying": 0, "transition": 20, "customer": 0 },
+    "F15": { "core": 0, "receiving": 0, "paying": 0, "transition": 10, "customer": 0 },
+    "F16": { "core": 0, "receiving": 0, "paying": 0, "transition": 11, "customer": 0 },
+    "F17": { "core": 0, "receiving": 0, "paying": 0, "transition": 10, "customer": 0 },
+    "F18": { "core": 0, "receiving": 0, "paying": 0, "transition": 0, "customer": 40 },
+    "F19": { "core": 0, "receiving": 0, "paying": 0, "transition": 0, "customer": 25 },
+    "F20": { "core": 0, "receiving": 0, "paying": 0, "transition": 0, "customer": 35 },
+    "F21": { "core": 4, "receiving": 15, "paying": 15, "transition": 3, "customer": 0 },
+    "F22": { "core": 4, "receiving": 0, "paying": 0, "transition": 4, "customer": 0 },
+    "F23": { "core": 4, "receiving": 0, "paying": 0, "transition": 5, "customer": 0 },
+    "F24": { "core": 0, "receiving": 0, "paying": 0, "transition": 6, "customer": 0 }
+  },
+  "thresholds": {
+    "critical": 85,
+    "abnormal": 60,
+    "attention": 45,
+    "label_min_score": 60,
+    "coverage_min": 0.70,
+    "coverage_high": 0.85,
+    "primary_margin": 10
+  },
+  "classification": {
+    "mode": "hierarchical_multilabel",
+    "structural_priority": ["core", "transition"],
+    "flow_priority": ["receiving", "paying"],
+    "customer_priority": ["customer"],
+    "role_tag_min_score": 60,
+    "customer_unknown_behavior": "candidate_only",
+    "tie_margin": 10
+  },
+  "customer_gate": {
+    "required": true,
+    "eligible_if": "account is counterparty of a known core or transition account",
+    "unknown_if": "core/transition accounts not identified",
+    "unknown_label": "候选客户"
+  },
+  "negative_feature_rule": {
+    "must_be_evaluated": true,
+    "applies_to": ["transition:F09"],
+    "if_insufficient": "label_allowed=false; skip in primary_type selection"
+  },
+  "notes": [
+    "正权重每类合计100；F09对过渡为-8负权重",
+    "score = clip(sum(weight * hit_strength), 0, 100)；默认hit strength=1、miss=0",
+    "coverage = 已评价的正权重之和 / 100",
+    "insufficient不按0分处理；coverage<0.70不得给正式标签",
+    "本评分为模型匹配度，不是法律定性或有罪概率"
+  ]
+}

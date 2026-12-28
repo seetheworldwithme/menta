@@ -36,6 +36,13 @@ This repository owns the desktop product around an unmodified DeepSeek Harness c
 - Commit before major changes of direction and keep the submodule pin update separate from desktop behavior changes.
 - Preserve the package-manager split described in the [owning Agent Note](.agents/notes/implemented/process/2026-08-15-pinned-upstream-and-isolated-yarn-workspace.md). Its historical channel layout is superseded by the single-Beta rules above.
 
+## 随包资源：预装技能与内置语音模型（2026-12-28）
+
+- `dsh-plugin-desktop-beta/assets/seed-skills/` 的 68 个技能随包分发，Host 启动时播种到 `<home>/skills`：只补缺失，`<home>/bundled-skills-seeded.json` 记录已处理名单，不覆盖用户修改、不复活用户删除的技能。
+- 语音模型（SenseVoice int8 + tokens + Silero VAD，共约 240MB）随包放入 `<resources>/runtime/<arch>/sensevoice-models/`，Host 启动时通过 runtime patch 指给 `speech-to-text-sensevoice` 的 `modelDirectory`/`vadModelPath`，跳过首用下载。注意 vendor include 的 patch `config` 是整体替换，运行时 patch 必须连同 bundle 设置的 `dataRoot` 一起带上。
+- 权威来源：锁文件 `dsh-plugin-desktop-beta/scripts/sensevoice-models.json` 指向自有仓库 release `sensevoice-models-2024-07-17`（私有，下载需 `GITHUB_TOKEN`，Windows 工作流已注入）；`assets/sensevoice-models/` 是 gitignore 的本地副本，齐全时打包脚本优先取用，Linux 构建机靠 rsync 的 `assets/` 带过去。升级模型时重新上传 release 资产并更新锁文件的 URL/SHA256/字节数。
+- 运行时树校验要求每个 CPU 目录带齐 seed-skills 与 sensevoice-models，旧缓存会强制重新 prepare。边界照旧：语音仅在 Windows x64 与 Linux arm64（glibc ≥ 2.30）可用；Linux x64 的 sherpa-onnx 要求 GLIBC 2.32，Kylin V10 x86 上这一个功能不可用。
+
 ## Windows packaging: extract-zip workaround (2026-12-03)
 
 - Reproduced on Windows with Node 24.16.0: runtime preparation stops while `extract-zip@2.0.1` extracts the bundled Node archive's `LICENSE`, then reports `Detected unsettled top-level await` and exits with code 13. The cached archives passed their pinned SHA-256 checks; reinstalling dependencies or downloading them again did not resolve this extraction failure.
@@ -74,7 +81,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Windows packaging failed; inspect the complete
 
 - Final delivered artifacts live in `final-artifacts/` at the repository root (gitignored): `final-artifacts/kylin-arm64/` for Kylin, `final-artifacts/windows-x64-installer/` for Windows. Copy the build outputs there and compare SHA-256 with the build machine before hand-off.
 - Linux packages must be built on a native Linux host (`package-linux.ts` rejects macOS). Use the local VMware Fusion VM "Ubuntu 64-bit Arm Server 22.04.5": start it headlessly with `vmrun -T fusion start <vmx> nogui`, then SSH as `xuziyue@192.168.195.135` with `~/.ssh/menta_arm_build`. The VM keeps the repo at `~/code/TypeScriptProject/menta` and provides Node through nvm.
-- Sync the Mac working tree before building: `rsync -a -R` of `dsh-plugin-desktop-beta/src`, `dsh-plugin-desktop-beta/scripts`, `dsh-plugin-desktop-beta/package.json` and `cordis.patch.yml`, excluding `node_modules dist .desktop-build lib out`. Re-run `corepack yarn install --immutable` on the VM after dependency changes — Linux native bindings do not survive a macOS `node_modules` copy — and `fs-ext` needs `make`/`g++`.
+- Sync the Mac working tree before building: `rsync -a -R` of `dsh-plugin-desktop-beta/src`, `dsh-plugin-desktop-beta/scripts`, `dsh-plugin-desktop-beta/assets`, `dsh-plugin-desktop-beta/package.json` and `cordis.patch.yml`, excluding `node_modules dist .desktop-build lib out`. Re-run `corepack yarn install --immutable` on the VM after dependency changes — Linux native bindings do not survive a macOS `node_modules` copy — and `fs-ext` needs `make`/`g++`.
 - Build on the VM with:
 
 ```bash

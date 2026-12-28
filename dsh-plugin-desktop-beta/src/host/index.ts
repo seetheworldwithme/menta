@@ -1,7 +1,8 @@
 /** Alpha.2 shared Web profile runner, hosted by an Electron Node-mode child. */
 import { auditHostPlugins, configureHostLogging, hostLog, hostOperation } from './logging.ts'
 import { decryptLegacyProtectedSkills } from './protected-skills.ts'
-import { basename, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
+import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { loadLayeredEnv } from '@deepseek-ai/dsh-app-boot'
 import { runProfile } from '@deepseek-ai/dsh/profile-boot'
@@ -26,6 +27,7 @@ import { installCuaDriverResolution } from './cua-driver.ts'
 import { installOfficeEngineResolution } from './office-engine.ts'
 import { installSharpWasmResolution } from './sharp-wasm.ts'
 import { installSkillBadgeResolution } from './skill-badge.ts'
+import { seedBundledSkills } from './seed-skills.ts'
 import { formatFatalDiagnostic } from './fatal-diagnostic.ts'
 import * as desktopOffice from './office.ts'
 import { resolveOfficeConfig } from './office.ts'
@@ -43,6 +45,15 @@ export async function main(): Promise<void> {
     if (decrypted > 0) hostLog({ source: 'host', event: 'skills.decrypted', fields: { files: decrypted } })
   } catch (error) {
     hostLog({ source: 'host', event: 'skills.decrypt.failed', fields: { error: String(error) } })
+  }
+  // 内置技能播种失败只损失本次预装，Host 照常启动；与技能解密的容错策略一致。
+  try {
+    // 与 host-process 的开发树回退保持一致：未传 payload 路径时用 Resources/runtime 的默认布局。
+    const seedRoot = join(dirname(primaryRuntime ?? join(runtimeDir, '..', 'runtime', 'primary-runtime')), 'seed-skills')
+    const seeded = seedBundledSkills(home, seedRoot)
+    if (seeded > 0) hostLog({ source: 'host', event: 'skills.seeded', fields: { skills: seeded } })
+  } catch (error) {
+    hostLog({ source: 'host', event: 'skills.seed.failed', fields: { error: String(error) } })
   }
   // Browser settings can replace the whole Loader config. Keep installation defaults in its
   // schema too, so changing a gate never sends it back to a system Chrome or another app's profile.
@@ -70,9 +81,15 @@ export async function main(): Promise<void> {
   const packageManager = bundledPnpmInvocation(runtimeDir)
   const profile = loadNextProfile(projectDir, home, NEXT_PACKAGE, packageManager)
   const runtimePatch = join(projectDir, 'desktop-next.runtime.patch.json')
+  // 随包语音模型齐全时直接指向包内目录，跳过首用下载；缺失则保持上游的下载行为。
+  const sensevoiceModels = join(dirname(primaryRuntime ?? join(runtimeDir, '..', 'runtime', 'primary-runtime')), 'sensevoice-models')
+  const bundledSpeech = ['model.int8.onnx', 'tokens.txt', 'silero_vad.onnx'].every(file => existsSync(join(sensevoiceModels, file)))
   atomicJson(runtimePatch, [
     { id: 'desktop-next-webserver', config: { host: '127.0.0.1', port: preferences.port } },
     { id: 'connection', config: { trustedHosts } },
+    // patch 的 config 是整体替换：必须连同 voice bundle 设置的 dataRoot 一起带上（dshHomePath 即 resolve(DSH_HOME) 拼接）。
+    ...bundledSpeech ? [{ id: 'speech-to-text-sensevoice', config: { dataRoot: join(resolve(home), 'speech-to-text', 'sensevoice'),
+      modelDirectory: sensevoiceModels, vadModelPath: join(sensevoiceModels, 'silero_vad.onnx') } }] : [],
   ])
   // runProfile installs the outbound proxy policy from this environment before any plugin mounts.
   const { environment, resolution: proxy } = withSystemProxy(loadLayeredEnv('dsh-plugin-desktop-beta'), systemProxy, trustedHosts as string[])

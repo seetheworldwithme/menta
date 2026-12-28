@@ -1,0 +1,20 @@
+{
+  "model": {
+    "name": "model.int8.onnx",
+    "url": "https://github.com/seetheworldwithme/menta/releases/download/sensevoice-models-2024-07-17/model.int8.onnx",
+    "sha256": "c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51",
+    "bytes": 239233841
+  },
+  "tokens": {
+    "name": "tokens.txt",
+    "url": "https://github.com/seetheworldwithme/menta/releases/download/sensevoice-models-2024-07-17/tokens.txt",
+    "sha256": "f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc",
+    "bytes": 315894
+  },
+  "vad": {
+    "name": "silero_vad.onnx",
+    "url": "https://github.com/seetheworldwithme/menta/releases/download/sensevoice-models-2024-07-17/silero_vad.onnx",
+    "sha256": "a35ebf52fd3ce5f1469b2a36158dba761bc47b973ea3382b3186ca15b1f5af28",
+    "bytes": 1807522
+  }
+}

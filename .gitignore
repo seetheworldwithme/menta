@@ -22,6 +22,8 @@ dsh-desktop-next/.desktop-build/
 dsh-plugin-desktop/.desktop-build/
 dsh-plugin-desktop-beta/.desktop-next/
 dsh-plugin-desktop-beta/.desktop-build/
+# 本地语音模型源副本（锁文件与发布资产是权威来源，本地副本仅省下载）
+dsh-plugin-desktop-beta/assets/sensevoice-models/
 .playwright-cli/
 output/playwright/
 

@@ -106,9 +106,11 @@ export function readPrimaryRuntimeLock(path: string = join(UPSTREAM_PRIMARY_RUNT
  * @param sha256 - Expected hexadecimal digest for the selected algorithm.
  * @param cache - Download cache directory.
  * @param algorithm - Digest algorithm; npm archives use SHA-512.
+ * @param headers - Optional request headers; private release assets need a bearer token.
  * @returns Verified local archive path.
  */
-export async function downloadPrimaryRuntimeAsset(url: string, sha256: string, cache: string, algorithm: 'sha256' | 'sha512' = 'sha256'): Promise<string> {
+export async function downloadPrimaryRuntimeAsset(url: string, sha256: string, cache: string, algorithm: 'sha256' | 'sha512' = 'sha256',
+  headers: Record<string, string> = {}): Promise<string> {
   mkdirSync(cache, { recursive: true })
   const destination = join(cache, sha256)
   let bytes: Buffer
@@ -118,7 +120,7 @@ export async function downloadPrimaryRuntimeAsset(url: string, sha256: string, c
     cached = false
     const timeout = Number(process.env.DSH_RESOURCE_DOWNLOAD_TIMEOUT_MS ?? '300000')
     if (!Number.isSafeInteger(timeout) || timeout < 1 || timeout > 2_147_483_647) throw new Error('DSH_RESOURCE_DOWNLOAD_TIMEOUT_MS must be an integer from 1 to 2147483647')
-    const response = await fetch(url, { signal: AbortSignal.timeout(timeout) })
+    const response = await fetch(url, { signal: AbortSignal.timeout(timeout), headers })
     if (!response.ok) throw new Error(`primary runtime download: ${String(response.status)} ${url}`)
     bytes = Buffer.from(await response.arrayBuffer())
   }
@@ -221,7 +223,7 @@ export interface PreparePrimaryRuntimeOptions {
   readonly lock: PrimaryRuntimeLock
   /** Target whose archives and wheels are downloaded. */
   readonly target: PrimaryRuntimeTarget
-  /** Resource directory receiving primary-runtime/ and office-skills/. */
+  /** Resource directory receiving primary-runtime/, office-skills/ and seed-skills/. */
   readonly output: string
   /** SHA-256-addressed archive cache. */
   readonly cache: string
@@ -286,6 +288,8 @@ export async function preparePrimaryRuntime(options: PreparePrimaryRuntimeOption
     await Promise.all([
       copyPrimaryRuntime(output, destination, manifest),
       prepareOfficeSkillAssets(assets, join(paths.runtime, 'office-skills')),
+      // 应用自带的预装技能（首启播种源），与 office-skills 同级随包分发。
+      prepareOfficeSkillAssets(resolve(import.meta.dirname, '..', 'assets', 'seed-skills'), join(paths.runtime, 'seed-skills')),
     ])
   } finally {
     rmSync(staging, { recursive: true, force: true })
