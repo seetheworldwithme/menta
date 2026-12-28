@@ -28,7 +28,8 @@ export function registerAppImageDesktopEntry(executable: string, userHome: strin
   }
   // 桌面入口先解码字符串反斜杠，再解析 Exec 引号和百分号字段。
   const quoted = image.replace(/[\\"$`%]/gu, character => character === '%' ? '%%' : `\\${character}`).replaceAll('\\', '\\\\')
-  const entry = template.replace(/^Exec=AppRun %U$/mu, () => `Exec="${quoted}" %U`)
+  // GLib 会在展开 %% 前检查第一个可执行文件，用 env 转交 AppImage 路径。
+  const entry = template.replace(/^Exec=AppRun %U$/mu, () => `Exec=/usr/bin/env -- "${quoted}" %U`)
     .replace(/^Icon=.*$/mu, `Icon=${iconName}`)
   const updated = `${entry.trimEnd()}\n${MANAGED_ENTRY}\n`
   if (updated !== current) atomicText(entryPath, updated)
