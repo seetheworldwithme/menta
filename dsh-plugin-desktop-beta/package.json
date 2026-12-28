@@ -486,16 +486,16 @@
     "linux": {
       "desktop": {
         "entry": {
-          "Name": "AI智能体平台"
+          "Name": "ai_agent"
         }
       },
       "target": [
         "dir"
       ],
       "icon": "build/icons",
-      "artifactName": "Linux-AI智能体平台-${version}-${arch}.${ext}",
+      "artifactName": "Linux-ai_agent-${version}-${arch}.${ext}",
       "category": "Development",
-      "synopsis": "AI智能体平台",
+      "synopsis": "ai_agent",
       "maintainer": "MegaVector",
       "executableName": "menta-beta",
       "syncDesktopName": true,

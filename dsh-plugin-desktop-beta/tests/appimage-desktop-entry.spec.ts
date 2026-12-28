@@ -12,7 +12,7 @@ it('registers the embedded display name for AppImage launches and preserves a us
     const executable = join(appDir, 'menta-beta')
     const image = join(home, 'AI 智能体平台 100%.AppImage')
     writeFileSync(image, '')
-    const template = '[Desktop Entry]\nName=AI智能体平台\nExec=AppRun %U\nIcon=menta-beta\nStartupWMClass=menta-beta\n'
+    const template = '[Desktop Entry]\nName=ai_agent\nExec=AppRun %U\nIcon=menta-beta\nStartupWMClass=menta-beta\n'
     writeFileSync(join(appDir, 'menta-beta.desktop'), template)
     writeFileSync(join(appDir, 'menta-beta.png'), 'icon')
     const data = join(home, 'xdg-data')
@@ -20,7 +20,7 @@ it('registers the embedded display name for AppImage launches and preserves a us
     registerAppImageDesktopEntry(executable, home, { XDG_DATA_HOME: data })
     expect(existsSync(entry)).toBe(false)
     registerAppImageDesktopEntry(executable, home, { XDG_DATA_HOME: data, APPIMAGE: image })
-    expect(readFileSync(entry, 'utf8')).toContain(`Name=AI智能体平台\nExec=/usr/bin/env -- "${image.replace('%', '%%')}" %U\nIcon=menta-beta-appimage\nStartupWMClass=menta-beta\n`)
+    expect(readFileSync(entry, 'utf8')).toContain(`Name=ai_agent\nExec=/usr/bin/env -- "${image.replace('%', '%%')}" %U\nIcon=menta-beta-appimage\nStartupWMClass=menta-beta\n`)
     const moved = join(home, 'new.AppImage')
     writeFileSync(moved, '')
     registerAppImageDesktopEntry(executable, home, { XDG_DATA_HOME: data, APPIMAGE: moved })

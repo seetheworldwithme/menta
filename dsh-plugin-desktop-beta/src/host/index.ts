@@ -28,6 +28,7 @@ import { installOfficeEngineResolution } from './office-engine.ts'
 import { installSharpWasmResolution } from './sharp-wasm.ts'
 import { installSkillBadgeResolution } from './skill-badge.ts'
 import { seedBundledSkills } from './seed-skills.ts'
+import { installDefaultWorkspaceDirectory } from './default-workspace.ts'
 import { formatFatalDiagnostic } from './fatal-diagnostic.ts'
 import * as desktopOffice from './office.ts'
 import { resolveOfficeConfig } from './office.ts'
@@ -169,6 +170,7 @@ export async function main(): Promise<void> {
   process.once('disconnect', () => { void stop().catch(fatal) })
   const { ctx } = await application
   operations?.observe(ctx)
+  installDefaultWorkspaceDirectory(ctx)
   if (process.env.OPENMEMFIT_ELECTRON_BROWSER === '1') electronBrowser = installElectronBrowserProvider(ctx, send)
   // The shell signs the official account plugin's embedded Platform pages (top-up, usage) in with this grant.
   if (!stopping) installPlatformSessionPublisher(ctx, (session) => { void send({ type: 'platform-session', session }).catch(() => {}) })

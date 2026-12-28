@@ -63,7 +63,7 @@ import { pickOutsideProgramDirectory, programDirectory, programDirectoryRefusal,
 import { startCrashReporting } from './crash-reporting.ts'
 import { registerAppImageDesktopEntry } from './appimage-desktop-entry.ts'
 
-const DESKTOP_DISPLAY_NAME = 'AI智能体平台'
+const DESKTOP_DISPLAY_NAME = process.platform === 'linux' ? 'ai_agent' : 'AI智能体平台'
 
 // Below Medium integrity Chromium cannot start its GPU process and ends the launch without a word (#1564).
 const lowIntegrity = lowIntegrityAtStartup({ platform: process.platform, argv: process.argv, executable: process.execPath })
@@ -178,7 +178,7 @@ const crashDumps = join(normalElectronData, 'Crashpad')
 if (ownsInstance) {
   try {
     app.setPath('crashDumps', crashDumps)
-    startCrashReporting(crashReporter, { productName: 'AI智能体平台', version, dsh: dshVersion })
+    startCrashReporting(crashReporter, { productName: DESKTOP_DISPLAY_NAME, version, dsh: dshVersion })
   } catch (error) { console.error('Local crash reporting is unavailable', error) }
 }
 // Finder and Dock launches carry no login-shell exports. Reading them takes one login shell's startup
