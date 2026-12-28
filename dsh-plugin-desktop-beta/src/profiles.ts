@@ -1,4 +1,4 @@
-import { composeOpenmemfitLayers, OPENMEMFIT_BUNDLES, OPENMEMFIT_CAPABILITY_BUNDLES, OPENMEMFIT_BUNDLE_VERSION } from '../../dsh-plugin-desktop/src/openmemfit-profile.ts'
+import { composeOpenmemfitLayers, installedBundleLayers, OPENMEMFIT_BUNDLES, OPENMEMFIT_CAPABILITY_BUNDLES, OPENMEMFIT_BUNDLE_VERSION } from '../../dsh-plugin-desktop/src/openmemfit-profile.ts'
 import { installedBrowserExecutable } from '../../dsh-plugin-desktop/src/browser-runtime.ts'
 /** Next-owned profile state. Recovery works without importing any user plugin. */
 import { spawnSync } from 'node:child_process'
@@ -21,6 +21,7 @@ import { ON_DEMAND_BUNDLES, PROFILE_TEMPLATES } from './upstream-family.ts'
 export const NEXT_PACKAGE = fileURLToPath(new URL('../package.json', import.meta.url))
 export const WEB_BUNDLES = [...PROFILE_TEMPLATES.web!.bundles]
 const NEXT_BUNDLE_PATCH = fileURLToPath(new URL('../cordis.patch.yml', import.meta.url))
+const MARKET_BUNDLES = new Set(['@tt-a1i/archify-dsh', 'cc-safety-net'])
 /** How long removing on-demand bundles of another Menta release may hold up a Host start; pnpm runs offline. */
 const ON_DEMAND_REMOVAL_TIMEOUT_MS = 30_000
 export const AA_PACKAGE = '@agents-anywhere/dsh-bridge-next'
@@ -429,9 +430,7 @@ export function loadNextProfile(projectDir: string, home: string, installAnchor 
   if (existingLink && (linkTarget === undefined || resolve(modules, readlinkSync(link)) !== linkTarget)) unlinkSync(link)
   if (linkTarget !== undefined && !lstatSync(link, { throwIfNoEntry: false })) symlinkSync(linkTarget, link, 'junction')
   const profile = loadProfileDirectory('dsh-plugin-desktop-beta', projectDir, installAnchor)
-  composeOpenmemfitLayers(profile, installAnchor)
-  profile.layers.push({ packageName: 'dsh-plugin-desktop-beta', packageDir: target,
-    patchPaths: [NEXT_BUNDLE_PATCH], patches: loadOverlayPatches('dsh-plugin-desktop-beta', NEXT_BUNDLE_PATCH) })
+  composeDesktopLayers(profile, installAnchor)
   const nativeBrowser = process.env.OPENMEMFIT_ELECTRON_BROWSER === '1'
   const executablePath = nativeBrowser || insideArchive(installAnchor) ? undefined : installedBrowserExecutable(installAnchor)
   const overlay = [
@@ -473,12 +472,19 @@ function archivedAgentsAnywhereConfig(installAnchor: string): { connectorSourceD
   return config
 }
 
+function composeDesktopLayers(profile: Profile, installAnchor: string): void {
+  composeOpenmemfitLayers(profile, installAnchor)
+  // 使用随包版本声明的入口，避免已安装同名 bundle 的 Profile 重复挂载。
+  profile.layers = profile.layers.filter(layer => !MARKET_BUNDLES.has(layer.packageName))
+  profile.layers.push(...installedBundleLayers(installAnchor, [...MARKET_BUNDLES]))
+  profile.layers.push({ packageName: 'dsh-plugin-desktop-beta', packageDir: dirname(installAnchor),
+    patchPaths: [NEXT_BUNDLE_PATCH], patches: loadOverlayPatches('dsh-plugin-desktop-beta', NEXT_BUNDLE_PATCH) })
+}
+
 /** Recompose Next's own layer before user/global patches on every manager or HMR read. */
 export function readNextProfilePatches(projectDir: string, home: string, overlays: readonly string[], profilePatches?: readonly Profile['patches'][number][]) {
   const profile = loadProfileDirectory('dsh-plugin-desktop-beta', projectDir, NEXT_PACKAGE, { userLayer: false })
-  composeOpenmemfitLayers(profile, NEXT_PACKAGE)
-  profile.layers.push({ packageName: 'dsh-plugin-desktop-beta', packageDir: dirname(NEXT_PACKAGE),
-    patchPaths: [NEXT_BUNDLE_PATCH], patches: loadOverlayPatches('dsh-plugin-desktop-beta', NEXT_BUNDLE_PATCH) })
+  composeDesktopLayers(profile, NEXT_PACKAGE)
   profile.patches = profilePatches === undefined
     ? existsSync(profile.patchPath) ? loadOverlayPatches('dsh-plugin-desktop-beta', profile.patchPath) : []
     : [...profilePatches]

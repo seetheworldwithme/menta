@@ -18524,7 +18524,7 @@ __metadata:
     dsh-image-gen: "npm:0.14.2"
     dsh-knowledge-base: "npm:0.1.5"
     dsh-plugin-wallpaper-engine: "npm:1.5.6"
-    dsh-ppt-maker: "npm:2.3.0"
+    dsh-ppt-maker: "npm:2.2.1"
     dsh-usage-guard: "npm:0.1.1"
     dshmarket: "npm:1.88.10"
     electron: "npm:44.11.5"
@@ -18937,9 +18937,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"dsh-ppt-maker@npm:2.3.0":
-  version: 2.3.0
-  resolution: "dsh-ppt-maker@npm:2.3.0"
+"dsh-ppt-maker@npm:2.2.1":
+  version: 2.2.1
+  resolution: "dsh-ppt-maker@npm:2.2.1"
   dependencies:
     "@deepseek-ai/libreoffice-kit": "npm:0.1.2"
     "@office-kit/pptx": "npm:0.30.0"
@@ -18952,11 +18952,10 @@ __metadata:
     yaml: "npm:^2.8.1"
   peerDependencies:
     "@deepseek-ai/dsh-native-command": "*"
-    "@deepseek-ai/dsh-tools": "*"
   peerDependenciesMeta:
     "@deepseek-ai/dsh-native-command":
       optional: true
-  checksum: 10c0/20b7401fec2bf503dbb5b005fa2e9b00045c13dac2fe96beb38f49af0a3bc2bf0a759b258dac8180770d3513141ffc1a11c8a9156a4278a36b7c80b47b79b0dc
+  checksum: 10c0/c982bd14feb93bb94852b90505cdbd48ddf626fbc79ef3aa35dda8bc0a32759ceddc633e24b779ce5646bd5e2682ec3fb6bee639596aaf0c92b22303c3643276
   languageName: node
   linkType: hard
 

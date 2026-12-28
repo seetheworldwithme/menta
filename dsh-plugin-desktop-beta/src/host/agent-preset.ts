@@ -1,4 +1,4 @@
-/** Resolve the packaged agent preset manifest from its unpacked copy, where the Host's filesystem service can read its skills. */
+/** 随包技能提供者从解包后的目录读取技能。 */
 import { registerHooks, type ModuleHooks } from 'node:module'
 import { realpathSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -7,6 +7,7 @@ import { runtimeArchivePath } from './office-engine.ts'
 
 /** The package whose `skills/` directory the Creator preset mounts. */
 export const AGENT_PRESET_PACKAGE = '@deepseek-ai/dsh-agent-preset'
+const BUNDLED_SKILL_PACKAGES = [AGENT_PRESET_PACKAGE, '@tt-a1i/archify-dsh']
 
 /**
  * Keep the Creator preset's skill directory readable by the Host's filesystem service.
@@ -27,20 +28,23 @@ export function installAgentPresetResolution(runtimeDir: string): ModuleHooks | 
   if (archivePath === undefined) return undefined
   const root = realpathSync(runtimeDir)
   const archive = realpathSync(archivePath)
-  const manifest = ['node_modules', ...AGENT_PRESET_PACKAGE.split('/'), 'package.json']
-  const source = pathToFileURL(join(root, ...manifest)).href
-  const destination = join(`${archive}.unpacked`, relative(archive, root), ...manifest)
+  const manifests = BUNDLED_SKILL_PACKAGES.map(name => `/node_modules/${name}/package.json`)
   return registerHooks({
     resolve(specifier, context, nextResolve) {
       const resolved = nextResolve(specifier, context)
-      if (!resolved.url.startsWith('file:') || !/\/node_modules\/@deepseek-ai\/dsh-agent-preset\/package\.json$/u.test(new URL(resolved.url).pathname)) return resolved
+      if (!resolved.url.startsWith('file:')) return resolved
+      const pathname = new URL(resolved.url).pathname
+      const manifest = manifests.find(path => pathname.endsWith(path))
+      if (manifest === undefined) return resolved
       const canonical = pathToFileURL(realpathSync(fileURLToPath(resolved.url))).href
+      const source = pathToFileURL(join(root, manifest)).href
       if (canonical !== source) {
         if (canonical.startsWith(pathToFileURL(archive + '/').href)) {
-          throw new Error(`desktop agent preset resolved outside the runtime package directory: ${resolved.url}`)
+          throw new Error(`bundled skill package resolved outside the runtime package directory: ${resolved.url}`)
         }
         return resolved
       }
+      const destination = join(`${archive}.unpacked`, relative(archive, root), manifest)
       return { ...resolved, url: pathToFileURL(realpathSync(destination)).href }
     },
   })

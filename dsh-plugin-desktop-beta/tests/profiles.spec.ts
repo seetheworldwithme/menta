@@ -15,6 +15,20 @@ const roots: string[] = []
 function profiles() { const home = mkdtempSync(join(tmpdir(), 'dsh-next-profiles-')); roots.push(home); return new NextProfiles(home) }
 afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }) })
 
+it('composes the shipped Archify and CC Safety Net bundle entries on startup and reload', () => {
+  const manager = profiles()
+  const dir = manager.ensure('desktop')
+  const profile = loadNextProfile(dir, manager.home)
+  for (const rows of [composeEntries(profile.layers.map(layer => layer.patches)),
+    composeEntries([readNextProfilePatches(dir, manager.home, [])])]) {
+    expect(rows.some(row => row.id === 'archify-dsh')).toBe(false)
+    expect(rows.find(row => row.id === 'archify-skill-filesystem')?.name).toBe('@deepseek-ai/dsh-skill-filesystem')
+    const safetyNet = rows.filter(row => row.id === 'cc-safety-net')
+    expect(safetyNet).toHaveLength(1)
+    expect(safetyNet[0]?.name).toMatch(/\/cc-safety-net\/dist\/deepseek-harness\/index\.js$/u)
+  }
+})
+
 it.each(['../outside', 'a/b', 'a\\b', 'node_modules', 'CON', '', 'a'.repeat(65)])('rejects invalid profile name %s', name => {
   expect(() => profileName(name)).toThrow()
 })
@@ -714,7 +728,7 @@ it('leaves no Profile link into an archived installation and points the AA bridg
   for (const path of [bridge, uv]) mkdirSync(path, { recursive: true })
   writeFileSync(join(archive, 'package.json'), readFileSync(NEXT_PACKAGE))
   const installation = createRequire(NEXT_PACKAGE)
-  for (const name of ['@michengai/dsh-codex-ui', '@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager', 'dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard']) {
+  for (const name of ['@michengai/dsh-codex-ui', '@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager', 'dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard', '@tt-a1i/archify-dsh', 'cc-safety-net']) {
     const target = join(archive, 'node_modules', name)
     mkdirSync(dirname(target), { recursive: true })
     symlinkSync(dirname(installation.resolve(`${name}/package.json`)), target, 'junction')

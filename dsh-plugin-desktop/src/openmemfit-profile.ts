@@ -20,8 +20,12 @@ export const OPENMEMFIT_BUNDLE_VERSION = 2
 
 /** Resolve from the installation, even when a Profile contains an older copy of the same bundle. */
 export function openmemfitLayers(installAnchor: string, selected: readonly string[] = OPENMEMFIT_BUNDLES): Profile['layers'] {
+  return installedBundleLayers(installAnchor, OPENMEMFIT_BUNDLES.filter(name => selected.includes(name)))
+}
+
+export function installedBundleLayers(installAnchor: string, packageNames: readonly string[]): Profile['layers'] {
   const require = createRequire(installAnchor)
-  return OPENMEMFIT_BUNDLES.filter(name => selected.includes(name)).map(packageName => {
+  return packageNames.map(packageName => {
     const manifestPath = require.resolve(`${packageName}/package.json`)
     const packageDir = dirname(manifestPath)
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { dsh?: { bundle?: { patch: string | string[] } } }

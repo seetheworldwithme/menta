@@ -43,12 +43,8 @@
       name: "@changfenhuang/dsh-genui"
     - id: modlens
       name: "@liustack/modlens"
-    - id: archify-dsh
-      name: "@tt-a1i/archify-dsh"
     - id: billion-context
       name: billion-context
-    - id: cc-safety-net
-      name: cc-safety-net
     - id: bi-dashboard
       name: dsh-bi-dashboard
     - id: db-tool
