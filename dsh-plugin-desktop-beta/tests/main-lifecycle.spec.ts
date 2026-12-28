@@ -680,7 +680,7 @@ it('explains the first Windows GPU launch failure in a native dialog, records it
     app.emit('child-process-gone', {}, gpu)
     expect(dialog.showMessageBoxSync).toHaveBeenCalledOnce()
     const options = vi.mocked(dialog.showMessageBoxSync).mock.calls[0]![0]
-    expect(options).toMatchObject({ type: 'error', title: 'LocalBuddy 无法启动', buttons: ['退出'], noLink: true })
+    expect(options).toMatchObject({ type: 'error', title: 'AI智能体平台 无法启动', buttons: ['退出'], noLink: true })
     expect(options.message).toContain('GPU 进程')
     expect(options.detail).toContain('以普通权限自动重新启动没有成功')
     expect(options.detail).toContain('「以管理员身份运行此程序」')

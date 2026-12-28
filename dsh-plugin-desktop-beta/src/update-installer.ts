@@ -13,8 +13,8 @@ ObjC.import("Cocoa");
 const app = $.NSApplication.sharedApplication;
 app.setActivationPolicy($.NSApplicationActivationPolicyAccessory);
 const env = $.NSProcessInfo.processInfo.environment;
-const title = ObjC.unwrap(env.objectForKey("DSH_UPDATE_TITLE")) || "LocalBuddy";
-const message = ObjC.unwrap(env.objectForKey("DSH_UPDATE_MESSAGE")) || "Updating LocalBuddy…";
+const title = ObjC.unwrap(env.objectForKey("DSH_UPDATE_TITLE")) || "AI智能体平台";
+const message = ObjC.unwrap(env.objectForKey("DSH_UPDATE_MESSAGE")) || "Updating AI智能体平台…";
 const win = $.NSWindow.alloc.initWithContentRectStyleMaskBackingDefer($.NSMakeRect(0, 0, 380, 110), $.NSTitledWindowMask, $.NSBackingStoreBuffered, false);
 win.setTitle($(title));
 win.setLevel($.NSFloatingWindowLevel);
@@ -150,7 +150,7 @@ export class NextUpdateInstaller {
       const prepared = this.prepared
       if (!this.nativeReady || !prepared?.bundle || !prepared.installed || !prepared.directory) throw new Error('No prepared update installer')
       const zh = (this.options.language?.() ?? 'en').toLowerCase().startsWith('zh')
-      const message = zh ? `正在更新 LocalBuddy 至 ${prepared.version}，请稍候…` : `Updating LocalBuddy to ${prepared.version}, please wait…`
+      const message = zh ? `正在更新 AI智能体平台 至 ${prepared.version}，请稍候…` : `Updating AI智能体平台 to ${prepared.version}, please wait…`
       await new Promise<void>((resolve, reject) => {
         const child = spawn('/bin/sh', ['-c', MAC_UPDATE_SCRIPT], {
           detached: true, stdio: 'ignore', shell: false, cwd: '/',
@@ -160,7 +160,7 @@ export class NextUpdateInstaller {
             DSH_UPDATE_STAGED: prepared.bundle!,
             DSH_UPDATE_INSTALLED: prepared.installed!,
             DSH_UPDATE_DIR: prepared.directory!,
-            DSH_UPDATE_TITLE: 'LocalBuddy',
+            DSH_UPDATE_TITLE: 'AI智能体平台',
             DSH_UPDATE_MESSAGE: message,
             DSH_UPDATE_UI_SCRIPT: MAC_PROGRESS_UI_SCRIPT,
           },

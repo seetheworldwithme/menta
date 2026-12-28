@@ -1,4 +1,4 @@
-/** 给内置的 dsh-knowledge-base 追加侧边栏入口（LocalBuddy 魔改版无会话顶部 tab）。
+/** 给内置的 dsh-knowledge-base 追加侧边栏入口（AI智能体平台 魔改版无会话顶部 tab）。
  *  注入 main 面板 + sidebar.panellist 图标（order 20，位于插件/自动化下方）。
  *  构建与启动前自动执行；也可手动运行 knowledge:sidebar。 */
 import { readFileSync, writeFileSync } from "node:fs"
@@ -46,5 +46,5 @@ if (source.includes("sidebar.panellist")) {
 		ctx.slots.inject("sidebar.panellist", () => ctx.slots.register({ name: "sidebar.panellist", id: "knowledge-base", order: 20, locale: NS, label: () => t("view.knowledgeBase") }, KnowledgeIcon));`
   source = source.replace(anchor, injection)
   writeFileSync(file, source)
-  console.log("knowledge-base: 已注入侧边栏入口（插件/自动化下方），重启 LocalBuddy 后生效")
+  console.log("knowledge-base: 已注入侧边栏入口（插件/自动化下方），重启 AI智能体平台 后生效")
 }

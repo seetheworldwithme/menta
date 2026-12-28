@@ -4,6 +4,6 @@ vi.mock('@deepseek-ai/dsh-client-ui-primitives', () => ({ Button: 'button' }))
 import { desktopTranslate } from '../src/client/settings.tsx'
 
 it('titles the settings page with the channel name instead of the shared Desktop copy', () => {
-  expect(desktopTranslate('zh-CN')('title')).toBe('LocalBuddy 设置')
-  expect(desktopTranslate('en')('title')).toBe('LocalBuddy settings')
+  expect(desktopTranslate('zh-CN')('title')).toBe('AI智能体平台 设置')
+  expect(desktopTranslate('en')('title')).toBe('AI智能体平台 settings')
 })

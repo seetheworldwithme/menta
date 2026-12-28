@@ -1,4 +1,4 @@
-/** 把技能管理器（@michengai/dsh-skills-manager）来源分组里的 DSH 图标换成 LocalBuddy 小马。
+/** 把技能管理器（@michengai/dsh-skills-manager）来源分组里的 DSH 图标换成 AI智能体平台 小马。
  *  幂等：上游包升级或 yarn 重装后重跑一次即可。用法：corepack yarn workspace dsh-plugin-desktop-beta brand:skills */
 import { readFileSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
@@ -15,7 +15,7 @@ if (definition === null) {
   console.log("skills-manager: 小马图标已在位，无需处理")
 } else {
   src = src.replace(definition[0], `var Hn="${MARK}"`)
-  src = src.replace("alt:\"DSH\"", "alt:\"LocalBuddy\"")
+  src = src.replace("alt:\"DSH\"", "alt:\"AI智能体平台\"")
   writeFileSync(file, src)
-  console.log("skills-manager: 已把 DSH 图标换成 LocalBuddy 小马（重启 LocalBuddy 后生效）")
+  console.log("skills-manager: 已把 DSH 图标换成 AI智能体平台 小马（重启 AI智能体平台 后生效）")
 }

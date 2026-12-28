@@ -97,15 +97,15 @@ describe('pickOutsideProgramDirectory', () => {
 describe('programDirectoryRefusal', () => {
   it('names the overlap, the reason for the purpose and the installation folder', () => {
     const workspace = programDirectoryRefusal('workspace', 'contains', PROGRAM, 'zh')
-    expect(workspace.title).toBe('LocalBuddy')
+    expect(workspace.title).toBe('AI智能体平台')
     expect(workspace.message).toBe('不能用这个文件夹作为工作区')
-    expect(workspace.detail).toContain('所选文件夹包含 LocalBuddy 的安装目录。')
+    expect(workspace.detail).toContain('所选文件夹包含 AI智能体平台 的安装目录。')
     expect(workspace.detail).toContain('低完整性（Low）标签')
     expect(workspace.detail).toContain(`安装目录：${PROGRAM}`)
     expect(workspace.buttons).toEqual(['重新选择', '取消'])
     const data = programDirectoryRefusal('data', 'inside', PROGRAM, 'en')
     expect(data.message).toBe('This folder cannot be the data directory')
-    expect(data.detail).toContain('The selected folder is inside the LocalBuddy installation folder.')
+    expect(data.detail).toContain('The selected folder is inside the AI智能体平台 installation folder.')
     expect(data.detail).toContain('uninstalling removes it')
     expect(data.detail).toContain(`Installation folder: ${PROGRAM}`)
     expect(data.buttons).toEqual(['Choose another folder', 'Cancel'])

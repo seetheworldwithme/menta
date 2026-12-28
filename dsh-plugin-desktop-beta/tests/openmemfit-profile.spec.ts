@@ -78,7 +78,7 @@ it('migrates the first preview once and preserves a disabled bundle through star
   } finally { rmSync(home, { recursive: true, force: true }) }
 })
 
-it('an LocalBuddy preview never queries or downloads a LocalBuddy release', async () => {
+it('an AI智能体平台 preview never queries or downloads an AI智能体平台 release', async () => {
   const request = vi.fn()
   const home = mkdtempSync(join(tmpdir(), 'openmemfit-no-vendor-update-'))
   try {
@@ -89,7 +89,7 @@ it('an LocalBuddy preview never queries or downloads a LocalBuddy release', asyn
     await updates.download()
     expect(request).not.toHaveBeenCalled()
     expect(updateAction(updates.snapshot())).toBeUndefined()
-    expect(updateLabel(updates.snapshot(), 'zh')).toContain('LocalBuddy')
+    expect(updateLabel(updates.snapshot(), 'zh')).toContain('AI智能体平台')
     updates.dispose()
   } finally { rmSync(home, { recursive: true, force: true }) }
 })
