@@ -52,7 +52,7 @@ import { DesktopPlatformView, platformBounds } from './platform-view.ts'
 import { PLATFORM_IPC } from './platform-ipc.ts'
 import { NextUpdates } from './updates.ts'
 import { createArtifactRequest } from './update-transport.ts'
-import { NextUpdateInstaller } from './update-installer.ts'
+import { NEXT_APP_ID, NextUpdateInstaller } from './update-installer.ts'
 import { macUpdateArch } from './update-arch.ts'
 import { manualUpdateHint, releaseNotesUrl, updateLabel } from './update-state.ts'
 import { DESKTOP_SHUTDOWN_TIMEOUT_MS } from '../../dsh-plugin-desktop/src/shutdown.ts'
@@ -61,6 +61,9 @@ import { deElevateAtStartup, lowIntegrityAtStartup, windowsElevation } from './w
 import { createSandboxLaunchReporter, gpuLaunchFailure, lowIntegrityLaunchDialog, rendererLaunchFailure } from './sandbox-launch.ts'
 import { pickOutsideProgramDirectory, programDirectory, programDirectoryRefusal, refusedProgramDirectoryOverlap, type ProgramDirectoryOverlap, type ProgramDirectoryPurpose } from './program-directory.ts'
 import { startCrashReporting } from './crash-reporting.ts'
+import { registerAppImageDesktopEntry } from './appimage-desktop-entry.ts'
+
+const DESKTOP_DISPLAY_NAME = 'AI智能体平台'
 
 // Below Medium integrity Chromium cannot start its GPU process and ends the launch without a word (#1564).
 const lowIntegrity = lowIntegrityAtStartup({ platform: process.platform, argv: process.argv, executable: process.execPath })
@@ -99,7 +102,8 @@ if (dshArguments !== undefined) execDshCommand(dshArguments)
 const normalElectronData = join(home, 'electron-user-data')
 privateDirectory(normalElectronData)
 // 显式保留 Electron 数据目录，改名后继续使用原来的快捷键、证书和浏览器数据。
-app.setName(process.platform === 'linux' ? 'AI智能体平台' : 'Menta Beta')
+app.setName(process.platform === 'darwin' ? 'Menta Beta' : DESKTOP_DISPLAY_NAME)
+if (process.platform === 'win32') app.setAppUserModelId(NEXT_APP_ID)
 // Keep one application owner across normal and safe launches, before switching
 // Chromium storage to the disposable environment.
 app.setPath('userData', normalElectronData)
@@ -108,6 +112,10 @@ const ownsInstance = !startupElevation.relaunched && claimDesktopSingleInstance(
 const safeModeRequested = process.argv.includes(SAFE_ARGUMENT)
 const safeElectronData = join(normalElectronData, 'safe-mode')
 if (ownsInstance) {
+  if (process.platform === 'linux') {
+    try { registerAppImageDesktopEntry(process.execPath, app.getPath('home'), process.env) }
+    catch (error) { console.warn(`AI智能体平台: 无法登记 AppImage 桌面入口：${String(error)}`) }
+  }
   if (safeModeRequested) {
     cleanupDisposableTree(safeElectronData)
     privateDirectory(safeElectronData)
@@ -386,7 +394,7 @@ function createWindow(preload: string, primary = false): BrowserWindow {
   if (primary) settledMainWindowState = restored
   const window = new BrowserWindow({ width: MAIN_WINDOW_WIDTH, height: MAIN_WINDOW_HEIGHT, minWidth: MAIN_WINDOW_MIN_WIDTH, minHeight: MAIN_WINDOW_MIN_HEIGHT,
     ...(restored?.bounds ?? {}),
-    show: false, title: 'AI智能体平台',
+    show: false, title: DESKTOP_DISPLAY_NAME,
     ...(process.platform !== 'darwin' ? { icon: unpackedPath(join(root, 'build', process.platform === 'win32' ? 'app-icon.ico' : 'app-icon.png')) } : {}),
     ...(!primary ? auxiliaryWindowChromeOptions() : {}),
     ...(process.platform === 'win32' && primary ? {
@@ -403,6 +411,13 @@ function createWindow(preload: string, primary = false): BrowserWindow {
     // `DesktopBrowserGuests` issued the lease, and the guest itself never gets the tag.
     webPreferences: { preload: join(root, 'lib', preload), contextIsolation: true, sandbox: true, nodeIntegration: false, webviewTag: primary },
   })
+  if (primary && process.platform === 'win32') {
+    window.setAppDetails({ appId: NEXT_APP_ID, relaunchDisplayName: DESKTOP_DISPLAY_NAME })
+  }
+  if (primary && (process.platform === 'win32' || process.platform === 'linux')) {
+    // 系统任务栏使用窗口标题，不能被页面的产品名或会话标题覆盖。
+    window.on('page-title-updated', event => { event.preventDefault() })
+  }
   let intervalStart = Date.now()
   let count = 0
   let failureCount = 0
