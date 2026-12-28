@@ -14071,6 +14071,31 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@michengai/dsh-codex-ui@file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.10.tgz::locator=dsh-plugin-desktop-beta%40workspace%3Adsh-plugin-desktop-beta":
+  version: 2.0.19-menta.54c9b676a457.10
+  resolution: "@michengai/dsh-codex-ui@file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.10.tgz#../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.10.tgz::hash=149a68&locator=dsh-plugin-desktop-beta%40workspace%3Adsh-plugin-desktop-beta"
+  dependencies:
+    lucide-react: "npm:^1.39.0"
+  peerDependencies:
+    "@deepseek-ai/cordis": ">=4.0.2 <5.0.0"
+    "@deepseek-ai/dsh-client-connection": ">=0.2.0-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-client-locale": ">=0.2.0-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-client-ui-conversation": ">=0.2.0-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-client-ui-input-trigger": ">=0.2.0-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-client-ui-layout": ">=0.2.0-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-client-ui-primitives": ">=0.2.0-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-client-ui-settings": ">=0.2.0-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-client-ui-settings-general": ">=0.2.0-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-client-ui-sidebar": ">=0.2.0-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-client-ui-slots": ">=0.2.0-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-client-ui-theme": ">=0.2.0-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-client-ui-workspace": ">=0.2.0-rc.1 <0.3.0-0"
+    react: ^18.2.0
+    react-dom: ^18.2.0
+  checksum: 10c0/e810974b3cf386e010b4729579b2f6582eeb5837cd138bfca71662e8e7246cb82e7c6918c426fbfdd32ad41755d2604e0786873e108ab078357d162879b4ddd0
+  languageName: node
+  linkType: hard
+
 "@michengai/dsh-codex-ui@file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.10.tgz::locator=menta-web%40workspace%3Amenta-web":
   version: 2.0.19-menta.54c9b676a457.10
   resolution: "@michengai/dsh-codex-ui@file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.10.tgz#../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.10.tgz::hash=149a68&locator=menta-web%40workspace%3Amenta-web"
@@ -18445,6 +18470,7 @@ __metadata:
     "@img/sharp-wasm32": "npm:0.35.5"
     "@liustack/modlens": "npm:3.28.1"
     "@michengai/dsh-archive-manager": "npm:1.2.8"
+    "@michengai/dsh-codex-ui": "file:../vendor/menta/michengai-dsh-codex-ui-2.0.19-menta.54c9b676a457.10.tgz"
     "@michengai/dsh-skills-manager": "npm:1.2.35"
     "@shikijs/langs": "npm:^4.3.1"
     "@tailwindcss/vite": "npm:^4"

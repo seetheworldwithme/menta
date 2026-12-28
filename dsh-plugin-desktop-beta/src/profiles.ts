@@ -1,4 +1,4 @@
-import { composeOpenmemfitLayers, installedBundleLayers, OPENMEMFIT_BUNDLES, OPENMEMFIT_CAPABILITY_BUNDLES, OPENMEMFIT_BUNDLE_VERSION } from '../../dsh-plugin-desktop/src/openmemfit-profile.ts'
+import { composeOpenmemfitLayers, OPENMEMFIT_BUNDLES, OPENMEMFIT_CAPABILITY_BUNDLES, OPENMEMFIT_MARKET_BUNDLES, OPENMEMFIT_BUNDLE_VERSION } from '../../dsh-plugin-desktop/src/openmemfit-profile.ts'
 import { installedBrowserExecutable } from '../../dsh-plugin-desktop/src/browser-runtime.ts'
 /** Next-owned profile state. Recovery works without importing any user plugin. */
 import { spawnSync } from 'node:child_process'
@@ -21,7 +21,6 @@ import { ON_DEMAND_BUNDLES, PROFILE_TEMPLATES } from './upstream-family.ts'
 export const NEXT_PACKAGE = fileURLToPath(new URL('../package.json', import.meta.url))
 export const WEB_BUNDLES = [...PROFILE_TEMPLATES.web!.bundles]
 const NEXT_BUNDLE_PATCH = fileURLToPath(new URL('../cordis.patch.yml', import.meta.url))
-const MARKET_BUNDLES = new Set(['@tt-a1i/archify-dsh', 'cc-safety-net'])
 /** How long removing on-demand bundles of another Menta release may hold up a Host start; pnpm runs offline. */
 const ON_DEMAND_REMOVAL_TIMEOUT_MS = 30_000
 export const AA_PACKAGE = '@agents-anywhere/dsh-bridge-next'
@@ -165,7 +164,11 @@ export class NextProfiles {
     const manifest = this.manifest(name)
     if ((manifest.dsh.openmemfitBundles ?? 0) >= OPENMEMFIT_BUNDLE_VERSION) return
     if (backup) new NextRecovery(this).backup(name, 'before-openmemfit-bundles')
-    const additions = manifest.dsh.openmemfitBundles === 1 ? OPENMEMFIT_CAPABILITY_BUNDLES : OPENMEMFIT_BUNDLES
+    const additions = manifest.dsh.openmemfitBundles === 1
+      ? [...OPENMEMFIT_CAPABILITY_BUNDLES, ...OPENMEMFIT_MARKET_BUNDLES]
+      : manifest.dsh.openmemfitBundles === 2
+        ? ['@michengai/dsh-codex-ui', ...OPENMEMFIT_MARKET_BUNDLES]
+        : OPENMEMFIT_BUNDLES
     manifest.dsh.profile.bundles = [...new Set([...manifest.dsh.profile.bundles, ...additions])]
     manifest.dsh.openmemfitBundles = OPENMEMFIT_BUNDLE_VERSION
     atomicJson(join(this.directory(name), 'package.json'), manifest)
@@ -474,9 +477,6 @@ function archivedAgentsAnywhereConfig(installAnchor: string): { connectorSourceD
 
 function composeDesktopLayers(profile: Profile, installAnchor: string): void {
   composeOpenmemfitLayers(profile, installAnchor)
-  // 使用随包版本声明的入口，避免已安装同名 bundle 的 Profile 重复挂载。
-  profile.layers = profile.layers.filter(layer => !MARKET_BUNDLES.has(layer.packageName))
-  profile.layers.push(...installedBundleLayers(installAnchor, [...MARKET_BUNDLES]))
   profile.layers.push({ packageName: 'dsh-plugin-desktop-beta', packageDir: dirname(installAnchor),
     patchPaths: [NEXT_BUNDLE_PATCH], patches: loadOverlayPatches('dsh-plugin-desktop-beta', NEXT_BUNDLE_PATCH) })
 }

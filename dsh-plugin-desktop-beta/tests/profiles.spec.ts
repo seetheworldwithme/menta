@@ -1,6 +1,6 @@
 import { existsSync, lstatSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { createRequire } from 'node:module'
+import { resolvePackageManifest } from '../../dsh-plugin-desktop/src/openmemfit-profile.ts'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -727,11 +727,15 @@ it('leaves no Profile link into an archived installation and points the AA bridg
   const uv = join(archive, 'node_modules', '@dataiku', `uv-${process.platform}-${process.arch}`)
   for (const path of [bridge, uv]) mkdirSync(path, { recursive: true })
   writeFileSync(join(archive, 'package.json'), readFileSync(NEXT_PACKAGE))
-  const installation = createRequire(NEXT_PACKAGE)
-  for (const name of ['@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager', 'dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard', '@tt-a1i/archify-dsh', 'cc-safety-net']) {
+  for (const name of [
+    '@michengai/dsh-codex-ui', '@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager',
+    'dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard',
+    '@tt-a1i/archify-dsh', '@changfenhuang/dsh-genui', '@liustack/modlens', 'billion-context',
+    'cc-safety-net', 'dsh-bi-dashboard', 'dsh-db-tool', 'dsh-image-gen', 'dsh-ppt-maker',
+  ]) {
     const target = join(archive, 'node_modules', name)
     mkdirSync(dirname(target), { recursive: true })
-    symlinkSync(dirname(installation.resolve(`${name}/package.json`)), target, 'junction')
+    symlinkSync(dirname(resolvePackageManifest(NEXT_PACKAGE, name)), target, 'junction')
   }
   writeFileSync(join(bridge, 'package.json'), JSON.stringify({ name: AA_PACKAGE, version: '0.0.0', exports: { '.': './index.js', './package.json': './package.json' } }))
   writeFileSync(join(bridge, 'index.js'), 'export {}\n')

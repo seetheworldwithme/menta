@@ -1,4 +1,4 @@
-/** 给内置的 dsh-knowledge-base 追加独立侧边栏入口。
+/** 给内置的 dsh-knowledge-base 追加侧边栏入口（AI智能体平台 魔改版无会话顶部 tab）。
  *  注入 main 面板 + sidebar.panellist 图标（order 20，位于插件/自动化下方）。
  *  构建与启动前自动执行；也可手动运行 knowledge:sidebar。 */
 import { readFileSync, writeFileSync } from "node:fs"
@@ -6,6 +6,19 @@ import { createRequire } from "node:module"
 import { pathToFileURL } from "node:url"
 
 const require = createRequire(new URL("../package.json", import.meta.url))
+// 定制侧栏隐藏了“更多”，新入口必须加入固定名单才会显示。
+const sidebarFile = require.resolve("@michengai/dsh-codex-ui/client")
+const sidebar = readFileSync(sidebarFile, "utf8")
+const fixedPanels = sidebar.match(/const FIXED_PANEL_IDS = \[[^\]]*\]/u)?.[0]
+if (!fixedPanels) throw new Error("knowledge-base: 未找到定制侧栏固定入口名单")
+if (!fixedPanels.includes('"knowledge-base"')) {
+  let next
+  if (fixedPanels.includes('"menta-exploration"')) next = fixedPanels.replace('"menta-exploration"', '"knowledge-base", "menta-exploration"')
+  else if (fixedPanels.includes('"plugins"')) next = fixedPanels.replace('"plugins"', '"plugins", "knowledge-base"')
+  else throw new Error("knowledge-base: 未找到定制侧栏固定入口插入位置")
+  writeFileSync(sidebarFile, sidebar.replace(fixedPanels, next))
+  console.log("knowledge-base: 已加入定制侧栏固定入口")
+}
 const file = new URL("lib/client.js", pathToFileURL(require.resolve("dsh-knowledge-base/package.json")))
 let source = readFileSync(file, "utf8")
 // 原面板用于会话标签页；作为独立主面板时，内边距不能撑宽，长内容必须可滚动。

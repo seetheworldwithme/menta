@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createRequire } from 'node:module'
+import { resolvePackageManifest } from '../../dsh-plugin-desktop/src/openmemfit-profile.ts'
 import { expect, it, vi } from 'vitest'
 import { composeEntries } from '@deepseek-ai/dsh-app-boot'
 import { MENTA_EXPLORATION_PACKAGE, loadNextProfile, NEXT_PACKAGE, NextProfiles, readNextProfilePatches } from '../src/profiles.ts'
@@ -15,19 +15,24 @@ it('composes the complete shipped UI in a fresh Profile without installing or re
     const dir = manager.ensure('desktop')
     const before = readFileSync(join(dir, 'package.json'), 'utf8')
     const manifest = JSON.parse(before)
-    expect(manifest.dsh.openmemfitBundles).toBe(2)
+    expect(manifest.dsh.openmemfitBundles).toBe(3)
     const profile = loadNextProfile(dir, home)
     expect(readFileSync(join(dir, 'package.json'), 'utf8')).toBe(before)
-    const require = createRequire(NEXT_PACKAGE)
-    for (const name of ['@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager', 'dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard']) {
+    for (const name of [
+      '@michengai/dsh-codex-ui', '@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager',
+      'dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard',
+      '@tt-a1i/archify-dsh', '@changfenhuang/dsh-genui', '@liustack/modlens', 'billion-context',
+      'cc-safety-net', 'dsh-bi-dashboard', 'dsh-db-tool', 'dsh-image-gen', 'dsh-ppt-maker',
+    ]) {
       expect(manifest.dsh.profile.bundles).toContain(name)
       const layers = profile.layers.filter(layer => layer.packageName === name)
       expect(layers, name).toHaveLength(1)
-      expect(realpathSync(join(layers[0]!.packageDir, 'package.json'))).toBe(realpathSync(require.resolve(`${name}/package.json`)))
+      expect(realpathSync(join(layers[0]!.packageDir, 'package.json'))).toBe(realpathSync(resolvePackageManifest(NEXT_PACKAGE, name)))
     }
     const rows = composeEntries([readNextProfilePatches(dir, home, [])])
     expect(rows.find(row => row.id === 'ui-brand-official')?.disabled).toBe(true)
-    expect(rows.some(row => ['codex-ui-sidebar', 'wallpaper-engine', 'fairy-zzz-skin'].includes(row.id))).toBe(false)
+    expect(rows.find(row => row.id === 'codex-ui-sidebar')?.disabled).not.toBe(true)
+    expect(rows.some(row => ['wallpaper-engine', 'fairy-zzz-skin'].includes(row.id))).toBe(false)
     expect(rows.find(row => row.id === 'ui-theme')?.config).toMatchObject({ codeFontSize: 12 })
   } finally { rmSync(home, { recursive: true, force: true }) }
 })
@@ -72,6 +77,8 @@ it('migrates the first preview once and preserves a disabled bundle through star
     const profile = loadNextProfile(dir, home)
     expect(readFileSync(file, 'utf8')).toBe(saved)
     expect(profile.layers.some(layer => layer.packageName === '@michengai/dsh-archive-manager')).toBe(false)
+    expect(profile.layers.some(layer => layer.packageName === '@michengai/dsh-codex-ui')).toBe(true)
+    expect(profile.layers.some(layer => layer.packageName === 'dsh-bi-dashboard')).toBe(true)
     // The manager calls this path when it applies a toggle without restarting the Host.
     expect(JSON.stringify(readNextProfilePatches(dir, home, []))).not.toContain('dsh-archive-manager')
   } finally { rmSync(home, { recursive: true, force: true }) }
@@ -105,7 +112,7 @@ it('upgrades preview two without re-enabling an Archive bundle the user disabled
     writeFileSync(file, JSON.stringify(manifest))
     manager.ensure('desktop')
     const upgraded = JSON.parse(readFileSync(file, 'utf8'))
-    expect(upgraded.dsh.openmemfitBundles).toBe(2)
+    expect(upgraded.dsh.openmemfitBundles).toBe(3)
     expect(upgraded.dsh.profile.bundles).not.toContain('@michengai/dsh-archive-manager')
     for (const name of ['dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard']) expect(upgraded.dsh.profile.bundles).toContain(name)
   } finally { rmSync(home, { recursive: true, force: true }) }

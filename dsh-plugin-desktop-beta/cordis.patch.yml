@@ -32,20 +32,3 @@
 - id: ui-theme
   config:
     codeFontSize: 12
-
-# 市场插件随包内置（镜像已交付机器的挂载状态，默认启用，无需联网安装）。
-- insert:
-    - id: genui
-      name: "@changfenhuang/dsh-genui"
-    - id: modlens
-      name: "@liustack/modlens"
-    - id: billion-context
-      name: billion-context
-    - id: bi-dashboard
-      name: dsh-bi-dashboard
-    - id: db-tool
-      name: dsh-db-tool
-    - id: image-gen
-      name: dsh-image-gen
-    - id: ppt-maker
-      name: dsh-ppt-maker
