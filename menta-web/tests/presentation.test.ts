@@ -7,13 +7,10 @@ import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
 import { loadProfileDirectory, composeEntries } from '@deepseek-ai/dsh-app-boot'
 
-test('Web composes the shipped Menta interface and managers using the same corrected UI as Beta', () => {
+test('Web composes its shipped Menta interface and managers', () => {
   const anchor = fileURLToPath(new URL('../package.json', import.meta.url))
   const require = createRequire(anchor)
   const template = JSON.parse(readFileSync(new URL('../runtime-profile.json', import.meta.url), 'utf8'))
-  const desktop = JSON.parse(readFileSync(new URL('../../dsh-plugin-desktop-beta/package.json', import.meta.url), 'utf8'))
-  const web = JSON.parse(readFileSync(anchor, 'utf8'))
-  assert.equal(web.dependencies['@michengai/dsh-codex-ui'], desktop.dependencies['@michengai/dsh-codex-ui'])
   const dir = mkdtempSync(join(tmpdir(), 'menta-web-presentation-'))
   try {
     writeFileSync(join(dir, 'package.json'), JSON.stringify(template))

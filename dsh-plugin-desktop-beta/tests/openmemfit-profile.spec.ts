@@ -19,7 +19,7 @@ it('composes the complete shipped UI in a fresh Profile without installing or re
     const profile = loadNextProfile(dir, home)
     expect(readFileSync(join(dir, 'package.json'), 'utf8')).toBe(before)
     const require = createRequire(NEXT_PACKAGE)
-    for (const name of ['@michengai/dsh-codex-ui', '@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager', 'dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard']) {
+    for (const name of ['@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager', 'dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard']) {
       expect(manifest.dsh.profile.bundles).toContain(name)
       const layers = profile.layers.filter(layer => layer.packageName === name)
       expect(layers, name).toHaveLength(1)
@@ -27,7 +27,7 @@ it('composes the complete shipped UI in a fresh Profile without installing or re
     }
     const rows = composeEntries([readNextProfilePatches(dir, home, [])])
     expect(rows.find(row => row.id === 'ui-brand-official')?.disabled).toBe(true)
-    expect(rows.find(row => row.id === 'codex-ui-sidebar')?.disabled).not.toBe(true)
+    expect(rows.some(row => ['codex-ui-sidebar', 'wallpaper-engine', 'fairy-zzz-skin'].includes(row.id))).toBe(false)
     expect(rows.find(row => row.id === 'ui-theme')?.config).toMatchObject({ codeFontSize: 12 })
   } finally { rmSync(home, { recursive: true, force: true }) }
 })
@@ -72,7 +72,6 @@ it('migrates the first preview once and preserves a disabled bundle through star
     const profile = loadNextProfile(dir, home)
     expect(readFileSync(file, 'utf8')).toBe(saved)
     expect(profile.layers.some(layer => layer.packageName === '@michengai/dsh-archive-manager')).toBe(false)
-    expect(profile.layers.some(layer => layer.packageName === '@michengai/dsh-codex-ui')).toBe(true)
     // The manager calls this path when it applies a toggle without restarting the Host.
     expect(JSON.stringify(readNextProfilePatches(dir, home, []))).not.toContain('dsh-archive-manager')
   } finally { rmSync(home, { recursive: true, force: true }) }

@@ -5,7 +5,6 @@ import { dirname } from 'node:path'
 import { bundlePatchPaths, loadOverlayPatches, type Profile } from '@deepseek-ai/dsh-app-boot'
 
 export const OPENMEMFIT_BUNDLES = [
-  '@michengai/dsh-codex-ui',
   '@michengai/dsh-skills-manager',
   '@michengai/dsh-archive-manager',
   'dsh-browser-playwright-codex',
@@ -15,7 +14,7 @@ export const OPENMEMFIT_BUNDLES = [
 ] as const
 
 /** Defaults introduced after the first presentation preview; older explicit choices stay intact. */
-export const OPENMEMFIT_CAPABILITY_BUNDLES = OPENMEMFIT_BUNDLES.slice(3)
+export const OPENMEMFIT_CAPABILITY_BUNDLES = OPENMEMFIT_BUNDLES.slice(2)
 export const OPENMEMFIT_BUNDLE_VERSION = 2
 
 /** Resolve from the installation, even when a Profile contains an older copy of the same bundle. */

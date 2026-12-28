@@ -728,7 +728,7 @@ it('leaves no Profile link into an archived installation and points the AA bridg
   for (const path of [bridge, uv]) mkdirSync(path, { recursive: true })
   writeFileSync(join(archive, 'package.json'), readFileSync(NEXT_PACKAGE))
   const installation = createRequire(NEXT_PACKAGE)
-  for (const name of ['@michengai/dsh-codex-ui', '@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager', 'dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard', '@tt-a1i/archify-dsh', 'cc-safety-net']) {
+  for (const name of ['@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager', 'dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard', '@tt-a1i/archify-dsh', 'cc-safety-net']) {
     const target = join(archive, 'node_modules', name)
     mkdirSync(dirname(target), { recursive: true })
     symlinkSync(dirname(installation.resolve(`${name}/package.json`)), target, 'junction')

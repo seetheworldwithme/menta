@@ -9,9 +9,6 @@ import { APP_BOOT_LABEL_SCRIPT, APP_BOOT_SCRIPT, serveWebDocument } from '../lib
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const require = createRequire(import.meta.url)
-// LocalBuddy 的定制侧栏只显示固定入口；知识库必须同时加入该列表。
-const codexClient = readFileSync(require.resolve('@michengai/dsh-codex-ui/client'), 'utf8')
-assert.ok(/const FIXED_PANEL_IDS = \[[^\]]*"knowledge-base"/u.test(codexClient), '知识库未加入定制侧栏的固定入口')
 let knowledgeClient
 runInNewContext(readFileSync(require.resolve('dsh-knowledge-base/client'), 'utf8'), {
   window: { __ModuleLoader__: { load: ({ factory }) => { knowledgeClient = factory(require) } } },

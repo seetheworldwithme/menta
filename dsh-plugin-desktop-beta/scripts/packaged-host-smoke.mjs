@@ -42,7 +42,7 @@ try {
   })
   const pluginReply = await pluginResponse.json()
   if (!pluginReply.result?.ok) throw new Error(`Packaged plugin inventory failed: ${JSON.stringify(pluginReply)}`)
-  for (const name of ['@michengai/dsh-codex-ui', '@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager',
+  for (const name of ['@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager',
     'dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard',
     ...process.platform === 'darwin' ? ['@deepseek-ai/dsh-experimental-cua-macos'] : []]) {
     if (!pluginReply.result.value.some(row => row.moduleName === name && row.fiberPhase === 'active')) throw new Error(`Packaged capability did not activate: ${name}`)

@@ -35,10 +35,6 @@
 
 # 市场插件随包内置（镜像已交付机器的挂载状态，默认启用，无需联网安装）。
 - insert:
-    - id: wallpaper-engine
-      name: dsh-plugin-wallpaper-engine
-    - id: fairy-zzz-skin
-      name: dsh-fairy-zzz
     - id: genui
       name: "@changfenhuang/dsh-genui"
     - id: modlens

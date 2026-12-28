@@ -149,7 +149,7 @@ try {
   const disabledSchedule = await rpc('setPluginEnabled', { id: scheduleRow.entryId, enabled: false })
   assert.equal(disabledSchedule.application, 'applied', JSON.stringify(disabledSchedule))
   const availableBundles = await rpc('listBundles')
-  for (const name of ['@michengai/dsh-codex-ui', '@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager']) {
+  for (const name of ['@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager']) {
     const bundle = availableBundles.find(row => row.name === name)
     assert.ok(bundle?.enabled && bundle.optional && !bundle.removable, `Shipped Menta defaults must be shown enabled: ${JSON.stringify(bundle)}`)
     assert.equal(bundle.error, undefined, JSON.stringify(bundle))
