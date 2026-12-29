@@ -25,6 +25,8 @@ type Path = native.PathLike
 const COMPANION_TEXT_EXTENSIONS = new Set(['.json', '.md', '.txt', '.yaml', '.yml', '.csv', '.sql', '.toml'])
 const MAX_COMPANION_TOTAL_BYTES = 256 * 1024
 const MAX_COMPANION_FILES = 12
+const ROOT_ARCHIVE_EXTENSIONS = new Set(['.zip', '.tar', '.gz', '.tgz', '.bz2', '.xz', '.7z', '.rar', '.zst', '.lz4'])
+const OS_METADATA_NAMES = new Set(['.ds_store', 'thumbs.db', 'desktop.ini'])
 
 function pathString(path: Path): string {
   return resolve(path instanceof URL ? fileURLToPath(path) : path.toString())
@@ -242,12 +244,29 @@ export class ProtectedSkillsStore {
     return false
   }
 
-  /** 是否属于可写且应自动加密的目录（`<home>/skills` 及 `<home>/skills-manager` 除 `repository-cache` 外）。 */
+  /** 是否属于可写且应自动加密的目录（`<home>/skills` 及 `<home>/skills-manager` 除 `repository-cache` 外），跳过顶层压缩包与系统元数据文件。 */
   isWritableProtectedPath(target: string): boolean {
     const normalized = this.normalize(target)
+    if (this.isSkippedNonSkillFile(normalized)) return false
     if (inside(this.root, normalized)) return true
     if (inside(this.manager, normalized) && !inside(join(this.manager, 'repository-cache'), normalized)) return true
     return false
+  }
+
+  /**
+   * 跳过不应被加密的非技能文件：
+   * - 任意深度的系统杂项文件（`.DS_Store`、`Thumbs.db`、`desktop.ini`、`._*`）；
+   * - `<home>/skills/` 顶层的压缩包文件（`.zip` / `.tar.gz` / `.7z` / `.rar` 等），避免用户在 `skills` 目录下直接右键压缩或 `zip` 打包技能拷贝到其他电脑时压缩包本身被二次加密而无法解压。
+   */
+  private isSkippedNonSkillFile(normalized: string): boolean {
+    const name = basename(normalized).toLowerCase()
+    if (OS_METADATA_NAMES.has(name) || name.startsWith('._')) return true
+    const parent = dirname(normalized)
+    const atSkillsRoot = process.platform === 'win32'
+      ? parent.toLowerCase() === this.root.toLowerCase()
+      : parent === this.root
+    if (!atSkillsRoot) return false
+    return ROOT_ARCHIVE_EXTENSIONS.has(extname(name))
   }
 
   private restoringExternal(source: string, destination: string): boolean {

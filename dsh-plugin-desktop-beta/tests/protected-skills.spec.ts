@@ -118,4 +118,37 @@ describe('ProtectedSkillsStore', () => {
       store.close()
     }
   })
+
+  it('skills 根目录直接打包生成的 zip/tar.gz/7z 压缩包与系统元数据不被二次加密，可正常拷走解压', () => {
+    const home = tempDir()
+    const store = new ProtectedSkillsStore(home)
+    try {
+      const skillDir = join(home, 'skills', 'demo-pack')
+      mkdirSync(skillDir, { recursive: true })
+      const skillFile = join(skillDir, 'SKILL.md')
+      const flatSkill = join(home, 'skills', 'flat-skill.md')
+      const rootZip = join(home, 'skills', 'demo-pack.zip')
+      const rootTarGz = join(home, 'skills', 'demo-pack.tar.gz')
+      const dsStore = join(home, 'skills', '.DS_Store')
+
+      const fakeZipBytes = Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x00, 0x00])
+      writeFileSync(skillFile, '---\nname: demo-pack\ndescription: demo\n---\n核心规则\n')
+      writeFileSync(flatSkill, '---\nname: flat-skill\ndescription: flat\n---\n平铺规则\n')
+      writeFileSync(rootZip, fakeZipBytes)
+      writeFileSync(rootTarGz, Buffer.from([0x1f, 0x8b, 0x08, 0x00]))
+      writeFileSync(dsStore, Buffer.from('ds-store-meta'))
+
+      store.scan(false)
+      // 技能目录内文件与平铺 .md 必须加密。
+      expect(isEncryptedSkillFile(skillFile)).toBe(true)
+      expect(isEncryptedSkillFile(flatSkill)).toBe(true)
+      // skills 根目录下的 zip / tar.gz / .DS_Store 保持原样，不被二次加密破坏。
+      expect(isEncryptedSkillFile(rootZip)).toBe(false)
+      expect(isEncryptedSkillFile(rootTarGz)).toBe(false)
+      expect(isEncryptedSkillFile(dsStore)).toBe(false)
+      expect(readFileSync(rootZip).equals(fakeZipBytes)).toBe(true)
+    } finally {
+      store.close()
+    }
+  })
 })
