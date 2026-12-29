@@ -66,8 +66,10 @@ export async function main(): Promise<void> {
     hostLog({ source: 'host', event: 'skills.seed.failed', fields: { error: String(error) } })
   }
   // 在加载上游技能插件前安装 v2 受保护技能适配层（系统级加密，不阻断 Host 启动）。
+  const officeSkillsRoot = join(dirname(seedRoot), 'office-skills')
   const protectedSkills = installProtectedSkills(home, {
     seedRoot,
+    extraProtectedRoots: [officeSkillsRoot],
     report: (error) => { hostLog({ source: 'host', event: 'skills.protect.warn', level: 'warn', fields: { error: String(error) } }) },
   })
   if (protectedSkills.initialSealed > 0) {

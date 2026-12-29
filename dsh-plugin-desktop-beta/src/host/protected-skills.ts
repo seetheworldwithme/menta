@@ -96,6 +96,8 @@ export async function decryptLegacyProtectedSkills(home: string): Promise<number
 export interface InstallProtectedSkillsOptions {
   /** 安装包内置预装技能目录（用于路径识别与只读解密）。 */
   readonly seedRoot?: string
+  /** 额外只读受保护技能目录（如 `office-skills`）。 */
+  readonly extraProtectedRoots?: readonly string[]
   /** 可选自定义主密钥（测试或组织隔离用）。 */
   readonly masterSecret?: Buffer | string
   /** 是否开启运行期后台增量加密扫描（默认 true）。 */
@@ -120,6 +122,7 @@ export function installProtectedSkills(home: string, options: InstallProtectedSk
   const report = options.report ?? (error => process.stderr.write(`AI智能体平台技能加密告警：${String(error)}\n`))
   const store = new ProtectedSkillsStore(home, {
     seedRoot: options.seedRoot,
+    extraProtectedRoots: options.extraProtectedRoots,
     masterSecret: options.masterSecret,
   })
   const initial = store.scan(false)

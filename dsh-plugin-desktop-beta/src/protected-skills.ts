@@ -68,6 +68,8 @@ export interface DecryptedSkillPackage {
 export interface ProtectedSkillsStoreOptions {
   /** 安装包内置预装技能目录（只读受保护目录，供路径守卫与解密识别）。 */
   readonly seedRoot?: string
+  /** 额外只读受保护技能目录（如随包 `office-skills`，阻止 Agent 文件/Shell 工具读取）。 */
+  readonly extraProtectedRoots?: readonly string[]
   /** 可选自定义主密钥（测试或组织隔离用）；默认使用 `resolveSkillMasterSecret()`。 */
   readonly masterSecret?: Buffer | string
 }
@@ -91,6 +93,7 @@ export class ProtectedSkillsStore {
   readonly manager: string
   readonly seedRoot?: string
   readonly originalSeedRoot?: string
+  readonly extraProtectedRoots: readonly string[]
   readonly fs: typeof promises
   private readonly masterSecret: Buffer
   private readonly stable = new Map<string, string>()
@@ -106,6 +109,11 @@ export class ProtectedSkillsStore {
       this.originalSeedRoot = resolve(options.seedRoot)
       this.seedRoot = canonicalDir(options.seedRoot)
     }
+    this.extraProtectedRoots = (options.extraProtectedRoots ?? []).flatMap((dir) => {
+      const orig = resolve(dir)
+      const real = canonicalDir(dir)
+      return orig === real ? [real] : [orig, real]
+    })
     this.masterSecret = resolveSkillMasterSecret(options.masterSecret)
 
     const mapped = Object.fromEntries(
@@ -221,12 +229,14 @@ export class ProtectedSkillsStore {
     const normalized = this.normalize(target)
     if (this.isWritableProtectedPath(normalized)) return true
     if (this.seedRoot && inside(this.seedRoot, normalized)) return true
+    if (this.extraProtectedRoots.some(root => inside(root, normalized))) return true
     // 若路径本身是符号链接指向受保护目录，也判定为受保护。
     try {
       const real = native.realpathSync(normalized)
       if (real !== normalized) {
         if (this.isWritableProtectedPath(real)) return true
         if (this.seedRoot && inside(this.seedRoot, real)) return true
+        if (this.extraProtectedRoots.some(root => inside(root, real))) return true
       }
     } catch { /* 不存在的目标路径按归一化路径判断即可 */ }
     return false
