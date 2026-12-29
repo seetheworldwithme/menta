@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync, readFileSync, writeFileSync, mkdirSync, copyFileSy
 import { spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { DesktopLicense, DAY, deviceCode, verifyLicense } from '../src/license.ts'
+import { DesktopLicense, DAY, deviceCode, selectDeviceMacs, verifyLicense } from '../src/license.ts'
 import { licenseRemainingTime } from '../src/license-time.ts'
 
 test('remaining time displays days, hours, minutes and seconds and stops at zero', () => {
@@ -156,6 +156,68 @@ test('corrupt or unreadable storage fails closed and a new signed license can re
   assert.equal(JSON.parse(Buffer.from(readFileSync(file, 'utf8'), 'base64').toString()).trialStartedAt, 0)
   const broken = new DesktopLicense({ ...options, encrypt: () => { throw new Error('keychain unavailable') } })
   assert.equal(broken.snapshot().allowed, false)
+}))
+test('selectDeviceMacs filters macOS placeholder 02:00:00:00:00:00 and prioritizes physical NICs across macOS, Linux, and Windows', () => {
+  const nic = (macAddress: string, internal = false) => [{ address: '192.168.1.2', netmask: '255.255.255.0', family: 'IPv4' as const, mac: macAddress, internal, cidr: '192.168.1.2/24' }]
+  // macOS: filters 02:00:00:00:00:00, picks en0 ahead of anpi0 / bridge100 / awdl0 / vmenet0.
+  assert.deepEqual(selectDeviceMacs({
+    lo0: nic('00:00:00:00:00:00', true),
+    anpi0: nic('16:89:3d:8a:17:e1'),
+    awdl0: nic('02:00:00:00:00:00'),
+    bridge100: nic('02:00:00:00:00:00'),
+    vmenet0: nic('8e:37:7c:a7:28:8a'),
+    en0: nic('56:51:3d:59:0d:6f'),
+  }), ['56:51:3d:59:0d:6f', '16:89:3d:8a:17:e1', '8e:37:7c:a7:28:8a'])
+
+  // Linux (Kylin / Ubuntu): picks physical enp3s0 ahead of docker0 (02:42:...) and veth*.
+  assert.deepEqual(selectDeviceMacs({
+    docker0: nic('02:42:ac:11:00:01'),
+    veth1234: nic('02:42:ac:11:00:02'),
+    enp3s0: nic('d8:bb:c1:12:34:56'),
+  }), ['d8:bb:c1:12:34:56', '02:42:ac:11:00:01', '02:42:ac:11:00:02'])
+
+  // Windows: picks physical Ethernet ahead of Hyper-V vEthernet (00:15:5d:...) and VMware (00:50:56:...).
+  assert.deepEqual(selectDeviceMacs({
+    'vEthernet (WSL)': nic('00:15:5d:12:34:56'),
+    'VMware Network Adapter VMnet8': nic('00:50:56:c0:00:08'),
+    '以太网': nic('a4:bb:6d:77:88:99'),
+  }), ['a4:bb:6d:77:88:99', '00:50:56:c0:00:08', '00:15:5d:12:34:56'])
+})
+test('device-mismatch exposes the live device code and recovers with a newly signed license without granting a new trial', () => fixture(({ license, file, options, initial, setMacs, setTime }) => {
+  const newMac = 'a4:bb:6d:11:22:33'
+  setTime(initial + 10 * DAY)
+  license.snapshot()
+  setMacs([newMac])
+  const mismatched = license.snapshot()
+  assert.equal(mismatched.status, 'device-mismatch')
+  assert.equal(mismatched.allowed, false)
+  // 界面展示当前在线网卡的新设备码，而非已失效旧网卡的设备码。
+  assert.equal(mismatched.device, deviceCode(newMac))
+  // 旧设备激活码或无关设备激活码仍被拒绝。
+  assert.throws(() => license.activate(token(deviceCode(mac), initial + 10 * DAY, initial + 40 * DAY)), /device-mismatch/)
+  assert.throws(() => license.activate(token(deviceCode('99:88:77:66:55:44'), initial + 10 * DAY, initial + 40 * DAY)), /device-mismatch/)
+  // 用新设备码签发的有效激活码立即恢复绑定并激活，且不赠送新 30 天试用。
+  license.activate(token(deviceCode(newMac), initial + 10 * DAY, initial + 40 * DAY))
+  const recovered = license.snapshot()
+  assert.equal(recovered.status, 'active')
+  assert.equal(recovered.allowed, true)
+  assert.equal(recovered.remainingDays, 30)
+  const stored = JSON.parse(Buffer.from(readFileSync(file, 'utf8'), 'base64').toString())
+  assert.equal(stored.mac, newMac)
+  assert.equal(stored.trialStartedAt, 0)
+  assert.equal(new DesktopLicense(options).snapshot().status, 'active')
+}))
+test('legacy unactivated macOS placeholder 02:00:00:00:00:00 auto-heals to live NIC without resetting trial', () => fixture(({ file, options, initial, setTime }) => {
+  writeFileSync(file, options.encrypt(JSON.stringify({ version: 1, mac: '02:00:00:00:00:00', trialStartedAt: initial, lastSeen: initial + 5 * DAY })))
+  setTime(initial + 10 * DAY)
+  const healed = new DesktopLicense(options)
+  const snap = healed.snapshot()
+  assert.equal(snap.status, 'trial')
+  assert.equal(snap.device, deviceCode(mac))
+  assert.equal(snap.remainingDays, 20)
+  const stored = JSON.parse(Buffer.from(readFileSync(file, 'utf8'), 'base64').toString())
+  assert.equal(stored.mac, mac)
+  assert.equal(stored.trialStartedAt, initial)
 }))
 test('owner tool generates keys once and signs the requested number of days', () => {
   const directory = mkdtempSync(join(tmpdir(), 'localbuddy-issuer-'))
