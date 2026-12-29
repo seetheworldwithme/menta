@@ -13,6 +13,7 @@ export default defineConfig([
     outDir: 'lib', format: 'esm', platform: 'node', target: 'es2024',
     fixedExtension: false, dts: false, clean: true,
     deps: { neverBundle: ['electron'] },
+    define: { __AI_PLATFORM_SKILL_KEY_OVERRIDE__: JSON.stringify(process.env.AI_PLATFORM_SKILL_KEY ?? '') },
   },
   ...['preload-app', 'preload-shell', 'preload-platform-account'].map(name => ({
     entry: { [name]: `src/${name}.ts` },

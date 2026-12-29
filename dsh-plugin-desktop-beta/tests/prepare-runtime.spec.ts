@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
 import { primaryRuntimePayloadDigest, readPrimaryRuntimeLock } from '../scripts/primary-runtime.ts'
 import { expectedNextVersion, nextRuntimeBuildPaths, nextRuntimeTargets, officeSkillsDirectory, primaryRuntimeDirectory, reusableNextRuntimeTree, verifyNextRuntimeTree, type NextRuntimeArch } from '../scripts/prepare-runtime.ts'
+import { encryptSkillBuffer } from '../src/skill-crypto.ts'
 
 const roots: string[] = []
 afterEach(() => { for (const path of roots.splice(0)) rmSync(path, { recursive: true, force: true }) })
@@ -42,7 +43,7 @@ function writePayload(runtimeRoot: string, arch: NextRuntimeArch, options: Paylo
   if (!options.omit?.includes('seed-skills')) {
     const seeds = join(runtimeRoot, arch, 'seed-skills')
     mkdirSync(join(seeds, 'demo'), { recursive: true })
-    writeFileSync(join(seeds, 'demo', 'SKILL.md'), '')
+    writeFileSync(join(seeds, 'demo', 'SKILL.md'), encryptSkillBuffer(Buffer.from('---\nname: demo\ndescription: demo\n---\n')))
   }
   if (!options.omit?.includes('sensevoice-models')) {
     const models = join(runtimeRoot, arch, 'sensevoice-models')
@@ -134,6 +135,11 @@ it('rejects missing entry points and Office resources', () => {
   writePayload(seeds, 'arm64', { omit: ['seed-skills'] })
   writePayload(seeds, 'x64')
   expect(() => verifyNextRuntimeTree(seeds, 'darwin', '2.0.0-beta.1')).toThrow('missing arm64 seeded skills')
+  const plainSeeds = fixture()
+  writePayload(plainSeeds, 'arm64')
+  writePayload(plainSeeds, 'x64')
+  writeFileSync(join(plainSeeds, 'arm64', 'seed-skills', 'demo', 'SKILL.md'), '---\nname: demo\ndescription: plain\n---\n')
+  expect(() => verifyNextRuntimeTree(plainSeeds, 'darwin', '2.0.0-beta.1')).toThrow('unencrypted arm64 seeded skills')
   const models = fixture()
   writePayload(models, 'arm64', { omit: ['sensevoice-models'] })
   writePayload(models, 'x64')

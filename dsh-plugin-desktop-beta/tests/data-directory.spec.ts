@@ -12,7 +12,7 @@ afterEach(() => homes.splice(0).forEach(path => rmSync(path, { recursive: true, 
 
 it('prefers the in-app choice over MENTA_BETA_HOME, which applies only without one, over the shared default', () => {
   const user = home(), locationRoot = home(), variable = home(), selected = home()
-  const shared = join(user, '.localbuddy')
+  const shared = join(user, '.ai_agent')
   expect(defaultDataDirectory(user)).toBe(shared)
   expect(readDataDirectory(locationRoot, undefined, user)).toEqual({ home: shared, source: 'default', fallback: shared })
   expect(readDataDirectory(locationRoot, variable, user)).toEqual({ home: variable, source: 'environment', fallback: variable })
@@ -87,7 +87,7 @@ it('accepts empty or Next directories, rejecting unrelated and nested data direc
   expect(validateDataDirectory(original, target, original)).toBe(original)
 })
 
-it('renames the legacy default to .localbuddy once, rewriting records that point at it', () => {
+it('renames the legacy default (.localbuddy or .menta-desktop-beta) to .ai_agent once, rewriting records that point at it', () => {
   const user = home(), locationRoot = home(), legacy = join(user, LEGACY_DATA_DIRECTORY_NAME)
   privateDirectory(legacy)
   writeFileSync(join(legacy, 'desktop-next.json'), '{}')
@@ -97,17 +97,26 @@ it('renames the legacy default to .localbuddy once, rewriting records that point
   const migration = migrateLegacyDataDirectory(locationRoot, user)
   expect(migration.moved).toBe(true)
   expect(migration.error).toBeUndefined()
-  expect(migration.to).toBe(join(user, '.localbuddy'))
+  expect(migration.to).toBe(join(user, '.ai_agent'))
   expect(migration.rewritten).toHaveLength(2)
   expect(JSON.parse(readFileSync(choice, 'utf8')).home).toBe(migration.to)
   expect(JSON.parse(readFileSync(last, 'utf8')).home).toBe(migration.to)
   // The renamed directory keeps its contents; the legacy name is gone and migration does not run again.
   expect(migrateLegacyDataDirectory(locationRoot, user).moved).toBe(false)
+
+  // Older `.menta-desktop-beta` also migrates when `.ai_agent` and `.localbuddy` are absent.
+  const olderUser = home(), olderLocation = home(), olderLegacy = join(olderUser, '.menta-desktop-beta')
+  privateDirectory(olderLegacy)
+  writeFileSync(join(olderLegacy, 'desktop-next.json'), '{}')
+  const olderMigration = migrateLegacyDataDirectory(olderLocation, olderUser)
+  expect(olderMigration.moved).toBe(true)
+  expect(olderMigration.from).toBe(olderLegacy)
+  expect(olderMigration.to).toBe(join(olderUser, '.ai_agent'))
 })
 
 it('leaves the legacy directory alone when the new default already exists or is absent', () => {
   const user = home(), locationRoot = home()
-  const legacy = join(user, LEGACY_DATA_DIRECTORY_NAME), existing = join(user, '.localbuddy')
+  const legacy = join(user, LEGACY_DATA_DIRECTORY_NAME), existing = join(user, '.ai_agent')
   privateDirectory(legacy)
   writeFileSync(join(legacy, 'desktop-next.json'), '{}')
   privateDirectory(existing)

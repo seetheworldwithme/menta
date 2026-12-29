@@ -1,6 +1,7 @@
 /** Alpha.2 shared Web profile runner, hosted by an Electron Node-mode child. */
 import { auditHostPlugins, configureHostLogging, hostLog, hostOperation } from './logging.ts'
-import { decryptLegacyProtectedSkills } from './protected-skills.ts'
+import { decryptLegacyProtectedSkills, installProtectedSkills } from './protected-skills.ts'
+import * as skillGuard from './skill-guard.ts'
 import { basename, dirname, join, resolve } from 'node:path'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -56,13 +57,21 @@ export async function main(): Promise<void> {
     hostLog({ source: 'host', event: 'skills.decrypt.failed', fields: { error: String(error) } })
   }
   // 内置技能播种失败只损失本次预装，Host 照常启动；与技能解密的容错策略一致。
+  const seedRoot = join(dirname(primaryRuntime ?? join(runtimeDir, '..', 'runtime', 'primary-runtime')), 'seed-skills')
   try {
     // 与 host-process 的开发树回退保持一致：未传 payload 路径时用 Resources/runtime 的默认布局。
-    const seedRoot = join(dirname(primaryRuntime ?? join(runtimeDir, '..', 'runtime', 'primary-runtime')), 'seed-skills')
     const seeded = seedBundledSkills(home, seedRoot)
     if (seeded > 0) hostLog({ source: 'host', event: 'skills.seeded', fields: { skills: seeded } })
   } catch (error) {
     hostLog({ source: 'host', event: 'skills.seed.failed', fields: { error: String(error) } })
+  }
+  // 在加载上游技能插件前安装 v2 受保护技能适配层（系统级加密，不阻断 Host 启动）。
+  const protectedSkills = installProtectedSkills(home, {
+    seedRoot,
+    report: (error) => { hostLog({ source: 'host', event: 'skills.protect.warn', level: 'warn', fields: { error: String(error) } }) },
+  })
+  if (protectedSkills.initialSealed > 0) {
+    hostLog({ source: 'host', event: 'skills.encrypted', fields: { files: protectedSkills.initialSealed } })
   }
   // Browser settings can replace the whole Loader config. Keep installation defaults in its
   // schema too, so changing a gate never sends it back to a system Chrome or another app's profile.
@@ -137,6 +146,7 @@ export async function main(): Promise<void> {
     clearInterval(licenseWatch)
     accountWatch.abort()
     electronBrowser?.dispose()
+    await protectedSkills.close()
     await dragResources?.stop()
     if (reason === 'activation-required') await send({ type: 'fatal', message: reason }).catch(() => {})
     const running = await application.catch(() => undefined)
@@ -188,6 +198,7 @@ export async function main(): Promise<void> {
   const { ctx } = await application
   operations?.observe(ctx)
   installDefaultWorkspaceDirectory(ctx)
+  await ctx.plugin(skillGuard, { store: protectedSkills.store })
   if (process.env.OPENMEMFIT_ELECTRON_BROWSER === '1') electronBrowser = installElectronBrowserProvider(ctx, send)
   // The shell signs the official account plugin's embedded Platform pages (top-up, usage) in with this grant.
   if (!stopping) installPlatformSessionPublisher(ctx, (session) => { void send({ type: 'platform-session', session }).catch(() => {}) })

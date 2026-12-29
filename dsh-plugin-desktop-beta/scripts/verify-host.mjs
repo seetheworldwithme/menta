@@ -98,20 +98,28 @@ try {
     assert.equal(reply.ok, true, JSON.stringify(reply))
     return reply.data
   }
-  const skillName = 'plain-host-created'
-  const skillBody = 'Host 页面创建的技能正文'
+  const skillName = 'encrypted-host-created'
+  const skillBody = 'Host 页面创建的受保护技能正文'
   const createdSkill = await skillsApi('create', { name: skillName, description: '技能 Host 冒烟', body: skillBody })
-  assert.ok(readFileSync(createdSkill.path, 'utf8').includes(skillBody), '页面保存必须直接写明文')
+  const createdRaw = readFileSync(createdSkill.path)
+  assert.equal(createdRaw.includes(Buffer.from(skillBody, 'utf8')), false, '页面保存必须直接写密文，磁盘不可含明文')
   assert.equal((await skillsApi('detail', { name: skillName })).body, skillBody)
   assert.ok((await skillsApi('state')).roots.find(row => row.key === 'dsh').skills.some(row => row.name === skillName), '页面列表必须显示技能')
-  const copiedDirectory = join(home, 'skills', 'plain-host-copied')
+  const copiedDirectory = join(home, 'skills', 'encrypted-host-copied')
   mkdirSync(copiedDirectory, { recursive: true })
   const copiedFile = join(copiedDirectory, 'SKILL.md')
-  writeFileSync(copiedFile, '---\nname: plain-host-copied\ndescription: 手动复制导入\n---\n\n手动复制的技能正文\n')
-  await new Promise(resolve => setTimeout(resolve, 300))
-  assert.ok(readFileSync(copiedFile, 'utf8').includes('手动复制的技能正文'), '运行中复制的技能必须保持明文')
-  assert.equal((await skillsApi('detail', { name: 'plain-host-copied' })).body, '手动复制的技能正文')
-  console.log('verify-host: skills page create/list/detail and plain automatic import passed')
+  const copiedBody = '手动复制导入的受保护技能正文'
+  writeFileSync(copiedFile, `---\nname: encrypted-host-copied\ndescription: 手动复制导入\n---\n\n${copiedBody}\n`)
+  // 等待后台纯 Node 防抖扫描完成两次稳定态观察并自动落盘密文。
+  let encryptedOnDisk = false
+  for (const started = Date.now(); Date.now() - started < 8_000;) {
+    const raw = readFileSync(copiedFile)
+    if (!raw.includes(Buffer.from(copiedBody, 'utf8'))) { encryptedOnDisk = true; break }
+    await new Promise(resolve => setTimeout(resolve, 250))
+  }
+  assert.equal(encryptedOnDisk, true, '运行中复制入库的技能必须自动加密为密文')
+  assert.equal((await skillsApi('detail', { name: 'encrypted-host-copied' })).body, copiedBody)
+  console.log('verify-host: skills page create/list/detail and encrypted automatic import passed')
   if (host.dragResources !== undefined) {
     // Native file drags borrow a Session's workspace file only after the real Host authorizes it over its IPC channel.
     const { sessionFileAddress } = await import('@deepseek-ai/dsh-util-workspace-path')

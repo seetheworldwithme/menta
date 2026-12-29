@@ -7,6 +7,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parsePrimaryRuntime, workspaceDependencyPaths, type PrimaryRuntimeManifest } from '@deepseek-ai/dsh-tool-workspace-dependencies'
 import { macSmokeArchitecture } from '../../dsh-plugin-desktop/scripts/mac-universal.ts'
+import { isEncryptedSkillFile } from '../src/skill-crypto.ts'
 import { downloadPrimaryRuntimeAsset, machOArchitectures, prepareOfficeSkillAssets, preparePrimaryRuntime, primaryRuntimePayloadDigest, readPrimaryRuntimeLock, rosettaAvailable, smokePrimaryRuntime, type PrimaryRuntimeTarget } from './primary-runtime.ts'
 
 /** CPU of one bundled payload. */
@@ -242,9 +243,13 @@ export function verifyNextRuntimeTree(runtimeRoot: string, platform: NodeJS.Plat
     for (const skill of ['office', 'office-docx', 'office-pptx', 'office-xlsx', 'office-render', 'office-recalculate', 'office-export-pdf']) {
       requireFile(join(skills, skill, 'SKILL.md'), `${arch} ${skill} skill`)
     }
-    // 预装技能缺失说明运行时树是加此功能前准备的旧缓存，强制重新 prepare。
+    // 预装技能缺失或未加密说明运行时树是加此功能前准备的旧缓存，强制重新 prepare。
     const seeds = join(runtimeRoot, arch, 'seed-skills')
     if (!existsSync(seeds) || readdirSync(seeds).length === 0) throw new Error(`Next runtime: missing ${arch} seeded skills: ${seeds}`)
+    const sampleSkillDir = readdirSync(seeds).find(name => existsSync(join(seeds, name, 'SKILL.md')))
+    if (!sampleSkillDir || !isEncryptedSkillFile(join(seeds, sampleSkillDir, 'SKILL.md'))) {
+      throw new Error(`Next runtime: unencrypted ${arch} seeded skills: ${seeds}`)
+    }
     const models = join(runtimeRoot, arch, 'sensevoice-models')
     for (const file of ['model.int8.onnx', 'tokens.txt', 'silero_vad.onnx']) requireFile(join(models, file), `${arch} speech model`)
     verified.push({ arch, directory, manifest })
