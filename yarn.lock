@@ -18488,7 +18488,6 @@ __metadata:
     diff: "npm:^9.0.0"
     dsh-bi-dashboard: "npm:0.5.0"
     dsh-browser-playwright-codex: "npm:0.7.7"
-    dsh-community-market: "npm:0.1.0-dev.0"
     dsh-db-tool: "npm:1.10.3"
     dsh-image-gen: "npm:0.14.2"
     dsh-knowledge-base: "npm:0.1.5"

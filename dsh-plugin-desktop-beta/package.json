@@ -40,12 +40,12 @@
     "dist:win": "node scripts/package.ts win",
     "dist:win-portable": "node scripts/package.ts win-portable",
     "dist:linux": "node scripts/package.ts linux",
-    "check:mac-package:platform": "yarn workspace dsh-community-market build && yarn build && yarn verify:frontend",
-    "check:win-package:platform": "yarn workspace dsh-community-market build && yarn build && yarn verify:frontend",
-    "check:linux-package:platform": "yarn workspace dsh-community-market build && yarn build && yarn verify:frontend",
-    "check:mac-package": "yarn workspace dsh-community-market build && yarn build && yarn verify:frontend",
-    "check:win-package": "yarn workspace dsh-community-market build && yarn build && yarn verify:frontend",
-    "check:linux-package": "yarn workspace dsh-community-market build && yarn build && yarn verify:frontend",
+    "check:mac-package:platform": "yarn build && yarn verify:frontend",
+    "check:win-package:platform": "yarn build && yarn verify:frontend",
+    "check:linux-package:platform": "yarn build && yarn verify:frontend",
+    "check:mac-package": "yarn build && yarn verify:frontend",
+    "check:win-package": "yarn build && yarn verify:frontend",
+    "check:linux-package": "yarn build && yarn verify:frontend",
     "prepare:browser": "node ../dsh-plugin-desktop/scripts/prepare-browser-runtime.mjs .",
     "verify:openmemfit-capabilities": "node scripts/verify-openmemfit-capabilities.mjs",
     "verify:openmemfit-browser": "node scripts/verify-openmemfit-browser.mjs",
@@ -253,7 +253,6 @@
     "cc-safety-net": "2.11.1",
     "dsh-bi-dashboard": "0.5.0",
     "dsh-browser-playwright-codex": "0.7.7",
-    "dsh-community-market": "0.1.0-dev.0",
     "dsh-db-tool": "1.10.3",
     "dsh-image-gen": "0.14.2",
     "dsh-knowledge-base": "0.1.5",
@@ -351,7 +350,6 @@
       "patch": "./cordis.patch.yml"
     },
     "optionalBundles": [
-      "dsh-community-market",
       "dshmarket",
       "@agents-anywhere/dsh-bridge-next",
       "@deepseek-ai/dsh-experimental-subagent-oar",
@@ -372,12 +370,6 @@
       "dsh-image-gen",
       "dsh-ppt-maker",
       "@deepseek-ai/dsh-cua-bundle"
-    ],
-    "exclusiveBundles": [
-      [
-        "dsh-community-market",
-        "dshmarket"
-      ]
     ]
   },
   "build": {

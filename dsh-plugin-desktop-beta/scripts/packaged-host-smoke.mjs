@@ -18,10 +18,10 @@ const runtime = new NextDesktopRuntime({ root, home, primaryRuntime: join(dirnam
 try {
   runtime.initialize()
   runtime.profiles.ensure('desktop')
-  // The Community Market bundle loads from the archive; remote control stays off because the
-  // bridge shares its state directory with the user's other editions; the native computer-use
-  // provider loads its library from the unpacked platform package when the Host activates it.
-  runtime.profiles.finishOnboarding('desktop', { features: { market: true, remoteControl: false }, computerUse: true })
+  // dshmarket loads from the archive; remote control stays off because the bridge shares its
+  // state directory with the user's other editions; the native computer-use provider loads its
+  // library from the unpacked platform package when the Host activates it.
+  runtime.profiles.finishOnboarding('desktop', { features: { market: false, dshMarket: true, remoteControl: false }, computerUse: true })
   if (!runtime.profiles.computerUseEnabled('desktop')) throw new Error('The smoke profile did not enable the native computer-use provider')
   // The badge skill bundle is off by default; enabled, the Host loads its provider from the unpacked copy through the resolver.
   // Official packages the installation offers among its optional bundles (Beta's OAR subagents) load from the archive.

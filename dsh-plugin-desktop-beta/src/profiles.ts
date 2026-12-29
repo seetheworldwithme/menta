@@ -40,6 +40,7 @@ interface ProfileManifest {
     openmemfitBundles?: number
     mentaWorkbench?: number
     knowledgeBundle?: 1
+    communityMarketRetired?: 1
     /**
      * Scheduled Tasks migration step: 1 carried 0.1.7 Web-row choices onto the
      * rc.2 optional bundle, 2 retired that bundle once upstream removed it.
@@ -54,7 +55,7 @@ interface ProfileManifest {
 function applyFeatures(manifest: ProfileManifest, features: Features): void {
   const optional = [AA_PACKAGE, COMMUNITY_MARKET_PACKAGE, DSH_MARKET_PACKAGE, OFFICIAL_MARKET_PACKAGE]
   manifest.dsh.profile.bundles = [...manifest.dsh.profile.bundles.filter(name => !optional.includes(name)),
-    ...(features.market ? [COMMUNITY_MARKET_PACKAGE] : []), ...(features.dshMarket ? [DSH_MARKET_PACKAGE] : []),
+    ...(features.dshMarket ? [DSH_MARKET_PACKAGE] : []),
     ...(features.officialMarket ? [OFFICIAL_MARKET_PACKAGE] : []), ...(features.remoteControl ? [AA_PACKAGE] : [])]
   manifest.dsh.desktopNextPlugins = 1
 }
@@ -145,6 +146,7 @@ export class NextProfiles {
     this.migrateOpenmemfitBundles(name, existing)
     this.migrateWorkbench(name, existing)
     this.migrateKnowledgeBase(name, existing)
+    this.migrateCommunityMarket(name, existing)
     return dir
   }
   create(name: string): string {
@@ -157,6 +159,7 @@ export class NextProfiles {
     this.migrateOpenmemfitBundles(name, false)
     this.migrateWorkbench(name, false)
     this.migrateKnowledgeBase(name, false)
+    this.migrateCommunityMarket(name, false)
     return dir
   }
   /** Select shipped defaults once; subsequent official-manager choices survive restarts and HMR. */
@@ -192,6 +195,18 @@ export class NextProfiles {
     if (backup) new NextRecovery(this).backup(name, 'before-knowledge-bundle')
     manifest.dsh.profile.bundles = [...new Set([...manifest.dsh.profile.bundles, KNOWLEDGE_BASE_PACKAGE])]
     manifest.dsh.knowledgeBundle = 1
+    atomicJson(join(this.directory(name), 'package.json'), manifest)
+  }
+  /** Retire the community market bundle from existing profiles once so its sidebar footer button never reappears. */
+  private migrateCommunityMarket(name: string, backup: boolean): void {
+    const manifest = this.manifest(name)
+    if (manifest.dsh.communityMarketRetired === 1) return
+    const bundles = manifest.dsh.profile.bundles
+    if (bundles.includes(COMMUNITY_MARKET_PACKAGE)) {
+      if (backup) new NextRecovery(this).backup(name, 'before-community-market-removal')
+      manifest.dsh.profile.bundles = bundles.filter(bundle => bundle !== COMMUNITY_MARKET_PACKAGE)
+    }
+    manifest.dsh.communityMarketRetired = 1
     atomicJson(join(this.directory(name), 'package.json'), manifest)
   }
   features(name: string): Features {

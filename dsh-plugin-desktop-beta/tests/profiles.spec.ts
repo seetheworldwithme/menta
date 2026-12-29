@@ -361,7 +361,7 @@ it('composes optional AA and Market while retaining the official Web layout', ()
   const profile = loadNextProfile(dir, manager.home)
   const rows = composeEntries([...profile.layers.map(layer => layer.patches), loadOverlayPatches('next', join(dir, 'desktop-next.cordis.patch.json'))])
   expect(rows.some(row => row.name === AA_PACKAGE && !row.disabled)).toBe(true)
-  expect(rows.some(row => row.name === COMMUNITY_MARKET_PACKAGE && !row.disabled)).toBe(true)
+  expect(rows.some(row => row.name === COMMUNITY_MARKET_PACKAGE)).toBe(false)
   expect(rows.some(row => row.name === DSH_MARKET_PACKAGE && !row.disabled)).toBe(true)
   expect(rows.some(row => row.id === 'ui-layout' && !row.disabled)).toBe(true)
   expect(rows.some(row => row.name === '@deepseek-ai/dsh-computer-use' && !row.disabled)).toBe(true)
@@ -372,7 +372,7 @@ it('composes optional AA and Market while retaining the official Web layout', ()
     join(dir, 'desktop-next.cordis.patch.json')]
   const reread = readNextProfilePatches(dir, manager.home, overlays)
   const reconciled = composeEntries([reread])
-  expect(reconciled.some(row => row.name === 'dsh-community-market' && !row.disabled)).toBe(true)
+  expect(reconciled.some(row => row.name === DSH_MARKET_PACKAGE && !row.disabled)).toBe(true)
   expect(reconciled.find(row => row.id === 'webserver')?.disabled).toBe(true)
   expect(reconciled.some(row => row.name === 'dsh-plugin-desktop-beta/webserver' && !row.disabled)).toBe(true)
   writeFileSync(profile.patchPath, '- id: ui-sidebar-browser\n  disabled: true\n- id: computer-use-cua-driver-native\n  disabled: false\n')
@@ -384,7 +384,23 @@ it('composes optional AA and Market while retaining the official Web layout', ()
   expect(pending.find(row => row.id === 'ui-sidebar-browser')?.disabled).toBe(false)
   manager.setFeatures('desktop', { remoteControl: false, market: false })
   const disabled = composeEntries([...loadNextProfile(dir, manager.home).layers.map(layer => layer.patches), loadOverlayPatches('next', join(dir, 'desktop-next.cordis.patch.json'))])
-  expect(disabled.some(row => !row.disabled && (row.name === AA_PACKAGE || row.name === 'dsh-community-market'))).toBe(false)
+  expect(disabled.some(row => !row.disabled && (row.name === AA_PACKAGE || row.name === DSH_MARKET_PACKAGE || row.name === COMMUNITY_MARKET_PACKAGE))).toBe(false)
+})
+
+it('retires dsh-community-market from existing profiles once during migration', () => {
+  const manager = profiles()
+  const dir = manager.ensure('desktop')
+  const file = join(dir, 'package.json')
+  const manifest = JSON.parse(readFileSync(file, 'utf8'))
+  delete manifest.dsh.communityMarketRetired
+  manifest.dsh.profile.bundles = [...WEB_BUNDLES, COMMUNITY_MARKET_PACKAGE, DSH_MARKET_PACKAGE]
+  writeFileSync(file, JSON.stringify(manifest))
+  manager.ensure('desktop')
+  const migrated = JSON.parse(readFileSync(file, 'utf8'))
+  expect(migrated.dsh.communityMarketRetired).toBe(1)
+  expect(migrated.dsh.profile.bundles).not.toContain(COMMUNITY_MARKET_PACKAGE)
+  expect(migrated.dsh.profile.bundles).toContain(DSH_MARKET_PACKAGE)
+  expect(readdirSync(join(manager.home, 'recovery'))).toHaveLength(1)
 })
 
 it('shares AA defaults across Profiles and replaces legacy generated state overrides', () => {
@@ -454,11 +470,11 @@ it('migrates legacy switches once and preserves later official plugin selections
     .not.toContain('dsh-plugin-desktop-beta')
   expect(readdirSync(join(manager.home, 'recovery'))).toHaveLength(1)
   // The official manager writes the bundle list, with no shell feature flag write.
-  migrated.dsh.profile.bundles = [...WEB_BUNDLES, COMMUNITY_MARKET_PACKAGE, DSH_MARKET_PACKAGE]
+  migrated.dsh.profile.bundles = [...WEB_BUNDLES, DSH_MARKET_PACKAGE]
   writeFileSync(file, JSON.stringify(migrated))
   manager.ensure('desktop')
   loadNextProfile(dir, manager.home)
-  expect(manager.features('desktop')).toEqual({ market: true, remoteControl: false, dshMarket: true })
+  expect(manager.features('desktop')).toEqual({ market: false, remoteControl: false, dshMarket: true })
   const overlay = JSON.parse(readFileSync(join(dir, 'desktop-next.cordis.patch.json'), 'utf8'))
   expect(overlay.every((row: object) => !Object.hasOwn(row, 'disabled'))).toBe(true)
   manager.create('work')

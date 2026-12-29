@@ -9,7 +9,6 @@ import type {} from '@deepseek-ai/dsh-plugin-market/types'
 import {
   Button, IconWarningOutlineRegular, Modal, PluginArtworkDefault, PluginArtworkSubagent, StateDot, Switch, Tag,
 } from '@deepseek-ai/dsh-client-ui-primitives'
-import { readMarketState } from '../../../dsh-community-market/src/client/api.ts'
 import { Choice, MARKET_OPTIONS, marketBody, marketTitle } from './DesktopSettingsSection.tsx'
 import { en as desktopEn, zh as desktopZh, type DesktopSettingsLocaleKey } from '../../../dsh-plugin-desktop/src/client/desktop-settings-locales.ts'
 import { ComputerUseSettings } from './computer-use.tsx'
@@ -55,9 +54,7 @@ function getBundlesCache(context: Context): BundlesCacheEntry {
   let entry = bundlesCache.get(context)
   if (!entry) {
     const official = readOfficialBundles(context)
-    const community = official?.find(row => row.name === COMMUNITY)
-    const market = official?.find(row => row.name === MARKET)
-    const preferredMarket: MarketName = market?.enabled && !community?.enabled ? MARKET : COMMUNITY
+    const preferredMarket: MarketName = MARKET
     entry = {
       loaded: official !== undefined,
       bundles: official ?? [],
@@ -69,10 +66,7 @@ function getBundlesCache(context: Context): BundlesCacheEntry {
     if (official !== undefined) {
       entry.loaded = true
       entry.bundles = official
-      const community = official.find(row => row.name === COMMUNITY)
-      const market = official.find(row => row.name === MARKET)
-      if (market?.enabled && !community?.enabled) entry.preferredMarket = MARKET
-      else if (community?.enabled && !market?.enabled) entry.preferredMarket = COMMUNITY
+      entry.preferredMarket = MARKET
     }
   }
   return entry
@@ -197,12 +191,11 @@ function PluginControls({ context, t: translate, onOpenBundle, onOpenItem }: Pro
         </div>
       </div>
       <div className="dshNextMarketChoices" role="radiogroup" aria-labelledby="next-market-title">
-        {MARKET_OPTIONS.filter(option => option.id !== 'disabled').map(option => {
-          const isCommunity = option.id === 'community-market'
-          const row = isCommunity ? community : market
+        {MARKET_OPTIONS.filter(option => option.id !== 'disabled' && option.id !== 'community-market').map(option => {
+          const row = market
           return <Choice key={option.id} title={marketTitle(option, desktopText)} body={marketBody(option, desktopText)}
-            badge={isCommunity ? desktopText('beta') : undefined} selected={row?.enabled === true && !bothMarkets}
-            disabled={locked(row)} action={() => { void change([isCommunity ? COMMUNITY : MARKET], true) }} />
+            selected={row?.enabled === true && !bothMarkets}
+            disabled={locked(row)} action={() => { void change([MARKET], true) }} />
         })}
       </div>
       {bothMarkets && <p role="status" className="dshDesktopSettingsHint">{t('当前两个市场均已开启，请选择保留其中一个。', 'Both markets are currently enabled. Choose which one to keep.')}</p>}
@@ -269,7 +262,6 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
   const [revision, refresh] = useState(0)
 
   const busy = (key: string): boolean => busyKeys.includes(key)
-  const communityEnabled = bundles.find(row => row.name === COMMUNITY)?.enabled === true
   const dshMarketEnabled = bundles.find(row => row.name === MARKET)?.enabled === true
   const officialRow = bundles.find(row => row.name === OFFICIAL_MARKET)
   const officialEnabled = officialRow?.enabled === true
@@ -289,14 +281,6 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
     const controller = new AbortController()
     const loadRuntime = async (): Promise<void> => {
       const nextRuntime: { communitySources?: MarketRuntimeState['communitySources']; dshMarketRegion?: 'global' | 'china' } = {}
-      if (communityEnabled) {
-        try {
-          const state = await readMarketState(controller.signal)
-          nextRuntime.communitySources = state.sources
-        } catch {
-          // Fallback to default community provider if the host route is still warming up.
-        }
-      }
       if (dshMarketEnabled) {
         try {
           const response = await fetch('/dshmarket/settings', { cache: 'no-store', signal: controller.signal })
@@ -318,7 +302,7 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
     }
     void loadRuntime()
     return () => { disposed = true; controller.abort() }
-  }, [open, communityEnabled, dshMarketEnabled, officialEnabled, context, revision])
+  }, [open, dshMarketEnabled, officialEnabled, context, revision])
 
   const resolution = resolveActiveMarketSource(bundles, preferredMarket, runtime)
   const activeMarketDef = BUILT_IN_MARKET_SOURCES.find(item => item.key === resolution.marketKey) ?? BUILT_IN_MARKET_SOURCES[0]!
