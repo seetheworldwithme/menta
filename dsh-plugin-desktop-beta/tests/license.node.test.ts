@@ -1,11 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, sign, randomUUID } from 'node:crypto'
-import { mkdtempSync, rmSync, readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, symlinkSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { DesktopLicense, DAY, deviceCode, selectDeviceMacs, verifyLicense } from '../src/license.ts'
+import {
+  DesktopLicense, DAY, deviceCode, deviceMacs, parseMacOsHardwarePorts, parseWindowsGetmacCsv,
+  readLinuxSysfsCandidates, selectDeviceMacs, verifyLicense,
+} from '../src/license.ts'
 import { licenseRemainingTime } from '../src/license-time.ts'
 
 test('remaining time displays days, hours, minutes and seconds and stops at zero', () => {
@@ -219,6 +222,107 @@ test('legacy unactivated macOS placeholder 02:00:00:00:00:00 auto-heals to live 
   assert.equal(stored.mac, mac)
   assert.equal(stored.trialStartedAt, initial)
 }))
+test('parseMacOsHardwarePorts prioritizes built-in en0 permanent MAC over USB dock, private Wi-Fi MAC, and redacted getifaddrs', () => {
+  const sample = `
+Hardware Port: Ethernet Adapter (en4)
+Device: en4
+Ethernet Address: 16:89:3d:8a:17:c1
+
+Hardware Port: USB 10/100/1000 LAN
+Device: en7
+Ethernet Address: 98:fc:84:e5:2d:92
+
+Hardware Port: Thunderbolt Bridge
+Device: bridge0
+Ethernet Address: 36:5d:e9:59:2d:80
+
+Hardware Port: Wi-Fi
+Device: en0
+Ethernet Address: bc:d0:74:68:b7:26
+
+Hardware Port: Empty Port
+Device: en9
+Ethernet Address: N/A
+`
+  const hw = parseMacOsHardwarePorts(sample)
+  const nic = (macAddress: string) => [{ address: '192.168.1.2', netmask: '255.255.255.0', family: 'IPv4' as const, mac: macAddress, internal: false, cidr: '192.168.1.2/24' }]
+
+  // 1) 即使 os.networkInterfaces() 在沙盒/隐私限制下全部返回 02:00:00:00:00:00，仍稳定返回内置 en0 固化硬件 MAC。
+  const redacted = selectDeviceMacs({ en0: nic('02:00:00:00:00:00'), bridge100: nic('02:00:00:00:00:00') }, hw)
+  assert.equal(redacted[0], 'bc:d0:74:68:b7:26')
+
+  // 2) 当 en0 开启私有无线地址且外接 USB 网卡 en7 时，板载 en0 固化 MAC 仍排第一；旧随机 MAC 仍保留兼容历史激活。
+  const withLive = selectDeviceMacs({ en0: nic('56:51:3d:59:0d:6f'), en7: nic('98:fc:84:e5:2d:92') }, hw)
+  assert.equal(withLive[0], 'bc:d0:74:68:b7:26')
+  assert.ok(withLive.includes('56:51:3d:59:0d:6f'))
+  assert.ok(withLive.includes('98:fc:84:e5:2d:92'))
+})
+
+test('readLinuxSysfsCandidates reads offline PCI hardware NICs ahead of USB and virtual /devices/virtual/ NICs', () => {
+  const root = mkdtempSync(join(tmpdir(), 'localbuddy-sysfs-'))
+  try {
+    const pciDir = join(root, 'devices/pci0000:00/0000:00:1f.6/net/enp3s0')
+    const usbDir = join(root, 'devices/pci0000:00/usb1/1-2/net/enx98fc84e52d92')
+    const virtDir = join(root, 'devices/virtual/net/docker0')
+    const loDir = join(root, 'devices/virtual/net/lo')
+    const classNet = join(root, 'class/net')
+    for (const d of [pciDir, usbDir, virtDir, loDir, classNet]) mkdirSync(d, { recursive: true })
+
+    writeFileSync(join(pciDir, 'type'), '1\n')
+    writeFileSync(join(pciDir, 'address'), 'd8:bb:c1:12:34:56\n')
+    writeFileSync(join(pciDir, 'addr_assign_type'), '0\n')
+
+    writeFileSync(join(usbDir, 'type'), '1\n')
+    writeFileSync(join(usbDir, 'address'), '98:fc:84:e5:2d:92\n')
+
+    writeFileSync(join(virtDir, 'type'), '1\n')
+    writeFileSync(join(virtDir, 'address'), '02:42:ac:11:00:01\n')
+
+    writeFileSync(join(loDir, 'type'), '772\n')
+    writeFileSync(join(loDir, 'address'), '00:00:00:00:00:00\n')
+
+    symlinkSync(pciDir, join(classNet, 'enp3s0'))
+    symlinkSync(usbDir, join(classNet, 'enx98fc84e52d92'))
+    symlinkSync(virtDir, join(classNet, 'docker0'))
+    symlinkSync(loDir, join(classNet, 'lo'))
+
+    const candidates = readLinuxSysfsCandidates(classNet)
+    // 即使离线（os.networkInterfaces() 为空），板载 PCI 物理网卡也排第一位，其次 USB，最后 docker0，lo 被过滤。
+    const macs = selectDeviceMacs({}, candidates)
+    assert.deepEqual(macs, ['d8:bb:c1:12:34:56', '98:fc:84:e5:2d:92', '02:42:ac:11:00:01'])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('parseWindowsGetmacCsv reads disconnected physical NICs ahead of USB, Hyper-V, VMware, and VPN adapters', () => {
+  const sample = [
+    '"vEthernet (WSL)","Hyper-V Virtual Ethernet Adapter","00-15-5D-12-34-56","\\Device\\Tcpip_{1}"',
+    '"VMware Network Adapter VMnet8","VMware Virtual Ethernet Adapter for VMnet8","00-50-56-C0-00-08","\\Device\\Tcpip_{2}"',
+    '"USB Ethernet","Realtek USB GbE Family Controller","98-FC-84-E5-2D-92","\\Device\\Tcpip_{3}"',
+    '"以太网","Realtek PCIe GbE Family Controller","A4-BB-6D-77-88-99","媒体已断开连接"',
+    '"WLAN","Intel(R) Wi-Fi 6 AX201 160MHz","B8-9A-2A-11-22-33","Media disconnected"',
+    '"蓝牙网络连接","Bluetooth Device (Personal Area Network)","C0-DE-F0-11-22-33","媒体已断开连接"',
+    '"Clash","Clash Tunnel","N/A","Hardware not present"',
+  ].join('\r\n')
+  const hw = parseWindowsGetmacCsv(sample)
+  const macs = selectDeviceMacs({}, hw)
+  assert.equal(macs[0], 'a4:bb:6d:77:88:99')
+  assert.equal(macs[1], 'b8:9a:2a:11:22:33')
+  assert.equal(macs[2], '98:fc:84:e5:2d:92')
+  // 虚拟/蓝牙网卡仅作为兜底排在物理网卡之后
+  assert.ok(macs.indexOf('00:15:5d:12:34:56') > 2)
+  assert.ok(macs.indexOf('00:50:56:c0:00:08') > 2)
+  assert.ok(macs.indexOf('c0:de:f0:11:22:33') > 2)
+})
+
+test('deviceMacs returns at least one non-placeholder hardware MAC on the current host', () => {
+  const macs = deviceMacs(true)
+  assert.ok(macs.length > 0, 'expected at least one usable MAC on this machine')
+  assert.ok(!macs.includes('02:00:00:00:00:00'))
+  assert.ok(!macs.includes('00:00:00:00:00:00'))
+})
+
 test('owner tool generates keys once and signs the requested number of days', () => {
   const directory = mkdtempSync(join(tmpdir(), 'localbuddy-issuer-'))
   try {

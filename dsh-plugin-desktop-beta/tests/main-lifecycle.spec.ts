@@ -1556,11 +1556,11 @@ it.each(['complete', 'skip', 'close'] as const)('reopens a completed Profile wit
       expect(fixture.start).not.toHaveBeenCalled()
     } else {
       await command(sender, outcome === 'skip' ? { type: 'onboarding-skip', profile: 'desktop' }
-        : { type: 'onboarding-complete', profile: 'desktop', features: { market: true, remoteControl: false }, computerUse: false, browserAccess: false })
+        : { type: 'onboarding-complete', profile: 'desktop', features: { market: false, officialMarket: true, remoteControl: false }, computerUse: false, browserAccess: false })
       expect(fixture.start).toHaveBeenCalledOnce()
       expect(fixture.windows[1].webContents.mainFrame.url).toBe('dsh-app://app/')
     }
-    expect(manager.features('desktop')).toEqual(outcome === 'complete' ? { market: true, remoteControl: false } : features)
+    expect(manager.features('desktop')).toEqual(outcome === 'complete' ? { market: false, officialMarket: true, remoteControl: false } : features)
     expect(manager.computerUseEnabled('desktop')).toBe(outcome !== 'complete')
     expect(fixture.preferences.browserAccess).toBe(outcome !== 'complete')
     expect(fixture.preferences.networkExposure).toBe(outcome === 'complete' ? 'loopback' : 'lan')
