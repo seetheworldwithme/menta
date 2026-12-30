@@ -319,6 +319,8 @@ jobs:
           # The Debian package takes about 100 s and its check reads only the archive header, so pull
           # requests build the AppImage alone. Pushes to master and manual runs build both.
           DSH_LINUX_PACKAGE_TARGETS: ${{ github.event_name == 'pull_request' && 'AppImage' || 'AppImage,deb' }}
+          # ubuntu-ports 没有 amd64 索引：x64 的 secret-tool 内置库从主仓库取，GitHub 机房直连官方源最快。
+          DSH_BUNDLED_TOOLS_APT_MIRROR: http://archive.ubuntu.com/ubuntu/
         run: yarn workspace dsh-plugin-desktop-beta dist:linux
       - name: Upload Linux x64 artifacts
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
@@ -326,8 +328,8 @@ jobs:
         with:
           name: linux-x64-packages-${{ github.sha }}
           path: |
-            dsh-plugin-desktop-beta/dist/LocalBuddy-*-x86_64.AppImage
-            dsh-plugin-desktop-beta/dist/LocalBuddy-*-amd64.deb
+            dsh-plugin-desktop-beta/dist/*-x86_64.AppImage
+            dsh-plugin-desktop-beta/dist/*-amd64.deb
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
@@ -409,8 +411,8 @@ jobs:
         with:
           name: linux-arm64-packages-${{ github.sha }}
           path: |
-            dsh-plugin-desktop-beta/dist/LocalBuddy-*-arm64.AppImage
-            dsh-plugin-desktop-beta/dist/LocalBuddy-*-arm64.deb
+            dsh-plugin-desktop-beta/dist/*-arm64.AppImage
+            dsh-plugin-desktop-beta/dist/*-arm64.deb
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
