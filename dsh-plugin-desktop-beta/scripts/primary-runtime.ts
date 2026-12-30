@@ -2,6 +2,7 @@
 
 import { execFileSync, spawnSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
+import { encryptSkillTree } from '../src/skill-crypto.ts'
 import { closeSync, cpSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readlinkSync, readSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { cp } from 'node:fs/promises'
 import { createRequire } from 'node:module'
@@ -288,8 +289,9 @@ export async function preparePrimaryRuntime(options: PreparePrimaryRuntimeOption
     await Promise.all([
       copyPrimaryRuntime(output, destination, manifest),
       prepareOfficeSkillAssets(assets, join(paths.runtime, 'office-skills')),
-      // 应用自带的预装技能（首启播种源），与 office-skills 同级随包分发。
-      prepareOfficeSkillAssets(resolve(import.meta.dirname, '..', 'assets', 'seed-skills'), join(paths.runtime, 'seed-skills')),
+      // 应用自带的预装技能（首启播种源），与 office-skills 同级随包分发，打包阶段即加密为 v2 密文。
+      prepareOfficeSkillAssets(resolve(import.meta.dirname, '..', 'assets', 'seed-skills'), join(paths.runtime, 'seed-skills'))
+        .then(() => { encryptSkillTree(join(paths.runtime, 'seed-skills')) }),
     ])
   } finally {
     rmSync(staging, { recursive: true, force: true })

@@ -1,5 +1,7 @@
 /** Official Desktop transport with a Host-independent native shell. */
 import { installDesktopShortcuts } from './keyboard.ts'
+import { DesktopLicense } from './license.ts'
+import { LICENSE_PUBLIC_KEY } from './license-public-key.ts'
 import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { readFileSync, rmSync } from 'node:fs'
@@ -52,7 +54,7 @@ import { DesktopPlatformView, platformBounds } from './platform-view.ts'
 import { PLATFORM_IPC } from './platform-ipc.ts'
 import { NextUpdates } from './updates.ts'
 import { createArtifactRequest } from './update-transport.ts'
-import { NextUpdateInstaller } from './update-installer.ts'
+import { NEXT_APP_ID, NextUpdateInstaller } from './update-installer.ts'
 import { macUpdateArch } from './update-arch.ts'
 import { manualUpdateHint, releaseNotesUrl, updateLabel } from './update-state.ts'
 import { DESKTOP_SHUTDOWN_TIMEOUT_MS } from '../../dsh-plugin-desktop/src/shutdown.ts'
@@ -61,6 +63,9 @@ import { deElevateAtStartup, lowIntegrityAtStartup, windowsElevation } from './w
 import { createSandboxLaunchReporter, gpuLaunchFailure, lowIntegrityLaunchDialog, rendererLaunchFailure } from './sandbox-launch.ts'
 import { pickOutsideProgramDirectory, programDirectory, programDirectoryRefusal, refusedProgramDirectoryOverlap, type ProgramDirectoryOverlap, type ProgramDirectoryPurpose } from './program-directory.ts'
 import { startCrashReporting } from './crash-reporting.ts'
+import { registerAppImageDesktopEntry } from './appimage-desktop-entry.ts'
+
+const DESKTOP_DISPLAY_NAME = process.platform === 'linux' ? 'ai_agent' : 'AI智能体平台'
 
 // Below Medium integrity Chromium cannot start its GPU process and ends the launch without a word (#1564).
 const lowIntegrity = lowIntegrityAtStartup({ platform: process.platform, argv: process.argv, executable: process.execPath })
@@ -99,7 +104,8 @@ if (dshArguments !== undefined) execDshCommand(dshArguments)
 const normalElectronData = join(home, 'electron-user-data')
 privateDirectory(normalElectronData)
 // 显式保留 Electron 数据目录，改名后继续使用原来的快捷键、证书和浏览器数据。
-app.setName(process.platform === 'linux' ? 'AI智能体平台' : 'Menta Beta')
+app.setName(process.platform === 'darwin' ? 'Menta Beta' : DESKTOP_DISPLAY_NAME)
+if (process.platform === 'win32') app.setAppUserModelId(NEXT_APP_ID)
 // Keep one application owner across normal and safe launches, before switching
 // Chromium storage to the disposable environment.
 app.setPath('userData', normalElectronData)
@@ -108,6 +114,10 @@ const ownsInstance = !startupElevation.relaunched && claimDesktopSingleInstance(
 const safeModeRequested = process.argv.includes(SAFE_ARGUMENT)
 const safeElectronData = join(normalElectronData, 'safe-mode')
 if (ownsInstance) {
+  if (process.platform === 'linux') {
+    try { registerAppImageDesktopEntry(process.execPath, app.getPath('home'), process.env) }
+    catch (error) { console.warn(`AI智能体平台: 无法登记 AppImage 桌面入口：${String(error)}`) }
+  }
   if (safeModeRequested) {
     cleanupDisposableTree(safeElectronData)
     privateDirectory(safeElectronData)
@@ -127,6 +137,9 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'dsh-app', privileges: {
 } }])
 
 let mainWindow: BrowserWindow | undefined
+let desktopLicense: DesktopLicense | undefined
+let licenseStopping: Promise<void> | undefined
+let licenseLocked = false
 let rendererRecovery: NextRendererRecovery | undefined
 let rendererDocumentId = ''
 /** The main-window load the Desktop started, until its navigation begins or the load settles; any other main-frame navigation came from the page. */
@@ -170,7 +183,7 @@ const crashDumps = join(normalElectronData, 'Crashpad')
 if (ownsInstance) {
   try {
     app.setPath('crashDumps', crashDumps)
-    startCrashReporting(crashReporter, { productName: 'AI智能体平台', version, dsh: dshVersion })
+    startCrashReporting(crashReporter, { productName: DESKTOP_DISPLAY_NAME, version, dsh: dshVersion })
   } catch (error) { console.error('Local crash reporting is unavailable', error) }
 }
 // Finder and Dock launches carry no login-shell exports. Reading them takes one login shell's startup
@@ -185,6 +198,11 @@ const platformView = new DesktopPlatformView(join(root, 'lib', 'preload-platform
 const primaryRuntime = join(app.isPackaged ? join(process.resourcesPath, 'runtime') : join(root, '.desktop-build', 'runtime'), process.arch, 'primary-runtime')
 const agentBrowser: ElectronAgentBrowser = new ElectronAgentBrowser(browserGuests, request => { mainWindow?.webContents.send(IPC.browserAgentOpen, request) })
 const runtime: NextDesktopRuntime = new NextDesktopRuntime({
+  licenseExpiresAt: () => {
+    if (!desktopLicense) throw new Error('activation-required')
+    desktopLicense.assertAllowed()
+    return desktopLicense.snapshot().expiresAt!
+  },
   onBrowserRequest: (request, signal) => agentBrowser.execute(request, signal),
   home, root, primaryRuntime, executable: process.execPath, addresses: () => [...desktopLanAddresses()], systemProxy: () => systemProxy,
   prepareEnvironment: () => prepareHostEnvironment(),
@@ -211,7 +229,14 @@ const runtime: NextDesktopRuntime = new NextDesktopRuntime({
       throw error
     }
   },
-  onFailure: () => { if (app.isReady()) openControls('recovery') },
+  onFailure: () => {
+    if (!app.isReady()) return
+    if (desktopLicense && (!desktopLicense.snapshot().allowed || runtime.failure === 'activation-required')) {
+      lockForLicense()
+      return
+    }
+    openControls('recovery')
+  },
   onChange: () => {
     if (!app.isReady()) return
     if (runtime.backend.state.phase === 'ready') rendererRecovery?.booted()
@@ -296,7 +321,7 @@ function state(): DesktopState {
     recovery = { bundles: [], checkpoints: [], profileDirectory: join(home, 'profiles', runtime.selected),
       usingDefaultDirectory, error: String(error), diagnosticsFile, notice: recoveryNotice }
   }
-  return { ...runtime.state(), recovery, dataDirectory: { source: dataSource, environmentHome: environmentHome === undefined ? null : resolve(environmentHome) },
+  return { ...runtime.state(), license: desktopLicense?.snapshot(), recovery, dataDirectory: { source: dataSource, environmentHome: environmentHome === undefined ? null : resolve(environmentHome) },
     onboarding, ...(onboarding ? { onboardingComputerUse } : {}), platform: process.platform, version,
     ...(['darwin', 'win32', 'linux'].includes(process.platform) ? { updates: updates.snapshot() } : {}),
     trayAvailable: native.available, notificationsAvailable: Notification.isSupported() }
@@ -386,7 +411,7 @@ function createWindow(preload: string, primary = false): BrowserWindow {
   if (primary) settledMainWindowState = restored
   const window = new BrowserWindow({ width: MAIN_WINDOW_WIDTH, height: MAIN_WINDOW_HEIGHT, minWidth: MAIN_WINDOW_MIN_WIDTH, minHeight: MAIN_WINDOW_MIN_HEIGHT,
     ...(restored?.bounds ?? {}),
-    show: false, title: 'AI智能体平台',
+    show: false, title: DESKTOP_DISPLAY_NAME,
     ...(process.platform !== 'darwin' ? { icon: unpackedPath(join(root, 'build', process.platform === 'win32' ? 'app-icon.ico' : 'app-icon.png')) } : {}),
     ...(!primary ? auxiliaryWindowChromeOptions() : {}),
     ...(process.platform === 'win32' && primary ? {
@@ -403,6 +428,13 @@ function createWindow(preload: string, primary = false): BrowserWindow {
     // `DesktopBrowserGuests` issued the lease, and the guest itself never gets the tag.
     webPreferences: { preload: join(root, 'lib', preload), contextIsolation: true, sandbox: true, nodeIntegration: false, webviewTag: primary },
   })
+  if (primary && process.platform === 'win32') {
+    window.setAppDetails({ appId: NEXT_APP_ID, relaunchDisplayName: DESKTOP_DISPLAY_NAME })
+  }
+  if (primary && (process.platform === 'win32' || process.platform === 'linux')) {
+    // 系统任务栏使用窗口标题，不能被页面的产品名或会话标题覆盖。
+    window.on('page-title-updated', event => { event.preventDefault() })
+  }
   let intervalStart = Date.now()
   let count = 0
   let failureCount = 0
@@ -495,8 +527,9 @@ function openSettings(page: DesktopSettingsPage = 'general'): void {
   mainWindow?.webContents.send(IPC.settingsOpen)
 }
 
-function openControls(page: 'general' | 'profiles' | 'create-profile' | 'tools' | 'recovery' | 'permissions' | 'onboarding' = 'general'): void {
+function openControls(page: 'general' | 'profiles' | 'create-profile' | 'tools' | 'recovery' | 'permissions' | 'onboarding' | 'activation' = 'general'): void {
   if (quitting) return
+  if (desktopLicense && !desktopLicense.snapshot().allowed) page = 'activation'
   if (page === 'general' || page === 'tools' || page === 'permissions') { openSettings(page === 'permissions' ? 'permissions' : 'general'); return }
   if (page === 'recovery' && !runtime.safeMode && !runtime.recoveryMode) {
     rendererRecovery?.stop()
@@ -536,10 +569,32 @@ function openControls(page: 'general' | 'profiles' | 'create-profile' | 'tools' 
   shellWindow.on('closed', () => { shellWindow = undefined })
   void shellWindow.loadURL(url).catch(error => runtime.diagnostics.append(String(error), 'error'))
 }
+function lockForLicense(): void {
+  if (quitting || licenseStopping || licenseLocked) return
+  licenseLocked = true
+  rendererRecovery?.stop()
+  platformView.close()
+  const previous = mainWindow
+  mainWindow = undefined
+  replacingWindow = true
+  try { previous?.destroy() } finally { replacingWindow = false }
+  licenseStopping = runtime.backend.stop().catch(error => runtime.diagnostics.append(String(error), 'error')).finally(() => { licenseStopping = undefined })
+  openControls('activation')
+}
+
 function openMain(): void {
   if (quitting || confirmingDataDirectory) return
+  if (desktopLicense && !desktopLicense.snapshot().allowed) { openControls('activation'); return }
+  if (licenseStopping) {
+    void licenseStopping.then(openMain).catch(error => runtime.diagnostics.append(String(error), 'error'))
+    return
+  }
+  const resumingLicense = licenseLocked
+  licenseLocked = false
   if (runtime.recoveryMode || runtime.state().phase === 'error') { openControls('recovery'); return }
   if (onboarding) { openControls('onboarding'); return }
+  // Replace the startup promise before the new renderer can call boot.
+  if (resumingLicense) void runtime.start().catch(() => {})
   if (mainWindow && !mainWindow.isDestroyed()) { show(mainWindow); return }
   mainWindow = createWindow('preload-app.cjs', true)
   const owner = mainWindow
@@ -737,12 +792,47 @@ async function loggedCommand(input: Record<string, unknown>, type: string, sourc
 }
 
 async function performCommand(input: Record<string, unknown>, type: string, source: 'app' | 'shell' | 'native'): Promise<boolean | void> {
+  if (type === 'copy-activation-device') {
+    if (!desktopLicense) throw new Error('activation-required')
+    const value = desktopLicense.snapshot().device
+    if (!value) throw new Error('no-device')
+    clipboard.writeText(value)
+    return
+  }
+  if (type === 'activate-license') {
+    if (!desktopLicense || typeof input.license !== 'string') throw new Error('invalid-license')
+    if (runtime.busy || quitting) throw new Error(t('另一项操作正在进行，请稍候。', 'Another operation is in progress.'))
+    desktopLicense.activate(input.license)
+    if (licenseLocked) {
+      await licenseStopping
+      openMain()
+      if (mainWindow) shellWindow?.close()
+    } else {
+      runtime.busy = true; native.refresh()
+      try {
+        // The Host's deadline is captured on startup. A restart also renews that deadline.
+        await runtime.restart()
+        await reloadMain()
+      } finally { runtime.busy = false; native.refresh() }
+    }
+    return
+  }
+  if (desktopLicense && !desktopLicense.snapshot().allowed && type !== 'quit' && type !== 'close-controls' && type !== 'controls' && type !== 'skip-activation') throw new Error('activation-required')
   if (type === 'confirm-lan') return confirmLanAccess()
   if (type === 'controls') {
     if (input.page !== undefined && (typeof input.page !== 'string' || !['general', 'profiles', 'create-profile', 'tools', 'recovery', 'permissions'].includes(input.page))) throw new Error('Invalid controls page')
     openControls(input.page as Parameters<typeof openControls>[0]); return
   }
   if (type === 'close-controls') { shellWindow?.close(); return }
+  // 暂不激活：关掉激活窗口直接回主界面。试用/授权仍有效时等同于跳过这次提示；已到期仍然拒绝，
+  // 授权判定不因这个按钮放宽。
+  if (type === 'skip-activation') {
+    await licenseStopping
+    if (desktopLicense && !desktopLicense.snapshot().allowed) throw new Error('activation-required')
+    openMain()
+    if (mainWindow) shellWindow?.close()
+    return
+  }
   if (type === 'quit') { app.quit(); return }
   if (['check-updates', 'download-update', 'install-update'].includes(type)) {
     if (!['darwin', 'win32', 'linux'].includes(process.platform) || quitting || runtime.busy) return
@@ -1238,9 +1328,24 @@ function timed<T>(operation: Promise<T>): Promise<Timed<T>> {
   return operation.then(value => ({ value, ms: Math.round(performance.now() - started) }))
 }
 
+function createDesktopLicense(): DesktopLicense {
+  return new DesktopLicense({
+    file: join(app.getPath('appData'), 'LocalBuddy', 'activation.dat'), publicKey: LICENSE_PUBLIC_KEY,
+    encrypt: text => {
+      if (!safeStorage.isEncryptionAvailable() || (process.platform === 'linux' && safeStorage.getSelectedStorageBackend() === 'basic_text')) throw new Error('storage-error')
+      return safeStorage.encryptString(text).toString('base64')
+    },
+    decrypt: text => {
+      if (!safeStorage.isEncryptionAvailable() || (process.platform === 'linux' && safeStorage.getSelectedStorageBackend() === 'basic_text')) throw new Error('storage-error')
+      return safeStorage.decryptString(Buffer.from(text, 'base64'))
+    },
+  })
+}
+
 async function main(): Promise<void> {
   await app.whenReady()
   if (quitting) return
+  desktopLicense = createDesktopLicense()
   let inputRevision = 0
   let inputBlocked = false
   desktopShortcuts = installDesktopShortcuts(() => mainWindow, app.getPath('userData'),
@@ -1263,6 +1368,7 @@ async function main(): Promise<void> {
       return response
     }
     if (url.hostname !== 'app') return new Response(null, { status: 404 })
+    if (!desktopLicense!.snapshot().allowed) return new Response('Activation required', { status: 403 })
     if (url.pathname === '/' || url.pathname === '/index.html' || url.pathname.startsWith('/assets/')
       || ['/favicon.svg', '/manifest.webmanifest'].includes(url.pathname)) return serveWebDocument(request, webRoot)
     const auth = runtime.auth
@@ -1505,7 +1611,14 @@ async function main(): Promise<void> {
       if (validColor(symbolColor)) mainWindow!.setTitleBarOverlay({ color: WINDOWS_CAPTION_FILL, symbolColor })
     })
   }
-  if (runtime.recoveryMode) openControls('recovery')
+  const licenseTimer = setInterval(() => {
+    if (quitting || desktopLicense!.snapshot().allowed) return
+    lockForLicense()
+  }, 1000)
+  licenseTimer.unref()
+  app.once('will-quit', () => clearInterval(licenseTimer))
+  if (!desktopLicense.snapshot().allowed) { licenseLocked = true; openControls('activation') }
+  else if (runtime.recoveryMode) openControls('recovery')
   else if (onboarding) openControls('onboarding')
   else { void runtime.start().catch(() => {}); openMain() }
   app.on('activate', openMain)

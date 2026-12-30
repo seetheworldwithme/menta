@@ -1,6 +1,6 @@
 import { existsSync, lstatSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { createRequire } from 'node:module'
+import { resolvePackageManifest } from '../../dsh-plugin-desktop/src/openmemfit-profile.ts'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -14,6 +14,20 @@ import * as linkProjections from '../../dsh-plugin-desktop/src/link-projections.
 const roots: string[] = []
 function profiles() { const home = mkdtempSync(join(tmpdir(), 'dsh-next-profiles-')); roots.push(home); return new NextProfiles(home) }
 afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }) })
+
+it('composes the shipped Archify and CC Safety Net bundle entries on startup and reload', () => {
+  const manager = profiles()
+  const dir = manager.ensure('desktop')
+  const profile = loadNextProfile(dir, manager.home)
+  for (const rows of [composeEntries(profile.layers.map(layer => layer.patches)),
+    composeEntries([readNextProfilePatches(dir, manager.home, [])])]) {
+    expect(rows.some(row => row.id === 'archify-dsh')).toBe(false)
+    expect(rows.find(row => row.id === 'archify-skill-filesystem')?.name).toBe('@deepseek-ai/dsh-skill-filesystem')
+    const safetyNet = rows.filter(row => row.id === 'cc-safety-net')
+    expect(safetyNet).toHaveLength(1)
+    expect(safetyNet[0]?.name).toMatch(/\/cc-safety-net\/dist\/deepseek-harness\/index\.js$/u)
+  }
+})
 
 it.each(['../outside', 'a/b', 'a\\b', 'node_modules', 'CON', '', 'a'.repeat(65)])('rejects invalid profile name %s', name => {
   expect(() => profileName(name)).toThrow()
@@ -347,7 +361,7 @@ it('composes optional AA and Market while retaining the official Web layout', ()
   const profile = loadNextProfile(dir, manager.home)
   const rows = composeEntries([...profile.layers.map(layer => layer.patches), loadOverlayPatches('next', join(dir, 'desktop-next.cordis.patch.json'))])
   expect(rows.some(row => row.name === AA_PACKAGE && !row.disabled)).toBe(true)
-  expect(rows.some(row => row.name === COMMUNITY_MARKET_PACKAGE && !row.disabled)).toBe(true)
+  expect(rows.some(row => row.name === COMMUNITY_MARKET_PACKAGE)).toBe(false)
   expect(rows.some(row => row.name === DSH_MARKET_PACKAGE && !row.disabled)).toBe(true)
   expect(rows.some(row => row.id === 'ui-layout' && !row.disabled)).toBe(true)
   expect(rows.some(row => row.name === '@deepseek-ai/dsh-computer-use' && !row.disabled)).toBe(true)
@@ -358,7 +372,7 @@ it('composes optional AA and Market while retaining the official Web layout', ()
     join(dir, 'desktop-next.cordis.patch.json')]
   const reread = readNextProfilePatches(dir, manager.home, overlays)
   const reconciled = composeEntries([reread])
-  expect(reconciled.some(row => row.name === 'dsh-community-market' && !row.disabled)).toBe(true)
+  expect(reconciled.some(row => row.name === DSH_MARKET_PACKAGE && !row.disabled)).toBe(true)
   expect(reconciled.find(row => row.id === 'webserver')?.disabled).toBe(true)
   expect(reconciled.some(row => row.name === 'dsh-plugin-desktop-beta/webserver' && !row.disabled)).toBe(true)
   writeFileSync(profile.patchPath, '- id: ui-sidebar-browser\n  disabled: true\n- id: computer-use-cua-driver-native\n  disabled: false\n')
@@ -370,7 +384,23 @@ it('composes optional AA and Market while retaining the official Web layout', ()
   expect(pending.find(row => row.id === 'ui-sidebar-browser')?.disabled).toBe(false)
   manager.setFeatures('desktop', { remoteControl: false, market: false })
   const disabled = composeEntries([...loadNextProfile(dir, manager.home).layers.map(layer => layer.patches), loadOverlayPatches('next', join(dir, 'desktop-next.cordis.patch.json'))])
-  expect(disabled.some(row => !row.disabled && (row.name === AA_PACKAGE || row.name === 'dsh-community-market'))).toBe(false)
+  expect(disabled.some(row => !row.disabled && (row.name === AA_PACKAGE || row.name === DSH_MARKET_PACKAGE || row.name === COMMUNITY_MARKET_PACKAGE))).toBe(false)
+})
+
+it('retires dsh-community-market from existing profiles once during migration', () => {
+  const manager = profiles()
+  const dir = manager.ensure('desktop')
+  const file = join(dir, 'package.json')
+  const manifest = JSON.parse(readFileSync(file, 'utf8'))
+  delete manifest.dsh.communityMarketRetired
+  manifest.dsh.profile.bundles = [...WEB_BUNDLES, COMMUNITY_MARKET_PACKAGE, DSH_MARKET_PACKAGE]
+  writeFileSync(file, JSON.stringify(manifest))
+  manager.ensure('desktop')
+  const migrated = JSON.parse(readFileSync(file, 'utf8'))
+  expect(migrated.dsh.communityMarketRetired).toBe(1)
+  expect(migrated.dsh.profile.bundles).not.toContain(COMMUNITY_MARKET_PACKAGE)
+  expect(migrated.dsh.profile.bundles).toContain(DSH_MARKET_PACKAGE)
+  expect(readdirSync(join(manager.home, 'recovery'))).toHaveLength(1)
 })
 
 it('shares AA defaults across Profiles and replaces legacy generated state overrides', () => {
@@ -440,11 +470,11 @@ it('migrates legacy switches once and preserves later official plugin selections
     .not.toContain('dsh-plugin-desktop-beta')
   expect(readdirSync(join(manager.home, 'recovery'))).toHaveLength(1)
   // The official manager writes the bundle list, with no shell feature flag write.
-  migrated.dsh.profile.bundles = [...WEB_BUNDLES, COMMUNITY_MARKET_PACKAGE, DSH_MARKET_PACKAGE]
+  migrated.dsh.profile.bundles = [...WEB_BUNDLES, DSH_MARKET_PACKAGE]
   writeFileSync(file, JSON.stringify(migrated))
   manager.ensure('desktop')
   loadNextProfile(dir, manager.home)
-  expect(manager.features('desktop')).toEqual({ market: true, remoteControl: false, dshMarket: true })
+  expect(manager.features('desktop')).toEqual({ market: false, remoteControl: false, dshMarket: true })
   const overlay = JSON.parse(readFileSync(join(dir, 'desktop-next.cordis.patch.json'), 'utf8'))
   expect(overlay.every((row: object) => !Object.hasOwn(row, 'disabled'))).toBe(true)
   manager.create('work')
@@ -713,11 +743,15 @@ it('leaves no Profile link into an archived installation and points the AA bridg
   const uv = join(archive, 'node_modules', '@dataiku', `uv-${process.platform}-${process.arch}`)
   for (const path of [bridge, uv]) mkdirSync(path, { recursive: true })
   writeFileSync(join(archive, 'package.json'), readFileSync(NEXT_PACKAGE))
-  const installation = createRequire(NEXT_PACKAGE)
-  for (const name of ['@michengai/dsh-codex-ui', '@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager', 'dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard']) {
+  for (const name of [
+    '@michengai/dsh-codex-ui', '@michengai/dsh-skills-manager', '@michengai/dsh-archive-manager',
+    'dsh-browser-playwright-codex', '@fooxe/dsh-memory', '@guowenzhang/dsh-mcp-manager', 'dsh-usage-guard',
+    '@tt-a1i/archify-dsh', '@changfenhuang/dsh-genui', '@liustack/modlens', 'billion-context',
+    'cc-safety-net', 'dsh-bi-dashboard', 'dsh-db-tool', 'dsh-image-gen', 'dsh-ppt-maker',
+  ]) {
     const target = join(archive, 'node_modules', name)
     mkdirSync(dirname(target), { recursive: true })
-    symlinkSync(dirname(installation.resolve(`${name}/package.json`)), target, 'junction')
+    symlinkSync(dirname(resolvePackageManifest(NEXT_PACKAGE, name)), target, 'junction')
   }
   writeFileSync(join(bridge, 'package.json'), JSON.stringify({ name: AA_PACKAGE, version: '0.0.0', exports: { '.': './index.js', './package.json': './package.json' } }))
   writeFileSync(join(bridge, 'index.js'), 'export {}\n')

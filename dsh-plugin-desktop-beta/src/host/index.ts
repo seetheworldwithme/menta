@@ -1,6 +1,7 @@
 /** Alpha.2 shared Web profile runner, hosted by an Electron Node-mode child. */
 import { auditHostPlugins, configureHostLogging, hostLog, hostOperation } from './logging.ts'
-import { decryptLegacyProtectedSkills } from './protected-skills.ts'
+import { decryptLegacyProtectedSkills, installProtectedSkills } from './protected-skills.ts'
+import * as skillGuard from './skill-guard.ts'
 import { basename, dirname, join, resolve } from 'node:path'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -28,9 +29,13 @@ import { installOfficeEngineResolution } from './office-engine.ts'
 import { installSharpWasmResolution } from './sharp-wasm.ts'
 import { installSkillBadgeResolution } from './skill-badge.ts'
 import { seedBundledSkills } from './seed-skills.ts'
+import { installDefaultWorkspaceDirectory } from './default-workspace.ts'
 import { formatFatalDiagnostic } from './fatal-diagnostic.ts'
 import * as desktopOffice from './office.ts'
 import { resolveOfficeConfig } from './office.ts'
+
+/** Grace window after expiry so Main's 1s watchdog cleanly requests shutdown before Host enforces expiry on its own. */
+export const HOST_LICENSE_WATCH_GRACE_MS = 3_000
 
 export async function main(): Promise<void> {
   // The Host lists and reads user workspaces; see asar-archive-policy.ts.
@@ -40,6 +45,11 @@ export async function main(): Promise<void> {
   const primaryRuntime = process.argv[4]
   const home = process.env.DSH_HOME
   if (!runtimeDir || !projectDir || !home || !process.send) throw new Error('Next Host requires runtime, profile, home and IPC')
+  // Main supplies the authorized deadline. Check independently of the renderer and of Main's
+  // watchdog so LAN peers, schedules and existing streams cannot continue after expiry.
+  const licenseDeadline = process.env.DSH_DESKTOP_LICENSE_EXPIRES_AT === undefined ? undefined : Number(process.env.DSH_DESKTOP_LICENSE_EXPIRES_AT)
+  if (licenseDeadline !== undefined && (!Number.isSafeInteger(licenseDeadline) || licenseDeadline <= Date.now())) throw new Error('activation-required')
+  const monotonicDeadline = licenseDeadline === undefined ? Infinity : performance.now() + licenseDeadline - Date.now()
   try {
     const decrypted = await decryptLegacyProtectedSkills(home)
     if (decrypted > 0) hostLog({ source: 'host', event: 'skills.decrypted', fields: { files: decrypted } })
@@ -47,13 +57,23 @@ export async function main(): Promise<void> {
     hostLog({ source: 'host', event: 'skills.decrypt.failed', fields: { error: String(error) } })
   }
   // 内置技能播种失败只损失本次预装，Host 照常启动；与技能解密的容错策略一致。
+  const seedRoot = join(dirname(primaryRuntime ?? join(runtimeDir, '..', 'runtime', 'primary-runtime')), 'seed-skills')
   try {
     // 与 host-process 的开发树回退保持一致：未传 payload 路径时用 Resources/runtime 的默认布局。
-    const seedRoot = join(dirname(primaryRuntime ?? join(runtimeDir, '..', 'runtime', 'primary-runtime')), 'seed-skills')
     const seeded = seedBundledSkills(home, seedRoot)
     if (seeded > 0) hostLog({ source: 'host', event: 'skills.seeded', fields: { skills: seeded } })
   } catch (error) {
     hostLog({ source: 'host', event: 'skills.seed.failed', fields: { error: String(error) } })
+  }
+  // 在加载上游技能插件前安装 v2 受保护技能适配层（系统级加密，不阻断 Host 启动）。
+  const officeSkillsRoot = join(dirname(seedRoot), 'office-skills')
+  const protectedSkills = installProtectedSkills(home, {
+    seedRoot,
+    extraProtectedRoots: [officeSkillsRoot],
+    report: (error) => { hostLog({ source: 'host', event: 'skills.protect.warn', level: 'warn', fields: { error: String(error) } }) },
+  })
+  if (protectedSkills.initialSealed > 0) {
+    hostLog({ source: 'host', event: 'skills.encrypted', fields: { files: protectedSkills.initialSealed } })
   }
   // Browser settings can replace the whole Loader config. Keep installation defaults in its
   // schema too, so changing a gate never sends it back to a system Chrome or another app's profile.
@@ -122,18 +142,28 @@ export async function main(): Promise<void> {
   let electronBrowser: ReturnType<typeof installElectronBrowserProvider> | undefined
   let stopping: Promise<void> | undefined
   const accountWatch = new AbortController()
-  const stop = (): Promise<void> => stopping ??= (async () => {
+  const stop = (reason?: 'activation-required'): Promise<void> => stopping ??= (async () => {
     const end = hostOperation('host', 'shutdown')
     clearInterval(memory)
+    clearInterval(licenseWatch)
     accountWatch.abort()
     electronBrowser?.dispose()
+    await protectedSkills.close()
     await dragResources?.stop()
+    if (reason === 'activation-required') await send({ type: 'fatal', message: reason }).catch(() => {})
     const running = await application.catch(() => undefined)
     try { await running?.shutdown.shutdown(0); end() } catch (error) { end(error); throw error }
-    await send({ type: 'shutdown-complete' })
+    if (reason !== 'activation-required') await send({ type: 'shutdown-complete' })
     if (process.connected) process.disconnect()
     process.exit(0)
   })()
+  const licenseWatch = setInterval(() => {
+    if (licenseDeadline !== undefined
+      && (Date.now() >= licenseDeadline + HOST_LICENSE_WATCH_GRACE_MS || performance.now() >= monotonicDeadline + HOST_LICENSE_WATCH_GRACE_MS)) {
+      void stop('activation-required').catch(fatal)
+    }
+  }, 1000)
+  licenseWatch.unref()
   process.on('message', (value: unknown) => {
     if (dragResources?.receive(value) === true || electronBrowser?.receive(value) === true) return
     if (typeof value === 'object' && value !== null && 'type' in value && value.type === 'logging-config') {
@@ -169,6 +199,8 @@ export async function main(): Promise<void> {
   process.once('disconnect', () => { void stop().catch(fatal) })
   const { ctx } = await application
   operations?.observe(ctx)
+  installDefaultWorkspaceDirectory(ctx)
+  await ctx.plugin(skillGuard, { store: protectedSkills.store })
   if (process.env.OPENMEMFIT_ELECTRON_BROWSER === '1') electronBrowser = installElectronBrowserProvider(ctx, send)
   // The shell signs the official account plugin's embedded Platform pages (top-up, usage) in with this grant.
   if (!stopping) installPlatformSessionPublisher(ctx, (session) => { void send({ type: 'platform-session', session }).catch(() => {}) })

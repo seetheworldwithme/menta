@@ -18,7 +18,7 @@
   "scripts": {
     "build": "yarn knowledge:sidebar && node scripts/apply-session-log-brand.mjs && tsdown && node ../scripts/run-parallel.mjs \"vite build --config vite.client.config.ts\" \"vite build --config vite.native-ui.config.ts\"",
     "typecheck": "node ../scripts/run-parallel.mjs \"tsc --noEmit\" \"tsc -p tsconfig.packaging.json --noEmit\"",
-    "test": "vitest run",
+    "test": "node --test tests/license.node.test.ts && vitest run",
     "verify:host": "node scripts/verify-host.mjs",
     "verify:host:electron": "node scripts/verify-host.mjs --electron",
     "verify:frontend": "node scripts/verify-frontend.mjs",
@@ -40,12 +40,12 @@
     "dist:win": "node scripts/package.ts win",
     "dist:win-portable": "node scripts/package.ts win-portable",
     "dist:linux": "node scripts/package.ts linux",
-    "check:mac-package:platform": "yarn workspace dsh-community-market build && yarn build && yarn verify:frontend",
-    "check:win-package:platform": "yarn workspace dsh-community-market build && yarn build && yarn verify:frontend",
-    "check:linux-package:platform": "yarn workspace dsh-community-market build && yarn build && yarn verify:frontend",
-    "check:mac-package": "yarn workspace dsh-community-market build && yarn build && yarn verify:frontend",
-    "check:win-package": "yarn workspace dsh-community-market build && yarn build && yarn verify:frontend",
-    "check:linux-package": "yarn workspace dsh-community-market build && yarn build && yarn verify:frontend",
+    "check:mac-package:platform": "yarn build && yarn verify:frontend",
+    "check:win-package:platform": "yarn build && yarn verify:frontend",
+    "check:linux-package:platform": "yarn build && yarn verify:frontend",
+    "check:mac-package": "yarn build && yarn verify:frontend",
+    "check:win-package": "yarn build && yarn verify:frontend",
+    "check:linux-package": "yarn build && yarn verify:frontend",
     "prepare:browser": "node ../dsh-plugin-desktop/scripts/prepare-browser-runtime.mjs .",
     "verify:openmemfit-capabilities": "node scripts/verify-openmemfit-capabilities.mjs",
     "verify:openmemfit-browser": "node scripts/verify-openmemfit-browser.mjs",
@@ -253,13 +253,10 @@
     "cc-safety-net": "2.11.1",
     "dsh-bi-dashboard": "0.5.0",
     "dsh-browser-playwright-codex": "0.7.7",
-    "dsh-community-market": "0.1.0-dev.0",
     "dsh-db-tool": "1.10.3",
-    "dsh-fairy-zzz": "1.0.3",
     "dsh-image-gen": "0.14.2",
     "dsh-knowledge-base": "0.1.5",
-    "dsh-plugin-wallpaper-engine": "1.5.6",
-    "dsh-ppt-maker": "2.3.0",
+    "dsh-ppt-maker": "2.2.1",
     "dsh-usage-guard": "0.1.1",
     "dshmarket": "1.88.10",
     "koffi": "3.1.1",
@@ -353,7 +350,6 @@
       "patch": "./cordis.patch.yml"
     },
     "optionalBundles": [
-      "dsh-community-market",
       "dshmarket",
       "@agents-anywhere/dsh-bridge-next",
       "@deepseek-ai/dsh-experimental-subagent-oar",
@@ -364,13 +360,16 @@
       "@fooxe/dsh-memory",
       "@guowenzhang/dsh-mcp-manager",
       "dsh-usage-guard",
+      "@tt-a1i/archify-dsh",
+      "@changfenhuang/dsh-genui",
+      "@liustack/modlens",
+      "billion-context",
+      "cc-safety-net",
+      "dsh-bi-dashboard",
+      "dsh-db-tool",
+      "dsh-image-gen",
+      "dsh-ppt-maker",
       "@deepseek-ai/dsh-cua-bundle"
-    ],
-    "exclusiveBundles": [
-      [
-        "dsh-community-market",
-        "dshmarket"
-      ]
     ]
   },
   "build": {
@@ -490,16 +489,16 @@
     "linux": {
       "desktop": {
         "entry": {
-          "Name": "AI智能体平台"
+          "Name": "ai_agent"
         }
       },
       "target": [
         "dir"
       ],
       "icon": "build/icons",
-      "artifactName": "Linux-AI智能体平台-${version}-${arch}.${ext}",
+      "artifactName": "Linux-ai_agent-${version}-${arch}.${ext}",
       "category": "Development",
-      "synopsis": "AI智能体平台",
+      "synopsis": "ai_agent",
       "maintainer": "MegaVector",
       "executableName": "menta-beta",
       "syncDesktopName": true,
@@ -549,6 +548,7 @@
       "**/node_modules/sherpa-onnx-*/**/*",
       "**/node_modules/@agents-anywhere/dsh-bridge-next/lib/bundled-connector/**/*",
       "**/node_modules/@deepseek-ai/dsh-agent-preset/**/*",
+      "**/node_modules/@tt-a1i/archify-dsh/**/*",
       "**/node_modules/@deepseek-ai/dsh-skill-badge/**/*",
       "**/node_modules/pnpm/**/*",
       ".desktop-build/payload/scripts/node-bin/**/*",

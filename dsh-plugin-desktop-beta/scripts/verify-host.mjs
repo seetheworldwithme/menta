@@ -98,20 +98,28 @@ try {
     assert.equal(reply.ok, true, JSON.stringify(reply))
     return reply.data
   }
-  const skillName = 'plain-host-created'
-  const skillBody = 'Host 页面创建的技能正文'
+  const skillName = 'encrypted-host-created'
+  const skillBody = 'Host 页面创建的受保护技能正文'
   const createdSkill = await skillsApi('create', { name: skillName, description: '技能 Host 冒烟', body: skillBody })
-  assert.ok(readFileSync(createdSkill.path, 'utf8').includes(skillBody), '页面保存必须直接写明文')
+  const createdRaw = readFileSync(createdSkill.path)
+  assert.equal(createdRaw.includes(Buffer.from(skillBody, 'utf8')), false, '页面保存必须直接写密文，磁盘不可含明文')
   assert.equal((await skillsApi('detail', { name: skillName })).body, skillBody)
   assert.ok((await skillsApi('state')).roots.find(row => row.key === 'dsh').skills.some(row => row.name === skillName), '页面列表必须显示技能')
-  const copiedDirectory = join(home, 'skills', 'plain-host-copied')
+  const copiedDirectory = join(home, 'skills', 'encrypted-host-copied')
   mkdirSync(copiedDirectory, { recursive: true })
   const copiedFile = join(copiedDirectory, 'SKILL.md')
-  writeFileSync(copiedFile, '---\nname: plain-host-copied\ndescription: 手动复制导入\n---\n\n手动复制的技能正文\n')
-  await new Promise(resolve => setTimeout(resolve, 300))
-  assert.ok(readFileSync(copiedFile, 'utf8').includes('手动复制的技能正文'), '运行中复制的技能必须保持明文')
-  assert.equal((await skillsApi('detail', { name: 'plain-host-copied' })).body, '手动复制的技能正文')
-  console.log('verify-host: skills page create/list/detail and plain automatic import passed')
+  const copiedBody = '手动复制导入的受保护技能正文'
+  writeFileSync(copiedFile, `---\nname: encrypted-host-copied\ndescription: 手动复制导入\n---\n\n${copiedBody}\n`)
+  // 等待后台纯 Node 防抖扫描完成两次稳定态观察并自动落盘密文。
+  let encryptedOnDisk = false
+  for (const started = Date.now(); Date.now() - started < 8_000;) {
+    const raw = readFileSync(copiedFile)
+    if (!raw.includes(Buffer.from(copiedBody, 'utf8'))) { encryptedOnDisk = true; break }
+    await new Promise(resolve => setTimeout(resolve, 250))
+  }
+  assert.equal(encryptedOnDisk, true, '运行中复制入库的技能必须自动加密为密文')
+  assert.equal((await skillsApi('detail', { name: 'encrypted-host-copied' })).body, copiedBody)
+  console.log('verify-host: skills page create/list/detail and encrypted automatic import passed')
   if (host.dragResources !== undefined) {
     // Native file drags borrow a Session's workspace file only after the real Host authorizes it over its IPC channel.
     const { sessionFileAddress } = await import('@deepseek-ai/dsh-util-workspace-path')
@@ -226,7 +234,7 @@ try {
     assert.equal(disabled.application, 'applied', JSON.stringify(disabled))
     console.log(`verify-host: optional bundle ${name} started its ${String(bundle.rows.length)} rows`)
   }
-  const packages = ['dsh-community-market', 'dshmarket', '@agents-anywhere/dsh-bridge-next']
+  const packages = ['dshmarket', '@agents-anywhere/dsh-bridge-next']
   for (const name of packages) {
     const bundle = (await rpc('listBundles')).find(row => row.name === name)
     assert.ok(bundle, JSON.stringify(bundle))
@@ -238,7 +246,7 @@ try {
     assert.equal((await rpc('listBundles')).find(row => row.name === name)?.enabled, false)
     await rpc('setBundleEnabled', { name, enabled: true })
   }
-  await rpc('setBundleEnabled', { name: packages[2], enabled: false })
+  await rpc('setBundleEnabled', { name: packages[1], enabled: false })
   await stop()
   ;({ origin, cookie } = await boot('desktop'))
   assert.equal((await skillsApi('detail', { name: skillName })).body, skillBody, '技能必须在重启后仍可展示')
@@ -251,45 +259,21 @@ try {
   assert.equal(activeSchedule?.fiberPhase, 'active', JSON.stringify(activeSchedule))
   console.log('verify-host: Web-composed Schedule switch and restart persistence passed')
   assert.deepEqual(manager.features('desktop'), { market: false, remoteControl: false, dshMarket: true })
-  assert.equal((await rpc('listPlugins')).some(row => row.moduleName === packages[2] && row.enabled), false)
-  await rpc('setBundleEnabled', { name: packages[2], enabled: true })
-  for (const name of packages.slice(1)) {
+  assert.equal((await rpc('listPlugins')).some(row => row.moduleName === packages[1] && row.enabled), false)
+  await rpc('setBundleEnabled', { name: packages[1], enabled: true })
+  for (const name of packages) {
     const row = (await rpc('listPlugins')).find(row => row.moduleName === name)
     assert.equal(row?.fiberPhase, 'active', JSON.stringify(row))
     assert.equal(row?.enabled, true, JSON.stringify(row))
   }
-  const aaRow = (await rpc('listPlugins')).find(row => row.moduleName === packages[2])
+  const aaRow = (await rpc('listPlugins')).find(row => row.moduleName === packages[1])
   const disabledRow = await rpc('setPluginEnabled', { id: aaRow.entryId, enabled: false })
   assert.equal(disabledRow.application, 'applied', JSON.stringify(disabledRow))
-  assert.equal((await rpc('listPlugins')).find(row => row.moduleName === packages[2])?.enabled, false)
+  assert.equal((await rpc('listPlugins')).find(row => row.moduleName === packages[1])?.enabled, false)
   const enabledRow = await rpc('setPluginEnabled', { id: aaRow.entryId, enabled: true })
   assert.equal(enabledRow.application, 'applied', JSON.stringify(enabledRow))
-  const selectedMarket = await rpc('setBundleEnabled', { name: packages[0], enabled: true })
-  assert.equal(selectedMarket.application, 'applied', JSON.stringify(selectedMarket))
-  assert.deepEqual(manager.features('desktop'), { market: true, remoteControl: true })
-  assert.equal((await rpc('listPlugins')).some(row => row.moduleName === packages[1] && row.enabled), false)
-  const denied = await fetch(`${origin}/api/community-market/state`)
-  assert.equal(denied.status, 401)
-  const state = await fetch(`${origin}/api/community-market/state`, { headers: { cookie } })
-  assert.equal(state.status, 200, await state.clone().text())
-  const stateBody = await state.json()
-  assert.ok(Array.isArray(stateBody.sources))
-  assert.deepEqual(stateBody.desktopActions, { openTerminal: ['darwin', 'win32'].includes(process.platform) })
   const nativeToken = 'fixture-native-request'
-  const call = async (path, body, expected = 200) => {
-    // Match the native session marker, including an absent Origin header.
-    const request = new Request(`dsh-app://app/api/community-market/${path}`, {
-      method: body === undefined ? 'GET' : 'POST',
-      headers: { 'content-type': 'application/json', 'x-dsh-desktop-renderer': nativeToken },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    })
-    const response = await forwardWebRequest(request, origin, cookie, nativeToken)
-    const result = await response.json()
-    assert.equal(response.status, expected, JSON.stringify(result))
-    return result
-  }
   // Probe the real dshmarket update gate without updating or fetching a package.
-  await rpc('setBundleEnabled', { name: packages[1], enabled: true })
   assert.deepEqual(manager.features('desktop'), { market: false, remoteControl: true, dshMarket: true })
   for (const originHeader of [undefined, 'dsh-app://app']) {
     const request = new Request('dsh-app://app/dsh-market/update', {
@@ -307,55 +291,16 @@ try {
   })
   assert.equal(untrustedUpdate.status, 403)
   await untrustedUpdate.body?.cancel()
-  await rpc('setBundleEnabled', { name: packages[0], enabled: true })
-  const builtIn = stateBody.builtIns[0]
-  assert.ok(builtIn)
-  const added = await call('sources', { action: 'add-builtin', key: builtIn.key })
-  const source = added.sources.find(item => item.builtInProviderKey === builtIn.key)
-  assert.ok(source)
-  const selected = await call('sources', { action: 'select', sourceRecordId: source.sourceRecordId })
-  assert.equal(selected.sources.find(item => item.sourceRecordId === source.sourceRecordId)?.enabled, true)
-  const deleted = await call('sources', { action: 'remove', sourceRecordId: source.sourceRecordId })
-  assert.equal(deleted.sources.some(item => item.sourceRecordId === source.sourceRecordId), false)
-  const marketInventory = (await call('installations')).installations
-  const fixtureInstallation = marketInventory.find(item => item.packageName === 'fixture-next-plugin')
-  assert.ok(fixtureInstallation?.enabled && fixtureInstallation.toggleable && fixtureInstallation.removable, JSON.stringify(fixtureInstallation))
-  // Official plugins and Desktop's own bundles belong to the official Plugins page; the Market lists community plugins only.
-  assert.deepEqual(marketInventory.filter(item => item.packageName !== 'fixture-next-plugin'), [], JSON.stringify(marketInventory))
-  // This invalid mutation must reach the existing schema gate, with no installation or external requests.
-  const mutation = await fetch(`${origin}/api/community-market/operations/preview`, {
-    method: 'POST', headers: { cookie, origin, 'content-type': 'application/json' }, body: '{}',
-  })
-  assert.equal(mutation.status, 400, await mutation.text())
-  const crossOrigin = await fetch(`${origin}/api/community-market/operations/preview`, {
-    method: 'POST', headers: { cookie, origin: 'https://example.invalid', 'content-type': 'application/json' }, body: '{}',
-  })
-  assert.equal(crossOrigin.status, 403)
-  await crossOrigin.body?.cancel()
-  // Market toggles and removals run through the official manager and apply live; no restart request follows.
-  const disabledByMarket = await call('installations/enabled', { packageName: 'fixture-next-plugin', enabled: false })
-  assert.equal(disabledByMarket.application, 'applied', JSON.stringify(disabledByMarket))
-  assert.equal((await rpc('listBundles')).find(row => row.name === 'fixture-next-plugin')?.enabled, false)
-  assert.equal((await call('installations')).installations.find(item => item.packageName === 'fixture-next-plugin')?.enabled, false)
-  const enabledByMarket = await call('installations/enabled', { packageName: 'fixture-next-plugin', enabled: true })
-  assert.equal(enabledByMarket.application, 'applied', JSON.stringify(enabledByMarket))
-  await call('installations/enabled', { packageName: 'dsh-community-market', enabled: false }, 400)
-  await call('operations/preview', { action: 'uninstall', bundleId: 'fixture-next-plugin' }, 400)
-  const preview = await call('operations/preview', { action: 'uninstall', packageName: 'fixture-next-plugin' })
-  assert.equal(preview.packageName, 'fixture-next-plugin')
-  const removed = await call('operations/execute', { previewId: preview.previewId })
-  assert.equal(removed.packageName, 'fixture-next-plugin')
-  assert.equal(removed.application, 'applied', JSON.stringify(removed))
-  assert.equal(removed.restartToken, undefined)
-  assert.equal((await call('installations')).installations.some(item => item.packageName === 'fixture-next-plugin'), false)
-  assert.equal((await rpc('listBundles')).some(row => row.name === 'fixture-next-plugin' && row.installed), false)
   const page = await fetch(`${origin}/`, { headers: { cookie } })
   assert.equal(page.status, 200)
   const html = await page.text()
-  assert.ok(html.includes('dsh-community-market'), 'Market client must appear in the boot manifest')
+  assert.equal(html.includes('dsh-community-market'), false, 'Retired community market must not appear in the boot manifest')
   assert.ok(html.includes('"id":"dsh-plugin-desktop-beta"'), 'Next window controls must be a client boot entry')
   assert.ok(html.includes('@agents-anywhere/dsh-bridge-next'), 'AA client must appear in the boot manifest')
-  assert.equal(html.includes('"id":"dshmarket"'), false, 'The other market client must be unloaded')
+  assert.ok(html.includes('"id":"dshmarket"'), 'dshmarket client must appear in the boot manifest')
+  const removedFixture = await rpc('removeBundle', { name: 'fixture-next-plugin' })
+  assert.equal(removedFixture.application, 'applied', JSON.stringify(removedFixture))
+  assert.equal((await rpc('listBundles')).some(row => row.name === 'fixture-next-plugin' && row.installed), false)
   const installedAgain = await rpc('installBundle', { spec: fixture })
   assert.equal(installedAgain.application, 'applied', JSON.stringify(installedAgain))
   assert.ok((await rpc('listBundles')).some(row => row.name === 'fixture-next-plugin' && row.installed && row.enabled && row.removable))
@@ -419,15 +364,11 @@ try {
   const switched = await boot(manager.active)
   ;({ origin, cookie } = switched)
   assert.equal(manager.active, 'work')
-  for (const name of ['dsh-community-market', 'dshmarket']) {
-    const row = (await rpc('listBundles')).find(bundle => bundle.name === name)
-    assert.ok(row && !row.enabled && row.readOnlyReason === undefined, `${name} must remain selectable while off`)
-  }
-  const enableMarket = await rpc('setBundleEnabled', { name: 'dsh-community-market', enabled: true })
+  const marketRow = (await rpc('listBundles')).find(bundle => bundle.name === 'dshmarket')
+  assert.ok(marketRow && !marketRow.enabled && marketRow.readOnlyReason === undefined, 'dshmarket must remain selectable while off')
+  assert.equal((await rpc('listBundles')).some(bundle => bundle.name === 'dsh-community-market'), false)
+  const enableMarket = await rpc('setBundleEnabled', { name: 'dshmarket', enabled: true })
   assert.equal(enableMarket.application, 'applied', JSON.stringify(enableMarket))
-  const switchedState = await fetch(`${switched.origin}/api/community-market/state`, { headers: { cookie: switched.cookie } })
-  assert.equal(switchedState.status, 200)
-  await switchedState.body?.cancel()
   await stop()
   // The official Computer Use bundle mounts a computer-use registry of its own; Computer Use (Next)
   // keeps its registry in a separate realm, so both start.

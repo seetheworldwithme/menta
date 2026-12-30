@@ -28,6 +28,21 @@ function assertGlibcCeiling(file: string, content: Buffer): void {
   }
 }
 
+/** 上游 sherpa-onnx-linux-x64@1.13.8 的桥接壳引用 GLIBC_2.32 的 __libc_single_threaded，麒麟 V10 x86（2.31）加载即失败；
+ *  用 scripts/node-bin/sherpa-onnx-linux-x64 下按同版本源码在 glibc 2.31 工具链重编的等价壳替换
+ *  （ABI 与上游一致，未重编 sherpa/onnxruntime 本体，见该目录 README）。ARM64 壳要求 ≤2.30，无需替换。 */
+export function patchSherpaLinuxNode(desktopRoot: string): void {
+  if (process.platform !== 'linux' || process.arch !== 'x64') return
+  const target = join(desktopRoot, 'node_modules', 'sherpa-onnx-linux-x64', 'sherpa-onnx.node')
+  const reference = join(desktopRoot, 'scripts', 'node-bin', 'sherpa-onnx-linux-x64', 'sherpa-onnx.node')
+  if (!existsSync(reference)) throw new Error('缺少重编的 sherpa-onnx.node 参考文件（scripts/node-bin/sherpa-onnx-linux-x64）')
+  if (!existsSync(target)) throw new Error('node_modules/sherpa-onnx-linux-x64/sherpa-onnx.node 不存在：linux x64 打包必须带 SenseVoice 原生依赖')
+  copyFileSync(reference, target)
+  // 落地即检查：日后重编或升级依赖若引入超过目标上限的符号，打包当场失败，而不是到麒麟上才失败。
+  assertGlibcCeiling(target, readFileSync(target))
+  console.log('Patched sherpa-onnx-linux-x64/sherpa-onnx.node for glibc ceiling')
+}
+
 /** 从指定套件的 Debian 仓库提取 host 架构的 secret-tool 及其运行库，供缺少 libsecret-tools 的系统（如麒麟 AppImage）直接使用。 */
 export function prepareBundledSecretTool(desktopRoot: string): void {
   if (process.platform !== 'linux') throw new Error('secret-tool 内置仅支持 Linux 打包')

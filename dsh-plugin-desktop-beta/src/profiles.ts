@@ -1,4 +1,4 @@
-import { composeOpenmemfitLayers, OPENMEMFIT_BUNDLES, OPENMEMFIT_CAPABILITY_BUNDLES, OPENMEMFIT_BUNDLE_VERSION } from '../../dsh-plugin-desktop/src/openmemfit-profile.ts'
+import { composeOpenmemfitLayers, OPENMEMFIT_BUNDLES, OPENMEMFIT_CAPABILITY_BUNDLES, OPENMEMFIT_MARKET_BUNDLES, OPENMEMFIT_BUNDLE_VERSION } from '../../dsh-plugin-desktop/src/openmemfit-profile.ts'
 import { installedBrowserExecutable } from '../../dsh-plugin-desktop/src/browser-runtime.ts'
 /** Next-owned profile state. Recovery works without importing any user plugin. */
 import { spawnSync } from 'node:child_process'
@@ -40,6 +40,7 @@ interface ProfileManifest {
     openmemfitBundles?: number
     mentaWorkbench?: number
     knowledgeBundle?: 1
+    communityMarketRetired?: 1
     /**
      * Scheduled Tasks migration step: 1 carried 0.1.7 Web-row choices onto the
      * rc.2 optional bundle, 2 retired that bundle once upstream removed it.
@@ -54,7 +55,7 @@ interface ProfileManifest {
 function applyFeatures(manifest: ProfileManifest, features: Features): void {
   const optional = [AA_PACKAGE, COMMUNITY_MARKET_PACKAGE, DSH_MARKET_PACKAGE, OFFICIAL_MARKET_PACKAGE]
   manifest.dsh.profile.bundles = [...manifest.dsh.profile.bundles.filter(name => !optional.includes(name)),
-    ...(features.market ? [COMMUNITY_MARKET_PACKAGE] : []), ...(features.dshMarket ? [DSH_MARKET_PACKAGE] : []),
+    ...(features.dshMarket ? [DSH_MARKET_PACKAGE] : []),
     ...(features.officialMarket ? [OFFICIAL_MARKET_PACKAGE] : []), ...(features.remoteControl ? [AA_PACKAGE] : [])]
   manifest.dsh.desktopNextPlugins = 1
 }
@@ -145,6 +146,7 @@ export class NextProfiles {
     this.migrateOpenmemfitBundles(name, existing)
     this.migrateWorkbench(name, existing)
     this.migrateKnowledgeBase(name, existing)
+    this.migrateCommunityMarket(name, existing)
     return dir
   }
   create(name: string): string {
@@ -157,6 +159,7 @@ export class NextProfiles {
     this.migrateOpenmemfitBundles(name, false)
     this.migrateWorkbench(name, false)
     this.migrateKnowledgeBase(name, false)
+    this.migrateCommunityMarket(name, false)
     return dir
   }
   /** Select shipped defaults once; subsequent official-manager choices survive restarts and HMR. */
@@ -164,7 +167,11 @@ export class NextProfiles {
     const manifest = this.manifest(name)
     if ((manifest.dsh.openmemfitBundles ?? 0) >= OPENMEMFIT_BUNDLE_VERSION) return
     if (backup) new NextRecovery(this).backup(name, 'before-openmemfit-bundles')
-    const additions = manifest.dsh.openmemfitBundles === 1 ? OPENMEMFIT_CAPABILITY_BUNDLES : OPENMEMFIT_BUNDLES
+    const additions = manifest.dsh.openmemfitBundles === 1
+      ? [...OPENMEMFIT_CAPABILITY_BUNDLES, ...OPENMEMFIT_MARKET_BUNDLES]
+      : manifest.dsh.openmemfitBundles === 2
+        ? ['@michengai/dsh-codex-ui', ...OPENMEMFIT_MARKET_BUNDLES]
+        : OPENMEMFIT_BUNDLES
     manifest.dsh.profile.bundles = [...new Set([...manifest.dsh.profile.bundles, ...additions])]
     manifest.dsh.openmemfitBundles = OPENMEMFIT_BUNDLE_VERSION
     atomicJson(join(this.directory(name), 'package.json'), manifest)
@@ -188,6 +195,18 @@ export class NextProfiles {
     if (backup) new NextRecovery(this).backup(name, 'before-knowledge-bundle')
     manifest.dsh.profile.bundles = [...new Set([...manifest.dsh.profile.bundles, KNOWLEDGE_BASE_PACKAGE])]
     manifest.dsh.knowledgeBundle = 1
+    atomicJson(join(this.directory(name), 'package.json'), manifest)
+  }
+  /** Retire the community market bundle from existing profiles once so its sidebar footer button never reappears. */
+  private migrateCommunityMarket(name: string, backup: boolean): void {
+    const manifest = this.manifest(name)
+    if (manifest.dsh.communityMarketRetired === 1) return
+    const bundles = manifest.dsh.profile.bundles
+    if (bundles.includes(COMMUNITY_MARKET_PACKAGE)) {
+      if (backup) new NextRecovery(this).backup(name, 'before-community-market-removal')
+      manifest.dsh.profile.bundles = bundles.filter(bundle => bundle !== COMMUNITY_MARKET_PACKAGE)
+    }
+    manifest.dsh.communityMarketRetired = 1
     atomicJson(join(this.directory(name), 'package.json'), manifest)
   }
   features(name: string): Features {
@@ -429,9 +448,7 @@ export function loadNextProfile(projectDir: string, home: string, installAnchor 
   if (existingLink && (linkTarget === undefined || resolve(modules, readlinkSync(link)) !== linkTarget)) unlinkSync(link)
   if (linkTarget !== undefined && !lstatSync(link, { throwIfNoEntry: false })) symlinkSync(linkTarget, link, 'junction')
   const profile = loadProfileDirectory('dsh-plugin-desktop-beta', projectDir, installAnchor)
-  composeOpenmemfitLayers(profile, installAnchor)
-  profile.layers.push({ packageName: 'dsh-plugin-desktop-beta', packageDir: target,
-    patchPaths: [NEXT_BUNDLE_PATCH], patches: loadOverlayPatches('dsh-plugin-desktop-beta', NEXT_BUNDLE_PATCH) })
+  composeDesktopLayers(profile, installAnchor)
   const nativeBrowser = process.env.OPENMEMFIT_ELECTRON_BROWSER === '1'
   const executablePath = nativeBrowser || insideArchive(installAnchor) ? undefined : installedBrowserExecutable(installAnchor)
   const overlay = [
@@ -473,12 +490,16 @@ function archivedAgentsAnywhereConfig(installAnchor: string): { connectorSourceD
   return config
 }
 
+function composeDesktopLayers(profile: Profile, installAnchor: string): void {
+  composeOpenmemfitLayers(profile, installAnchor)
+  profile.layers.push({ packageName: 'dsh-plugin-desktop-beta', packageDir: dirname(installAnchor),
+    patchPaths: [NEXT_BUNDLE_PATCH], patches: loadOverlayPatches('dsh-plugin-desktop-beta', NEXT_BUNDLE_PATCH) })
+}
+
 /** Recompose Next's own layer before user/global patches on every manager or HMR read. */
 export function readNextProfilePatches(projectDir: string, home: string, overlays: readonly string[], profilePatches?: readonly Profile['patches'][number][]) {
   const profile = loadProfileDirectory('dsh-plugin-desktop-beta', projectDir, NEXT_PACKAGE, { userLayer: false })
-  composeOpenmemfitLayers(profile, NEXT_PACKAGE)
-  profile.layers.push({ packageName: 'dsh-plugin-desktop-beta', packageDir: dirname(NEXT_PACKAGE),
-    patchPaths: [NEXT_BUNDLE_PATCH], patches: loadOverlayPatches('dsh-plugin-desktop-beta', NEXT_BUNDLE_PATCH) })
+  composeDesktopLayers(profile, NEXT_PACKAGE)
   profile.patches = profilePatches === undefined
     ? existsSync(profile.patchPath) ? loadOverlayPatches('dsh-plugin-desktop-beta', profile.patchPath) : []
     : [...profilePatches]

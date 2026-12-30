@@ -1,6 +1,6 @@
 /**
  * Resolve the Next data directory: a directory chosen in the app wins, `MENTA_BETA_HOME`
- * applies only without one, and `~/.localbuddy` is the default. The choice and the record of the last
+ * applies only without one, and `~/.ai_agent` is the default. The choice and the record of the last
  * launch live in one fixed directory, outside every data directory and independent of the
  * environment, so neither moves when the variable is added, changed or lost.
  */
@@ -10,8 +10,9 @@ import { isAbsolute, join, relative, resolve } from 'node:path'
 import { atomicJson, privateDirectory, readPrivateFile } from './private-files.ts'
 
 export const DATA_DIRECTORY_VARIABLE = 'MENTA_BETA_HOME'
-/** The default directory name before the LocalBuddy rename; a one-time migration moves it. */
-export const LEGACY_DATA_DIRECTORY_NAME = '.menta-desktop-beta'
+/** Legacy default data directory names before the AI智能体平台 (`.ai_agent`) rename; a one-time migration moves them. */
+export const LEGACY_DATA_DIRECTORY_NAME = '.localbuddy'
+export const LEGACY_DATA_DIRECTORY_NAMES = ['.localbuddy', '.menta-desktop-beta'] as const
 const LOCATION_FILE = 'desktop-next-location.json'
 const LAST_HOME_FILE = 'desktop-next-last-home.json'
 
@@ -25,7 +26,7 @@ export interface DataDirectoryLocation {
   error?: string
 }
 
-export function defaultDataDirectory(userHome = homedir()): string { return join(userHome, '.localbuddy') }
+export function defaultDataDirectory(userHome = homedir()): string { return join(userHome, '.ai_agent') }
 
 export interface DataDirectoryMigration {
   /** Whether the legacy directory was renamed to the new default. */
@@ -38,14 +39,15 @@ export interface DataDirectoryMigration {
 }
 
 /**
- * One-time brand rename of the data directory. When the legacy default holds data and the new
- * default does not exist, the legacy directory is renamed on the same volume, and choice or
- * last-launch records pointing at the legacy path follow it. A user-chosen directory or an
- * explicit `MENTA_BETA_HOME` is never touched; the rename only moves the default.
+ * One-time brand rename of the data directory. When a legacy default (`.localbuddy` or
+ * `.menta-desktop-beta`) holds data and `.ai_agent` does not exist, the legacy directory is renamed
+ * on the same volume, and choice or last-launch records pointing at the legacy path follow it. A
+ * user-chosen directory or an explicit `MENTA_BETA_HOME` is never touched; the rename only moves the default.
  */
 export function migrateLegacyDataDirectory(locationRoot: string, userHome = homedir()): DataDirectoryMigration {
-  const from = join(userHome, LEGACY_DATA_DIRECTORY_NAME)
   const to = defaultDataDirectory(userHome)
+  const from = LEGACY_DATA_DIRECTORY_NAMES.map(name => join(userHome, name)).find(candidate => existsSync(candidate))
+    ?? join(userHome, LEGACY_DATA_DIRECTORY_NAME)
   const migration: DataDirectoryMigration = { moved: false, from, to, rewritten: [] }
   if (!existsSync(from) || existsSync(to) || sameDirectory(from, to)) return migration
   try {
